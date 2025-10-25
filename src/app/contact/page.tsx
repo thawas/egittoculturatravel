@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import ContactForm from './ContactForm';
-import { placehodlerImages } from '@/lib/placeholder-images.json';
+import { placeholderImages } from '@/lib/placeholder-images.json';
 import { Mail, Phone, MapPin } from 'lucide-react';
 
 export const metadata = {
@@ -39,8 +39,8 @@ export default function ContactPage() {
             </div>
             <div className="relative h-80 w-full rounded-lg overflow-hidden">
                 <Image
-                    src={placehodlerImages.contact.src}
-                    alt={placehodlerImages.contact.alt}
+                    src={placeholderImages.contact.src}
+                    alt={placeholderImages.contact.alt}
                     fill
                     className="object-cover"
                     data-ai-hint="postcard writing"

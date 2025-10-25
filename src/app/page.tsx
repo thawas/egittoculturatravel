@@ -5,7 +5,7 @@ import { getTours, getTestimonials } from '@/lib/data';
 import TourCard from '@/components/TourCard';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import { ArrowRight } from 'lucide-react';
-import { placehodlerImages } from '@/lib/placeholder-images';
+import { placeholderImages } from '@/lib/placeholder-images.json';
 
 export default async function Home() {
   const featuredTours = (await getTours()).slice(0, 3);
@@ -16,8 +16,8 @@ export default async function Home() {
       {/* Hero Section */}
       <section className="relative h-[60vh] min-h-[400px] w-full">
         <Image
-          src={placehodlerImages.hero.src}
-          alt={placehodlerImages.hero.alt}
+          src={placeholderImages.hero.src}
+          alt={placeholderImages.hero.alt}
           fill
           className="object-cover"
           priority
@@ -91,8 +91,8 @@ export default async function Home() {
                 </div>
                 <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-lg">
                     <Image
-                        src={placehodlerImages.about.src}
-                        alt={placehodlerImages.about.alt}
+                        src={placeholderImages.about.src}
+                        alt={placeholderImages.about.alt}
                         fill
                         className="object-cover"
                         data-ai-hint="team planning"

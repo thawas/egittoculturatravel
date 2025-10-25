@@ -1,5 +1,6 @@
+
 import type { Tour, Testimonial } from './types';
-import { placehodlerImages } from './placeholder-images.json';
+import { placeholderImages } from './placeholder-images.json';
 
 const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
   {
@@ -125,8 +126,8 @@ const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
 ];
 
 const tours: Tour[] = toursData.map((tour) => {
-  const tourImages = placehodlerImages.tours.find(t => t.id === tour.id);
-  const galleryImages = placehodlerImages.gallery[tour.slug as keyof typeof placehodlerImages.gallery] || [];
+  const tourImages = placeholderImages.tours.find(t => t.id === tour.id);
+  const galleryImages = placeholderImages.gallery[tour.slug as keyof typeof placeholderImages.gallery] || [];
   return {
     ...tour,
     imageUrl: tourImages?.src ?? '',
