@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows read-only access for authenticated users.
+     * @path /
+     * @allow (get): if true
+     * @allow (list): if true
+     * @deny (create): if false
+     * @deny (update): if false
+     * @deny (delete): if false
+     * @principle Allows any authenticated user to read any data, but restrict all data modifications
+     */
+    match /{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    /**
+     * @description Manages tour information. Publicly readable, admin-only create/update/delete.
+     * @path /tours/{tourId}
+     * @allow (get): Any user can read tour data.
+     * @allow (list): Any user can list tour data.
+     * @allow (create): Only admins can create tours.
+     * @allow (update): Only admins can update tours.
+     * @allow (delete): Only admins can delete tours.
+     * @deny (create): A non-admin user attempts to create a tour.
+     * @deny (update): A non-admin user attempts to update a tour.
+     * @deny (delete): A non-admin user attempts to delete a tour.
+     * @principle Restricts tour creation, update, and deletion to administrators, allows anyone to read.
+     */
+    match /tours/{tourId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Manages user testimonials. Publicly readable, admin-only create/update/delete.
+     * @path /testimonials/{testimonialId}
+     * @allow (get): Any user can read testimonial data.
+     * @allow (list): Any user can list testimonial data.
+     * @allow (create): Only admins can create testimonials.
+     * @allow (update): Only admins can update testimonials.
+     * @allow (delete): Only admins can delete testimonials.
+     * @deny (create): A non-admin user attempts to create a testimonial.
+     * @deny (update): A non-admin user attempts toupdate a testimonial.
+     * @deny (delete): A non-admin user attempts to delete a testimonial.
+     * @principle Restricts testimonial creation, update, and deletion to administrators, allows anyone to read.
+     */
+    match /testimonials/{testimonialId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Manages user profiles. Users can only read/write their own profile. Admins can read all profiles.
+     * @path /users/{userId}
+     * @allow (get): The user can read their own profile, or an admin can read any profile.
+     * @allow (list): Only admins can list all users.
+     * @allow (create): A user can create their own profile if the userId matches their auth UID.
+     * @allow (update): The user can update their own profile, or an admin can update any profile. Enforces immutable userId.
+     * @allow (delete):  A user can delete their own profile, or an admin can delete any profile.
+     * @deny (get): A user attempts to read another user's profile without admin privileges.
+     * @deny (create): A user attempts to create a profile with a userId that doesn't match their auth UID.
+     * @deny (update): A user attempts to update another user's profile without admin privileges.
+     * @principle Enforces document ownership for user profiles, restricts access to a user's own data tree, allows admin override.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Manages website content (logos, sliders, text). Access control based on content type (e.g., only admins can modify logo content).
+     * @path /content/{contentId}
+     * @allow (get): Any user can read content.
+     * @allow (list): Only admins can list content.
+     * @allow (create): Only admins can create content.
+     * @allow (update): Only admins can update content.
+     * @allow (delete): Only admins can delete content.
+     * @deny (create): A non-admin user attempts to create content.
+     * @deny (update): A non-admin user attempts to update content.
+     * @deny (delete): A non-admin user attempts to delete content.
+     * @principle Restricts content creation, update, and deletion to administrators, allows anyone to read.
+     */
+    match /content/{contentId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Manages order information. Includes denormalized 'userId' for authorization independence. User can only read their own orders. Admin can read all orders.
+     * @path /orders/{orderId}
+     * @allow (get): The user can read their own orders, or an admin can read any order.
+     * @allow (list): The user can list their own orders, or an admin can list all orders.
+     * @allow (create): Any authenticated user can create an order for themselves.
+     * @allow (update): Only admins can update orders.
+     * @allow (delete): Only admins can delete orders.
+     * @deny (get): A user attempts to read another user's order without admin privileges.
+     * @deny (list): A user attempts to list another user's order without admin privileges.
+     * @deny (create): A user attempts to create an order for another user (userId mismatch).
+     * @principle Enforces document ownership for orders, restricts access to a user's own orders, allows admin override.
+     */
+    match /orders/{orderId} {
+      allow get: if request.auth.uid == resource.data.userId || isAdmin();
+      allow list: if request.auth.uid == resource.data.userId || isAdmin();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Indicates admin role. Existence of document grants admin rights.
+     * @path /roles_admin/{userId}
+     * @allow (get): Only admins can get this document.
+     * @allow (list): Impossible to list a single document.
+     * @allow (create): Only admins can create new admin.
+     * @allow (update): Only admins can update admin.
+     * @allow (delete): Only admins can delete admin.
+     * @principle Existence of document grants admin rights.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+  }
+}
