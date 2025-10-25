@@ -8,7 +8,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { generateItinerary, Itinerary, ItineraryInput } from '@/ai/flows/itinerary-generator';
+import { generateItinerary } from '@/ai/flows/itinerary-generator';
+import type { Itinerary } from '@/ai/schemas/itinerary-schemas';
 import { useState } from "react";
 import { Loader2, Sparkles, Wand2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
