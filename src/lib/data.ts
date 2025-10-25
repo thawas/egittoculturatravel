@@ -1,6 +1,6 @@
 
 import type { Tour, Testimonial } from './types';
-import { placeholderImages } from './placeholder-images.json';
+import placeholderImages from './placeholder-images.json';
 
 const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
   {

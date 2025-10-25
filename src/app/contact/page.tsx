@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import ContactForm from './ContactForm';
-import { placeholderImages } from '@/lib/placeholder-images.json';
+import placeholderImages from '@/lib/placeholder-images.json';
 import { Mail, Phone, MapPin } from 'lucide-react';
 
 export const metadata = {

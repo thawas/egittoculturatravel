@@ -5,7 +5,7 @@ import { getTours, getTestimonials } from '@/lib/data';
 import TourCard from '@/components/TourCard';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import { ArrowRight } from 'lucide-react';
-import { placeholderImages } from '@/lib/placeholder-images.json';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export default async function Home() {
   const featuredTours = (await getTours()).slice(0, 3);
