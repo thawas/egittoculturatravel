@@ -76,3 +76,14 @@
     @apply font-headline text-2xl font-semibold;
   }
 }
+
+@layer components {
+    .tour-card-carousel .embla__container {
+      display: flex;
+    }
+    .tour-card-carousel .embla__slide {
+      flex: 0 0 100%;
+      min-width: 0;
+      position: relative;
+    }
+}

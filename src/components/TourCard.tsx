@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { Tour } from '@/lib/types';
 import { Clock, Tag } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 interface TourCardProps {
   tour: Tour;
@@ -12,18 +13,51 @@ interface TourCardProps {
 export default function TourCard({ tour }: TourCardProps) {
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col">
-      <Link href={`/tours/${tour.slug}`} className="block">
-        <div className="relative h-56 w-full">
-          <Image
-            src={tour.imageUrl}
-            alt={`Image of ${tour.title}`}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            data-ai-hint="tour destination"
-          />
-        </div>
-      </Link>
+      <Carousel className="w-full tour-card-carousel">
+        <CarouselContent>
+          {tour.gallery.length > 0 ? (
+            tour.gallery.map((src, index) => (
+              <CarouselItem key={index}>
+                <Link href={`/tours/${tour.slug}`} className="block">
+                  <div className="relative h-56 w-full">
+                    <Image
+                      src={src}
+                      alt={`Image of ${tour.title} ${index + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      loading="lazy"
+                      data-ai-hint="tour destination"
+                    />
+                  </div>
+                </Link>
+              </CarouselItem>
+            ))
+          ) : (
+             <CarouselItem>
+                <Link href={`/tours/${tour.slug}`} className="block">
+                  <div className="relative h-56 w-full">
+                    <Image
+                      src={tour.imageUrl}
+                      alt={`Image of ${tour.title}`}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      loading="lazy"
+                      data-ai-hint="tour destination"
+                    />
+                  </div>
+                </Link>
+              </CarouselItem>
+          )}
+        </CarouselContent>
+        {tour.gallery.length > 1 && (
+          <>
+            <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-background/50 hover:bg-background/80" />
+            <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-background/50 hover:bg-background/80" />
+          </>
+        )}
+      </Carousel>
       <CardContent className="p-6 flex-grow flex flex-col">
         <h3 className="text-xl font-semibold mb-2 flex-grow">
           <Link href={`/tours/${tour.slug}`} className="hover:text-accent transition-colors">

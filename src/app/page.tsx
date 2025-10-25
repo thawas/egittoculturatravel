@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { getTours, getTestimonials } from '@/lib/data';
 import TourCard from '@/components/TourCard';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import placeholderImages from '@/lib/placeholder-images.json';
 
 export default async function Home() {
@@ -22,6 +22,7 @@ export default async function Home() {
           className="object-cover"
           priority
           data-ai-hint="travel landscape"
+          loading="eager"
         />
         <div className="absolute inset-0 bg-primary/60" />
         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground">
@@ -61,6 +62,23 @@ export default async function Home() {
         </div>
       </section>
 
+        {/* AI Trip Planner Section */}
+        <section className="bg-primary/5 py-16 lg:py-24">
+            <div className="container mx-auto px-4 text-center">
+                 <Sparkles className="h-12 w-12 mx-auto text-accent mb-4" />
+                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Let AI Plan Your Perfect Trip</h2>
+                <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+                    Tell us your interests, and our smart AI will generate a customized itinerary just for you.
+                </p>
+                <Button asChild size="lg" className="mt-8">
+                    <Link href="/plan">
+                        Plan My Trip
+                        <Sparkles className="ml-2 h-5 w-5" />
+                    </Link>
+                </Button>
+            </div>
+        </section>
+
       {/* Testimonials Section */}
       <section className="bg-muted py-16 lg:py-24">
         <div className="container mx-auto px-4">
@@ -96,6 +114,7 @@ export default async function Home() {
                         fill
                         className="object-cover"
                         data-ai-hint="team planning"
+                        loading="lazy"
                     />
                 </div>
             </div>

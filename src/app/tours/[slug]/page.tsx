@@ -1,10 +1,10 @@
 import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Clock, Tag, MapPin } from 'lucide-react';
+import { Clock, Tag, MapPin, Check, X } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import BookingForm from '@/components/BookingForm';
 
 type TourDetailPageProps = {
   params: {
@@ -56,6 +56,8 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         fill
                         className="object-cover"
                         sizes="100vw"
+                        priority={index === 0}
+                        loading={index === 0 ? 'eager' : 'lazy'}
                         data-ai-hint="tour destination"
                     />
                     </div>
@@ -76,8 +78,33 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
               {tour.description}
             </p>
 
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 className="text-2xl font-semibold mb-4">What's Included</h3>
+                    <ul className="space-y-2">
+                        {tour.included.map((item, index) => (
+                            <li key={index} className="flex items-center gap-3">
+                                <Check className="h-5 w-5 text-green-500" />
+                                <span className="text-muted-foreground">{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                 <div>
+                    <h3 className="text-2xl font-semibold mb-4">What's Not Included</h3>
+                     <ul className="space-y-2">
+                        {tour.notIncluded.map((item, index) => (
+                            <li key={index} className="flex items-center gap-3">
+                                <X className="h-5 w-5 text-red-500" />
+                                <span className="text-muted-foreground">{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+
             <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
-            <Accordion type="single" collapsible className="w-full">
+            <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
               {tour.itinerary.map((item) => (
                 <AccordionItem value={`item-${item.day}`} key={item.day}>
                   <AccordionTrigger className="text-lg">Day {item.day}: {item.title}</AccordionTrigger>
@@ -113,7 +140,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         </div>
                     </div>
                 </div>
-                <Button size="lg" className="w-full mt-8">Book This Tour</Button>
+                <BookingForm tourName={tour.title} />
             </div>
           </aside>
         </div>

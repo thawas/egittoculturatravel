@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, Mountain } from "lucide-react"
+import { Menu, Mountain, Sparkles } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/tours", label: "Tours" },
+  { href: "/plan", label: "Plan a Trip", icon: Sparkles },
   { href: "/contact", label: "Contact" },
 ]
 
@@ -26,15 +27,16 @@ export default function Header() {
   
   const NavLinks = ({ className }: { className?: string }) => (
     <nav className={cn("hidden md:flex items-center gap-6 text-sm font-medium", className)}>
-        {navLinks.map(({ href, label }) => (
+        {navLinks.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
             className={cn(
-              "transition-colors hover:text-accent",
+              "transition-colors hover:text-accent flex items-center gap-1.5",
               pathname === href ? "text-accent" : "text-foreground/80"
             )}
           >
+            {Icon && <Icon className="h-4 w-4" />}
             {label}
           </Link>
         ))}
@@ -58,15 +60,16 @@ export default function Header() {
             <SheetContent side="left">
               <Logo />
               <div className="grid gap-4 py-6">
-                {navLinks.map(({ href, label }) => (
+                {navLinks.map(({ href, label, icon: Icon }) => (
                   <Link
                     key={href}
                     href={href}
                     className={cn(
-                      "text-lg font-medium transition-colors hover:text-accent",
+                      "text-lg font-medium transition-colors hover:text-accent flex items-center gap-2",
                        pathname === href ? "text-accent" : "text-muted-foreground"
                     )}
                   >
+                     {Icon && <Icon className="h-5 w-5" />}
                     {label}
                   </Link>
                 ))}

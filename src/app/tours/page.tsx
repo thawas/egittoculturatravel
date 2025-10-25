@@ -1,5 +1,5 @@
 import { getTours } from "@/lib/data";
-import TourCard from "@/components/TourCard";
+import TourFilters from "@/components/TourFilters";
 
 export const metadata = {
   title: "Explore Our Tours | TourVista",
@@ -17,11 +17,7 @@ export default async function ToursPage() {
           We offer a wide range of tours to suit every traveler. Explore our curated experiences below.
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {tours.map((tour) => (
-          <TourCard key={tour.id} tour={tour} />
-        ))}
-      </div>
+      <TourFilters tours={tours} />
     </div>
   );
 }

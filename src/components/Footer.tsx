@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Mountain, Twitter, Facebook, Instagram } from "lucide-react"
+import { Mountain, Twitter, Facebook, Instagram, Sparkles } from "lucide-react"
 
 export default function Footer() {
   return (
@@ -19,6 +19,7 @@ export default function Footer() {
             <h3 className="font-semibold tracking-wider uppercase text-accent">Quick Links</h3>
             <ul className="mt-2 space-y-1">
               <li><Link href="/tours" className="text-primary-foreground/70 hover:text-accent transition-colors">Tours</Link></li>
+              <li><Link href="/plan" className="text-primary-foreground/70 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Sparkles className="h-4 w-4"/>Plan a Trip</Link></li>
               <li><Link href="/contact" className="text-primary-foreground/70 hover:text-accent transition-colors">Contact</Link></li>
               <li><Link href="#" className="text-primary-foreground/70 hover:text-accent transition-colors">About Us</Link></li>
             </ul>

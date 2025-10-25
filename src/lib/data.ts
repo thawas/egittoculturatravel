@@ -2,7 +2,7 @@
 import type { Tour, Testimonial } from './types';
 import placeholderImages from './placeholder-images.json';
 
-const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
+const toursData: Omit<Tour, 'imageUrl' | 'gallery' | 'included' | 'notIncluded'>[] = [
   {
     id: 1,
     title: 'The Grand Pyramids Discovery',
@@ -22,6 +22,7 @@ const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
     ],
     price: 1999.99,
     duration: '10 Days / 9 Nights',
+    durationDays: 10,
   },
   {
     id: 2,
@@ -40,6 +41,7 @@ const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
     ],
     price: 2499.00,
     duration: '8 Days / 7 Nights',
+    durationDays: 8,
   },
   {
     id: 3,
@@ -57,6 +59,7 @@ const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
     ],
     price: 2150.50,
     duration: '7 Days / 6 Nights',
+    durationDays: 7,
   },
   {
     id: 4,
@@ -79,6 +82,7 @@ const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
     ],
     price: 4500.00,
     duration: '12 Days / 11 Nights',
+    durationDays: 12,
   },
     {
     id: 5,
@@ -98,6 +102,7 @@ const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
     ],
     price: 2800.00,
     duration: "9 Days / 8 Nights",
+    durationDays: 9,
   },
   {
     id: 6,
@@ -122,16 +127,48 @@ const toursData: Omit<Tour, 'imageUrl' | 'gallery'>[] = [
     ],
     price: 5200.00,
     duration: "14 Days / 13 Nights",
+    durationDays: 14,
   }
 ];
+
+const includedNotIncluded = {
+  "the-grand-pyramids-discovery": {
+    included: ["9 nights accommodation", "Domestic flights (Cairo-Luxor, Aswan-Cairo)", "Nile cruise", "Most meals", "All entrance fees to sites", "Egyptologist guide"],
+    notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Optional tipping", "Some lunches and dinners"],
+  },
+  "ancient-greece-odyssey": {
+    included: ["7 nights accommodation", "Ferry to Mykonos", "Breakfast daily", "Welcome dinner", "All entrance fees to sites", "Modern air-conditioned coach"],
+    notIncluded: ["International airfare", "Travel insurance", "Lunches and most dinners", "Optional boat trip to Delos"],
+  },
+  "roman-empire-exploration": {
+    included: ["6 nights accommodation", "High-speed train (Rome-Florence)", "Breakfast daily", "Entrance fees to Colosseum, Vatican Museums, Pompeii", "Guided tours in Rome and Florence"],
+    notIncluded: ["International airfare", "City taxes", "Travel insurance", "Lunches and dinners"],
+  },
+  "japanese-cultural-journey": {
+    included: ["11 nights accommodation", "Japan Rail Pass for bullet trains", "Breakfast daily", "Some other meals", "Entrance fees to all mentioned sites", "Public transportation passes in cities"],
+    notIncluded: ["International airfare", "Travel insurance", "Most lunches and dinners", "Optional activities"],
+  },
+  "peruvian-highlands-adventure": {
+    included: ["8 nights accommodation", "Scenic train to Aguas Calientes", "Entrance to Machu Picchu", "Breakfast daily", "Guided tours of Sacred Valley and Cusco", "Rainbow Mountain trek"],
+    notIncluded: ["International airfare", "Travel insurance", "Lunches and dinners", "Huayna Picchu entrance fee (optional)"],
+  },
+  "new-zealand-natural-wonders": {
+    included: ["13 nights accommodation", "Rental car for 11 days", "Milford Sound overnight cruise", "TranzAlpine scenic train", "Glacier heli-hike"],
+    notIncluded: ["International airfare", "Gasoline for rental car", "Most meals", "Optional activities in Queenstown"],
+  }
+};
+
 
 const tours: Tour[] = toursData.map((tour) => {
   const tourImages = placeholderImages.tours.find(t => t.id === tour.id);
   const galleryImages = placeholderImages.gallery[tour.slug as keyof typeof placeholderImages.gallery] || [];
+  const inclusions = includedNotIncluded[tour.slug as keyof typeof includedNotIncluded] || { included: [], notIncluded: [] };
   return {
     ...tour,
     imageUrl: tourImages?.src ?? '',
     gallery: galleryImages,
+    included: inclusions.included,
+    notIncluded: inclusions.notIncluded,
   };
 });
 
