@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
   }
 
   return {
-    title: `${tour.title} | TourVista`,
+    title: `${tour.title} | EgittoCultura`,
     description: tour.description.substring(0, 160),
   };
 }
@@ -49,7 +49,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <CarouselContent>
                 {tour.gallery.map((src, index) => (
                 <CarouselItem key={index}>
-                    <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg">
+                    <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
                     <Image
                         src={src}
                         alt={`${tour.title} gallery image ${index + 1}`}
@@ -58,7 +58,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         sizes="100vw"
                         priority={index === 0}
                         loading={index === 0 ? 'eager' : 'lazy'}
-                        data-ai-hint="tour destination"
+                        data-ai-hint="egypt tour destination"
                     />
                     </div>
                 </CarouselItem>
@@ -74,41 +74,26 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
           {/* Main Content */}
           <div className="lg:col-span-2">
             <h1 className="mb-4 text-4xl font-bold tracking-tight">{tour.title}</h1>
+            <div className="flex items-center gap-8 mb-8 text-muted-foreground">
+                <div className="flex items-center gap-3">
+                    <Clock className="h-6 w-6 text-accent"/>
+                    <span className="text-lg">{tour.duration}</span>
+                </div>
+                 <div className="flex items-center gap-3">
+                    <Tag className="h-6 w-6 text-accent"/>
+                    <span className="text-lg">From ${tour.price.toLocaleString()}</span>
+                </div>
+            </div>
             <p className="text-lg text-muted-foreground">
               {tour.description}
             </p>
-
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                    <h3 className="text-2xl font-semibold mb-4">What's Included</h3>
-                    <ul className="space-y-2">
-                        {tour.included.map((item, index) => (
-                            <li key={index} className="flex items-center gap-3">
-                                <Check className="h-5 w-5 text-green-500" />
-                                <span className="text-muted-foreground">{item}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-                 <div>
-                    <h3 className="text-2xl font-semibold mb-4">What's Not Included</h3>
-                     <ul className="space-y-2">
-                        {tour.notIncluded.map((item, index) => (
-                            <li key={index} className="flex items-center gap-3">
-                                <X className="h-5 w-5 text-red-500" />
-                                <span className="text-muted-foreground">{item}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </div>
 
             <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
               {tour.itinerary.map((item) => (
                 <AccordionItem value={`item-${item.day}`} key={item.day}>
-                  <AccordionTrigger className="text-lg">Day {item.day}: {item.title}</AccordionTrigger>
-                  <AccordionContent className="text-base text-muted-foreground">
+                  <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {item.title}</AccordionTrigger>
+                  <AccordionContent className="text-base text-muted-foreground pt-2">
                     {item.description}
                   </AccordionContent>
                 </AccordionItem>
@@ -119,25 +104,29 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
           {/* Sidebar */}
           <aside className="lg:col-span-1">
             <div className="sticky top-24 rounded-lg border bg-card text-card-foreground shadow-sm p-6">
-                <h2 className="text-2xl font-semibold mb-6">Tour Details</h2>
-                <div className="space-y-4 text-lg">
-                    <div className="flex items-center gap-3">
-                        <Tag className="h-6 w-6 text-accent"/>
-                        <div>
-                            <span className="font-semibold">Price:</span> ${tour.price.toLocaleString()}
-                        </div>
+                <h2 className="text-2xl font-semibold mb-6">Book This Adventure</h2>
+                <div className="space-y-6">
+                    <div>
+                        <h3 className="text-xl font-semibold mb-3">What's Included</h3>
+                        <ul className="space-y-2">
+                            {tour.included.map((item, index) => (
+                                <li key={index} className="flex items-start gap-3">
+                                    <Check className="h-5 w-5 text-green-500 mt-1 shrink-0" />
+                                    <span className="text-muted-foreground">{item}</span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <Clock className="h-6 w-6 text-accent"/>
-                        <div>
-                           <span className="font-semibold">Duration:</span> {tour.duration}
-                        </div>
-                    </div>
-                     <div className="flex items-center gap-3">
-                        <MapPin className="h-6 w-6 text-accent"/>
-                        <div>
-                           <span className="font-semibold">Destination:</span> {tour.title.split(' ')[0]}
-                        </div>
+                     <div>
+                        <h3 className="text-xl font-semibold mb-3">What's Not Included</h3>
+                         <ul className="space-y-2">
+                            {tour.notIncluded.map((item, index) => (
+                                <li key={index} className="flex items-start gap-3">
+                                    <X className="h-5 w-5 text-destructive mt-1 shrink-0" />
+                                    <span className="text-muted-foreground">{item}</span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
                 <BookingForm tourName={tour.title} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Tour } from '@/lib/types';
 import TourCard from './TourCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,13 +13,27 @@ interface TourFiltersProps {
 
 export default function TourFilters({ tours }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
-  const [priceRange, setPriceRange] = useState([0, 6000]);
-  const [durationRange, setDurationRange] = useState([0, 15]);
+  
+  const maxPriceInitial = useMemo(() => Math.ceil(Math.max(...tours.map(t => t.price), 0) / 100) * 100, [tours]);
+  const maxDurationInitial = useMemo(() => Math.max(...tours.map(t => t.durationDays), 0), [tours]);
+
+  const [priceRange, setPriceRange] = useState([0, maxPriceInitial]);
+  const [durationRange, setDurationRange] = useState([0, maxDurationInitial]);
+  
+  // Effect to update ranges when tours data changes
+  useEffect(() => {
+    setPriceRange([0, maxPriceInitial]);
+    setDurationRange([0, maxDurationInitial]);
+  },[maxPriceInitial, maxDurationInitial]);
+
 
   const filteredAndSortedTours = useMemo(() => {
     return tours
       .filter(tour => tour.price >= priceRange[0] && tour.price <= priceRange[1])
-      .filter(tour => tour.durationDays >= durationRange[0] && tour.durationDays <= durationRange[1])
+      .filter(tour => {
+        const duration = tour.durationDays;
+        return duration >= durationRange[0] && duration <= durationRange[1];
+      })
       .sort((a, b) => {
         switch (sortOption) {
           case 'price-asc':
@@ -36,16 +50,13 @@ export default function TourFilters({ tours }: TourFiltersProps) {
       });
   }, [tours, sortOption, priceRange, durationRange]);
 
-  const maxPrice = Math.max(...tours.map(t => t.price));
-  const maxDuration = Math.max(...tours.map(t => t.durationDays));
-
   return (
     <div>
-        <div className="bg-muted p-6 rounded-lg mb-12 grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-center">
+        <div className="bg-muted p-6 rounded-lg mb-12 grid md:grid-cols-2 lg:grid-cols-3 gap-8 items-center">
             <div className="lg:col-span-1">
-                 <Label>Sort by</Label>
+                 <Label className="font-semibold">Sort by</Label>
                  <Select value={sortOption} onValueChange={setSortOption}>
-                    <SelectTrigger>
+                    <SelectTrigger className="mt-2">
                         <SelectValue placeholder="Sort tours" />
                     </SelectTrigger>
                     <SelectContent>
@@ -57,38 +68,38 @@ export default function TourFilters({ tours }: TourFiltersProps) {
                 </Select>
             </div>
             <div className="lg:col-span-1">
-                <Label htmlFor="price-range">Price Range: ${priceRange[0]} - ${priceRange[1]}</Label>
+                <Label htmlFor="price-range" className="font-semibold">Price Range: ${priceRange[0]} - ${priceRange[1]}</Label>
                 <Slider
                     id="price-range"
                     min={0}
-                    max={maxPrice}
+                    max={maxPriceInitial}
                     step={100}
-                    value={[priceRange[0], priceRange[1]]}
+                    value={priceRange}
                     onValueChange={(value) => setPriceRange(value)}
-                    className="mt-2"
+                    className="mt-4"
                 />
             </div>
-            <div className="lg:col-span-2">
-                 <Label htmlFor="duration-range">Duration: {durationRange[0]} - {durationRange[1]} days</Label>
+            <div className="lg:col-span-1">
+                 <Label htmlFor="duration-range" className="font-semibold">Duration: {durationRange[0]} - {durationRange[1]} days</Label>
                 <Slider
                     id="duration-range"
                     min={0}
-                    max={maxDuration}
+                    max={maxDurationInitial}
                     step={1}
-                    value={[durationRange[0], durationRange[1]]}
+                    value={durationRange}
                     onValueChange={(value) => setDurationRange(value)}
-                    className="mt-2"
+                    className="mt-4"
                 />
             </div>
         </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredAndSortedTours.length > 0 ? (
             filteredAndSortedTours.map((tour) => (
               <TourCard key={tour.id} tour={tour} />
             ))
         ) : (
-            <p className="col-span-full text-center text-muted-foreground">No tours match your current filters.</p>
+            <p className="col-span-full text-center text-muted-foreground py-16">No tours match your current filters.</p>
         )}
       </div>
     </div>

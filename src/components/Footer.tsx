@@ -1,5 +1,19 @@
 import Link from "next/link"
-import { Mountain, Twitter, Facebook, Instagram, Sparkles } from "lucide-react"
+import { Twitter, Facebook, Instagram, Sparkles } from "lucide-react"
+
+const EgittoCulturaLogo = () => (
+    <svg width="40" height="40" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="95" fill="url(#paint0_linear_footer)" stroke="#C89943" strokeWidth="10"/>
+      <path d="M100 25C100 25 125 75 162.5 75C162.5 75 125 87.5 100 125C100 125 75 87.5 37.5 75C37.5 75 75 75 100 25Z" fill="#C89943"/>
+      <path d="M100 175C100 175 125 125 162.5 125C162.5 125 125 112.5 100 75C100 75 75 112.5 37.5 125C37.5 125 75 125 100 175Z" fill="#FFFFFF"/>
+      <defs>
+        <linearGradient id="paint0_linear_footer" x1="100" y1="0" x2="100" y2="200" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#0A192F"/>
+          <stop offset="1" stopColor="#173A66"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  );
 
 export default function Footer() {
   return (
@@ -8,11 +22,11 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
           <div>
             <Link href="/" className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
-              <Mountain className="h-6 w-6 text-accent" />
-              <span className="font-headline">TourVista</span>
+              <EgittoCulturaLogo />
+              <span className="font-headline">EgittoCultura</span>
             </Link>
             <p className="mt-2 text-sm text-primary-foreground/70">
-              Crafting unforgettable travel experiences.
+              Crafting unforgettable travel experiences in Egypt.
             </p>
           </div>
           <div>
@@ -34,7 +48,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t border-primary-foreground/20 pt-4 text-center text-sm text-primary-foreground/60">
-          <p>&copy; {new Date().getFullYear()} TourVista. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} EgittoCultura. All rights reserved.</p>
         </div>
       </div>
     </footer>

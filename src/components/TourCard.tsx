@@ -12,7 +12,7 @@ interface TourCardProps {
 
 export default function TourCard({ tour }: TourCardProps) {
   return (
-    <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col">
+    <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
       <Carousel className="w-full tour-card-carousel">
         <CarouselContent>
           {tour.gallery.length > 0 ? (
@@ -27,7 +27,7 @@ export default function TourCard({ tour }: TourCardProps) {
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       loading="lazy"
-                      data-ai-hint="tour destination"
+                      data-ai-hint="egypt tour"
                     />
                   </div>
                 </Link>
@@ -44,7 +44,7 @@ export default function TourCard({ tour }: TourCardProps) {
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       loading="lazy"
-                      data-ai-hint="tour destination"
+                      data-ai-hint="egypt tour"
                     />
                   </div>
                 </Link>
@@ -74,10 +74,10 @@ export default function TourCard({ tour }: TourCardProps) {
                 <span>From ${tour.price.toLocaleString()}</span>
             </div>
         </div>
-        <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
+        <p className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">
           {tour.description}
         </p>
-        <Button asChild className="mt-auto w-full bg-accent text-accent-foreground hover:bg-accent/90">
+        <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
           <Link href={`/tours/${tour.slug}`}>View Details</Link>
         </Button>
       </CardContent>
