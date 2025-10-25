@@ -1,0 +1,78 @@
+{
+  "hero": {
+    "src": "https://picsum.photos/seed/hero/1920/1080",
+    "alt": "A stunning landscape representing adventure travel."
+  },
+  "about": {
+    "src": "https://picsum.photos/seed/aboutus/800/600",
+    "alt": "A team of travel experts planning an itinerary."
+  },
+  "contact": {
+    "src": "https://picsum.photos/seed/contact/1200/800",
+    "alt": "A person writing a postcard from a scenic location."
+  },
+  "tours": [
+    {
+      "id": 1,
+      "slug": "the-grand-pyramids-discovery",
+      "src": "https://picsum.photos/seed/pyramids/600/400"
+    },
+    {
+      "id": 2,
+      "slug": "ancient-greece-odyssey",
+      "src": "https://picsum.photos/seed/greece/600/400"
+    },
+    {
+      "id": 3,
+      "slug": "roman-empire-exploration",
+      "src": "https://picsum.photos/seed/rome/600/400"
+    },
+    {
+      "id": 4,
+      "slug": "japanese-cultural-journey",
+      "src": "https://picsum.photos/seed/japan/600/400"
+    },
+    {
+      "id": 5,
+      "slug": "peruvian-highlands-adventure",
+      "src": "https://picsum.photos/seed/peru/600/400"
+    },
+    {
+      "id": 6,
+      "slug": "new-zealand-natural-wonders",
+      "src": "https://picsum.photos/seed/nz/600/400"
+    }
+  ],
+  "gallery": {
+    "the-grand-pyramids-discovery": [
+      "https://picsum.photos/seed/pyramid1/1200/800",
+      "https://picsum.photos/seed/pyramid2/1200/800",
+      "https://picsum.photos/seed/pyramid3/1200/800"
+    ],
+    "ancient-greece-odyssey": [
+      "https://picsum.photos/seed/greece1/1200/800",
+      "https://picsum.photos/seed/greece2/1200/800",
+      "https://picsum.photos/seed/greece3/1200/800"
+    ],
+    "roman-empire-exploration": [
+      "https://picsum.photos/seed/rome1/1200/800",
+      "https://picsum.photos/seed/rome2/1200/800",
+      "https://picsum.photos/seed/rome3/1200/800"
+    ],
+    "japanese-cultural-journey": [
+      "https://picsum.photos/seed/japan1/1200/800",
+      "https://picsum.photos/seed/japan2/1200/800",
+      "https://picsum.photos/seed/japan3/1200/800"
+    ],
+    "peruvian-highlands-adventure": [
+      "https://picsum.photos/seed/peru1/1200/800",
+      "https://picsum.photos/seed/peru2/1200/800",
+      "https://picsum.photos/seed/peru3/1200/800"
+    ],
+    "new-zealand-natural-wonders": [
+      "https://picsum.photos/seed/nz1/1200/800",
+      "https://picsum.photos/seed/nz2/1200/800",
+      "https://picsum.photos/seed/nz3/1200/800"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+import Link from "next/link"
+import { Mountain, Twitter, Facebook, Instagram } from "lucide-react"
+
+export default function Footer() {
+  return (
+    <footer className="bg-primary text-primary-foreground">
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+          <div>
+            <Link href="/" className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
+              <Mountain className="h-6 w-6 text-accent" />
+              <span className="font-headline">TourVista</span>
+            </Link>
+            <p className="mt-2 text-sm text-primary-foreground/70">
+              Crafting unforgettable travel experiences.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold tracking-wider uppercase text-accent">Quick Links</h3>
+            <ul className="mt-2 space-y-1">
+              <li><Link href="/tours" className="text-primary-foreground/70 hover:text-accent transition-colors">Tours</Link></li>
+              <li><Link href="/contact" className="text-primary-foreground/70 hover:text-accent transition-colors">Contact</Link></li>
+              <li><Link href="#" className="text-primary-foreground/70 hover:text-accent transition-colors">About Us</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-semibold tracking-wider uppercase text-accent">Follow Us</h3>
+            <div className="mt-2 flex justify-center md:justify-start space-x-4">
+              <Link href="#" className="text-primary-foreground/70 hover:text-accent transition-colors"><Twitter /></Link>
+              <Link href="#" className="text-primary-foreground/70 hover:text-accent transition-colors"><Facebook /></Link>
+              <Link href="#" className="text-primary-foreground/70 hover:text-accent transition-colors"><Instagram /></Link>
+            </div>
+          </div>
+        </div>
+        <div className="mt-8 border-t border-primary-foreground/20 pt-4 text-center text-sm text-primary-foreground/60">
+          <p>&copy; {new Date().getFullYear()} TourVista. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  )
+}
