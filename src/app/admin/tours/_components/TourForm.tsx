@@ -5,13 +5,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useFormStatus } from "react-dom";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import slugify from "slugify";
 
+import { collection, doc, serverTimestamp } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+
 import type { Tour } from "@/lib/types";
-import { upsertTour } from "@/app/admin/tours/actions";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Loader2 } from "lucide-react";
+import { revalidatePath } from "next/cache";
 
 const tourFormSchema = z.object({
   id: z.string().optional(),
@@ -48,11 +52,10 @@ type TourFormProps = {
   tour?: Tour | null;
 };
 
-function SubmitButton({ isEditing }: { isEditing: boolean }) {
-  const { pending } = useFormStatus();
+function SubmitButton({ isEditing, isSubmitting }: { isEditing: boolean, isSubmitting: boolean }) {
   return (
-    <Button type="submit" disabled={pending}>
-      {pending ? (
+    <Button type="submit" disabled={isSubmitting}>
+      {isSubmitting ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           {isEditing ? "Updating..." : "Creating..."}
@@ -68,6 +71,7 @@ export default function TourForm({ tour }: TourFormProps) {
   const isEditing = !!tour;
   const { toast } = useToast();
   const router = useRouter();
+  const firestore = useFirestore();
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
@@ -86,6 +90,8 @@ export default function TourForm({ tour }: TourFormProps) {
     },
   });
 
+  const { isSubmitting } = form.formState;
+
   const titleValue = form.watch("title");
   useEffect(() => {
     if (!isEditing && titleValue) {
@@ -95,27 +101,49 @@ export default function TourForm({ tour }: TourFormProps) {
     }
   }, [titleValue, isEditing, form]);
   
-  const [formState, formAction] = useActionState(upsertTour, { status: "idle", message: "" });
-  
-  useEffect(() => {
-    if (formState.status === "success") {
+  async function onSubmit(values: TourFormValues) {
+    try {
+      const { id, ...data } = values;
+      const tourData = {
+          ...data,
+          itinerary: JSON.parse(data.itinerary),
+          price: Number(data.price),
+          createdAt: serverTimestamp(),
+      };
+
+      if (id) {
+        // Update existing tour
+        const tourRef = doc(firestore, "tours", id);
+        setDocumentNonBlocking(tourRef, tourData, { merge: true });
+      } else {
+        // Create new tour
+        addDocumentNonBlocking(collection(firestore, "tours"), tourData);
+      }
+      
+      // We are not revalidating paths here as it's a client-side action.
+      // Real-time updates from useCollection should reflect the changes.
+
       toast({
         title: "Success!",
-        description: formState.message,
+        description: `Tour successfully ${id ? 'updated' : 'created'}!`,
       });
+
       router.push("/admin/tours");
-    } else if (formState.status === "error") {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: formState.message,
-      });
+      router.refresh(); // Refresh the page to reflect changes from server.
+
+    } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: e.message || "An unexpected error occurred."
+        });
     }
-  }, [formState, router, toast]);
+  }
+
 
   return (
     <Form {...form}>
-       <form action={formAction} className="space-y-8">
+       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         {/* Hidden id field for editing */}
         {isEditing && tour?.id && <input type="hidden" value={tour.id} {...form.register("id")} />}
 
@@ -159,19 +187,19 @@ export default function TourForm({ tour }: TourFormProps) {
                         <FormItem>
                             <FormLabel>Description</FormLabel>
                             <FormControl>
-                                <Textarea {...field} rows={5} placeholder="A detailed and engaging description of the tour." />
+                                <Textarea {...field} placeholder="A detailed summary of the tour..." className="min-h-[150px]" />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
                     />
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                         control={form.control}
                         name="price"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Price (USD)</FormLabel>
+                                <FormLabel>Price ($)</FormLabel>
                                 <FormControl>
                                     <Input type="number" {...field} />
                                 </FormControl>
@@ -179,21 +207,21 @@ export default function TourForm({ tour }: TourFormProps) {
                             </FormItem>
                         )}
                         />
-                    <FormField
+                     <FormField
                         control={form.control}
                         name="duration"
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Duration</FormLabel>
                                 <FormControl>
-                                    <Input {...field} placeholder="e.g., 10 Days / 9 Nights" />
+                                    <Input {...field} placeholder="e.g., 9 Days / 8 Nights" />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                         />
                 </div>
-                <FormField
+                 <FormField
                     control={form.control}
                     name="imageUrl"
                     render={({ field }) => (
@@ -202,44 +230,42 @@ export default function TourForm({ tour }: TourFormProps) {
                             <FormControl>
                                 <Input {...field} placeholder="https://example.com/image.jpg" />
                             </FormControl>
-                            <FormDescription>This is the primary image shown on the tour card.</FormDescription>
+                             <FormDescription>This is the main image shown on the tour card.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
                     />
-                 <FormField
+                <FormField
                     control={form.control}
                     name="itinerary"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Itinerary (JSON format)</FormLabel>
                             <FormControl>
-                                <Textarea {...field} rows={15} placeholder='[{"day": 1, "title": "Arrival in Cairo", "description": "Welcome to Egypt! You will be met at the airport..."}]' />
+                                <Textarea {...field} className="min-h-[250px] font-mono" />
                             </FormControl>
-                             <FormDescription>
-                                Enter a valid JSON array of daily itinerary items.
-                             </FormDescription>
-                             <FormMessage />
+                            <FormDescription>Enter a valid JSON array of daily itinerary items.</FormDescription>
+                            <FormMessage />
                         </FormItem>
                     )}
                     />
             </CardContent>
         </Card>
 
-         <Card>
-            <CardHeader>
+        <Card>
+             <CardHeader>
                 <CardTitle>SEO Details</CardTitle>
                 <CardDescription>Improve search engine visibility for this tour page.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-6">
-                 <FormField
+             <CardContent className="grid gap-6">
+                <FormField
                     control={form.control}
                     name="metaTitle"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Meta Title</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="Grand Pyramids & Nile Cruise | EgittoCultura Tours" />
+                                <Input {...field} />
                             </FormControl>
                             <FormDescription>Appears in the browser tab and search results. Aim for 50-60 characters.</FormDescription>
                             <FormMessage />
@@ -253,9 +279,9 @@ export default function TourForm({ tour }: TourFormProps) {
                         <FormItem>
                             <FormLabel>Meta Description</FormLabel>
                             <FormControl>
-                                <Textarea {...field} rows={3} placeholder="Book an unforgettable journey to Egypt's grand pyramids and a luxury Nile cruise..." />
+                                <Textarea {...field} />
                             </FormControl>
-                            <FormDescription>A brief summary for search results. Aim for 150-160 characters.</FormDescription>
+                             <FormDescription>A brief summary for search results. Aim for 150-160 characters.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -267,7 +293,7 @@ export default function TourForm({ tour }: TourFormProps) {
                         <FormItem>
                             <FormLabel>Keywords</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="e.g., egypt tour, pyramids of giza, nile cruise, cairo travel" />
+                                <Input {...field} />
                             </FormControl>
                             <FormDescription>Comma-separated keywords relevant to the tour.</FormDescription>
                             <FormMessage />
@@ -276,12 +302,11 @@ export default function TourForm({ tour }: TourFormProps) {
                     />
             </CardContent>
         </Card>
-        
-        <div className="flex justify-end gap-4">
-            <Button variant="outline" type="button" onClick={() => router.back()}>Cancel</Button>
-            <SubmitButton isEditing={isEditing} />
+
+        <div className="flex justify-end">
+            <SubmitButton isEditing={isEditing} isSubmitting={isSubmitting} />
         </div>
-       </form>
+      </form>
     </Form>
   );
 }
