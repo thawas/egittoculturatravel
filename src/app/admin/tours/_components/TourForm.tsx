@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useFormState, useFormStatus } from "react-dom";
-import { useEffect } from "react";
+import { useFormStatus } from "react-dom";
+import { useActionState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
@@ -74,7 +75,7 @@ export default function TourForm({ tour }: TourFormProps) {
     },
   });
   
-  const [formState, formAction] = useFormState(upsertTour, { status: "idle", message: "" });
+  const [formState, formAction] = useActionState(upsertTour, { status: "idle", message: "" });
   
   useEffect(() => {
     if (formState.status === "success") {
