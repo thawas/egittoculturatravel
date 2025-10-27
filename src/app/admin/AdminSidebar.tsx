@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -5,6 +6,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarFooter
 } from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
@@ -14,11 +16,16 @@ import {
   FileText,
   Settings,
   Globe,
+  LogOut
 } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { EgittoCulturaLogo } from "@/components/Logo";
+import { useAuth } from "@/firebase";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
+// Menu items for the admin sidebar
 const menuItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/tours", label: "Tours", icon: Car },
@@ -30,6 +37,21 @@ const menuItems = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { toast } = useToast();
+
+
+  const handleSignOut = async () => {
+    try {
+        await auth.signOut();
+        toast({ title: "Success", description: "You have been signed out." });
+        router.push('/login');
+    } catch (error) {
+        toast({ variant: "destructive", title: "Error", description: "Failed to sign out." });
+    }
+  };
+
 
   return (
     <SidebarContent>
@@ -64,6 +86,19 @@ export default function AdminSidebar() {
             </Link>
           </SidebarMenuItem>
       </SidebarMenu>
+       <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+             <SidebarMenuButton
+                tooltip={{ children: "Sign Out" }}
+                onClick={handleSignOut}
+              >
+                <LogOut />
+                <span>Sign Out</span>
+              </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </SidebarContent>
   );
 }

@@ -1,7 +1,9 @@
+
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import AdminSidebar from "./AdminSidebar";
 import { FirebaseClientProvider } from "@/firebase";
+import AuthGuard from "./AuthGuard";
+
 
 export default function AdminLayout({
   children,
@@ -10,16 +12,18 @@ export default function AdminLayout({
 }) {
   return (
     <FirebaseClientProvider>
-      <SidebarProvider>
-        <Sidebar>
-          <AdminSidebar />
-        </Sidebar>
-        <SidebarInset>
-          <div className="p-4 sm:p-6 lg:p-8">
-              {children}
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
+        <AuthGuard>
+            <SidebarProvider>
+                <Sidebar>
+                <AdminSidebar />
+                </Sidebar>
+                <SidebarInset>
+                <div className="p-4 sm:p-6 lg:p-8">
+                    {children}
+                </div>
+                </SidebarInset>
+            </SidebarProvider>
+        </AuthGuard>
     </FirebaseClientProvider>
   );
 }

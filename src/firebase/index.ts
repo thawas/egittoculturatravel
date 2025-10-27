@@ -1,8 +1,9 @@
+
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'; // Import signInWithEmailAndPassword
 import { getFirestore } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
@@ -39,6 +40,11 @@ export function getSdks(firebaseApp: FirebaseApp) {
     firestore: getFirestore(firebaseApp)
   };
 }
+
+export function initiateEmailSignIn(authInstance: any, email: string, password: string): void {
+  signInWithEmailAndPassword(authInstance, email, password);
+}
+
 
 export * from './provider';
 export * from './client-provider';
