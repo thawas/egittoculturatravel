@@ -13,10 +13,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { EgittoCulturaLogo } from '@/components/Logo';
 import { useAuth, FirebaseClientProvider } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { Loader2 } from 'lucide-react';
 
-// HMR Refresh
+
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
@@ -24,6 +25,7 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+// HMR refresh
 function LoginComponent() {
   const router = useRouter();
   const { toast } = useToast();
@@ -38,7 +40,7 @@ function LoginComponent() {
   async function onSubmit(values: LoginFormValues) {
     setIsLoading(true);
     try {
-        await auth.signInWithEmailAndPassword(values.email, values.password);
+        await signInWithEmailAndPassword(auth, values.email, values.password);
         toast({ title: 'Success!', description: 'You have successfully logged in.' });
         router.push('/admin');
     } catch (error) {
@@ -51,7 +53,8 @@ function LoginComponent() {
                     errorMessage = 'Invalid email or password.';
                     break;
                 default:
-                    errorMessage = error.message;
+                    errorMessage = 'An unexpected error occurred during login.';
+                    console.error("Firebase Auth Error:", error);
                     break;
             }
         }
