@@ -8,7 +8,7 @@ import TestimonialCarousel from '@/components/TestimonialCarousel';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import placeholderImages from '@/lib/placeholder-images.json';
 
-// HMR refresh
+// HMR refresh trigger
 export default async function Home() {
   const featuredTours = (await getTours()).slice(0, 4);
   const testimonials = await getTestimonials();
