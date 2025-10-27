@@ -4,7 +4,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useFormStatus } from "react-dom";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -50,21 +49,6 @@ type TourFormValues = z.infer<typeof tourFormSchema>;
 type TourFormProps = {
   tour?: Tour | null;
 };
-
-function SubmitButton({ isEditing, isSubmitting }: { isEditing: boolean, isSubmitting: boolean }) {
-  return (
-    <Button type="submit" disabled={isSubmitting}>
-      {isSubmitting ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          {isEditing ? "Updating..." : "Creating..."}
-        </>
-      ) : (
-        isEditing ? "Update Tour" : "Create Tour"
-      )}
-    </Button>
-  );
-}
 
 export default function TourForm({ tour }: TourFormProps) {
   const isEditing = !!tour;
@@ -303,9 +287,20 @@ export default function TourForm({ tour }: TourFormProps) {
         </Card>
 
         <div className="flex justify-end">
-            <SubmitButton isEditing={isEditing} isSubmitting={isSubmitting} />
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {isEditing ? "Updating..." : "Creating..."}
+                </>
+              ) : (
+                isEditing ? "Update Tour" : "Create Tour"
+              )}
+            </Button>
         </div>
       </form>
     </Form>
   );
 }
+
+    
