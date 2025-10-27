@@ -1,4 +1,5 @@
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import AdminSidebar from "./AdminSidebar";
 
 export default function AdminLayout({

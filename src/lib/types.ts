@@ -1,5 +1,5 @@
 export interface Tour {
-  id: number;
+  id: string; // Changed to string for Firestore
   title: string;
   slug: string;
   description: string;
@@ -11,6 +11,10 @@ export interface Tour {
   gallery: string[];
   included: string[];
   notIncluded: string[];
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+  createdAt?: any;
 }
 
 export interface Testimonial {
