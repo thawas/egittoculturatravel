@@ -8,6 +8,7 @@ import { useFormStatus } from "react-dom";
 import { useActionState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import slugify from "slugify";
 
 import type { Tour } from "@/lib/types";
 import { upsertTour } from "@/app/admin/tours/actions";
@@ -16,21 +17,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Loader2 } from "lucide-react";
 
 const tourFormSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(5, "Title must be at least 5 characters."),
-  slug: z.string().min(5, "Slug must be at least 5 characters."),
+  slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   description: z.string().min(20, "Description must be at least 20 characters."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
   duration: z.string().min(3, "Duration is required."),
-  itinerary: z.string().min(20, "Itinerary must be at least 20 characters."),
+  imageUrl: z.string().url("Please enter a valid URL for the image."),
+  itinerary: z.string().refine((val) => {
+    try {
+      JSON.parse(val);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }, { message: "Invalid JSON format for itinerary." }),
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
   keywords: z.string().optional(),
 });
+
 
 type TourFormValues = z.infer<typeof tourFormSchema>;
 
@@ -68,12 +78,22 @@ export default function TourForm({ tour }: TourFormProps) {
       description: tour?.description || "",
       price: tour?.price || 0,
       duration: tour?.duration || "",
+      imageUrl: tour?.imageUrl || "",
       itinerary: tour?.itinerary ? JSON.stringify(tour.itinerary, null, 2) : "",
       metaTitle: tour?.metaTitle || "",
       metaDescription: tour?.metaDescription || "",
       keywords: tour?.keywords || "",
     },
   });
+
+  const titleValue = form.watch("title");
+  useEffect(() => {
+    if (!isEditing && titleValue) {
+      const slug = slugify(titleValue, { lower: true, strict: true });
+      form.setValue("slug", slug);
+      form.setValue("imageUrl", `https://picsum.photos/seed/${slug}/600/400`);
+    }
+  }, [titleValue, isEditing, form]);
   
   const [formState, formAction] = useActionState(upsertTour, { status: "idle", message: "" });
   
@@ -95,25 +115,65 @@ export default function TourForm({ tour }: TourFormProps) {
 
   return (
     <Form {...form}>
-       <form action={formAction}>
+       <form action={formAction} className="space-y-8">
         {/* Hidden id field for editing */}
-        {isEditing && <input type="hidden" {...form.register("id")} />}
+        {isEditing && tour?.id && <input type="hidden" value={tour.id} {...form.register("id")} />}
 
-        <div className="grid gap-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Tour Details</CardTitle>
-                    <CardDescription>Fill in the main details for this tour.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-6">
-                     <FormField
+        <Card>
+            <CardHeader>
+                <CardTitle>Tour Details</CardTitle>
+                <CardDescription>Fill in the main details for this tour.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6">
+                 <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Title</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="e.g., The Grand Pyramids Discovery" />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="slug"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Slug</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="e.g., grand-pyramids-discovery" />
+                            </FormControl>
+                            <FormDescription>This is the URL-friendly version of the title.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                 <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                                <Textarea {...field} rows={5} placeholder="A detailed and engaging description of the tour." />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <div className="grid md:grid-cols-2 gap-6">
+                    <FormField
                         control={form.control}
-                        name="title"
+                        name="price"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Title</FormLabel>
+                                <FormLabel>Price (USD)</FormLabel>
                                 <FormControl>
-                                    <Input {...field} placeholder="e.g., The Grand Pyramids Discovery" />
+                                    <Input type="number" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -121,126 +181,105 @@ export default function TourForm({ tour }: TourFormProps) {
                         />
                     <FormField
                         control={form.control}
-                        name="slug"
+                        name="duration"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Slug</FormLabel>
+                                <FormLabel>Duration</FormLabel>
                                 <FormControl>
-                                    <Input {...field} placeholder="e.g., grand-pyramids-discovery" />
+                                    <Input {...field} placeholder="e.g., 10 Days / 9 Nights" />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                         />
-                     <FormField
-                        control={form.control}
-                        name="description"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Description</FormLabel>
-                                <FormControl>
-                                    <Textarea {...field} rows={5} placeholder="A brief summary of the tour." />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                    <div className="grid md:grid-cols-2 gap-6">
-                        <FormField
-                            control={form.control}
-                            name="price"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Price (USD)</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                        <FormField
-                            control={form.control}
-                            name="duration"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Duration</FormLabel>
-                                    <FormControl>
-                                        <Input {...field} placeholder="e.g., 10 Days / 9 Nights" />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                    </div>
-                     <FormField
-                        control={form.control}
-                        name="itinerary"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Itinerary (JSON format)</FormLabel>
-                                <FormControl>
-                                    <Textarea {...field} rows={15} placeholder='[{"day": 1, "title": "...", "description": "..."}]' />
-                                </FormControl>
-                                 <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                </CardContent>
-            </Card>
+                </div>
+                <FormField
+                    control={form.control}
+                    name="imageUrl"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Main Image URL</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="https://example.com/image.jpg" />
+                            </FormControl>
+                            <FormDescription>This is the primary image shown on the tour card.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                 <FormField
+                    control={form.control}
+                    name="itinerary"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Itinerary (JSON format)</FormLabel>
+                            <FormControl>
+                                <Textarea {...field} rows={15} placeholder='[{"day": 1, "title": "Arrival in Cairo", "description": "Welcome to Egypt! You will be met at the airport..."}]' />
+                            </FormControl>
+                             <FormDescription>
+                                Enter a valid JSON array of daily itinerary items.
+                             </FormDescription>
+                             <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+            </CardContent>
+        </Card>
 
-             <Card>
-                <CardHeader>
-                    <CardTitle>SEO Details</CardTitle>
-                    <CardDescription>Optional SEO meta tags for this tour page.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-6">
-                     <FormField
-                        control={form.control}
-                        name="metaTitle"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Meta Title</FormLabel>
-                                <FormControl>
-                                    <Input {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                    <FormField
-                        control={form.control}
-                        name="metaDescription"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Meta Description</FormLabel>
-                                <FormControl>
-                                    <Textarea {...field} rows={3} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                    <FormField
-                        control={form.control}
-                        name="keywords"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Keywords</FormLabel>
-                                <FormControl>
-                                    <Input {...field} placeholder="e.g., egypt, pyramids, nile cruise" />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                </CardContent>
-            </Card>
-            
-            <div className="flex justify-end gap-4">
-                <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
-                <SubmitButton isEditing={isEditing} />
-            </div>
+         <Card>
+            <CardHeader>
+                <CardTitle>SEO Details</CardTitle>
+                <CardDescription>Improve search engine visibility for this tour page.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6">
+                 <FormField
+                    control={form.control}
+                    name="metaTitle"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Meta Title</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="Grand Pyramids & Nile Cruise | EgittoCultura Tours" />
+                            </FormControl>
+                            <FormDescription>Appears in the browser tab and search results. Aim for 50-60 characters.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="metaDescription"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Meta Description</FormLabel>
+                            <FormControl>
+                                <Textarea {...field} rows={3} placeholder="Book an unforgettable journey to Egypt's grand pyramids and a luxury Nile cruise..." />
+                            </FormControl>
+                            <FormDescription>A brief summary for search results. Aim for 150-160 characters.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="keywords"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Keywords</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="e.g., egypt tour, pyramids of giza, nile cruise, cairo travel" />
+                            </FormControl>
+                            <FormDescription>Comma-separated keywords relevant to the tour.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+            </CardContent>
+        </Card>
+        
+        <div className="flex justify-end gap-4">
+            <Button variant="outline" type="button" onClick={() => router.back()}>Cancel</Button>
+            <SubmitButton isEditing={isEditing} />
         </div>
        </form>
     </Form>

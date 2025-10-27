@@ -3,8 +3,9 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { firestore } from '@/firebase/lib'; // Assuming you have a firestore instance export
-import { Tour } from '@/lib/types';
+import { firestore } from '@/firebase/lib';
+import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+
 
 type FormState = {
   status: "success" | "error" | "idle";
@@ -14,10 +15,11 @@ type FormState = {
 const tourFormSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(5, "Title must be at least 5 characters."),
-  slug: z.string().min(5, "Slug must be at least 5 characters."),
+  slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   description: z.string().min(20, "Description must be at least 20 characters."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
   duration: z.string().min(3, "Duration is required."),
+  imageUrl: z.string().url("Please enter a valid URL for the image."),
   itinerary: z.string().refine((val) => {
     try {
       JSON.parse(val);
@@ -35,9 +37,10 @@ export async function upsertTour(prevState: FormState, formData: FormData): Prom
   const validatedFields = tourFormSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
+    const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
     return {
       status: "error",
-      message: validatedFields.error.flatten().fieldErrors[Object.keys(validatedFields.error.flatten().fieldErrors)[0]][0] || "Validation failed."
+      message: firstError || "Validation failed. Please check your input."
     };
   }
   
@@ -48,17 +51,16 @@ export async function upsertTour(prevState: FormState, formData: FormData): Prom
         ...data,
         itinerary: JSON.parse(data.itinerary),
         price: Number(data.price),
-        imageUrl: `https://picsum.photos/seed/${data.slug}/600/400`, // Generate image based on slug
         createdAt: serverTimestamp(),
     };
 
     if (id) {
       // Update existing tour
       const tourRef = doc(firestore, "tours", id);
-      await setDoc(tourRef, tourData, { merge: true });
+      setDocumentNonBlocking(tourRef, tourData, { merge: true });
     } else {
       // Create new tour
-      await addDoc(collection(firestore, "tours"), tourData);
+      addDocumentNonBlocking(collection(firestore, "tours"), tourData);
     }
 
     revalidatePath("/admin/tours");
@@ -67,6 +69,9 @@ export async function upsertTour(prevState: FormState, formData: FormData): Prom
 
     return { status: "success", message: `Tour successfully ${id ? 'updated' : 'created'}!` };
   } catch (e: any) {
+    // This catch block might not be hit if non-blocking functions are used,
+    // as they handle errors in their own .catch() chain.
+    // However, it's good practice to keep it for synchronous errors.
     return { status: "error", message: e.message || "An unexpected error occurred." };
   }
 }
