@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
-import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 
 type FormState = {
@@ -57,10 +56,10 @@ export async function upsertTour(prevState: FormState, formData: FormData): Prom
     if (id) {
       // Update existing tour
       const tourRef = doc(firestore, "tours", id);
-      setDocumentNonBlocking(tourRef, tourData, { merge: true });
+      await setDoc(tourRef, tourData, { merge: true });
     } else {
       // Create new tour
-      addDocumentNonBlocking(collection(firestore, "tours"), tourData);
+      await addDoc(collection(firestore, "tours"), tourData);
     }
 
     revalidatePath("/admin/tours");
@@ -69,9 +68,6 @@ export async function upsertTour(prevState: FormState, formData: FormData): Prom
 
     return { status: "success", message: `Tour successfully ${id ? 'updated' : 'created'}!` };
   } catch (e: any) {
-    // This catch block might not be hit if non-blocking functions are used,
-    // as they handle errors in their own .catch() chain.
-    // However, it's good practice to keep it for synchronous errors.
     return { status: "error", message: e.message || "An unexpected error occurred." };
   }
 }
