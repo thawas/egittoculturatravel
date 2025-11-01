@@ -5,22 +5,12 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Twitter, Facebook, Instagram, Sparkles } from "lucide-react"
 import { EgittoCulturaLogo } from "./Logo"
-import { useDoc, useMemoFirebase, useFirestore } from "@/firebase";
-import { doc } from "firebase/firestore";
 import type { SiteSettings } from "@/lib/types";
 
 
-export default function Footer() {
+export default function Footer({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
-  const firestore = useFirestore();
-
-  const settingsDocRef = useMemoFirebase(
-    () => (firestore ? doc(firestore, 'settings', 'site') : null),
-    [firestore]
-  );
-  const { data: settings } = useDoc<SiteSettings>(settingsDocRef);
-
-
+  
   if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
     return null;
   }

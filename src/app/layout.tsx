@@ -8,17 +8,20 @@ import ScrollToTop from '@/components/ScrollToTop';
 import { FirebaseClientProvider } from '@/firebase';
 import './globals.css';
 import Topbar from '@/components/Topbar';
+import { getSettings } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'EgittoCultura | Your Adventure Awaits',
   description: 'Custom tour and travel website for unforgettable journeys in Egypt.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSettings();
+
   return (
     <html lang="en">
       <head>
@@ -29,10 +32,10 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <FirebaseClientProvider>
           <div className="flex min-h-screen flex-col">
-            <Topbar />
+            <Topbar settings={settings} />
             <Header />
             <main className="flex-grow">{children}</main>
-            <Footer />
+            <Footer settings={settings} />
           </div>
           <Toaster />
           <ScrollToTop />

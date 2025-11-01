@@ -2,21 +2,12 @@
 "use client"
 
 import { usePathname } from "next/navigation";
-import { useDoc, useMemoFirebase, useFirestore } from "@/firebase";
-import { doc } from "firebase/firestore";
 import type { SiteSettings } from "@/lib/types";
 import { Mail, Phone, Twitter, Facebook, Instagram } from "lucide-react";
 import Link from "next/link";
 
-export default function Topbar() {
+export default function Topbar({ settings }: { settings: SiteSettings }) {
     const pathname = usePathname();
-    const firestore = useFirestore();
-
-    const settingsDocRef = useMemoFirebase(
-        () => (firestore ? doc(firestore, 'settings', 'site') : null),
-        [firestore]
-    );
-    const { data: settings } = useDoc<SiteSettings>(settingsDocRef);
 
     if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
         return null;
