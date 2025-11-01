@@ -178,8 +178,21 @@ export async function getContent(): Promise<Content[]> {
 
 export async function getContentItem(type: string): Promise<Content> {
     const defaultTextMap: { [key: string]: string } = {
+        'about-hero-title': 'Our Passion for Egypt',
+        'about-hero-subtitle': 'Sharing the magic of our homeland, one journey at a time.',
+        'about-mission-title': 'Our Mission',
         'about-mission-text-1': 'At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our mission is to move beyond the typical tourist trails and connect our guests with the rich culture, the monumental history, and the warm, welcoming people of this timeless land.',
-        'about-mission-text-2': 'We believe in responsible, sustainable tourism that benefits local communities. Every tour is an opportunity to create authentic connections, whether it\'s sharing a meal with a local family, learning a craft from a village artisan, or simply watching the sun set over the Nile from the deck of a traditional felucca. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.'
+        'about-mission-text-2': 'We believe in responsible, sustainable tourism that benefits local communities. Every tour is an opportunity to create authentic connections, whether it\'s sharing a meal with a local family, learning a craft from a village artisan, or simply watching the sun set over the Nile from the deck of a traditional felucca. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.',
+        'about-why-us-title': 'Why Journey With Us?',
+        'about-why-us-subtitle': 'We pour our hearts into crafting experiences that are as unique as our travelers.',
+        'about-expertise-title': 'Local Expertise',
+        'about-expertise-text': 'Our guides aren\'t just licensed Egyptologists; they\'re locals who share personal stories and hidden gems you won\'t find in guidebooks.',
+        'about-authentic-title': 'Personalized & Authentic',
+        'about-authentic-text': 'We curate small-group tours that prioritize genuine interactions and flexibility, ensuring your trip feels like your own unique adventure.',
+        'about-sustainable-title': 'Sustainable Travel',
+        'about-sustainable-text': 'We are committed to responsible tourism, supporting local communities and preserving Egypt\'s cultural and natural heritage for generations to come.',
+        'about-cta-title': 'Let\'s Begin Your Egyptian Story',
+        'about-cta-subtitle': 'Ready to explore the wonders of ancient and modern Egypt? Browse our tours or get in touch to plan your custom itinerary.'
     };
 
     try {
@@ -193,7 +206,7 @@ export async function getContentItem(type: string): Promise<Content> {
     }
     
     // Return a default placeholder if not found or on error
-    const defaultValue = defaultTextMap[type] || 'https://picsum.photos/seed/placeholder/1200/800';
+    const defaultValue = defaultTextMap[type] || `https://picsum.photos/seed/${type}/1200/800`;
     return {
         id: type,
         type: type,
