@@ -15,7 +15,7 @@ export default function TourCard({ tour }: TourCardProps) {
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
       <Carousel className="w-full tour-card-carousel">
         <CarouselContent>
-          {tour.gallery.length > 0 ? (
+          {tour.gallery && tour.gallery.length > 0 ? (
             tour.gallery.map((src, index) => (
               <CarouselItem key={index}>
                 <Link href={`/tours/${tour.slug}`} className="block">
@@ -51,7 +51,7 @@ export default function TourCard({ tour }: TourCardProps) {
               </CarouselItem>
           )}
         </CarouselContent>
-        {tour.gallery.length > 1 && (
+        {tour.gallery && tour.gallery.length > 1 && (
           <>
             <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-background/50 hover:bg-background/80" />
             <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-background/50 hover:bg-background/80" />

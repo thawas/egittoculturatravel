@@ -29,15 +29,15 @@ const tourFormSchema = z.object({
   description: z.string().min(20, "Description must be at least 20 characters."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
   duration: z.string().min(3, "Duration is required."),
-  imageUrl: z.string().url("Please enter a valid URL for the image."),
+  gallery: z.string().min(1, "At least one image URL is required."),
   itinerary: z.string().refine((val) => {
     try {
-      JSON.parse(val);
-      return true;
+      const parsed = JSON.parse(val);
+      return Array.isArray(parsed);
     } catch (e) {
       return false;
     }
-  }, { message: "Invalid JSON format for itinerary." }),
+  }, { message: "Invalid JSON format for itinerary. Must be an array." }),
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
   keywords: z.string().optional(),
@@ -65,8 +65,8 @@ export default function TourForm({ tour }: TourFormProps) {
       description: tour?.description || "",
       price: tour?.price || 0,
       duration: tour?.duration || "",
-      imageUrl: tour?.imageUrl || "",
-      itinerary: tour?.itinerary ? JSON.stringify(tour.itinerary, null, 2) : "",
+      gallery: tour?.gallery?.join('\n') || "",
+      itinerary: tour?.itinerary ? JSON.stringify(tour.itinerary, null, 2) : "[]",
       metaTitle: tour?.metaTitle || "",
       metaDescription: tour?.metaDescription || "",
       keywords: tour?.keywords || "",
@@ -80,16 +80,23 @@ export default function TourForm({ tour }: TourFormProps) {
     if (!isEditing && titleValue) {
       const slug = slugify(titleValue, { lower: true, strict: true });
       form.setValue("slug", slug);
-      form.setValue("imageUrl", `https://picsum.photos/seed/${slug}/600/400`);
+      if (!form.getValues("gallery")) {
+        form.setValue("gallery", `https://picsum.photos/seed/${slug}/600/400`);
+      }
     }
   }, [titleValue, isEditing, form]);
   
   async function onSubmit(values: TourFormValues) {
     try {
       const { id, ...data } = values;
+      
+      const galleryUrls = data.gallery.split('\n').map(url => url.trim()).filter(url => url.length > 0);
+      
       const tourData = {
           ...data,
           itinerary: JSON.parse(data.itinerary),
+          gallery: galleryUrls,
+          imageUrl: galleryUrls[0] || "",
           price: Number(data.price),
           createdAt: serverTimestamp(),
       };
@@ -103,16 +110,13 @@ export default function TourForm({ tour }: TourFormProps) {
         addDocumentNonBlocking(collection(firestore, "tours"), tourData);
       }
       
-      // We are not revalidating paths here as it's a client-side action.
-      // Real-time updates from useCollection should reflect the changes.
-
       toast({
         title: "Success!",
         description: `Tour successfully ${id ? 'updated' : 'created'}!`,
       });
 
       router.push("/admin/tours");
-      router.refresh(); // Refresh the page to reflect changes from server.
+      router.refresh();
 
     } catch (e: any) {
         toast({
@@ -127,7 +131,6 @@ export default function TourForm({ tour }: TourFormProps) {
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {/* Hidden id field for editing */}
         {isEditing && tour?.id && <input type="hidden" value={tour.id} {...form.register("id")} />}
 
         <Card>
@@ -206,14 +209,14 @@ export default function TourForm({ tour }: TourFormProps) {
                 </div>
                  <FormField
                     control={form.control}
-                    name="imageUrl"
+                    name="gallery"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Main Image URL</FormLabel>
+                            <FormLabel>Image Gallery URLs</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="https://example.com/image.jpg" />
+                                <Textarea {...field} placeholder="Enter one image URL per line" className="min-h-[120px]" />
                             </FormControl>
-                             <FormDescription>This is the main image shown on the tour card.</FormDescription>
+                             <FormDescription>The first URL will be the main image. Add multiple URLs for a gallery.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -239,7 +242,7 @@ export default function TourForm({ tour }: TourFormProps) {
              <CardHeader>
                 <CardTitle>SEO Details</CardTitle>
                 <CardDescription>Improve search engine visibility for this tour page.</CardDescription>
-            </CardHeader>
+            </Header>
              <CardContent className="grid gap-6">
                 <FormField
                     control={form.control}

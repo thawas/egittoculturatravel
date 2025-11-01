@@ -47,25 +47,45 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
       <div className="container mx-auto px-4 py-8">
         <Carousel className="w-full">
             <CarouselContent>
-                {tour.gallery.map((src, index) => (
-                <CarouselItem key={index}>
-                    <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
-                    <Image
-                        src={src}
-                        alt={`${tour.title} gallery image ${index + 1}`}
-                        fill
-                        className="object-cover"
-                        sizes="100vw"
-                        priority={index === 0}
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                        data-ai-hint="egypt tour destination"
-                    />
-                    </div>
-                </CarouselItem>
-                ))}
+                {tour.gallery && tour.gallery.length > 0 ? (
+                    tour.gallery.map((src, index) => (
+                    <CarouselItem key={index}>
+                        <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
+                        <Image
+                            src={src}
+                            alt={`${tour.title} gallery image ${index + 1}`}
+                            fill
+                            className="object-cover"
+                            sizes="100vw"
+                            priority={index === 0}
+                            loading={index === 0 ? 'eager' : 'lazy'}
+                            data-ai-hint="egypt tour destination"
+                        />
+                        </div>
+                    </CarouselItem>
+                    ))
+                ) : (
+                    <CarouselItem>
+                        <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
+                        <Image
+                            src={tour.imageUrl}
+                            alt={`${tour.title} main image`}
+                            fill
+                            className="object-cover"
+                            sizes="100vw"
+                            priority
+                            data-ai-hint="egypt tour destination"
+                        />
+                        </div>
+                    </CarouselItem>
+                )}
             </CarouselContent>
-            <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-10" />
-            <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-10" />
+            {tour.gallery && tour.gallery.length > 1 && (
+                <>
+                    <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-10" />
+                    <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-10" />
+                </>
+            )}
         </Carousel>
       </div>
 
@@ -90,7 +110,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
 
             <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
-              {tour.itinerary.map((item) => (
+              {tour.itinerary && Array.isArray(tour.itinerary) && tour.itinerary.map((item) => (
                 <AccordionItem value={`item-${item.day}`} key={item.day}>
                   <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {item.title}</AccordionTrigger>
                   <AccordionContent className="text-base text-muted-foreground pt-2">

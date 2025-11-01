@@ -9,7 +9,7 @@ export interface Tour {
   price: number;
   duration: string;
   durationDays: number;
-  imageUrl: string;
+  imageUrl: string; // Will be the first image from the gallery
   gallery: string[];
   included: string[];
   notIncluded: string[];

@@ -25,12 +25,21 @@ function tourFromDoc(doc: any): Tour {
     
     tour.createdAt = serializeFirestoreDate(tour.createdAt);
 
-    const galleryImages = placeholderImages.gallery[tour.slug as keyof typeof placeholderImages.gallery] || [];
+    // Ensure gallery is an array
+    if (!Array.isArray(tour.gallery)) {
+        tour.gallery = tour.imageUrl ? [tour.imageUrl] : [];
+    }
+    if (tour.gallery.length === 0 && tour.imageUrl) {
+        tour.gallery.push(tour.imageUrl);
+    }
+     if (tour.gallery.length > 0 && !tour.imageUrl) {
+        tour.imageUrl = tour.gallery[0];
+    }
+
     const inclusions = includedNotIncluded[tour.slug as keyof typeof includedNotIncluded] || { included: [], notIncluded: [] };
     
     return {
         ...tour,
-        gallery: galleryImages,
         included: inclusions.included,
         notIncluded: inclusions.notIncluded,
         durationDays: parseInt(tour.duration.split(" ")[0]) || 0
@@ -249,19 +258,28 @@ export async function getSliderById(id: string): Promise<Slider | undefined> {
 }
 
 export async function getPosts(): Promise<Post[]> {
-  const postsCollection = collection(firestore, 'posts');
-  const q = query(postsCollection, where("isPublished", "==", true));
-  const postSnapshot = await getDocs(q).catch((error) => {
-        if (error.code === 'permission-denied') {
-            throw new Error(
-                'Firestore Security Rules are denying access to the posts collection. ' +
-                'Ensure that public, unauthenticated users have permission to read documents ' +
-                'from the "posts" collection where "isPublished" is true.'
-            );
-        }
-        throw error;
-    });
-  return postSnapshot.docs.map(postFromDoc);
+  try {
+    const postsCollection = collection(firestore, 'posts');
+    const q = query(postsCollection, where("isPublished", "==", true));
+    const postSnapshot = await getDocs(q);
+    return postSnapshot.docs.map(postFromDoc);
+  } catch (error) {
+    if ((error as any).code === 'permission-denied') {
+        console.error(
+            'Firestore Security Rules are denying access to the posts collection. ' +
+            'Ensure that public, unauthenticated users have permission to read documents ' +
+            'from the "posts" collection where "isPublished" is true.'
+        );
+        // We throw here to make it obvious on the server that a rule is failing.
+         throw new Error(
+            'Firestore Security Rules are denying access to the posts collection. ' +
+            'Ensure that public, unauthenticated users have permission to read documents ' +
+            'from the "posts" collection where "isPublished" is true.'
+        );
+    }
+    console.error("Error fetching posts:", error);
+    return [];
+  }
 }
 
 
@@ -330,31 +348,6 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
-
-const placeholderImages = {
-  "gallery": {
-    "the-grand-pyramids-discovery": [
-      "https://picsum.photos/seed/pyramid1/1200/800",
-      "https://picsum.photos/seed/pyramid2/1200/800",
-      "https://picsum.photos/seed/pyramid3/1200/800"
-    ],
-    "nile-cruise-red-sea": [
-      "https://picsum.photos/seed/nileCruise1/1200/800",
-      "https://picsum.photos/seed/redSea2/1200/800",
-      "https://picsum.photos/seed/nileCruise3/1200/800"
-    ],
-    "highlights-of-egypt": [
-      "https://picsum.photos/seed/highlights1/1200/800",
-      "https://picsum.photos/seed/highlights2/1200/800",
-      "https://picsum.photos/seed/highlights3/1200/800"
-    ],
-    "western-desert-oases": [
-      "https://picsum.photos/seed/desert1/1200/800",
-      "https://picsum.photos/seed/desert2/1200/800",
-      "https://picsum.photos/seed/desert3/1200/800"
-    ]
-  }
-}
 
 
 // Need a firestore instance for admin actions
