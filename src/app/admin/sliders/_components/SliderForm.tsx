@@ -27,6 +27,7 @@ const sliderFormSchema = z.object({
   buttonText: z.string().optional(),
   buttonUrl: z.string().url("Please enter a valid URL.").or(z.literal("")).optional(),
   overlayOpacity: z.number().min(0).max(100).default(20),
+  overlayColor: z.string().optional(),
 });
 
 type SliderFormValues = z.infer<typeof sliderFormSchema>;
@@ -52,6 +53,7 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
       buttonText: sliderData?.buttonText || "",
       buttonUrl: sliderData?.buttonUrl || "",
       overlayOpacity: sliderData?.overlayOpacity ?? 20,
+      overlayColor: sliderData?.overlayColor || "#000000",
     },
   });
 
@@ -176,27 +178,42 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
                         </FormItem>
                     )}
                     />
-                <FormField
-                    control={form.control}
-                    name="overlayOpacity"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Overlay Opacity (%)</FormLabel>
-                            <FormControl>
-                               <Slider
-                                    defaultValue={[field.value]}
-                                    max={100}
-                                    step={1}
-                                    onValueChange={(value) => field.onChange(value[0])}
-                                />
-                            </FormControl>
-                             <FormDescription>
-                                Set the opacity of the black overlay. Current: {field.value}%
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <FormField
+                        control={form.control}
+                        name="overlayOpacity"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Overlay Opacity (%)</FormLabel>
+                                <FormControl>
+                                <Slider
+                                        defaultValue={[field.value]}
+                                        max={100}
+                                        step={1}
+                                        onValueChange={(value) => field.onChange(value[0])}
+                                    />
+                                </FormControl>
+                                <FormDescription>
+                                    Current: {field.value}%
+                                </FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="overlayColor"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Overlay Color</FormLabel>
+                                <FormControl>
+                                    <Input type="color" {...field} className="h-12"/>
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                </div>
             </CardContent>
         </Card>
 
@@ -216,5 +233,3 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
     </Form>
   );
 }
-
-    

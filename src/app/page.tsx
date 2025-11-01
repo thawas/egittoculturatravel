@@ -15,6 +15,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import { cn } from '@/lib/utils';
 
 export default async function Home() {
   const featuredTours = (await getTours()).slice(0, 4);
@@ -24,7 +25,7 @@ export default async function Home() {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-       <section className="relative h-[650px] w-full">
+       <section className="relative w-full h-[650px]">
          {sliders.length > 0 ? (
             <Carousel className="w-full h-full" opts={{ loop: true }}>
                 <CarouselContent className="h-full">
@@ -39,8 +40,11 @@ export default async function Home() {
                         priority
                         />
                         <div 
-                          className="absolute inset-0 bg-black"
-                          style={{ opacity: (slide.overlayOpacity ?? 20) / 100 }}
+                          className={cn("absolute inset-0")}
+                          style={{ 
+                            backgroundColor: slide.overlayColor || '#000000',
+                            opacity: (slide.overlayOpacity ?? 20) / 100 
+                          }}
                         />
                         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
                         <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">

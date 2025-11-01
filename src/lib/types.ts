@@ -61,6 +61,7 @@ export interface Slider {
     buttonText?: string;
     buttonUrl?: string;
     overlayOpacity?: number;
+    overlayColor?: string;
 }
 
     
