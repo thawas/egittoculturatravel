@@ -23,9 +23,10 @@ import { Loader2 } from "lucide-react";
 
 type DeleteContentButtonProps = {
   contentId: string;
+  collectionName: string;
 };
 
-export default function DeleteContentButton({ contentId }: DeleteContentButtonProps) {
+export default function DeleteContentButton({ contentId, collectionName }: DeleteContentButtonProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const firestore = useFirestore();
@@ -35,7 +36,7 @@ export default function DeleteContentButton({ contentId }: DeleteContentButtonPr
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      const contentRef = doc(firestore, "content", contentId);
+      const contentRef = doc(firestore, collectionName, contentId);
       deleteDocumentNonBlocking(contentRef);
       
       toast({
