@@ -18,8 +18,28 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Public content, readable by all, writable only by admins
-    match /{collectionId}/{docId} where collectionId in ['tours', 'testimonials', 'content', 'sliders', 'posts'] {
+    // Public content, readable by all
+    match /tours/{tourId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /content/{contentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /sliders/{sliderId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /posts/{postId} {
       allow read: if true;
       allow write: if isAdmin();
     }
@@ -41,7 +61,7 @@ service cloud.firestore {
       allow create: if isOwner(request.resource.data.userId);
     }
     
-    // Subscribers can be created by anyone, but only read/deleted by admins
+    // Subscribers can be created by anyone, but only managed by admins
     match /subscribers/{subscriberId} {
         allow create: if true;
         allow list, read, delete: if isAdmin();
