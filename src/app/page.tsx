@@ -28,7 +28,7 @@ export default async function Home() {
        <section className="relative w-full h-[650px]">
          {sliders.length > 0 ? (
             <Carousel className="w-full h-full" opts={{ loop: true }}>
-                <CarouselContent className="h-full">
+                <CarouselContent className="h-[650px]">
                 {sliders.map((slide) => (
                     <CarouselItem key={slide.id} className="h-full">
                     <div className="relative w-full h-full">
