@@ -76,12 +76,12 @@ service cloud.firestore {
      * @description Allows public read access to content, but restricts write access to admins.
      * This is necessary for server-side seeding and client-side display.
      * @path /content/{contentId}
-     * @allow (read): Any user can read website content.
+     * @allow (get, list): Any user can read website content.
      * @allow (write): Only signed-in admins can modify website content.
      * @principle Allows public reads for display/seeding, enforces admin-only writes.
      */
     match /content/{contentId} {
-      allow read: if true;
+      allow get, list: if true;
       allow write: if isSignedIn();
     }
 
@@ -133,15 +133,13 @@ service cloud.firestore {
     /**
      * @description Allows public read access to site settings for seeding check, but restricts write access to admins.
      * @path /settings/site
-     * @allow (get): Any user can read the site settings.
+     * @allow (get, list): Any user can read the site settings.
      * @allow (create, update, delete): Only admins can modify the site settings. Allows create for seeding.
      * @principle Allows public read on configuration for seeding, admin-only writes.
      */
     match /settings/{docId} {
-        allow get: if true;
-        allow list: if true;
-        // Allow create for any signed-in user (for the seeding script) or if the document does not exist.
-        allow create: if isSignedIn() || !exists(/databases/$(database)/documents/settings/$(docId));
+        allow get, list: if true;
+        allow create: if isSignedIn();
         allow update, delete: if isSignedIn();
     }
     
@@ -196,5 +194,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
