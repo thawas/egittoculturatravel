@@ -30,7 +30,7 @@ export default function Header({ settings }: { settings: SiteSettings }) {
       {settings.logoUrl ? (
         <div className={cn(
             "relative", 
-            settings.displaySiteName ? "h-10 w-10" : "h-14 w-32"
+            settings.displaySiteName ? "h-10 w-10" : "h-14 w-[340px]"
         )}>
              <Image 
                 src={settings.logoUrl} 
