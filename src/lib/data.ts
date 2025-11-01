@@ -1,5 +1,6 @@
 
-import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
+
+import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
 
@@ -82,6 +83,13 @@ function postFromDoc(docSnap: any): Post {
     const post = { id: docSnap.id, ...data } as Post;
     post.publishedAt = serializeFirestoreDate(post.publishedAt);
     return post;
+}
+
+function subscriberFromDoc(docSnap: any): Subscriber {
+    const data = docSnap.data();
+    const subscriber = { id: docSnap.id, ...data } as Subscriber;
+    subscriber.subscribedAt = serializeFirestoreDate(subscriber.subscribedAt);
+    return subscriber;
 }
 
 // --- DATA FETCHING FUNCTIONS ---
@@ -256,10 +264,16 @@ export async function seedDefaultContent(db: Firestore) {
             socialFacebook: 'https://facebook.com/egittocultura',
             socialInstagram: 'https://instagram.com/egittocultura',
             socialYoutube: 'https://youtube.com/egittocultura',
-            primaryColor: '#1c2b4d',
-            accentColor: '#C89943',
-            backgroundColor: '#ffffff',
-            foregroundColor: '#0c121c',
+            primaryColor: '#1A2B48',
+            accentColor: '#D1A14D',
+            backgroundColor: '#FFFFFF',
+            foregroundColor: '#1A2B48',
+            topbarBackgroundColor: '#1A2B48',
+            topbarFontColor: '#FFFFFF',
+            headerBackgroundColor: '#FFFFFF',
+            headerFontColor: '#1A2B48',
+            footerBackgroundColor: '#1A2B48',
+            footerFontColor: '#FFFFFF',
         };
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
@@ -286,10 +300,16 @@ export async function getSettings(): Promise<SiteSettings> {
         socialFacebook: '',
         socialInstagram: '',
         socialYoutube: '',
-        primaryColor: '#1c2b4d',
-        accentColor: '#C89943',
-        backgroundColor: '#ffffff',
-        foregroundColor: '#0c121c',
+        primaryColor: '#1A2B48',
+        accentColor: '#D1A14D',
+        backgroundColor: '#FFFFFF',
+        foregroundColor: '#1A2B48',
+        topbarBackgroundColor: '#1A2B48',
+        topbarFontColor: '#FFFFFF',
+        headerBackgroundColor: '#FFFFFF',
+        headerFontColor: '#1A2B48',
+        footerBackgroundColor: '#1A2B48',
+        footerFontColor: '#FFFFFF',
     };
 
     try {
@@ -405,6 +425,19 @@ export async function getPostById(id: string): Promise<Post | undefined> {
     } catch (error) {
         console.error(`Error fetching post by ID ${id}:`, error);
         return undefined;
+    }
+}
+
+export async function getSubscribers(): Promise<Subscriber[]> {
+    try {
+        const firestore = getFirestoreInstance();
+        const subscribersCollection = collection(firestore, 'subscribers');
+        const q = query(subscribersCollection, orderBy('subscribedAt', 'desc'));
+        const subscriberSnapshot = await getDocs(q);
+        return subscriberSnapshot.docs.map(subscriberFromDoc);
+    } catch (error) {
+        console.error("Error fetching subscribers:", error);
+        return [];
     }
 }
 

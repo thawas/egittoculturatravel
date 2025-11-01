@@ -19,9 +19,15 @@ service cloud.firestore {
     }
 
     // Public content, readable by all, writable only by admins
-    match /{collectionId}/{docId} where collectionId in ['tours', 'testimonials', 'content', 'sliders', 'posts', 'settings'] {
+    match /{collectionId}/{docId} where collectionId in ['tours', 'testimonials', 'content', 'sliders', 'posts'] {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // Settings are public readable but admin-only writable
+    match /settings/{docId} {
+        allow read: if true;
+        allow write: if isAdmin();
     }
     
     // User profiles, only accessible by the owner or an admin
@@ -33,6 +39,12 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow read, write: if isOwner(resource.data.userId) || isAdmin();
       allow create: if isOwner(request.resource.data.userId);
+    }
+    
+    // Subscribers can be created by anyone, but only read/deleted by admins
+    match /subscribers/{subscriberId} {
+        allow create: if true;
+        allow read, delete: if isAdmin();
     }
   }
 }

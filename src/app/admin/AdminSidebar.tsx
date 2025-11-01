@@ -20,7 +20,8 @@ import {
   Star,
   Image as ImageIcon,
   Newspaper,
-  DatabaseZap
+  DatabaseZap,
+  Mails
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -36,6 +37,7 @@ const menuItems = [
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/sliders", label: "Sliders", icon: ImageIcon },
   { href: "/admin/blog", label: "Blog", icon: Newspaper },
+  { href: "/admin/subscribers", label: "Subscribers", icon: Mails },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/settings", label: "Settings", icon: Settings },

@@ -17,7 +17,7 @@ export default function Topbar({ settings }: { settings: SiteSettings }) {
     const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
     return (
-        <div className="bg-primary text-primary-foreground/80 text-sm">
+        <div style={{ backgroundColor: 'var(--topbar-background)', color: 'var(--topbar-foreground)' }} className="text-sm">
             <div className="container mx-auto px-4 flex justify-between items-center h-10">
                 <div className="flex items-center gap-4">
                      {settings?.contactEmail && (

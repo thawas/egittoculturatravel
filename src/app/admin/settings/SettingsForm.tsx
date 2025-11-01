@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Loader2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { Separator } from '@/components/ui/separator';
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
@@ -24,7 +25,7 @@ const settingsFormSchema = z.object({
   displaySiteName: z.boolean().default(true),
   contactEmail: z.string().email('Invalid email address.'),
   contactPhone: z.string().min(1, 'Phone number is required.'),
-  address: z.string().min(1, 'Address is required.'),
+  address: z.string().optional(),
   socialTwitter: z.string().url('Invalid URL.').or(z.literal('')),
   socialFacebook: z.string().url('Invalid URL.').or(z.literal('')),
   socialInstagram: z.string().url('Invalid URL.').or(z.literal('')),
@@ -33,6 +34,12 @@ const settingsFormSchema = z.object({
   accentColor: z.string().optional(),
   backgroundColor: z.string().optional(),
   foregroundColor: z.string().optional(),
+  topbarBackgroundColor: z.string().optional(),
+  topbarFontColor: z.string().optional(),
+  headerBackgroundColor: z.string().optional(),
+  headerFontColor: z.string().optional(),
+  footerBackgroundColor: z.string().optional(),
+  footerFontColor: z.string().optional(),
 });
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
@@ -60,10 +67,16 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       socialFacebook: settings?.socialFacebook || '',
       socialInstagram: settings?.socialInstagram || '',
       socialYoutube: settings?.socialYoutube || '',
-      primaryColor: settings?.primaryColor || '#1c2b4d', // Default HSL: 222.2 47.4% 11.2%
-      accentColor: settings?.accentColor || '#C89943',   // Default HSL: 39 56% 52%
-      backgroundColor: settings?.backgroundColor || '#ffffff', // Default HSL: 0 0% 100%
-      foregroundColor: settings?.foregroundColor || '#0c121c', // Default HSL: 222.2 84% 4.9%
+      primaryColor: settings?.primaryColor || '#1A2B48',
+      accentColor: settings?.accentColor || '#D1A14D',
+      backgroundColor: settings?.backgroundColor || '#FFFFFF',
+      foregroundColor: settings?.foregroundColor || '#1A2B48',
+      topbarBackgroundColor: settings?.topbarBackgroundColor || '#1A2B48',
+      topbarFontColor: settings?.topbarFontColor || '#FFFFFF',
+      headerBackgroundColor: settings?.headerBackgroundColor || '#FFFFFF',
+      headerFontColor: settings?.headerFontColor || '#1A2B48',
+      footerBackgroundColor: settings?.footerBackgroundColor || '#1A2B48',
+      footerFontColor: settings?.footerFontColor || '#FFFFFF',
     },
   });
 
@@ -169,59 +182,56 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
             <CardTitle>Theme Colors</CardTitle>
             <CardDescription>Customize the main colors of your website.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-             <FormField
-              control={form.control}
-              name="primaryColor"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Primary</FormLabel>
-                  <FormControl>
-                    <Input type="color" {...field} className="h-12"/>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="accentColor"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Accent</FormLabel>
-                  <FormControl>
-                    <Input type="color" {...field} className="h-12"/>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="backgroundColor"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Background</FormLabel>
-                  <FormControl>
-                    <Input type="color" {...field} className="h-12"/>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="foregroundColor"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Foreground (Text)</FormLabel>
-                  <FormControl>
-                    <Input type="color" {...field} className="h-12"/>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+                <h4 className="font-medium">Global Colors</h4>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 p-4 border rounded-lg">
+                    <FormField control={form.control} name="primaryColor" render={({ field }) => ( <FormItem> <FormLabel>Primary</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                    <FormField control={form.control} name="accentColor" render={({ field }) => ( <FormItem> <FormLabel>Accent</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                </div>
+            </div>
+             <Separator />
+             <div className="space-y-2">
+                <h4 className="font-medium">Topbar</h4>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 p-4 border rounded-lg">
+                    <FormField control={form.control} name="topbarBackgroundColor" render={({ field }) => ( <FormItem> <FormLabel>Background</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                    <FormField control={form.control} name="topbarFontColor" render={({ field }) => ( <FormItem> <FormLabel>Font Color</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                </div>
+            </div>
+             <Separator />
+            <div className="space-y-2">
+                <h4 className="font-medium">Header</h4>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 p-4 border rounded-lg">
+                    <FormField control={form.control} name="headerBackgroundColor" render={({ field }) => ( <FormItem> <FormLabel>Background</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                    <FormField control={form.control} name="headerFontColor" render={({ field }) => ( <FormItem> <FormLabel>Font Color</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                </div>
+            </div>
+             <Separator />
+             <div className="space-y-2">
+                <h4 className="font-medium">Main Body</h4>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 p-4 border rounded-lg">
+                    <FormField control={form.control} name="backgroundColor" render={({ field }) => ( <FormItem> <FormLabel>Background</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                    <FormField control={form.control} name="foregroundColor" render={({ field }) => ( <FormItem> <FormLabel>Font Color</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                </div>
+            </div>
+            <Separator />
+             <div className="space-y-2">
+                <h4 className="font-medium">Footer</h4>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 p-4 border rounded-lg">
+                    <FormField control={form.control} name="footerBackgroundColor" render={({ field }) => ( <FormItem> <FormLabel>Background</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                    <FormField control={form.control} name="footerFontColor" render={({ field }) => ( <FormItem> <FormLabel>Font Color</FormLabel> <FormControl><Input type="color" {...field} className="h-12"/>
+                    </FormControl> <FormMessage /></FormItem> )}/>
+                </div>
+            </div>
           </CardContent>
         </Card>
 
@@ -263,7 +273,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                 name="address"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Address</FormLabel>
+                    <FormLabel>Business Address (Optional)</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="123 Nile Street, Cairo, Egypt" />
                     </FormControl>
@@ -352,5 +362,3 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     </Form>
   );
 }
-
-    

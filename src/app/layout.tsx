@@ -25,6 +25,13 @@ export default async function RootLayout({
   const backgroundHsl = settings.backgroundColor ? hexToHsl(settings.backgroundColor) : null;
   const foregroundHsl = settings.foregroundColor ? hexToHsl(settings.foregroundColor) : null;
 
+  const topbarBg = settings.topbarBackgroundColor || 'hsl(var(--primary))';
+  const topbarFg = settings.topbarFontColor || 'hsl(var(--primary-foreground))';
+  const headerBg = settings.headerBackgroundColor || 'hsl(var(--background))';
+  const headerFg = settings.headerFontColor || 'hsl(var(--foreground))';
+  const footerBg = settings.footerBackgroundColor || 'hsl(var(--primary))';
+  const footerFg = settings.footerFontColor || 'hsl(var(--primary-foreground))';
+
   const colorStyles = `
     :root {
       ${primaryHsl ? `--primary: ${primaryHsl.h} ${primaryHsl.s}% ${primaryHsl.l}%;` : ''}
@@ -32,6 +39,13 @@ export default async function RootLayout({
       ${accentHsl ? `--ring: ${accentHsl.h} ${accentHsl.s}% ${accentHsl.l}%;` : ''}
       ${backgroundHsl ? `--background: ${backgroundHsl.h} ${backgroundHsl.s}% ${backgroundHsl.l}%;` : ''}
       ${foregroundHsl ? `--foreground: ${foregroundHsl.h} ${foregroundHsl.s}% ${foregroundHsl.l}%;` : ''}
+
+      --topbar-background: ${topbarBg};
+      --topbar-foreground: ${topbarFg};
+      --header-background: ${headerBg};
+      --header-foreground: ${headerFg};
+      --footer-background: ${footerBg};
+      --footer-foreground: ${footerFg};
     }
   `;
 

@@ -26,7 +26,7 @@ export default function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname()
   
   const Logo = () => (
-    <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+    <Link href="/" className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
       {settings.logoUrl ? (
         <div className={cn(
             "relative", 
@@ -42,7 +42,7 @@ export default function Header({ settings }: { settings: SiteSettings }) {
       ) : (
         <EgittoCulturaLogo />
       )}
-      {settings.displaySiteName && <span className="font-headline text-primary">{settings.siteName}</span>}
+      {settings.displaySiteName && <span className="font-headline">{settings.siteName}</span>}
     </Link>
   )
   
@@ -52,9 +52,10 @@ export default function Header({ settings }: { settings: SiteSettings }) {
           <Link
             key={href}
             href={href}
+            style={{ color: pathname === href ? 'var(--accent)' : 'var(--header-foreground)' }}
             className={cn(
-              "transition-colors hover:text-accent flex items-center gap-1.5",
-              pathname === href ? "text-accent font-semibold" : "text-muted-foreground"
+              "transition-colors hover:text-accent flex items-center gap-1.5 opacity-80 hover:opacity-100",
+              pathname === href ? "font-semibold opacity-100" : ""
             )}
           >
             {Icon && <Icon className="h-4 w-4" />}
@@ -65,7 +66,13 @@ export default function Header({ settings }: { settings: SiteSettings }) {
   )
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header 
+        className="sticky top-0 z-50 w-full border-b"
+        style={{ 
+            backgroundColor: 'var(--header-background)', 
+            borderColor: 'hsl(var(--border))' 
+        }}
+    >
       <div className="container flex h-16 items-center justify-between">
         <Logo />
 

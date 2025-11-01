@@ -49,11 +49,19 @@ export interface SiteSettings {
     displaySiteName: boolean;
     contactEmail: string;
     contactPhone: string;
-    address: string;
+    address?: string;
     socialTwitter: string;
     socialFacebook: string;
     socialInstagram: string;
     socialYoutube: string;
+    
+    // Theme
+    topbarBackgroundColor: string;
+    topbarFontColor: string;
+    headerBackgroundColor: string;
+    headerFontColor: string;
+    footerBackgroundColor: string;
+    footerFontColor: string;
     primaryColor: string;
     accentColor: string;
     backgroundColor: string;
@@ -84,4 +92,10 @@ export interface Post {
   metaTitle?: string;
   metaDescription?: string;
   keywords?: string;
+}
+
+export interface Subscriber {
+  id: string;
+  email: string;
+  subscribedAt: string;
 }
