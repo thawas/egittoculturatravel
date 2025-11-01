@@ -15,8 +15,20 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { cn } from '@/lib/utils';
+import MainLayout from './(main)/layout';
+import { getSettings } from '@/lib/data';
 
-export default async function Home() {
+// Wrap the page component with an async function to fetch settings for the layout
+export default async function HomePageWrapper() {
+  const settings = await getSettings();
+  return (
+    <MainLayout settings={settings}>
+      <Home />
+    </MainLayout>
+  );
+}
+
+async function Home() {
   const featuredTours = (await getTours()).slice(0, 4);
   const testimonials = await getTestimonials();
   const sliders = await getSliders();
