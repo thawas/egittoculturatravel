@@ -24,7 +24,7 @@ export default async function Home() {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-       <section className="relative h-[70vh] min-h-[450px] w-full">
+       <section className="relative h-[650px] w-full">
          {sliders.length > 0 ? (
             <Carousel className="w-full h-full" opts={{ loop: true }}>
                 <CarouselContent className="h-full">
@@ -176,5 +176,3 @@ export default async function Home() {
     </div>
   );
 }
-
-    
