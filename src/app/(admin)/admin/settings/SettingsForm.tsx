@@ -45,20 +45,7 @@ const settingsFormSchema = z.object({
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
   currencies: z.string(),
-}).refine((data) => {
-    if (data.currencies) {
-        try {
-            const parsed = JSON.parse(data.currencies);
-            if (!Array.isArray(parsed)) {
-                return false;
-            }
-            return parsed.every(c => c.code && c.symbol && typeof c.rate === 'number');
-        } catch {
-            return false;
-        }
-    }
-    return true;
-}, { message: "Invalid JSON format for currencies. Must be an array of objects like: `[{\"code\": \"USD\", ...}]`", path: ['currencies'] });
+});
 
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
@@ -110,7 +97,22 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       const settingsRef = doc(firestore, 'settings', 'site');
       
       const languagesArray = values.languages.split(',').map(lang => lang.trim().toLowerCase()).filter(Boolean);
-      const currenciesArray = JSON.parse(values.currencies);
+      
+      let currenciesArray;
+      try {
+        currenciesArray = JSON.parse(values.currencies);
+         if (!Array.isArray(currenciesArray)) {
+            throw new Error("Currencies must be a JSON array.");
+        }
+      } catch (e) {
+        toast({
+            variant: "destructive",
+            title: "Invalid JSON",
+            description: "The currencies field does not contain valid JSON.",
+        });
+        return;
+      }
+
 
       const dataToSave = {
         ...values,
