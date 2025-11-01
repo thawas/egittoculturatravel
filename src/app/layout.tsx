@@ -1,4 +1,5 @@
 
+
 import type { Metadata } from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import Header from '@/components/Header';
@@ -6,6 +7,7 @@ import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import { FirebaseClientProvider } from '@/firebase';
 import './globals.css';
+import Topbar from '@/components/Topbar';
 
 export const metadata: Metadata = {
   title: 'EgittoCultura | Your Adventure Awaits',
@@ -27,6 +29,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <FirebaseClientProvider>
           <div className="flex min-h-screen flex-col">
+            <Topbar />
             <Header />
             <main className="flex-grow">{children}</main>
             <Footer />
