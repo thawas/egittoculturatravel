@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import placeholderImages from '@/lib/placeholder-images.json';
+import { getContentItem } from '@/lib/data';
 import { Award, Globe, Heart } from 'lucide-react';
 
 export const metadata = {
@@ -10,13 +10,16 @@ export const metadata = {
     description: 'Learn about the passionate team behind EgittoCultura and our mission to provide authentic, unforgettable travel experiences in Egypt.',
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+    const heroImage = await getContentItem('about-hero-image');
+    const missionImage = await getContentItem('about-mission-image');
+
     return (
         <div className="bg-background text-foreground">
             {/* Hero Section */}
             <section className="relative h-[50vh] min-h-[300px] w-full flex items-center justify-center text-center">
                 <Image
-                    src={placeholderImages.about.src}
+                    src={heroImage.value}
                     alt="Team of EgittoCultura guides in Egypt"
                     fill
                     className="object-cover"
@@ -49,7 +52,7 @@ export default function AboutPage() {
                         </div>
                         <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                              <Image
-                                src={placeholderImages.contact.src}
+                                src={missionImage.value}
                                 alt="Local artisan in Egypt"
                                 fill
                                 className="object-cover"

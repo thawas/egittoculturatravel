@@ -1,5 +1,4 @@
 
-
 export interface Tour {
   id: string; // Changed to string for Firestore
   title: string;
@@ -49,4 +48,5 @@ export interface SiteSettings {
     socialTwitter: string;
     socialFacebook: string;
     socialInstagram: string;
+    socialYoutube: string;
 }

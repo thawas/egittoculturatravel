@@ -3,7 +3,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Twitter, Facebook, Instagram, Sparkles } from "lucide-react"
+import { Twitter, Facebook, Instagram, Youtube, Sparkles } from "lucide-react"
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
 
@@ -44,6 +44,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                     {settings.socialTwitter && <Link href={settings.socialTwitter} className="text-primary-foreground/70 hover:text-accent transition-colors"><Twitter /></Link>}
                     {settings.socialFacebook && <Link href={settings.socialFacebook} className="text-primary-foreground/70 hover:text-accent transition-colors"><Facebook /></Link>}
                     {settings.socialInstagram && <Link href={settings.socialInstagram} className="text-primary-foreground/70 hover:text-accent transition-colors"><Instagram /></Link>}
+                    {settings.socialYoutube && <Link href={settings.socialYoutube} className="text-primary-foreground/70 hover:text-accent transition-colors"><Youtube /></Link>}
                 </div>
             )}
           </div>

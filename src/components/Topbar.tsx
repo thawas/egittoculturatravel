@@ -3,7 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import type { SiteSettings } from "@/lib/types";
-import { Mail, Phone, Twitter, Facebook, Instagram } from "lucide-react";
+import { Mail, Phone, Twitter, Facebook, Instagram, Youtube } from "lucide-react";
 import Link from "next/link";
 
 export default function Topbar({ settings }: { settings: SiteSettings }) {
@@ -35,6 +35,7 @@ export default function Topbar({ settings }: { settings: SiteSettings }) {
                         {settings.socialTwitter && <Link href={settings.socialTwitter} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Twitter className="h-4 w-4" /></Link>}
                         {settings.socialFacebook && <Link href={settings.socialFacebook} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Facebook className="h-4 w-4" /></Link>}
                         {settings.socialInstagram && <Link href={settings.socialInstagram} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Instagram className="h-4 w-4" /></Link>}
+                        {settings.socialYoutube && <Link href={settings.socialYoutube} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Youtube className="h-4 w-4" /></Link>}
                     </div>
                 )}
             </div>

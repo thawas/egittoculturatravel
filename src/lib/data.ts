@@ -1,7 +1,5 @@
 
-
 import type { Tour, Testimonial, Order, Content, SiteSettings } from './types';
-import placeholderImages from './placeholder-images.json';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
 
@@ -156,19 +154,26 @@ export async function getContent(): Promise<Content[]> {
     }
 }
 
-export async function getContentById(id: string): Promise<Content | undefined> {
+export async function getContentItem(type: string): Promise<Content> {
     try {
-        const contentDoc = doc(firestore, 'content', id);
-        const contentSnapshot = await getDoc(contentDoc);
-        if (contentSnapshot.exists()) {
-            return contentFromDoc(contentSnapshot);
+        const contentCollection = collection(firestore, 'content');
+        const q = query(contentCollection, where("type", "==", type));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+            const contentDoc = querySnapshot.docs[0];
+            return contentFromDoc(contentDoc);
         }
-        return undefined;
     } catch (error) {
-        console.error(`Error fetching content by ID ${id}:`, error);
-        return undefined;
+        console.error(`Error fetching content by type ${type}:`, error);
     }
+    // Return a default placeholder if not found or on error
+    return {
+        id: type,
+        type: type,
+        value: 'https://picsum.photos/seed/placeholder/1200/800'
+    };
 }
+
 
 export async function getSettings(): Promise<SiteSettings> {
     try {
@@ -183,9 +188,10 @@ export async function getSettings(): Promise<SiteSettings> {
             contactEmail: 'contact@example.com',
             contactPhone: '+1 (123) 456-7890',
             address: '123 Example Street, City, Country',
-            socialTwitter: 'https://twitter.com/example',
-            socialFacebook: 'https://facebook.com/example',
-            socialInstagram: 'https://instagram.com/example',
+            socialTwitter: '',
+            socialFacebook: '',
+            socialInstagram: '',
+            socialYoutube: '',
         };
     } catch (error) {
         console.error("Error fetching settings:", error);
@@ -195,9 +201,10 @@ export async function getSettings(): Promise<SiteSettings> {
             contactEmail: 'contact@example.com',
             contactPhone: '+1 (123) 456-7890',
             address: '123 Example Street, City, Country',
-            socialTwitter: 'https://twitter.com/example',
-            socialFacebook: 'https://facebook.com/example',
-            socialInstagram: 'https://instagram.com/example',
+            socialTwitter: '',
+            socialFacebook: '',
+            socialInstagram: '',
+            socialYoutube: '',
         };
     }
 }
@@ -222,6 +229,32 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
+
+const placeholderImages = {
+  "gallery": {
+    "the-grand-pyramids-discovery": [
+      "https://picsum.photos/seed/pyramid1/1200/800",
+      "https://picsum.photos/seed/pyramid2/1200/800",
+      "https://picsum.photos/seed/pyramid3/1200/800"
+    ],
+    "nile-cruise-red-sea": [
+      "https://picsum.photos/seed/nileCruise1/1200/800",
+      "https://picsum.photos/seed/redSea2/1200/800",
+      "https://picsum.photos/seed/nileCruise3/1200/800"
+    ],
+    "highlights-of-egypt": [
+      "https://picsum.photos/seed/highlights1/1200/800",
+      "https://picsum.photos/seed/highlights2/1200/800",
+      "https://picsum.photos/seed/highlights3/1200/800"
+    ],
+    "western-desert-oases": [
+      "https://picsum.photos/seed/desert1/1200/800",
+      "https://picsum.photos/seed/desert2/1200/800",
+      "https://picsum.photos/seed/desert3/1200/800"
+    ]
+  }
+}
+
 
 // Need a firestore instance for admin actions
 export { firestore } from '@/firebase/lib';

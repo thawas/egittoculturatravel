@@ -23,6 +23,7 @@ const settingsFormSchema = z.object({
   socialTwitter: z.string().url('Invalid URL.').or(z.literal('')),
   socialFacebook: z.string().url('Invalid URL.').or(z.literal('')),
   socialInstagram: z.string().url('Invalid URL.').or(z.literal('')),
+  socialYoutube: z.string().url('Invalid URL.').or(z.literal('')),
 });
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
@@ -45,6 +46,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       socialTwitter: settings?.socialTwitter || '',
       socialFacebook: settings?.socialFacebook || '',
       socialInstagram: settings?.socialInstagram || '',
+      socialYoutube: settings?.socialYoutube || '',
     },
   });
 
@@ -162,6 +164,19 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                   <FormLabel>Instagram URL</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="https://instagram.com/your-profile" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="socialYoutube"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>YouTube URL</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="https://youtube.com/your-channel" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

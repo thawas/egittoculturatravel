@@ -1,9 +1,8 @@
 
 import Image from 'next/image';
 import ContactForm from './ContactForm';
-import placeholderImages from '@/lib/placeholder-images.json';
 import { Mail, Phone, MapPin } from 'lucide-react';
-import { getSettings } from '@/lib/data';
+import { getSettings, getContentItem } from '@/lib/data';
 
 export const metadata = {
   title: "Contact Us | EgittoCultura",
@@ -11,7 +10,8 @@ export const metadata = {
 };
 
 export default async function ContactPage() {
-    const settings = await getSettings();
+  const settings = await getSettings();
+  const contactImage = await getContentItem('contact-image');
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -27,24 +27,30 @@ export default async function ContactPage() {
             <div className="p-6 rounded-lg border bg-card shadow-sm">
                  <h2 className="text-2xl font-semibold mb-4">Contact Information</h2>
                  <div className="space-y-4 text-muted-foreground">
-                    <div className="flex items-center gap-4">
-                        <Mail className="h-6 w-6 text-accent" />
-                        <a href={`mailto:${settings.contactEmail}`} className="hover:text-accent">{settings.contactEmail}</a>
-                    </div>
-                     <div className="flex items-center gap-4">
-                        <Phone className="h-6 w-6 text-accent" />
-                        <span>{settings.contactPhone}</span>
-                    </div>
-                     <div className="flex items-center gap-4">
-                        <MapPin className="h-6 w-6 text-accent" />
-                        <span>{settings.address}</span>
-                    </div>
+                    {settings.contactEmail && (
+                        <div className="flex items-center gap-4">
+                            <Mail className="h-6 w-6 text-accent" />
+                            <a href={`mailto:${settings.contactEmail}`} className="hover:text-accent">{settings.contactEmail}</a>
+                        </div>
+                    )}
+                    {settings.contactPhone && (
+                        <div className="flex items-center gap-4">
+                            <Phone className="h-6 w-6 text-accent" />
+                            <span>{settings.contactPhone}</span>
+                        </div>
+                    )}
+                    {settings.address && (
+                        <div className="flex items-center gap-4">
+                            <MapPin className="h-6 w-6 text-accent" />
+                            <span>{settings.address}</span>
+                        </div>
+                    )}
                  </div>
             </div>
             <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-lg">
                 <Image
-                    src={placeholderImages.contact.src}
-                    alt={placeholderImages.contact.alt}
+                    src={contactImage.value}
+                    alt="Ancient Egyptian hieroglyphics carved in stone."
                     fill
                     className="object-cover"
                     data-ai-hint="egyptian hieroglyphics"
