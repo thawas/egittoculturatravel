@@ -278,6 +278,8 @@ export async function seedDefaultContent(db: Firestore) {
             footerFontColor: '#FFFFFF',
             languages: ['en', 'ar', 'it'],
             defaultLanguage: 'en',
+            currency: 'USD',
+            currencySymbol: '$'
         };
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
@@ -316,6 +318,8 @@ export async function getSettings(): Promise<SiteSettings> {
         footerFontColor: '#FFFFFF',
         languages: ['en', 'ar', 'it'],
         defaultLanguage: 'en',
+        currency: 'USD',
+        currencySymbol: '$'
     };
 
     try {

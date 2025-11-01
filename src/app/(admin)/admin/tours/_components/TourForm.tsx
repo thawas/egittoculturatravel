@@ -247,10 +247,11 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                         name="price"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Price ($)</FormLabel>
+                                <FormLabel>Price</FormLabel>
                                 <FormControl>
                                     <Input type="number" {...field} />
                                 </FormControl>
+                                <FormDescription>Price in your store's main currency (e.g., USD).</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}

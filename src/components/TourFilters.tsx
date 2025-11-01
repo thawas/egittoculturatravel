@@ -2,18 +2,20 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Tour } from '@/lib/types';
+import type { SiteSettings, Tour } from '@/lib/types';
 import TourCard from './TourCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
+import { Locale } from '@/i18n-config';
 
 interface TourFiltersProps {
   tours: Tour[];
-  lang: string;
+  lang: Locale;
+  settings: SiteSettings;
 }
 
-export default function TourFilters({ tours, lang }: TourFiltersProps) {
+export default function TourFilters({ tours, lang, settings }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
   
   const maxPriceInitial = useMemo(() => Math.ceil(Math.max(...tours.map(t => t.price), 0) / 100) * 100, [tours]);
@@ -70,7 +72,7 @@ export default function TourFilters({ tours, lang }: TourFiltersProps) {
                 </Select>
             </div>
             <div className="lg:col-span-1">
-                <Label htmlFor="price-range" className="font-semibold">Price Range: ${priceRange[0]} - ${priceRange[1]}</Label>
+                <Label htmlFor="price-range" className="font-semibold">Price Range: {settings.currencySymbol}{priceRange[0]} - {settings.currencySymbol}{priceRange[1]}</Label>
                 <Slider
                     id="price-range"
                     min={0}
@@ -98,7 +100,7 @@ export default function TourFilters({ tours, lang }: TourFiltersProps) {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredAndSortedTours.length > 0 ? (
             filteredAndSortedTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} lang={lang}/>
+              <TourCard key={tour.id} tour={tour} lang={lang} currencySymbol={settings.currencySymbol} />
             ))
         ) : (
             <p className="col-span-full text-center text-muted-foreground py-16">No tours match your current filters.</p>

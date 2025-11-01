@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Order } from '@/lib/types';
+import { Order, SiteSettings } from '@/lib/types';
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown, MoreHorizontal } from 'lucide-react';
 import { format } from 'date-fns';
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 
-export const columns: ColumnDef<Order>[] = [
+export const columns = (settings: SiteSettings): ColumnDef<Order>[] => [
   {
     accessorKey: 'id',
     header: 'Order ID',
@@ -89,7 +89,7 @@ export const columns: ColumnDef<Order>[] = [
       const amount = parseFloat(row.getValue('totalAmount'));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'USD',
+        currency: settings.currency || 'USD',
       }).format(amount);
 
       return <div className="text-right font-medium">{formatted}</div>;

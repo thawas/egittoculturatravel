@@ -41,7 +41,9 @@ const settingsFormSchema = z.object({
   footerBackgroundColor: z.string().optional(),
   footerFontColor: z.string().optional(),
   languages: z.string().min(1, 'You must have at least one language.'),
-  defaultLanguage: z.string().min(2).max(2, 'Default language must be a 2-letter code.'),
+  defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
+  currency: z.string().min(3, "Currency code must be 3 letters (e.g., USD).").max(3),
+  currencySymbol: z.string().min(1, "Currency symbol is required.").max(5),
 });
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
@@ -81,6 +83,8 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       footerFontColor: settings?.footerFontColor || '#FFFFFF',
       languages: settings?.languages?.join(', ') || 'en, ar, it',
       defaultLanguage: settings?.defaultLanguage || 'en',
+      currency: settings?.currency || 'USD',
+      currencySymbol: settings?.currencySymbol || '$',
     },
   });
 
@@ -90,7 +94,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     try {
       const settingsRef = doc(firestore, 'settings', 'site');
       
-      const languagesArray = values.languages.split(',').map(lang => lang.trim()).filter(Boolean);
+      const languagesArray = values.languages.split(',').map(lang => lang.trim().toLowerCase()).filter(Boolean);
 
       const dataToSave = {
         ...values,
@@ -191,8 +195,8 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
 
          <Card>
           <CardHeader>
-            <CardTitle>Internationalization (i18n)</CardTitle>
-            <CardDescription>Manage your website's languages.</CardDescription>
+            <CardTitle>Localization</CardTitle>
+            <CardDescription>Manage your website's languages and currency.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6">
              <FormField
@@ -227,6 +231,41 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                   </FormItem>
               )}
             />
+            <Separator />
+            <div className="grid grid-cols-2 gap-6">
+                <FormField
+                control={form.control}
+                name="currency"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Currency Code</FormLabel>
+                    <FormControl>
+                        <Input {...field} placeholder="USD" />
+                    </FormControl>
+                    <FormDescription>
+                        3-letter ISO currency code.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="currencySymbol"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Currency Symbol</FormLabel>
+                    <FormControl>
+                        <Input {...field} placeholder="$" />
+                    </FormControl>
+                    <FormDescription>
+                        The symbol to display.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
           </CardContent>
         </Card>
 

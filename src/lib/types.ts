@@ -1,9 +1,7 @@
 
 
 export type TranslatableString = {
-  en: string;
-  ar: string;
-  it: string;
+  [key: string]: string;
 };
 
 export interface Tour {
@@ -45,6 +43,7 @@ export interface Content {
     id: string;
     type: string;
     value: string | TranslatableString;
+    altText?: string | TranslatableString;
 }
 
 export interface SiteSettings {
@@ -64,6 +63,8 @@ export interface SiteSettings {
     // i18n
     languages: string[];
     defaultLanguage: string;
+    currency: string;
+    currencySymbol: string;
 
     // Theme
     topbarBackgroundColor: string;

@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
+import { useCollection, useDoc, useMemoFirebase } from '@/firebase';
+import { collection, query, doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { columns } from './_components/columns';
 import { DataTable } from '@/components/ui/data-table';
 import { Loader2, PlusCircle } from 'lucide-react';
-import type { Order } from '@/lib/types';
+import type { Order, SiteSettings } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,16 @@ export default function AdminOrdersPage() {
     return query(collection(firestore, 'orders'));
   }, [firestore]);
 
-  const { data: orders, isLoading, error } = useCollection<Order>(ordersQuery);
+  const settingsRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'settings', 'site');
+  }, [firestore]);
+
+  const { data: orders, isLoading: isLoadingOrders, error: errorOrders } = useCollection<Order>(ordersQuery);
+  const { data: settings, isLoading: isLoadingSettings, error: errorSettings } = useDoc<SiteSettings>(settingsRef);
+
+  const isLoading = isLoadingOrders || isLoadingSettings;
+  const error = errorOrders || errorSettings;
 
   if (isLoading) {
     return (
@@ -37,13 +46,15 @@ export default function AdminOrdersPage() {
     return (
         <Alert variant="destructive">
             <Terminal className="h-4 w-4" />
-            <AlertTitle>Error Fetching Orders</AlertTitle>
+            <AlertTitle>Error Fetching Data</AlertTitle>
             <AlertDescription>
-               There was a problem loading the order data. You may not have permission to view this content.
+               There was a problem loading the order or settings data. You may not have permission to view this content.
             </AlertDescription>
         </Alert>
     )
   }
+
+  const tableColumns = columns(settings!);
 
   return (
     <div>
@@ -62,7 +73,7 @@ export default function AdminOrdersPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns}
+        columns={tableColumns}
         data={orders || []}
         filterColumn="userId"
         filterPlaceholder="Filter by customer ID..."

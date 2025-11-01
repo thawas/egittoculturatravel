@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Tour, TranslatableString } from "@/lib/types"
+import { Tour, TranslatableString, SiteSettings } from "@/lib/types"
 import { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown, MoreHorizontal } from "lucide-react"
 
@@ -24,7 +24,7 @@ function getDisplayValue(value: string | TranslatableString): string {
     return value || '';
 }
 
-export const columns: ColumnDef<Tour>[] = [
+export const columns = (settings: SiteSettings): ColumnDef<Tour>[] => [
   {
     accessorKey: "title",
     header: ({ column }) => {
@@ -60,7 +60,7 @@ export const columns: ColumnDef<Tour>[] = [
       const amount = parseFloat(row.getValue("price"))
       const formatted = new Intl.NumberFormat("en-US", {
         style: "currency",
-        currency: "USD",
+        currency: settings.currency || 'USD',
       }).format(amount)
 
       return <div className="text-right font-medium">{formatted}</div>

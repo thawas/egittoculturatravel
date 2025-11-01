@@ -1,5 +1,5 @@
 
-import { getTours } from "@/lib/data";
+import { getTours, getSettings } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
 import { Locale } from "@/i18n-config";
 
@@ -10,6 +10,7 @@ export const metadata = {
 
 export default async function ToursPage({ params: { lang } }: { params: { lang: Locale } }) {
   const tours = await getTours();
+  const settings = await getSettings();
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -19,7 +20,7 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
           We offer a wide range of tours to suit every traveler. Explore our curated experiences below.
         </p>
       </div>
-      <TourFilters tours={tours} lang={lang}/>
+      <TourFilters tours={tours} lang={lang} settings={settings}/>
     </div>
   );
 }

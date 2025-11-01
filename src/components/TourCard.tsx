@@ -11,6 +11,7 @@ import { Locale } from '@/i18n-config';
 interface TourCardProps {
   tour: Tour;
   lang: Locale;
+  currencySymbol: string;
 }
 
 function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
@@ -20,7 +21,7 @@ function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
     return field as string;
 }
 
-export default function TourCard({ tour, lang }: TourCardProps) {
+export default function TourCard({ tour, lang, currencySymbol }: TourCardProps) {
   const tourUrl = `/${lang}/tours/${tour.slug}`;
   const title = getTranslatedValue(tour.title, lang);
   const description = getTranslatedValue(tour.description, lang);
@@ -85,7 +86,7 @@ export default function TourCard({ tour, lang }: TourCardProps) {
             </div>
              <div className="flex items-center gap-2">
                 <Tag className="h-4 w-4"/>
-                <span>From ${tour.price.toLocaleString()}</span>
+                <span>From {currencySymbol}{tour.price.toLocaleString()}</span>
             </div>
         </div>
         <p className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">

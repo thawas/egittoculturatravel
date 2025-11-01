@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getTours, getTestimonials, getSliders } from '@/lib/data';
+import { getTours, getTestimonials, getSliders, getSettings } from '@/lib/data';
 import TourCard from '@/components/TourCard';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import { ArrowRight, Sparkles } from 'lucide-react';
@@ -31,6 +31,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const testimonials = await getTestimonials();
   const sliders = await getSliders();
   const dictionary = await getDictionary(lang);
+  const settings = await getSettings();
   const t = dictionary.homepage;
 
 
@@ -127,7 +128,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
             {featuredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} lang={lang}/>
+              <TourCard key={tour.id} tour={tour} lang={lang} currencySymbol={settings.currencySymbol} />
             ))}
           </div>
           <div className="mt-12 text-center">

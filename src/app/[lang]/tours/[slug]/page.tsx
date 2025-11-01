@@ -1,5 +1,5 @@
 
-import { getTourBySlug, getTours } from '@/lib/data';
+import { getTourBySlug, getTours, getSettings } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Clock, Tag, MapPin, Check, X } from 'lucide-react';
@@ -59,6 +59,7 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
   const tour = await getTourBySlug(params.slug);
+  const settings = await getSettings();
 
   if (!tour) {
     notFound();
@@ -128,7 +129,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                 </div>
                  <div className="flex items-center gap-3">
                     <Tag className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">From ${tour.price.toLocaleString()}</span>
+                    <span className="text-lg">From {settings.currencySymbol}{tour.price.toLocaleString()}</span>
                 </div>
             </div>
             <p className="text-lg text-muted-foreground">
