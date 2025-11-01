@@ -1,5 +1,5 @@
 
-import { getContentItem } from "@/lib/data";
+import { getContentItem, getSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import ContentForm from "../../_components/ContentForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -12,10 +12,10 @@ type EditContentPageProps = {
 };
 
 export default async function EditContentPage({ params }: EditContentPageProps) {
-  // The ID is the same as the type for content items
   const contentItem = await getContentItem(params.id);
+  const settings = await getSettings();
 
-  if (!contentItem || contentItem.value.includes('picsum.photos')) { // A simple check if content exists
+  if (!contentItem || (typeof contentItem.value === 'string' && contentItem.value.includes('picsum.photos'))) {
     notFound();
   }
 
@@ -37,7 +37,7 @@ export default async function EditContentPage({ params }: EditContentPageProps) 
             </BreadcrumbList>
         </Breadcrumb>
       <h1 className="text-3xl font-bold mb-6">Edit Content: {contentItem.type}</h1>
-      <ContentForm content={contentItem} />
+      <ContentForm content={contentItem} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
 }

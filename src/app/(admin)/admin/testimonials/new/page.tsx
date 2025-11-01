@@ -1,8 +1,11 @@
 
 import TestimonialForm from "../_components/TestimonialForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { getSettings } from "@/lib/data";
 
-export default function NewTestimonialPage() {
+export default async function NewTestimonialPage() {
+  const settings = await getSettings();
+
   return (
     <div>
         <Breadcrumb className="mb-6">
@@ -21,7 +24,7 @@ export default function NewTestimonialPage() {
             </BreadcrumbList>
         </Breadcrumb>
       <h1 className="text-3xl font-bold mb-6">Add New Testimonial</h1>
-      <TestimonialForm />
+      <TestimonialForm languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'}/>
     </div>
   );
 }

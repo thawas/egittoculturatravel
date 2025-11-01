@@ -19,11 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 
-const translatableStringSchema = z.object({
-  en: z.string().min(2, "English value is required."),
-  ar: z.string().optional(),
-  it: z.string().optional(),
-});
+const translatableStringSchema = z.record(z.string()).optional();
 
 const testimonialFormSchema = z.object({
   id: z.string().optional(),
@@ -35,21 +31,29 @@ const testimonialFormSchema = z.object({
 type TestimonialFormValues = z.infer<typeof testimonialFormSchema>;
 
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
+function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
+    const defaultObj: Record<string, string> = {};
+    languages.forEach(lang => defaultObj[lang] = '');
+
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
+        return { ...defaultObj, ...field };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
+    if (typeof field === 'string') {
+        return { ...defaultObj, en: field };
+    }
+    return defaultObj;
 }
 
 type TestimonialFormProps = {
   testimonial?: Testimonial | null;
+  languages: string[];
+  defaultLanguage: string;
 };
 
-export default function TestimonialForm({ testimonial }: TestimonialFormProps) {
+export default function TestimonialForm({ testimonial, languages, defaultLanguage }: TestimonialFormProps) {
   const isEditing = !!testimonial;
   const { toast } = useToast();
   const router = useRouter();
@@ -59,8 +63,8 @@ export default function TestimonialForm({ testimonial }: TestimonialFormProps) {
     resolver: zodResolver(testimonialFormSchema),
     defaultValues: {
       id: testimonial?.id || undefined,
-      authorName: getTranslatableDefault(testimonial?.authorName),
-      quote: getTranslatableDefault(testimonial?.quote),
+      authorName: getTranslatableDefault(testimonial?.authorName, languages),
+      quote: getTranslatableDefault(testimonial?.quote, languages),
       isVisible: testimonial?.isVisible ?? true,
     },
   });
@@ -70,12 +74,26 @@ export default function TestimonialForm({ testimonial }: TestimonialFormProps) {
   async function onSubmit(values: TestimonialFormValues) {
     try {
       const { id, ...data } = values;
+
+      const processedData = { ...data };
+      Object.keys(processedData).forEach(keyStr => {
+          const key = keyStr as keyof typeof processedData;
+          const value = processedData[key];
+          if (isTranslatable(value)) {
+              const translatableValue = value as Record<string, string>;
+              for (const lang in translatableValue) {
+                  if (translatableValue[lang] === '' && lang !== defaultLanguage) {
+                     translatableValue[lang] = translatableValue[defaultLanguage];
+                  }
+              }
+          }
+      });
       
       if (id) {
         const testimonialRef = doc(firestore, "testimonials", id);
-        setDocumentNonBlocking(testimonialRef, data, { merge: true });
+        setDocumentNonBlocking(testimonialRef, processedData, { merge: true });
       } else {
-        addDocumentNonBlocking(collection(firestore, "testimonials"), data);
+        addDocumentNonBlocking(collection(firestore, "testimonials"), processedData);
       }
 
       toast({
@@ -106,36 +124,22 @@ export default function TestimonialForm({ testimonial }: TestimonialFormProps) {
                 <CardDescription>Fill in the details for this testimonial.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
-                <Tabs defaultValue="en" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="en">English</TabsTrigger>
-                        <TabsTrigger value="ar">Arabic</TabsTrigger>
-                        <TabsTrigger value="it">Italian</TabsTrigger>
+                <Tabs defaultValue={defaultLanguage} className="w-full">
+                    <TabsList className={`grid w-full grid-cols-${languages.length}`}>
+                        {languages.map(lang => (
+                            <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                        ))}
                     </TabsList>
-                    <TabsContent value="en" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="authorName.en" render={({ field }) => (
-                            <FormItem><FormLabel>Author Name (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="quote.en" render={({ field }) => (
-                            <FormItem><FormLabel>Quote (EN)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                    <TabsContent value="ar" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="authorName.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Author Name (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="quote.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Quote (AR)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                    <TabsContent value="it" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="authorName.it" render={({ field }) => (
-                            <FormItem><FormLabel>Author Name (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="quote.it" render={({ field }) => (
-                            <FormItem><FormLabel>Quote (IT)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
+                    {languages.map(lang => (
+                        <TabsContent key={lang} value={lang} className="space-y-6 pt-4">
+                            <FormField control={form.control} name={`authorName.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Author Name ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`quote.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Quote ({lang.toUpperCase()})</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                        </TabsContent>
+                    ))}
                 </Tabs>
                 <FormField
                     control={form.control}

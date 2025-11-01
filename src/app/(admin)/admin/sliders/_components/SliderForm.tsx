@@ -19,11 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Loader2 } from "lucide-react";
 
-const translatableStringSchema = z.object({
-  en: z.string().min(1, "English value is required."),
-  ar: z.string().optional(),
-  it: z.string().optional(),
-});
+const translatableStringSchema = z.record(z.string()).optional();
 
 const sliderFormSchema = z.object({
   id: z.string().optional(),
@@ -40,21 +36,29 @@ const sliderFormSchema = z.object({
 type SliderFormValues = z.infer<typeof sliderFormSchema>;
 
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
+function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
+    const defaultObj: Record<string, string> = {};
+    languages.forEach(lang => defaultObj[lang] = '');
+
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
+        return { ...defaultObj, ...field };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
+    if (typeof field === 'string') {
+        return { ...defaultObj, en: field };
+    }
+    return defaultObj;
 }
 
 type SliderFormProps = {
   slider?: SliderType | null;
+  languages: string[];
+  defaultLanguage: string;
 };
 
-export default function SliderForm({ slider: sliderData }: SliderFormProps) {
+export default function SliderForm({ slider: sliderData, languages, defaultLanguage }: SliderFormProps) {
   const isEditing = !!sliderData;
   const { toast } = useToast();
   const router = useRouter();
@@ -64,11 +68,11 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
     resolver: zodResolver(sliderFormSchema),
     defaultValues: {
       id: sliderData?.id || undefined,
-      title: getTranslatableDefault(sliderData?.title),
-      description: getTranslatableDefault(sliderData?.description),
+      title: getTranslatableDefault(sliderData?.title, languages),
+      description: getTranslatableDefault(sliderData?.description, languages),
       imageUrl: sliderData?.imageUrl || "",
       order: sliderData?.order || 0,
-      buttonText: getTranslatableDefault(sliderData?.buttonText),
+      buttonText: getTranslatableDefault(sliderData?.buttonText, languages),
       buttonUrl: sliderData?.buttonUrl || "",
       overlayOpacity: sliderData?.overlayOpacity ?? 20,
       overlayColor: sliderData?.overlayColor || "#000000",
@@ -80,12 +84,26 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
   async function onSubmit(values: SliderFormValues) {
     try {
       const { id, ...data } = values;
+
+      const processedData = { ...data };
+      Object.keys(processedData).forEach(keyStr => {
+          const key = keyStr as keyof typeof processedData;
+          const value = processedData[key];
+          if (isTranslatable(value)) {
+              const translatableValue = value as Record<string, string>;
+              for (const lang in translatableValue) {
+                  if (translatableValue[lang] === '' && lang !== defaultLanguage) {
+                     translatableValue[lang] = translatableValue[defaultLanguage];
+                  }
+              }
+          }
+      });
       
       if (id) {
         const sliderRef = doc(firestore, "sliders", id);
-        setDocumentNonBlocking(sliderRef, data, { merge: true });
+        setDocumentNonBlocking(sliderRef, processedData, { merge: true });
       } else {
-        addDocumentNonBlocking(collection(firestore, "sliders"), data);
+        addDocumentNonBlocking(collection(firestore, "sliders"), processedData);
       }
 
       toast({
@@ -116,45 +134,25 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
                 <CardDescription>Fill in the details for this slide.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
-                <Tabs defaultValue="en" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="en">English</TabsTrigger>
-                        <TabsTrigger value="ar">Arabic</TabsTrigger>
-                        <TabsTrigger value="it">Italian</TabsTrigger>
+                <Tabs defaultValue={defaultLanguage} className="w-full">
+                    <TabsList className={`grid w-full grid-cols-${languages.length}`}>
+                        {languages.map(lang => (
+                            <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                        ))}
                     </TabsList>
-                    <TabsContent value="en" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="title.en" render={({ field }) => (
-                            <FormItem><FormLabel>Title (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="description.en" render={({ field }) => (
-                            <FormItem><FormLabel>Description (EN)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="buttonText.en" render={({ field }) => (
-                            <FormItem><FormLabel>Button Text (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                    <TabsContent value="ar" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="title.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Title (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="description.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Description (AR)</FormLabel><FormControl><Textarea {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                         <FormField control={form.control} name="buttonText.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Button Text (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                    <TabsContent value="it" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="title.it" render={({ field }) => (
-                            <FormItem><FormLabel>Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="description.it" render={({ field }) => (
-                            <FormItem><FormLabel>Description (IT)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                         <FormField control={form.control} name="buttonText.it" render={({ field }) => (
-                            <FormItem><FormLabel>Button Text (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
+                    {languages.map(lang => (
+                        <TabsContent key={lang} value={lang} className="space-y-6 pt-4">
+                            <FormField control={form.control} name={`title.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Title ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`description.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Description ({lang.toUpperCase()})</FormLabel><FormControl><Textarea {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`buttonText.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Button Text ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                        </TabsContent>
+                    ))}
                 </Tabs>
                 
                  <FormField

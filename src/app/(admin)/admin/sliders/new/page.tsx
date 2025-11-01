@@ -1,8 +1,11 @@
 
 import SliderForm from "../_components/SliderForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { getSettings } from "@/lib/data";
 
-export default function NewSliderPage() {
+export default async function NewSliderPage() {
+  const settings = await getSettings();
+
   return (
     <div>
         <Breadcrumb className="mb-6">
@@ -21,9 +24,7 @@ export default function NewSliderPage() {
             </BreadcrumbList>
         </Breadcrumb>
       <h1 className="text-3xl font-bold mb-6">Add New Slide</h1>
-      <SliderForm />
+      <SliderForm languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
 }
-
-    

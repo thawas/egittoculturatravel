@@ -1,5 +1,5 @@
 
-import { getPostById } from "@/lib/data";
+import { getPostById, getSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import PostForm from "../../_components/PostForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,6 +13,7 @@ type EditPostPageProps = {
 
 export default async function EditPostPage({ params }: EditPostPageProps) {
   const post = await getPostById(params.id);
+  const settings = await getSettings();
 
   if (!post) {
     notFound();
@@ -35,8 +36,8 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit: {post.title}</h1>
-      <PostForm post={post} />
+      <h1 className="text-3xl font-bold mb-6">Edit: {post.title.en || post.title}</h1>
+      <PostForm post={post} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
 }

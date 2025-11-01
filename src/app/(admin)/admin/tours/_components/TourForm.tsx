@@ -23,11 +23,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 
-const translatableStringSchema = z.object({
-  en: z.string().min(1, "English value is required."),
-  ar: z.string().optional(),
-  it: z.string().optional(),
-});
+const translatableStringSchema = z.record(z.string()).optional();
 
 const tourFormSchema = z.object({
   id: z.string().optional(),
@@ -38,21 +34,19 @@ const tourFormSchema = z.object({
   duration: z.string().min(3, "Duration is required."),
   gallery: z.string().min(1, "At least one image URL is required."),
   itinerary: translatableStringSchema.refine((data) => {
+    if (!data) return true;
     try {
-        const parsedEn = JSON.parse(data.en);
-        if (data.ar) {
-            const parsedAr = JSON.parse(data.ar);
-            if(data.it) {
-                const parsedIt = JSON.parse(data.it);
-                return Array.isArray(parsedEn) && Array.isArray(parsedAr) && Array.isArray(parsedIt);
+        for (const lang in data) {
+            if (data[lang]) {
+                const parsed = JSON.parse(data[lang]);
+                if (!Array.isArray(parsed)) return false;
             }
-            return Array.isArray(parsedEn) && Array.isArray(parsedAr);
         }
-        return Array.isArray(parsedEn);
+        return true;
     } catch (e) {
       return false;
     }
-  }, { message: "Invalid JSON format for itinerary. Must be an array in all languages." }),
+  }, { message: "Invalid JSON format for itinerary. Must be an array in all provided languages." }),
   metaTitle: translatableStringSchema.optional(),
   metaDescription: translatableStringSchema.optional(),
   keywords: translatableStringSchema.optional(),
@@ -63,58 +57,71 @@ type TourFormValues = z.infer<typeof tourFormSchema>;
 
 // Helper to check if a value is a TranslatableString
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 // Helper to get default translatable values
-function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
+function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
+    const defaultObj: Record<string, string> = {};
+    languages.forEach(lang => defaultObj[lang] = '');
+
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
+        return { ...defaultObj, ...field };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
+    if (typeof field === 'string') {
+        return { ...defaultObj, en: field }; // Assuming 'en' is a default lang if field is string
+    }
+    return defaultObj;
 }
 
 type TourFormProps = {
   tour?: Tour | null;
+  languages: string[];
+  defaultLanguage: string;
 };
 
-export default function TourForm({ tour }: TourFormProps) {
+export default function TourForm({ tour, languages, defaultLanguage }: TourFormProps) {
   const isEditing = !!tour;
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
 
-  const defaultItinerary = tour?.itinerary ?
-    (isTranslatable(tour.itinerary) ? 
-        { 
-            en: JSON.stringify(tour.itinerary.en || [], null, 2), 
-            ar: JSON.stringify(tour.itinerary.ar || [], null, 2),
-            it: JSON.stringify(tour.itinerary.it || [], null, 2),
-        } :
-        { en: JSON.stringify(tour.itinerary, null, 2), ar: "[]", it: "[]" }
-    ) : 
-    { en: "[]", ar: "[]", it: "[]" };
+  const getItineraryDefaults = () => {
+    const defaults: Record<string, string> = {};
+    languages.forEach(lang => {
+        let itineraryContent = "[]";
+        if (tour?.itinerary) {
+            if (isTranslatable(tour.itinerary) && tour.itinerary[lang]) {
+                itineraryContent = JSON.stringify(tour.itinerary[lang], null, 2);
+            } else if (lang === defaultLanguage && !isTranslatable(tour.itinerary)) {
+                itineraryContent = JSON.stringify(tour.itinerary, null, 2);
+            }
+        }
+        defaults[lang] = itineraryContent;
+    });
+    return defaults;
+  }
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
     defaultValues: {
       id: tour?.id?.toString() || undefined,
-      title: getTranslatableDefault(tour?.title),
+      title: getTranslatableDefault(tour?.title, languages),
       slug: tour?.slug || "",
-      description: getTranslatableDefault(tour?.description),
+      description: getTranslatableDefault(tour?.description, languages),
       price: tour?.price || 0,
       duration: tour?.duration || "",
       gallery: tour?.gallery?.join('\n') || "",
-      itinerary: defaultItinerary,
-      metaTitle: getTranslatableDefault(tour?.metaTitle),
-      metaDescription: getTranslatableDefault(tour?.metaDescription),
-      keywords: getTranslatableDefault(tour?.keywords),
+      itinerary: getItineraryDefaults(),
+      metaTitle: getTranslatableDefault(tour?.metaTitle, languages),
+      metaDescription: getTranslatableDefault(tour?.metaDescription, languages),
+      keywords: getTranslatableDefault(tour?.keywords, languages),
     },
   });
 
   const { isSubmitting } = form.formState;
 
-  const titleEnValue = form.watch("title.en");
+  const titleEnValue = form.watch(`title.${defaultLanguage}`);
   useEffect(() => {
     if (!isEditing && titleEnValue) {
       const slug = slugify(titleEnValue, { lower: true, strict: true });
@@ -123,24 +130,41 @@ export default function TourForm({ tour }: TourFormProps) {
         form.setValue("gallery", `https://picsum.photos/seed/${slug}/600/400`);
       }
     }
-  }, [titleEnValue, isEditing, form]);
+  }, [titleEnValue, isEditing, form, defaultLanguage]);
   
   async function onSubmit(values: TourFormValues) {
     try {
       const { id, ...data } = values;
+
+      const processedData = { ...data };
+      Object.keys(processedData).forEach(keyStr => {
+          const key = keyStr as keyof typeof processedData;
+          const value = processedData[key];
+          if (isTranslatable(value)) {
+              const translatableValue = value as Record<string, string>;
+              languages.forEach(lang => {
+                  if (!translatableValue[lang] && lang !== defaultLanguage) {
+                      translatableValue[lang] = translatableValue[defaultLanguage];
+                  }
+              });
+          }
+      });
       
-      const galleryUrls = data.gallery.split('\n').map(url => url.trim()).filter(url => url.length > 0);
+      const galleryUrls = processedData.gallery.split('\n').map(url => url.trim()).filter(url => url.length > 0);
       
+      const itineraryParsed: Record<string, any> = {};
+      if (processedData.itinerary) {
+          for (const lang in processedData.itinerary) {
+              itineraryParsed[lang] = JSON.parse(processedData.itinerary[lang] || '[]');
+          }
+      }
+
       const tourData = {
-          ...data,
-          itinerary: {
-              en: JSON.parse(data.itinerary.en),
-              ar: JSON.parse(data.itinerary.ar || '[]'),
-              it: JSON.parse(data.itinerary.it || '[]'),
-          },
+          ...processedData,
+          itinerary: itineraryParsed,
           gallery: galleryUrls,
           imageUrl: galleryUrls[0] || "",
-          price: Number(data.price),
+          price: Number(processedData.price),
           createdAt: serverTimestamp(),
       };
 
@@ -195,45 +219,25 @@ export default function TourForm({ tour }: TourFormProps) {
                     )}
                     />
                 
-                <Tabs defaultValue="en" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="en">English</TabsTrigger>
-                        <TabsTrigger value="ar">Arabic</TabsTrigger>
-                        <TabsTrigger value="it">Italian</TabsTrigger>
+                <Tabs defaultValue={defaultLanguage} className="w-full">
+                    <TabsList className={`grid w-full grid-cols-${languages.length}`}>
+                       {languages.map(lang => (
+                           <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                       ))}
                     </TabsList>
-                    <TabsContent value="en" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="title.en" render={({ field }) => (
-                            <FormItem><FormLabel>Title (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="description.en" render={({ field }) => (
-                            <FormItem><FormLabel>Description (EN)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="itinerary.en" render={({ field }) => (
-                            <FormItem><FormLabel>Itinerary (EN - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                    <TabsContent value="ar" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="title.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Title (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="description.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Description (AR)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="itinerary.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Itinerary (AR - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                     <TabsContent value="it" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="title.it" render={({ field }) => (
-                            <FormItem><FormLabel>Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="description.it" render={({ field }) => (
-                            <FormItem><FormLabel>Description (IT)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="itinerary.it" render={({ field }) => (
-                            <FormItem><FormLabel>Itinerary (IT - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
+                    {languages.map(lang => (
+                        <TabsContent key={lang} value={lang} className="space-y-6 pt-4">
+                            <FormField control={form.control} name={`title.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Title ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`description.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Description ({lang.toUpperCase()})</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`itinerary.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Itinerary ({lang.toUpperCase()} - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                        </TabsContent>
+                    ))}
                 </Tabs>
 
 
@@ -288,45 +292,25 @@ export default function TourForm({ tour }: TourFormProps) {
                 <CardDescription>Improve search engine visibility for this tour page.</CardDescription>
             </CardHeader>
              <CardContent className="grid gap-6">
-                <Tabs defaultValue="en" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="en">English</TabsTrigger>
-                        <TabsTrigger value="ar">Arabic</TabsTrigger>
-                        <TabsTrigger value="it">Italian</TabsTrigger>
+                <Tabs defaultValue={defaultLanguage} className="w-full">
+                    <TabsList className={`grid w-full grid-cols-${languages.length}`}>
+                         {languages.map(lang => (
+                           <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                       ))}
                     </TabsList>
-                    <TabsContent value="en" className="space-y-6 pt-4">
-                        <FormField control={form.control} name="metaTitle.en" render={({ field }) => (
-                            <FormItem><FormLabel>Meta Title (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="metaDescription.en" render={({ field }) => (
-                            <FormItem><FormLabel>Meta Description (EN)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="keywords.en" render={({ field }) => (
-                            <FormItem><FormLabel>Keywords (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                    <TabsContent value="ar" className="space-y-6 pt-4">
-                       <FormField control={form.control} name="metaTitle.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Meta Title (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="metaDescription.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Meta Description (AR)</FormLabel><FormControl><Textarea {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="keywords.ar" render={({ field }) => (
-                            <FormItem><FormLabel>Keywords (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
-                     <TabsContent value="it" className="space-y-6 pt-4">
-                       <FormField control={form.control} name="metaTitle.it" render={({ field }) => (
-                            <FormItem><FormLabel>Meta Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="metaDescription.it" render={({ field }) => (
-                            <FormItem><FormLabel>Meta Description (IT)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
-                        )}/>
-                        <FormField control={form.control} name="keywords.it" render={({ field }) => (
-                            <FormItem><FormLabel>Keywords (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
-                        )}/>
-                    </TabsContent>
+                     {languages.map(lang => (
+                        <TabsContent key={lang} value={lang} className="space-y-6 pt-4">
+                            <FormField control={form.control} name={`metaTitle.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Meta Title ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`metaDescription.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Meta Description ({lang.toUpperCase()})</FormLabel><FormControl><Textarea {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`keywords.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Keywords ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
+                            )}/>
+                        </TabsContent>
+                    ))}
                 </Tabs>
             </CardContent>
         </Card>

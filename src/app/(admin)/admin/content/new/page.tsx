@@ -1,8 +1,10 @@
 
 import ContentForm from "../_components/ContentForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { getSettings } from "@/lib/data";
 
-export default function NewContentPage() {
+export default async function NewContentPage() {
+  const settings = await getSettings();
   return (
     <div>
         <Breadcrumb className="mb-6">
@@ -21,7 +23,7 @@ export default function NewContentPage() {
             </BreadcrumbList>
         </Breadcrumb>
       <h1 className="text-3xl font-bold mb-6">Add New Content</h1>
-      <ContentForm />
+      <ContentForm languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'}/>
     </div>
   );
 }

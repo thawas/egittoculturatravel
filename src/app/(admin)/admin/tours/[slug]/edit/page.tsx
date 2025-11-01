@@ -1,5 +1,5 @@
 
-import { getTourBySlug } from "@/lib/data";
+import { getTourBySlug, getSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TourForm from "../../_components/TourForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,10 +13,13 @@ type EditTourPageProps = {
 
 export default async function EditTourPage({ params }: EditTourPageProps) {
   const tour = await getTourBySlug(params.slug);
+  const settings = await getSettings();
 
   if (!tour) {
     notFound();
   }
+
+  const title = typeof tour.title === 'string' ? tour.title : tour.title.en;
 
   return (
     <div>
@@ -35,8 +38,8 @@ export default async function EditTourPage({ params }: EditTourPageProps) {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit: {tour.title}</h1>
-      <TourForm tour={tour} />
+      <h1 className="text-3xl font-bold mb-6">Edit: {title}</h1>
+      <TourForm tour={tour} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
 }

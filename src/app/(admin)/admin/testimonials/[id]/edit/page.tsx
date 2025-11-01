@@ -1,5 +1,5 @@
 
-import { getTestimonialById } from "@/lib/data";
+import { getTestimonialById, getSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TestimonialForm from "../../_components/TestimonialForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,6 +13,7 @@ type EditTestimonialPageProps = {
 
 export default async function EditTestimonialPage({ params }: EditTestimonialPageProps) {
   const testimonial = await getTestimonialById(params.id);
+  const settings = await getSettings();
 
   if (!testimonial) {
     notFound();
@@ -35,8 +36,8 @@ export default async function EditTestimonialPage({ params }: EditTestimonialPag
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit Testimonial: {testimonial.authorName}</h1>
-      <TestimonialForm testimonial={testimonial} />
+      <h1 className="text-3xl font-bold mb-6">Edit Testimonial: {testimonial.authorName.en || testimonial.authorName}</h1>
+      <TestimonialForm testimonial={testimonial} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'}/>
     </div>
   );
 }

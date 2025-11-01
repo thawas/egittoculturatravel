@@ -18,11 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 
-const translatableStringSchema = z.object({
-  en: z.string().min(1, "English value is required."),
-  ar: z.string().optional(),
-  it: z.string().optional(),
-});
+const translatableStringSchema = z.record(z.string()).optional();
 
 const contentFormSchema = z.object({
   id: z.string().optional(),
@@ -33,21 +29,29 @@ const contentFormSchema = z.object({
 type ContentFormValues = z.infer<typeof contentFormSchema>;
 
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
+function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
+    const defaultObj: Record<string, string> = {};
+    languages.forEach(lang => defaultObj[lang] = '');
+
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
+        return { ...defaultObj, ...field };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
+    if (typeof field === 'string') {
+        return { ...defaultObj, en: field }; // Assuming 'en' is a default lang if field is string
+    }
+    return defaultObj;
 }
 
 type ContentFormProps = {
   content?: ContentType | null;
+  languages: string[];
+  defaultLanguage: string;
 };
 
-export default function ContentForm({ content: contentData }: ContentFormProps) {
+export default function ContentForm({ content: contentData, languages, defaultLanguage }: ContentFormProps) {
   const isEditing = !!contentData;
   const { toast } = useToast();
   const router = useRouter();
@@ -61,7 +65,7 @@ export default function ContentForm({ content: contentData }: ContentFormProps) 
     defaultValues: {
       id: contentData?.id || undefined,
       type: contentData?.type || "",
-      value: isValueTranslatable ? getTranslatableDefault(contentData.value) : (contentData?.value || ""),
+      value: isValueTranslatable ? getTranslatableDefault(contentData.value, languages) : (contentData?.value || ""),
     },
   });
 
@@ -70,10 +74,20 @@ export default function ContentForm({ content: contentData }: ContentFormProps) 
   async function onSubmit(values: ContentFormValues) {
     try {
       const { id, ...data } = values;
+
+      const processedValue = isTranslatable(data.value) ? { ...data.value } : data.value;
+        if (isTranslatable(processedValue)) {
+            const translatableValue = processedValue as Record<string, string>;
+            languages.forEach(lang => {
+                if (!translatableValue[lang] && lang !== defaultLanguage) {
+                    translatableValue[lang] = translatableValue[defaultLanguage];
+                }
+            });
+        }
       
       const docId = id || data.type;
       const contentRef = doc(firestore, "content", docId);
-      setDocumentNonBlocking(contentRef, data, { merge: true });
+      setDocumentNonBlocking(contentRef, { ...data, value: processedValue }, { merge: true });
 
       toast({
         title: "Success!",
@@ -124,54 +138,28 @@ export default function ContentForm({ content: contentData }: ContentFormProps) 
                     />
                 
                 {isValueTranslatable && !isUrl ? (
-                     <Tabs defaultValue="en" className="w-full">
-                        <TabsList className="grid w-full grid-cols-3">
-                            <TabsTrigger value="en">English</TabsTrigger>
-                            <TabsTrigger value="ar">Arabic</TabsTrigger>
-                            <TabsTrigger value="it">Italian</TabsTrigger>
+                     <Tabs defaultValue={defaultLanguage} className="w-full">
+                        <TabsList className={`grid w-full grid-cols-${languages.length}`}>
+                           {languages.map(lang => (
+                                <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                           ))}
                         </TabsList>
-                        <TabsContent value="en">
-                             <FormField
-                                control={form.control}
-                                name="value.en"
-                                render={({ field }) => (
-                                    <FormItem className="pt-4">
-                                        <FormLabel>Content Value (EN)</FormLabel>
-                                        <FormControl>
-                                            <Textarea {...field} placeholder="Enter English text..." className="min-h-[250px]" />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                        </TabsContent>
-                        <TabsContent value="ar">
-                              <FormField
-                                control={form.control}
-                                name="value.ar"
-                                render={({ field }) => (
-                                    <FormItem className="pt-4">
-                                        <FormLabel>Content Value (AR)</FormLabel>
-                                        <FormControl>
-                                            <Textarea {...field} placeholder="أدخل النص باللغة العربية..." className="min-h-[250px]" dir="rtl" />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                        </TabsContent>
-                        <TabsContent value="it">
-                              <FormField
-                                control={form.control}
-                                name="value.it"
-                                render={({ field }) => (
-                                    <FormItem className="pt-4">
-                                        <FormLabel>Content Value (IT)</FormLabel>
-                                        <FormControl>
-                                            <Textarea {...field} placeholder="Inserisci il testo in italiano..." className="min-h-[250px]" />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                        </TabsContent>
+                        {languages.map(lang => (
+                            <TabsContent key={lang} value={lang}>
+                                <FormField
+                                    control={form.control}
+                                    name={`value.${lang}`}
+                                    render={({ field }) => (
+                                        <FormItem className="pt-4">
+                                            <FormLabel>Content Value ({lang.toUpperCase()})</FormLabel>
+                                            <FormControl>
+                                                <Textarea {...field} placeholder={`Enter text in ${lang}...`} className="min-h-[250px]" dir={lang === 'ar' ? 'rtl' : 'ltr'} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                            </TabsContent>
+                        ))}
                     </Tabs>
                 ) : (
                     <FormField

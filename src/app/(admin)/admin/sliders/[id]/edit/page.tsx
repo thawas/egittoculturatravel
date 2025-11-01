@@ -1,5 +1,5 @@
 
-import { getSliderById } from "@/lib/data";
+import { getSliderById, getSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import SliderForm from "../../_components/SliderForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,6 +13,7 @@ type EditSliderPageProps = {
 
 export default async function EditSliderPage({ params }: EditSliderPageProps) {
   const slider = await getSliderById(params.id);
+  const settings = await getSettings();
 
   if (!slider) {
     notFound();
@@ -35,10 +36,8 @@ export default async function EditSliderPage({ params }: EditSliderPageProps) {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit Slide: {slider.title}</h1>
-      <SliderForm slider={slider} />
+      <h1 className="text-3xl font-bold mb-6">Edit Slide: {slider.title.en || slider.title}</h1>
+      <SliderForm slider={slider} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
 }
-
-    
