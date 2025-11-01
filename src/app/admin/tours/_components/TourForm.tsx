@@ -242,7 +242,7 @@ export default function TourForm({ tour }: TourFormProps) {
              <CardHeader>
                 <CardTitle>SEO Details</CardTitle>
                 <CardDescription>Improve search engine visibility for this tour page.</CardDescription>
-            </Header>
+            </CardHeader>
              <CardContent className="grid gap-6">
                 <FormField
                     control={form.control}
@@ -305,5 +305,3 @@ export default function TourForm({ tour }: TourFormProps) {
     </Form>
   );
 }
-
-    
