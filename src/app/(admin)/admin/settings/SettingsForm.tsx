@@ -44,7 +44,7 @@ const settingsFormSchema = z.object({
   languages: z.string().min(1, 'You must have at least one language.'),
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
-  currencies: z.string()
+  currencies: z.string(),
 }).refine((data) => {
     if (data.currencies) {
         try {
