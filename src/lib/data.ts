@@ -419,7 +419,3 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
-
-
-// Need a firestore instance for admin actions
-export { firestore } from '@/firebase/lib';
