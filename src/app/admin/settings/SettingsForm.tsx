@@ -17,6 +17,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Loader2 } from 'lucide-react';
 
 const settingsFormSchema = z.object({
+  logoUrl: z.string().url('Invalid URL.').or(z.literal('')),
+  logoAltText: z.string().min(1, 'Alt text is required.'),
   contactEmail: z.string().email('Invalid email address.'),
   contactPhone: z.string().min(1, 'Phone number is required.'),
   address: z.string().min(1, 'Address is required.'),
@@ -24,6 +26,10 @@ const settingsFormSchema = z.object({
   socialFacebook: z.string().url('Invalid URL.').or(z.literal('')),
   socialInstagram: z.string().url('Invalid URL.').or(z.literal('')),
   socialYoutube: z.string().url('Invalid URL.').or(z.literal('')),
+  primaryColor: z.string().optional(),
+  accentColor: z.string().optional(),
+  backgroundColor: z.string().optional(),
+  foregroundColor: z.string().optional(),
 });
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
@@ -40,6 +46,8 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
+      logoUrl: settings?.logoUrl || '',
+      logoAltText: settings?.logoAltText || 'EgittoCultura Logo',
       contactEmail: settings?.contactEmail || '',
       contactPhone: settings?.contactPhone || '',
       address: settings?.address || '',
@@ -47,6 +55,10 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       socialFacebook: settings?.socialFacebook || '',
       socialInstagram: settings?.socialInstagram || '',
       socialYoutube: settings?.socialYoutube || '',
+      primaryColor: settings?.primaryColor || '#1c2b4d', // Default HSL: 222.2 47.4% 11.2%
+      accentColor: settings?.accentColor || '#C89943',   // Default HSL: 39 56% 52%
+      backgroundColor: settings?.backgroundColor || '#ffffff', // Default HSL: 0 0% 100%
+      foregroundColor: settings?.foregroundColor || '#0c121c', // Default HSL: 222.2 84% 4.9%
     },
   });
 
@@ -74,6 +86,103 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        
+         <Card>
+          <CardHeader>
+            <CardTitle>Branding &amp; Logo</CardTitle>
+            <CardDescription>Manage your website's logo.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6 md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="logoUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Logo Image URL</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="https://example.com/logo.png" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="logoAltText"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Logo Alt Text</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="Your Company Name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Theme Colors</CardTitle>
+            <CardDescription>Customize the main colors of your website.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+             <FormField
+              control={form.control}
+              name="primaryColor"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Primary</FormLabel>
+                  <FormControl>
+                    <Input type="color" {...field} className="h-12"/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="accentColor"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Accent</FormLabel>
+                  <FormControl>
+                    <Input type="color" {...field} className="h-12"/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="backgroundColor"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Background</FormLabel>
+                  <FormControl>
+                    <Input type="color" {...field} className="h-12"/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="foregroundColor"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Foreground (Text)</FormLabel>
+                  <FormControl>
+                    <Input type="color" {...field} className="h-12"/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Contact Information</CardTitle>

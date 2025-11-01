@@ -43,6 +43,8 @@ export interface Content {
 
 export interface SiteSettings {
     id: string;
+    logoUrl: string;
+    logoAltText: string;
     contactEmail: string;
     contactPhone: string;
     address: string;
@@ -50,6 +52,10 @@ export interface SiteSettings {
     socialFacebook: string;
     socialInstagram: string;
     socialYoutube: string;
+    primaryColor: string;
+    accentColor: string;
+    backgroundColor: string;
+    foregroundColor: string;
 }
 
 export interface Slider {

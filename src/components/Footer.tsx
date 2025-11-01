@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { Twitter, Facebook, Instagram, Youtube, Sparkles, Phone } from "lucide-react"
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
+import Image from "next/image";
 
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
@@ -27,8 +28,12 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
           <div className="md:col-span-1">
-            <Link href="/" className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
-              <EgittoCulturaLogo />
+             <Link href="/" className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
+              {settings.logoUrl ? (
+                <Image src={settings.logoUrl} alt={settings.logoAltText} width={40} height={40} className="rounded-full" />
+              ) : (
+                <EgittoCulturaLogo />
+              )}
               <span className="font-headline">EgittoCultura</span>
             </Link>
             <p className="mt-2 text-sm text-primary-foreground/70">

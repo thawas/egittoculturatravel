@@ -189,36 +189,34 @@ export async function getContentItem(type: string): Promise<Content> {
 
 
 export async function getSettings(): Promise<SiteSettings> {
+    const defaultSettings: SiteSettings = {
+        id: 'site',
+        logoUrl: '',
+        logoAltText: 'EgittoCultura Logo',
+        contactEmail: 'contact@example.com',
+        contactPhone: '+1 (123) 456-7890',
+        address: '123 Example Street, City, Country',
+        socialTwitter: '',
+        socialFacebook: '',
+        socialInstagram: '',
+        socialYoutube: '',
+        primaryColor: '#1c2b4d',
+        accentColor: '#C89943',
+        backgroundColor: '#ffffff',
+        foregroundColor: '#0c121c',
+    };
+
     try {
         const settingsDoc = doc(firestore, 'settings', 'site');
         const settingsSnapshot = await getDoc(settingsDoc);
         if (settingsSnapshot.exists()) {
-            return settingsFromDoc(settingsSnapshot);
+            // Merge fetched settings with defaults to ensure all keys are present
+            return { ...defaultSettings, ...settingsFromDoc(settingsSnapshot) };
         }
-        // Return default settings if not found
-        return {
-            id: 'site',
-            contactEmail: 'contact@example.com',
-            contactPhone: '+1 (123) 456-7890',
-            address: '123 Example Street, City, Country',
-            socialTwitter: '',
-            socialFacebook: '',
-            socialInstagram: '',
-            socialYoutube: '',
-        };
+        return defaultSettings;
     } catch (error) {
         console.error("Error fetching settings:", error);
-        // Return default settings on error
-        return {
-            id: 'site',
-            contactEmail: 'contact@example.com',
-            contactPhone: '+1 (123) 456-7890',
-            address: '123 Example Street, City, Country',
-            socialTwitter: '',
-            socialFacebook: '',
-            socialInstagram: '',
-            socialYoutube: '',
-        };
+        return defaultSettings;
     }
 }
 

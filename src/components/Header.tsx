@@ -5,11 +5,14 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, Sparkles } from "lucide-react"
+import Image from "next/image";
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { EgittoCulturaLogo } from "./Logo"
+import type { SiteSettings } from "@/lib/types";
+
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -20,7 +23,7 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ]
 
-export default function Header() {
+export default function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname()
   
   if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
@@ -29,7 +32,11 @@ export default function Header() {
 
   const Logo = () => (
     <Link href="/" className="flex items-center gap-2 font-bold text-lg">
-      <EgittoCulturaLogo />
+      {settings.logoUrl ? (
+        <Image src={settings.logoUrl} alt={settings.logoAltText} width={40} height={40} className="rounded-full" />
+      ) : (
+        <EgittoCulturaLogo />
+      )}
       <span className="font-headline text-primary">EgittoCultura</span>
     </Link>
   )
