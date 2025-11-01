@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Post } from "@/lib/types"
+import { Post, TranslatableString } from "@/lib/types"
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, CheckCircle, XCircle, ArrowUpDown } from "lucide-react"
 import { format } from 'date-fns';
@@ -19,14 +19,23 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import DeleteContentButton from "../../../_components/DeleteContentButton";
 
+function getDisplayValue(value: string | TranslatableString): string {
+    if (typeof value === 'object' && value !== null) {
+        return (value as any).en || Object.values(value)[0] || '';
+    }
+    return value || '';
+}
+
 export const columns: ColumnDef<Post>[] = [
     {
         accessorKey: "title",
         header: "Title",
+        cell: ({ row }) => getDisplayValue(row.getValue("title")),
     },
     {
         accessorKey: "author",
         header: "Author",
+        cell: ({ row }) => getDisplayValue(row.getValue("author")),
     },
     {
         accessorKey: "publishedAt",

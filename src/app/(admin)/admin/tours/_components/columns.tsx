@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Tour } from "@/lib/types"
+import { Tour, TranslatableString } from "@/lib/types"
 import { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown, MoreHorizontal } from "lucide-react"
 
@@ -17,6 +17,13 @@ import {
 import Link from "next/link"
 import DeleteContentButton from "../../../_components/DeleteContentButton"
 
+function getDisplayValue(value: string | TranslatableString): string {
+    if (typeof value === 'object' && value !== null) {
+        return (value as any).en || Object.values(value)[0] || '';
+    }
+    return value || '';
+}
+
 export const columns: ColumnDef<Tour>[] = [
   {
     accessorKey: "title",
@@ -31,7 +38,7 @@ export const columns: ColumnDef<Tour>[] = [
         </Button>
       )
     },
-    cell: ({ row }) => <div className="font-medium">{row.getValue("title")}</div>,
+    cell: ({ row }) => <div className="font-medium">{getDisplayValue(row.getValue("title"))}</div>,
   },
   {
     accessorKey: "price",

@@ -10,13 +10,22 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import type { Testimonial } from "@/lib/types"
+import type { Testimonial, TranslatableString } from "@/lib/types"
+import { Locale } from "@/i18n-config";
 
 interface TestimonialCarouselProps {
   testimonials: Testimonial[];
+  lang: Locale;
 }
 
-export default function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) {
+function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
+    if (typeof field === 'object' && field !== null && lang in field) {
+        return (field as any)[lang] || (field as any).en || '';
+    }
+    return field as string;
+}
+
+export default function TestimonialCarousel({ testimonials, lang }: TestimonialCarouselProps) {
   return (
     <Carousel
       opts={{
@@ -26,23 +35,28 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
       className="w-full"
     >
       <CarouselContent>
-        {testimonials.map((testimonial) => (
-          <CarouselItem key={testimonial.id} className="md:basis-1/2 lg:basis-1/3">
-            <div className="p-1">
-              <Card className="h-full flex flex-col">
-                <CardContent className="flex flex-col items-center justify-center p-6 text-center flex-grow">
-                   <p className="text-muted-foreground italic mb-4 flex-grow">"{testimonial.quote}"</p>
-                  <div className="flex items-center gap-4">
-                     <Avatar>
-                        <AvatarFallback>{testimonial.authorName.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div className="font-semibold">{testimonial.authorName}</div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </CarouselItem>
-        ))}
+        {testimonials.map((testimonial) => {
+          const authorName = getTranslatedValue(testimonial.authorName, lang);
+          const quote = getTranslatedValue(testimonial.quote, lang);
+
+          return (
+            <CarouselItem key={testimonial.id} className="md:basis-1/2 lg:basis-1/3">
+              <div className="p-1">
+                <Card className="h-full flex flex-col">
+                  <CardContent className="flex flex-col items-center justify-center p-6 text-center flex-grow">
+                    <p className="text-muted-foreground italic mb-4 flex-grow">"{quote}"</p>
+                    <div className="flex items-center gap-4">
+                      <Avatar>
+                          <AvatarFallback>{authorName ? authorName.charAt(0) : 'A'}</AvatarFallback>
+                      </Avatar>
+                      <div className="font-semibold">{authorName}</div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </CarouselItem>
+          )
+        })}
       </CarouselContent>
       <CarouselPrevious className="hidden sm:flex" />
       <CarouselNext className="hidden sm:flex" />

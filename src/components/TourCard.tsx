@@ -1,18 +1,29 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { Tour } from '@/lib/types';
+import type { Tour, TranslatableString } from '@/lib/types';
 import { Clock, Tag } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Locale } from '@/i18n-config';
 
 interface TourCardProps {
   tour: Tour;
-  lang: string;
+  lang: Locale;
+}
+
+function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
+    if (typeof field === 'object' && field !== null && lang in field) {
+        return (field as any)[lang] || (field as any).en || '';
+    }
+    return field as string;
 }
 
 export default function TourCard({ tour, lang }: TourCardProps) {
   const tourUrl = `/${lang}/tours/${tour.slug}`;
+  const title = getTranslatedValue(tour.title, lang);
+  const description = getTranslatedValue(tour.description, lang);
   
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
@@ -25,7 +36,7 @@ export default function TourCard({ tour, lang }: TourCardProps) {
                   <div className="relative h-56 w-full">
                     <Image
                       src={src}
-                      alt={`Image of ${tour.title} ${index + 1}`}
+                      alt={`Image of ${title} ${index + 1}`}
                       fill
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -42,7 +53,7 @@ export default function TourCard({ tour, lang }: TourCardProps) {
                   <div className="relative h-56 w-full">
                     <Image
                       src={tour.imageUrl}
-                      alt={`Image of ${tour.title}`}
+                      alt={`Image of ${title}`}
                       fill
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -64,7 +75,7 @@ export default function TourCard({ tour, lang }: TourCardProps) {
       <CardContent className="p-6 flex-grow flex flex-col">
         <h3 className="text-xl font-semibold mb-2 flex-grow">
           <Link href={tourUrl} className="hover:text-accent transition-colors">
-            {tour.title}
+            {title}
           </Link>
         </h3>
         <div className="flex items-center text-muted-foreground text-sm mb-4 space-x-4">
@@ -78,7 +89,7 @@ export default function TourCard({ tour, lang }: TourCardProps) {
             </div>
         </div>
         <p className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">
-          {tour.description}
+          {description}
         </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
           <Link href={tourUrl}>View Details</Link>

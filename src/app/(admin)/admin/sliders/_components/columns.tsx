@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Slider } from "@/lib/types"
+import { Slider, TranslatableString } from "@/lib/types"
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react"
 import { useFormStatus } from "react-dom";
@@ -51,6 +51,13 @@ const ReorderButton = ({ slideId, direction, allSlides }: { slideId: string; dir
     )
 }
 
+function getDisplayValue(value: string | TranslatableString): string {
+    if (typeof value === 'object' && value !== null) {
+        return (value as any).en || Object.values(value)[0] || '';
+    }
+    return value || '';
+}
+
 export const columns = (allSlides: Slider[]): ColumnDef<Slider>[] => [
     {
         accessorKey: "imageUrl",
@@ -58,7 +65,7 @@ export const columns = (allSlides: Slider[]): ColumnDef<Slider>[] => [
         cell: ({ row }) => (
             <Image
                 src={row.getValue("imageUrl")}
-                alt={row.getValue("title")}
+                alt={getDisplayValue(row.getValue("title"))}
                 width={80}
                 height={50}
                 className="rounded-md object-cover"
@@ -68,6 +75,7 @@ export const columns = (allSlides: Slider[]): ColumnDef<Slider>[] => [
     {
         accessorKey: "title",
         header: "Title",
+        cell: ({ row }) => getDisplayValue(row.getValue("title")),
     },
     {
         accessorKey: "order",

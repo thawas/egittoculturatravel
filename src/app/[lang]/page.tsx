@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     <div className="relative w-full h-full">
                         <Image
                         src={slide.imageUrl}
-                        alt={slide.title}
+                        alt={slide.title.en}
                         fill
                         className="object-cover"
                         priority
@@ -51,15 +52,15 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                         />
                         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
                         <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
-                            {slide.title}
+                            {slide.title[lang] || slide.title.en}
                         </h1>
                         <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
-                            {slide.description}
+                            {slide.description[lang] || slide.description.en}
                         </p>
                         {slide.buttonText && slide.buttonUrl && (
                             <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
                             <Link href={`/${lang}${slide.buttonUrl}`}>
-                                {slide.buttonText} <ArrowRight className="ml-2 h-5 w-5" />
+                                {slide.buttonText[lang] || slide.buttonText.en} <ArrowRight className="ml-2 h-5 w-5" />
                             </Link>
                             </Button>
                         )}
@@ -149,7 +150,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
             </p>
           </div>
           <div className="mt-12">
-            <TestimonialCarousel testimonials={testimonials} />
+            <TestimonialCarousel testimonials={testimonials} lang={lang} />
           </div>
         </div>
       </section>

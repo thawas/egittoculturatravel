@@ -18,6 +18,10 @@ import { Card, CardContent } from '@/components/ui/card';
 function groupContentByType(content: Content[]): Record<string, Content[]> {
   if (!content) return {};
   return content.reduce((acc, item) => {
+    // Exclude items that are just placeholder URLs
+    if (typeof item.value === 'string' && item.value.includes('picsum.photos')) {
+        return acc;
+    }
     const groupKey = item.type.split('-')[0] || 'general';
     const groupName = groupKey.charAt(0).toUpperCase() + groupKey.slice(1);
     if (!acc[groupName]) {

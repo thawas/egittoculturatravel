@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Content } from "@/lib/types"
+import { Content, TranslatableString } from "@/lib/types"
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
 
@@ -17,6 +17,14 @@ import {
 import Link from "next/link"
 import DeleteContentButton from "../../../_components/DeleteContentButton"
 
+function getDisplayValue(value: string | TranslatableString): string {
+    if (typeof value === 'object' && value !== null) {
+        return (value as any).en || Object.values(value)[0] || '';
+    }
+    return value || '';
+}
+
+
 export const columns: ColumnDef<Content>[] = [
     {
         accessorKey: "type",
@@ -26,9 +34,9 @@ export const columns: ColumnDef<Content>[] = [
         accessorKey: "value",
         header: "Content Value",
         cell: ({ row }) => {
-            const value = row.getValue("value") as string;
+            const value = getDisplayValue(row.getValue("value"));
             // A simple check if the value is a URL
-            const isUrl = value.startsWith('http') || value.startsWith('/');
+            const isUrl = typeof value === 'string' && (value.startsWith('http') || value.startsWith('/'));
 
             if (isUrl) {
                 // If it's an image URL, render an img tag. Otherwise, render an anchor tag.
@@ -45,6 +53,11 @@ export const columns: ColumnDef<Content>[] = [
         id: "actions",
         cell: ({ row }) => {
             const content = row.original
+
+            // Do not show edit button for image placeholders
+            if (typeof content.value === 'string' && content.value.includes('picsum.photos')) {
+                return null;
+            }
 
             return (
                 <div className="text-right">
@@ -69,5 +82,3 @@ export const columns: ColumnDef<Content>[] = [
         },
     },
 ]
-
-    

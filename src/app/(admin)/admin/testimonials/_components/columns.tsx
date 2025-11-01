@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Testimonial } from "@/lib/types"
+import { Testimonial, TranslatableString } from "@/lib/types"
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, CheckCircle, XCircle } from "lucide-react"
 
@@ -18,15 +18,26 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import DeleteContentButton from "../../../_components/DeleteContentButton"
 
+function getDisplayValue(value: string | TranslatableString): string {
+    if (typeof value === 'object' && value !== null) {
+        return (value as any).en || Object.values(value)[0] || '';
+    }
+    return value || '';
+}
+
 export const columns: ColumnDef<Testimonial>[] = [
     {
         accessorKey: "authorName",
         header: "Author",
+        cell: ({ row }) => getDisplayValue(row.getValue("authorName")),
     },
     {
         accessorKey: "quote",
         header: "Quote",
-        cell: ({ row }) => <div className="truncate max-w-sm">{row.getValue("quote")}</div>,
+        cell: ({ row }) => {
+            const quote = getDisplayValue(row.getValue("quote"));
+            return <div className="truncate max-w-sm">{quote}</div>
+        },
     },
     {
         accessorKey: "isVisible",
