@@ -14,6 +14,8 @@ export const metadata = {
 export default async function AboutPage() {
     const heroImage = await getContentItem('about-hero-image');
     const missionImage = await getContentItem('about-mission-image');
+    const missionText1 = await getContentItem('about-mission-text-1');
+    const missionText2 = await getContentItem('about-mission-text-2');
 
     return (
         <div className="bg-background text-foreground">
@@ -45,10 +47,10 @@ export default async function AboutPage() {
                         <div>
                             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Our Mission</h2>
                             <p className="mt-4 text-lg text-muted-foreground">
-                                At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our mission is to move beyond the typical tourist trails and connect our guests with the rich culture, the monumental history, and the warm, welcoming people of this timeless land.
+                                {missionText1.value}
                             </p>
                             <p className="mt-4 text-lg text-muted-foreground">
-                                We believe in responsible, sustainable tourism that benefits local communities. Every tour is an opportunity to create authentic connections, whether it's sharing a meal with a local family, learning a craft from a village artisan, or simply watching the sun set over the Nile from the deck of a traditional felucca. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.
+                                {missionText2.value}
                             </p>
                         </div>
                         <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">

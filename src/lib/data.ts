@@ -177,22 +177,27 @@ export async function getContent(): Promise<Content[]> {
 }
 
 export async function getContentItem(type: string): Promise<Content> {
+    const defaultTextMap: { [key: string]: string } = {
+        'about-mission-text-1': 'At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our mission is to move beyond the typical tourist trails and connect our guests with the rich culture, the monumental history, and the warm, welcoming people of this timeless land.',
+        'about-mission-text-2': 'We believe in responsible, sustainable tourism that benefits local communities. Every tour is an opportunity to create authentic connections, whether it\'s sharing a meal with a local family, learning a craft from a village artisan, or simply watching the sun set over the Nile from the deck of a traditional felucca. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.'
+    };
+
     try {
-        const contentCollection = collection(firestore, 'content');
-        const q = query(contentCollection, where("type", "==", type));
-        const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-            const contentDoc = querySnapshot.docs[0];
-            return contentFromDoc(contentDoc);
+        const contentDoc = doc(firestore, 'content', type);
+        const docSnap = await getDoc(contentDoc);
+        if (docSnap.exists()) {
+            return contentFromDoc(docSnap);
         }
     } catch (error) {
         console.error(`Error fetching content by type ${type}:`, error);
     }
+    
     // Return a default placeholder if not found or on error
+    const defaultValue = defaultTextMap[type] || 'https://picsum.photos/seed/placeholder/1200/800';
     return {
         id: type,
         type: type,
-        value: 'https://picsum.photos/seed/placeholder/1200/800'
+        value: defaultValue
     };
 }
 
@@ -352,5 +357,3 @@ const includedNotIncluded = {
 
 // Need a firestore instance for admin actions
 export { firestore } from '@/firebase/lib';
-
-    

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Content } from "@/lib/types"
@@ -14,16 +13,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import Link from "next/link"
 
 export const columns: ColumnDef<Content>[] = [
     {
         accessorKey: "type",
-        header: "Content Type",
+        header: "Content Key",
     },
     {
         accessorKey: "value",
         header: "Content Value",
-        cell: ({ row }) => <div className="truncate max-w-xs">{row.getValue("value")}</div>,
+        cell: ({ row }) => {
+            const value = row.getValue("value") as string;
+            if (value.startsWith('http')) {
+                return <a href={value} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline truncate max-w-xs block">{value}</a>
+            }
+            return <div className="truncate max-w-xs">{value}</div>
+        },
     },
     {
         id: "actions",
@@ -41,7 +47,9 @@ export const columns: ColumnDef<Content>[] = [
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                           <Link href={`/admin/content/${content.id}/edit`}>Edit</Link>
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
                             Delete
