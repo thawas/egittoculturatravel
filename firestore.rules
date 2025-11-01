@@ -145,9 +145,9 @@ service cloud.firestore {
     /**
      * @description Allows public read access to blog posts, but restricts write access to admins only.
      * @path /posts/{postId}
-     * @allow (get, list): Any user can read published posts.
-     * @allow (create, update, delete): Only admins can modify posts.
-     * @deny (create, update, delete): Non-admins cannot modify posts.
+     * @allow (get): Any user can read a post if it is published, or if they are signed in.
+     * @allow (list): Any signed-in user can list posts. This is required for the admin panel.
+     * @allow (create, update, delete): Only signed-in users can modify posts (intended for admins).
      * @principle Allows public reads on published content, enforces admin-only writes.
      */
     match /posts/{postId} {
