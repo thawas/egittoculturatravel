@@ -1,3 +1,4 @@
+
 {
     "header": {
         "home": "Home",
@@ -41,6 +42,24 @@
         "cta_subtitle": "Pronto a esplorare le meraviglie dell'Egitto antico e moderno? Sfoglia i nostri tour o contattaci per pianificare il tuo itinerario personalizzato.",
         "explore_our_tours": "Esplora i Nostri Tour",
         "contact_us": "Contattaci"
+    },
+    "contact": {
+        "meta_title": "Contattaci | EgittoCultura",
+        "meta_description": "Mettiti in contatto con EgittoCultura. Siamo qui per aiutarti a pianificare la tua prossima avventura in Egitto.",
+        "title": "Mettiti in Contatto",
+        "subtitle": "Hai una domanda o sei pronto a prenotare il tuo tour in Egitto? Ci piacerebbe sentirti.",
+        "info_title": "Informazioni di Contatto",
+        "form_title": "Mandaci un Messaggio",
+        "name_label": "Nome e Cognome",
+        "name_placeholder": "Mario Rossi",
+        "email_label": "Indirizzo Email",
+        "email_placeholder": "tu@example.com",
+        "message_label": "Messaggio",
+        "message_placeholder": "Dicci come possiamo aiutarti...",
+        "send_button": "Invia Messaggio",
+        "sending_button": "Invio in corso...",
+        "success_title": "Successo!",
+        "error_title": "Si è verificato un errore"
     },
     "footer": {
         "tagline": "Creiamo esperienze di viaggio indimenticabili in Egitto.",

@@ -1,31 +1,47 @@
+
 import Image from 'next/image';
 import ContactForm from './ContactForm';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { getSettings, getContentItem } from '@/lib/data';
 import { Locale } from '@/i18n-config';
+import { getDictionary } from '@/get-dictionary';
+import { TranslatableString } from '@/lib/types';
 
-export const metadata = {
-  title: "Contact Us | EgittoCultura",
-  description: "Get in touch with EgittoCultura. We're here to help you plan your next adventure in Egypt.",
-};
+function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
+    if (typeof field === 'object' && field !== null && lang in field) {
+        return (field as any)[lang] || (field as any).en;
+    }
+    return field as string;
+}
+
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
+    const dictionary = await getDictionary(lang);
+    const t = dictionary.contact;
+    return {
+        title: t.meta_title,
+        description: t.meta_description,
+    };
+}
 
 export default async function ContactPage({ params: { lang } }: { params: { lang: Locale } }) {
   const settings = await getSettings();
   const contactImage = await getContentItem('contact-image');
+  const dictionary = await getDictionary(lang);
+  const t = dictionary.contact;
 
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Get In Touch</h1>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{t.title}</h1>
         <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Have a question or ready to book your Egyptian tour? We'd love to hear from you.
+          {t.subtitle}
         </p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-16 items-start">
         <div className="space-y-8">
             <div className="p-6 rounded-lg border bg-card shadow-sm">
-                 <h2 className="text-2xl font-semibold mb-4">Contact Information</h2>
+                 <h2 className="text-2xl font-semibold mb-4">{t.info_title}</h2>
                  <div className="space-y-4 text-muted-foreground">
                     {settings.contactEmail && (
                         <div className="flex items-center gap-4">
@@ -49,8 +65,8 @@ export default async function ContactPage({ params: { lang } }: { params: { lang
             </div>
             <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-lg">
                 <Image
-                    src={contactImage.value}
-                    alt="Ancient Egyptian hieroglyphics carved in stone."
+                    src={contactImage.value as string}
+                    alt={getTranslatedValue(contactImage.altText || 'Contact Us Image', lang)}
                     fill
                     className="object-cover"
                     data-ai-hint="egyptian hieroglyphics"
@@ -58,8 +74,8 @@ export default async function ContactPage({ params: { lang } }: { params: { lang
             </div>
         </div>
         <div>
-          <h2 className="text-2xl font-semibold mb-4">Send us a Message</h2>
-          <ContactForm />
+          <h2 className="text-2xl font-semibold mb-4">{t.form_title}</h2>
+          <ContactForm dictionary={dictionary.contact} />
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+
 {
     "header": {
         "home": "Home",
@@ -41,6 +42,24 @@
         "cta_subtitle": "Ready to explore the wonders of ancient and modern Egypt? Browse our tours or get in touch to plan your custom itinerary.",
         "explore_our_tours": "Explore Our Tours",
         "contact_us": "Contact Us"
+    },
+    "contact": {
+        "meta_title": "Contact Us | EgittoCultura",
+        "meta_description": "Get in touch with EgittoCultura. We're here to help you plan your next adventure in Egypt.",
+        "title": "Get In Touch",
+        "subtitle": "Have a question or ready to book your Egyptian tour? We'd love to hear from you.",
+        "info_title": "Contact Information",
+        "form_title": "Send us a Message",
+        "name_label": "Full Name",
+        "name_placeholder": "John Doe",
+        "email_label": "Email Address",
+        "email_placeholder": "you@example.com",
+        "message_label": "Message",
+        "message_placeholder": "Tell us how we can help...",
+        "send_button": "Send Message",
+        "sending_button": "Sending...",
+        "success_title": "Success!",
+        "error_title": "An error occurred"
     },
     "footer": {
         "tagline": "Crafting unforgettable travel experiences in Egypt.",

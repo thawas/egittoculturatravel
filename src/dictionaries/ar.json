@@ -1,3 +1,4 @@
+
 {
     "header": {
         "home": "الرئيسية",
@@ -41,6 +42,24 @@
         "cta_subtitle": "هل أنت مستعد لاستكشاف عجائب مصر القديمة والحديثة؟ تصفح جولاتنا أو تواصل معنا لتخطيط مسار رحلتك المخصص.",
         "explore_our_tours": "استكشف جولاتنا",
         "contact_us": "اتصل بنا"
+    },
+    "contact": {
+        "meta_title": "اتصل بنا | EgittoCultura",
+        "meta_description": "تواصل مع EgittoCultura. نحن هنا لمساعدتك في التخطيط لمغامرتك القادمة في مصر.",
+        "title": "ابقى على تواصل",
+        "subtitle": "هل لديك سؤال أو هل أنت مستعد لحجز جولتك في مصر؟ نود أن نسمع منك.",
+        "info_title": "معلومات الاتصال",
+        "form_title": "أرسل لنا رسالة",
+        "name_label": "الاسم الكامل",
+        "name_placeholder": "فلان الفلاني",
+        "email_label": "عنوان البريد الإلكتروني",
+        "email_placeholder": "you@example.com",
+        "message_label": "رسالة",
+        "message_placeholder": "أخبرنا كيف يمكننا المساعدة ...",
+        "send_button": "إرسال رسالة",
+        "sending_button": "جار الإرسال...",
+        "success_title": "نجاح!",
+        "error_title": "حدث خطأ"
     },
      "footer": {
         "tagline": "نصنع تجارب سفر لا تنسى في مصر.",
