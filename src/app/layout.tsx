@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
 import { FirebaseClientProvider } from '@/firebase';
 import './globals.css';
-import { getSettings } from '@/lib/data';
+import { getSettings, seedDefaultContent } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
 
 
@@ -20,6 +20,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const settings = await getSettings();
+
+  // Run the seeding function on server start (or first request)
+  await seedDefaultContent();
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
   const accentHsl = settings.accentColor ? hexToHsl(settings.accentColor) : null;
