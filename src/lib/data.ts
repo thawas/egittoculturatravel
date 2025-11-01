@@ -1,5 +1,6 @@
 
-import type { Tour, Testimonial, Order, Content } from './types';
+
+import type { Tour, Testimonial, Order, Content, SiteSettings } from './types';
 import placeholderImages from './placeholder-images.json';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
@@ -53,6 +54,11 @@ function testimonialFromDoc(doc: any): Testimonial {
 function contentFromDoc(doc: any): Content {
     const data = doc.data();
     return { id: doc.id, ...data } as Content;
+}
+
+function settingsFromDoc(doc: any): SiteSettings {
+    const data = doc.data();
+    return { id: doc.id, ...data } as SiteSettings;
 }
 
 
@@ -163,6 +169,39 @@ export async function getContentById(id: string): Promise<Content | undefined> {
         return undefined;
     }
 }
+
+export async function getSettings(): Promise<SiteSettings> {
+    try {
+        const settingsDoc = doc(firestore, 'settings', 'site');
+        const settingsSnapshot = await getDoc(settingsDoc);
+        if (settingsSnapshot.exists()) {
+            return settingsFromDoc(settingsSnapshot);
+        }
+        // Return default settings if not found
+        return {
+            id: 'site',
+            contactEmail: 'contact@example.com',
+            contactPhone: '+1 (123) 456-7890',
+            address: '123 Example Street, City, Country',
+            socialTwitter: 'https://twitter.com/example',
+            socialFacebook: 'https://facebook.com/example',
+            socialInstagram: 'https://instagram.com/example',
+        };
+    } catch (error) {
+        console.error("Error fetching settings:", error);
+        // Return default settings on error
+        return {
+            id: 'site',
+            contactEmail: 'contact@example.com',
+            contactPhone: '+1 (123) 456-7890',
+            address: '123 Example Street, City, Country',
+            socialTwitter: 'https://twitter.com/example',
+            socialFacebook: 'https://facebook.com/example',
+            socialInstagram: 'https://instagram.com/example',
+        };
+    }
+}
+
 
 // Mock data for inclusions, as it's not in the DB
 const includedNotIncluded = {

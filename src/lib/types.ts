@@ -1,4 +1,5 @@
 
+
 export interface Tour {
   id: string; // Changed to string for Firestore
   title: string;
@@ -26,7 +27,7 @@ export interface Testimonial {
 }
 
 export interface Order {
-  id: string;
+  id:string;
   tourId: string;
   userId: string;
   orderDate: string;
@@ -38,4 +39,14 @@ export interface Content {
     id: string;
     type: string;
     value: string;
+}
+
+export interface SiteSettings {
+    id: string;
+    contactEmail: string;
+    contactPhone: string;
+    address: string;
+    socialTwitter: string;
+    socialFacebook: string;
+    socialInstagram: string;
 }

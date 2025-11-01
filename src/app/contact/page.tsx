@@ -1,14 +1,18 @@
+
 import Image from 'next/image';
 import ContactForm from './ContactForm';
 import placeholderImages from '@/lib/placeholder-images.json';
 import { Mail, Phone, MapPin } from 'lucide-react';
+import { getSettings } from '@/lib/data';
 
 export const metadata = {
   title: "Contact Us | EgittoCultura",
   description: "Get in touch with EgittoCultura. We're here to help you plan your next adventure in Egypt.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+    const settings = await getSettings();
+
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="text-center mb-12">
@@ -25,15 +29,15 @@ export default function ContactPage() {
                  <div className="space-y-4 text-muted-foreground">
                     <div className="flex items-center gap-4">
                         <Mail className="h-6 w-6 text-accent" />
-                        <a href="mailto:contact@egittocultura.com" className="hover:text-accent">contact@egittocultura.com</a>
+                        <a href={`mailto:${settings.contactEmail}`} className="hover:text-accent">{settings.contactEmail}</a>
                     </div>
                      <div className="flex items-center gap-4">
                         <Phone className="h-6 w-6 text-accent" />
-                        <span>+20 (123) 456-7890</span>
+                        <span>{settings.contactPhone}</span>
                     </div>
                      <div className="flex items-center gap-4">
                         <MapPin className="h-6 w-6 text-accent" />
-                        <span>123 Nile Street, Cairo, Egypt</span>
+                        <span>{settings.address}</span>
                     </div>
                  </div>
             </div>

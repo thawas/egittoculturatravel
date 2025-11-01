@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -12,6 +13,7 @@ import { EgittoCulturaLogo } from "./Logo"
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/tours", label: "Tours" },
+  { href: "/about", label: "About Us" },
   { href: "/plan", label: "Plan a Trip", icon: Sparkles },
   { href: "/contact", label: "Contact" },
 ]
