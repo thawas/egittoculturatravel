@@ -40,13 +40,15 @@ export function getSdks(firebaseApp: FirebaseApp) {
 }
 
 export {
-    FirebaseClientProvider,
+    FirebaseProvider,
     useFirebase,
     useAuth,
     useFirestore,
     useFirebaseApp,
     useMemoFirebase,
-} from './client-provider';
+} from './provider';
+
+export { FirebaseClientProvider } from './client-provider';
 
 export * from './auth/use-user';
 export * from './firestore/use-collection';

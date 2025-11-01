@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
@@ -28,34 +29,17 @@ export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
   // Ignore internal next paths and static assets
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
-    pathname.startsWith('/images') ||
-    pathname.startsWith('/favicon.ico') ||
-    pathname.startsWith('/admin') // Exclude admin panel from i18n
-  ) {
-    return
-  }
-
-
-  // // `/_next/` and `/api/` are ignored by the watcher, but we need to ignore files in `public`
-  // if (
-  //   [
-  //     '/manifest.json',
-  //     '/favicon.ico',
-  //     // Your other files in `public`
-  //   ].includes(pathname)
-  // )
-  //   return
-
-  // Check if there is any supported locale in the pathname
   const pathnameIsMissingLocale = i18n.locales.every(
     (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
   )
 
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
+    // Skip i18n for admin routes
+    if (pathname.startsWith('/admin')) {
+      return NextResponse.next()
+    }
+    
     const locale = getLocale(request)
 
     // e.g. incoming request is /products
@@ -71,5 +55,5 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   // Matcher ignoring `/_next/` and `/api/`
-  matcher: ['/((?!api|_next/static|_next/image|admin|favicon.ico).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 }

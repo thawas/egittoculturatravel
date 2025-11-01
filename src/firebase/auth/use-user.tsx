@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useFirebase } from '@/firebase/client-provider';
+import { useFirebase } from '@/firebase/provider';
 import type { User } from 'firebase/auth';
 
 // Return type for useUser() - specific to user auth state
