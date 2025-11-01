@@ -2,12 +2,9 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Toaster } from "@/components/ui/toaster"
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import { FirebaseClientProvider } from '@/firebase';
 import './globals.css';
-import Topbar from '@/components/Topbar';
 import { getSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
 
@@ -23,10 +20,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const settings = await getSettings();
-  const headersList = headers();
-  const pathname = headersList.get('x-next-pathname') || '';
-
-  const showHeaderFooter = !pathname.startsWith('/admin');
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
   const accentHsl = settings.accentColor ? hexToHsl(settings.accentColor) : null;
@@ -53,12 +46,7 @@ export default async function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          <div className="flex min-h-screen flex-col">
-            {showHeaderFooter && <Topbar settings={settings} />}
-            {showHeaderFooter && <Header settings={settings} />}
-            <main className="flex-grow">{children}</main>
-            {showHeaderFooter && <Footer settings={settings} />}
-          </div>
+          {children}
           <Toaster />
           <ScrollToTop />
         </FirebaseClientProvider>

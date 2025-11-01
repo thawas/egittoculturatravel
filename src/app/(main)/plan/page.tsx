@@ -1,3 +1,4 @@
+
 import TripPlanner from './TripPlanner';
 
 export const metadata = {
