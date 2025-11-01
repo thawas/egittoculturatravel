@@ -33,7 +33,10 @@ export default function Header({ settings }: { settings: SiteSettings }) {
   const Logo = () => (
     <Link href="/" className="flex items-center gap-2 font-bold text-lg">
       {settings.logoUrl ? (
-        <div className={cn("relative h-10 w-10", !settings.displaySiteName && "h-14 w-auto")}>
+        <div className={cn(
+            "relative", 
+            settings.displaySiteName ? "h-10 w-10" : "h-14 w-32"
+        )}>
              <Image 
                 src={settings.logoUrl} 
                 alt={settings.logoAltText} 

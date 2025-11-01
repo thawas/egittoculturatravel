@@ -30,11 +30,18 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           <div className="md:col-span-1">
              <Link href="/" className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
               {settings.logoUrl ? (
-                <Image src={settings.logoUrl} alt={settings.logoAltText} width={40} height={40} className="rounded-full" />
+                <div className="relative h-10 w-10">
+                    <Image 
+                        src={settings.logoUrl} 
+                        alt={settings.logoAltText} 
+                        fill
+                        className="object-contain"
+                    />
+                </div>
               ) : (
                 <EgittoCulturaLogo />
               )}
-              <span className="font-headline">{settings.siteName}</span>
+              {settings.displaySiteName && <span className="font-headline">{settings.siteName}</span>}
             </Link>
             <p className="mt-2 text-sm text-primary-foreground/70">
               Crafting unforgettable travel experiences in Egypt.
