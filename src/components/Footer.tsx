@@ -8,28 +8,20 @@ import { EgittoCulturaLogo } from "./Logo"
 import { useDoc, useMemoFirebase, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import type { SiteSettings } from "@/lib/types";
-import { useEffect, useState } from "react";
 
 
 export default function Footer() {
   const pathname = usePathname();
   const firestore = useFirestore();
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
 
   const settingsDocRef = useMemoFirebase(
     () => (firestore ? doc(firestore, 'settings', 'site') : null),
     [firestore]
   );
-  const { data: settingsData } = useDoc<SiteSettings>(settingsDocRef);
-
-  useEffect(() => {
-    if (settingsData) {
-      setSettings(settingsData);
-    }
-  }, [settingsData]);
+  const { data: settings } = useDoc<SiteSettings>(settingsDocRef);
 
 
-  if (pathname.startsWith('/admin')) {
+  if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
     return null;
   }
 

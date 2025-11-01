@@ -5,27 +5,18 @@ import { usePathname } from "next/navigation";
 import { useDoc, useMemoFirebase, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import type { SiteSettings } from "@/lib/types";
-import { useEffect, useState } from "react";
 import { Mail, Phone, Twitter, Facebook, Instagram } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 export default function Topbar() {
     const pathname = usePathname();
     const firestore = useFirestore();
-    const [settings, setSettings] = useState<SiteSettings | null>(null);
 
     const settingsDocRef = useMemoFirebase(
         () => (firestore ? doc(firestore, 'settings', 'site') : null),
         [firestore]
     );
-    const { data: settingsData } = useDoc<SiteSettings>(settingsDocRef);
-
-    useEffect(() => {
-        if (settingsData) {
-            setSettings(settingsData);
-        }
-    }, [settingsData]);
+    const { data: settings } = useDoc<SiteSettings>(settingsDocRef);
 
     if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
         return null;
