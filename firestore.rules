@@ -116,6 +116,20 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
+    /**
+     * @description Allows public read access to site settings, but restricts write access to admins.
+     * @path /settings/site
+     * @allow (get): Any user can read the site settings.
+     * @allow (create, update, delete): Only admins can modify the site settings.
+     * @principle Allows public read on configuration, admin-only writes.
+     */
+    match /settings/{docId} {
+        allow get: if true;
+        allow list: if true;
+        allow create, update, delete: if isAdmin();
+    }
+
+
     // --- Helper Functions ---
 
     /**
