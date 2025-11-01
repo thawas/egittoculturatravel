@@ -23,9 +23,8 @@ import {
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { EgittoCulturaLogo } from "@/components/Logo";
+import Image from "next/image";
 import { useAuth } from "@/firebase";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
 // Menu items for the admin sidebar
@@ -61,10 +60,9 @@ export default function AdminSidebar() {
 
   return (
     <SidebarContent>
-      <div className="flex flex-col gap-2 p-2">
-        <Link href="/" className="flex items-center gap-2 p-2 font-bold text-lg">
-          <EgittoCulturaLogo />
-          <span className="font-headline text-primary">EgittoCultura</span>
+      <div className="flex flex-col gap-2 p-4">
+        <Link href="/admin" className="flex items-center justify-center gap-2 font-bold text-lg">
+          <Image src="https://hawasdesign.com/wp-content/uploads/2019/07/Hawas-websitec-2-e1606216300176.png" alt="Admin Logo" width={150} height={40} className="object-contain" />
         </Link>
       </div>
       <SidebarMenu>

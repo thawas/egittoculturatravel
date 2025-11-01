@@ -29,6 +29,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'hawasdesign.com',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
   async headers() {
