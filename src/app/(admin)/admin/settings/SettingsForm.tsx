@@ -17,6 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Loader2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
@@ -42,8 +43,15 @@ const settingsFormSchema = z.object({
   footerFontColor: z.string().optional(),
   languages: z.string().min(1, 'You must have at least one language.'),
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
-  currency: z.string().min(3, "Currency code must be 3 letters (e.g., USD).").max(3),
-  currencySymbol: z.string().min(1, "Currency symbol is required.").max(5),
+  defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
+  currencies: z.string().refine((val) => {
+    try {
+      const parsed = JSON.parse(val);
+      return Array.isArray(parsed) && parsed.every(c => c.code && c.symbol && typeof c.rate === 'number');
+    } catch {
+      return false;
+    }
+  }, { message: "Invalid JSON format for currencies." })
 });
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
@@ -83,8 +91,8 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       footerFontColor: settings?.footerFontColor || '#FFFFFF',
       languages: settings?.languages?.join(', ') || 'en, ar, it',
       defaultLanguage: settings?.defaultLanguage || 'en',
-      currency: settings?.currency || 'USD',
-      currencySymbol: settings?.currencySymbol || '$',
+      defaultCurrency: settings?.defaultCurrency || 'USD',
+      currencies: JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2),
     },
   });
 
@@ -95,10 +103,12 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       const settingsRef = doc(firestore, 'settings', 'site');
       
       const languagesArray = values.languages.split(',').map(lang => lang.trim().toLowerCase()).filter(Boolean);
+      const currenciesArray = JSON.parse(values.currencies);
 
       const dataToSave = {
         ...values,
         languages: languagesArray,
+        currencies: currenciesArray,
       }
 
       setDocumentNonBlocking(settingsRef, dataToSave, { merge: true });
@@ -196,7 +206,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
          <Card>
           <CardHeader>
             <CardTitle>Localization</CardTitle>
-            <CardDescription>Manage your website's languages and currency.</CardDescription>
+            <CardDescription>Manage your website's languages and currencies.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6">
              <FormField
@@ -232,40 +242,39 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
               )}
             />
             <Separator />
-            <div className="grid grid-cols-2 gap-6">
-                <FormField
-                control={form.control}
-                name="currency"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Currency Code</FormLabel>
-                    <FormControl>
-                        <Input {...field} placeholder="USD" />
-                    </FormControl>
-                    <FormDescription>
-                        3-letter ISO currency code.
+             <FormField
+              control={form.control}
+              name="defaultCurrency"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Default Currency (Base for Rates)</FormLabel>
+                  <FormControl>
+                      <Input {...field} placeholder="USD" />
+                  </FormControl>
+                  <FormDescription>
+                        The 3-letter ISO code for the base currency that all tour prices are entered in.
                     </FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="currencySymbol"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Currency Symbol</FormLabel>
-                    <FormControl>
-                        <Input {...field} placeholder="$" />
-                    </FormControl>
-                    <FormDescription>
-                        The symbol to display.
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="currencies"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Available Currencies (JSON format)</FormLabel>
+                  <FormControl>
+                      <Textarea {...field} className="min-h-[200px] font-mono" />
+                  </FormControl>
+                   <FormDescription>
+                        JSON array of currency objects. The exchange rate is relative to the default currency (e.g., 1 USD = X rate).
+                        Example: `[{"code": "USD", "symbol": "$", "rate": 1}, {"code": "EUR", "symbol": "€", "rate": 0.92}]`
                     </FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-            </div>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
           </CardContent>
         </Card>
 

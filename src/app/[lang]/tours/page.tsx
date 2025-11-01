@@ -10,7 +10,6 @@ export const metadata = {
 
 export default async function ToursPage({ params: { lang } }: { params: { lang: Locale } }) {
   const tours = await getTours();
-  const settings = await getSettings();
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -20,7 +19,9 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
           We offer a wide range of tours to suit every traveler. Explore our curated experiences below.
         </p>
       </div>
-      <TourFilters tours={tours} lang={lang} settings={settings}/>
+      <TourFilters tours={tours} lang={lang} />
     </div>
   );
 }
+
+    

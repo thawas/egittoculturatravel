@@ -128,7 +128,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
             {featuredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} lang={lang} currencySymbol={settings.currencySymbol} />
+              <TourCard key={tour.id} tour={tour} lang={lang} />
             ))}
           </div>
           <div className="mt-12 text-center">
@@ -200,3 +200,5 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     </div>
   );
 }
+
+    

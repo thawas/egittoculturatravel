@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
@@ -10,6 +11,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { CurrencyProvider } from '@/context/CurrencyContext';
 
 
 export async function generateStaticParams() {
@@ -73,6 +75,7 @@ export default async function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
+          <CurrencyProvider currencies={settings.currencies} defaultCurrencyCode={settings.defaultCurrency}>
             <div className="flex min-h-screen flex-col">
                 <Topbar settings={settings} lang={params.lang} />
                 <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
@@ -81,8 +84,11 @@ export default async function RootLayout({
             </div>
             <Toaster />
             <ScrollToTop />
+          </CurrencyProvider>
         </FirebaseClientProvider>
       </body>
     </html>
   );
 }
+
+    

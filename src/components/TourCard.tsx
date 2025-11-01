@@ -7,11 +7,11 @@ import type { Tour, TranslatableString } from '@/lib/types';
 import { Clock, Tag } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Locale } from '@/i18n-config';
+import Price from './Price';
 
 interface TourCardProps {
   tour: Tour;
   lang: Locale;
-  currencySymbol: string;
 }
 
 function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
@@ -21,7 +21,7 @@ function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
     return field as string;
 }
 
-export default function TourCard({ tour, lang, currencySymbol }: TourCardProps) {
+export default function TourCard({ tour, lang }: TourCardProps) {
   const tourUrl = `/${lang}/tours/${tour.slug}`;
   const title = getTranslatedValue(tour.title, lang);
   const description = getTranslatedValue(tour.description, lang);
@@ -86,7 +86,7 @@ export default function TourCard({ tour, lang, currencySymbol }: TourCardProps) 
             </div>
              <div className="flex items-center gap-2">
                 <Tag className="h-4 w-4"/>
-                <span>From {currencySymbol}{tour.price.toLocaleString()}</span>
+                <span>From <Price amount={tour.price} /></span>
             </div>
         </div>
         <p className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">
@@ -99,3 +99,5 @@ export default function TourCard({ tour, lang, currencySymbol }: TourCardProps) 
     </Card>
   );
 }
+
+    

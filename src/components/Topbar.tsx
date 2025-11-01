@@ -1,7 +1,7 @@
 
 "use client"
 
-import type { SiteSettings } from "@/lib/types";
+import type { SiteSettings, Currency } from "@/lib/types";
 import { Mail, Phone, Twitter, Facebook, Instagram, Youtube, Globe } from "lucide-react";
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "./ui/button";
+import { useCurrency } from "@/context/CurrencyContext";
 
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
@@ -50,6 +51,29 @@ const LanguageSwitcher = ({ lang }: { lang: string }) => {
   );
 };
 
+const CurrencySwitcher = ({ currencies }: { currencies: Currency[] }) => {
+  const { currency, setCurrency } = useCurrency();
+
+  if (!currencies || currencies.length < 2) return null;
+
+  return (
+      <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-auto px-2 py-1">
+                  <span className="text-xs font-semibold">{currency.code}</span>
+              </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+              {currencies.map(c => (
+                  <DropdownMenuItem key={c.code} onSelect={() => setCurrency(c)}>
+                      {c.code} ({c.symbol})
+                  </DropdownMenuItem>
+              ))}
+          </DropdownMenuContent>
+      </DropdownMenu>
+  );
+}
+
 
 export default function Topbar({ settings, lang }: { settings: SiteSettings, lang: string }) {
     const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
@@ -73,6 +97,7 @@ export default function Topbar({ settings, lang }: { settings: SiteSettings, lan
                 </div>
                  <div className="flex items-center gap-3">
                      <LanguageSwitcher lang={lang} />
+                     <CurrencySwitcher currencies={settings.currencies} />
                     {cleanPhoneNumber && (
                         <a href={`https://wa.me/${cleanPhoneNumber}`} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors text-lg">
                            <FaWhatsapp />
@@ -87,3 +112,5 @@ export default function Topbar({ settings, lang }: { settings: SiteSettings, lan
         </div>
     )
 }
+
+    

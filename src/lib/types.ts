@@ -46,6 +46,12 @@ export interface Content {
     altText?: string | TranslatableString;
 }
 
+export interface Currency {
+  code: string;
+  symbol: string;
+  rate: number;
+}
+
 export interface SiteSettings {
     id: string;
     siteName: string;
@@ -63,8 +69,8 @@ export interface SiteSettings {
     // i18n
     languages: string[];
     defaultLanguage: string;
-    currency: string;
-    currencySymbol: string;
+    defaultCurrency: string;
+    currencies: Currency[];
 
     // Theme
     topbarBackgroundColor: string;
@@ -111,3 +117,5 @@ export interface Subscriber {
   email: string;
   subscribedAt: string;
 }
+
+    

@@ -1,13 +1,14 @@
 
-import { getTourBySlug, getTours, getSettings } from '@/lib/data';
+import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { Clock, Tag, MapPin, Check, X } from 'lucide-react';
+import { Clock, Tag, Check, X } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
 import { Locale, i18n } from '@/i18n-config';
 import { TranslatableString } from '@/lib/types';
+import Price from '@/components/Price';
 
 
 function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale): string {
@@ -59,7 +60,6 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
   const tour = await getTourBySlug(params.slug);
-  const settings = await getSettings();
 
   if (!tour) {
     notFound();
@@ -129,7 +129,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                 </div>
                  <div className="flex items-center gap-3">
                     <Tag className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">From {settings.currencySymbol}{tour.price.toLocaleString()}</span>
+                    <span className="text-lg">From <Price amount={tour.price} /></span>
                 </div>
             </div>
             <p className="text-lg text-muted-foreground">
@@ -185,3 +185,5 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     </div>
   );
 }
+
+    

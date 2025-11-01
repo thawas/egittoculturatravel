@@ -89,7 +89,7 @@ export const columns = (settings: SiteSettings): ColumnDef<Order>[] => [
       const amount = parseFloat(row.getValue('totalAmount'));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: settings.currency || 'USD',
+        currency: settings.defaultCurrency || 'USD',
       }).format(amount);
 
       return <div className="text-right font-medium">{formatted}</div>;
@@ -145,3 +145,5 @@ export const columns = (settings: SiteSettings): ColumnDef<Order>[] => [
     },
   },
 ];
+
+    
