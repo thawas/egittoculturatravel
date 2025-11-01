@@ -235,23 +235,25 @@ export async function getContentItem(type: string): Promise<Content> {
 export async function seedDefaultContent() {
     const firestore = getFirestoreInstance();
     try {
+        // Check if the content collection is empty. This is a more reliable check.
         const contentQuery = query(collection(firestore, 'content'), limit(1));
         const contentSnapshot = await getDocs(contentQuery);
         
         if (!contentSnapshot.empty) {
+            // If it's not empty, we assume seeding has already been done.
             return;
         }
 
         console.log("Content collection is empty, seeding default data...");
         const batch = writeBatch(firestore);
 
-        // Seed content
+        // Seed all content items from the map
         for (const [key, value] of Object.entries(defaultContentMap)) {
             const docRef = doc(firestore, 'content', key);
             batch.set(docRef, { type: key, value: value });
         }
 
-        // Seed initial settings
+        // Seed initial settings document if it doesn't exist
         const settingsDocRef = doc(firestore, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
@@ -270,7 +272,8 @@ export async function seedDefaultContent() {
             backgroundColor: '#ffffff',
             foregroundColor: '#0c121c',
         };
-        batch.set(settingsDocRef, defaultSettings);
+        // Use set with merge:true to create or update without overwriting if it partially exists.
+        batch.set(settingsDocRef, defaultSettings, { merge: true });
 
         await batch.commit();
         console.log("Default content and settings have been seeded successfully.");
@@ -435,3 +438,5 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
+
+    

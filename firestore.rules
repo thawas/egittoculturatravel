@@ -140,7 +140,8 @@ service cloud.firestore {
     match /settings/{docId} {
         allow get: if true;
         allow list: if true;
-        allow create: if !exists(path) || isSignedIn();
+        // Allow create for any signed-in user (for the seeding script) or if the document does not exist.
+        allow create: if isSignedIn() || !exists(/databases/$(database)/documents/settings/$(docId));
         allow update, delete: if isSignedIn();
     }
     
@@ -195,3 +196,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
