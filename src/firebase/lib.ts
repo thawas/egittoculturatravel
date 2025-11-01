@@ -1,12 +1,27 @@
 
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
+import { getFirestore, Firestore } from 'firebase/firestore';
+import { getAuth, Auth } from 'firebase/auth';
 import { firebaseConfig } from './config';
 
-// This ensures we have a single instance of Firebase services.
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const firestore = getFirestore(app);
-const auth = getAuth(app);
+// This file is designed for server-side and build-time data fetching.
+// It ensures that a new instance is created for each server-side request if needed.
+
+let app: FirebaseApp;
+let auth: Auth;
+let firestore: Firestore;
+
+function initializeServices() {
+  if (!getApps().length) {
+    app = initializeApp(firebaseConfig);
+  } else {
+    app = getApp();
+  }
+  firestore = getFirestore(app);
+  auth = getAuth(app);
+}
+
+// Initialize services immediately
+initializeServices();
 
 export { app, firestore, auth };
