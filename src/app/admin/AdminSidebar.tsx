@@ -16,7 +16,8 @@ import {
   FileText,
   Settings,
   Globe,
-  LogOut
+  LogOut,
+  Star
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -30,6 +31,7 @@ const menuItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/tours", label: "Tours", icon: Car },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
+  { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/settings", label: "Settings", icon: Settings },
@@ -66,7 +68,7 @@ export default function AdminSidebar() {
           <SidebarMenuItem key={href}>
             <Link href={href} passHref>
               <SidebarMenuButton
-                isActive={pathname === href}
+                isActive={pathname.startsWith(href) && (href !== '/admin' || pathname === '/admin')}
                 tooltip={{ children: label }}
               >
                 <Icon />

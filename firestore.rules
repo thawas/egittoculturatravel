@@ -1,3 +1,4 @@
+
 /**
  * @file Overview
  * This ruleset enforces a role-based access control model with public read access for some collections.
@@ -48,9 +49,7 @@ service cloud.firestore {
      */
     match /testimonials/{testimonialId} {
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow create, update, delete: if isSignedIn();
     }
 
     /**

@@ -1,3 +1,6 @@
+
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Carousel,
@@ -31,9 +34,9 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
                    <p className="text-muted-foreground italic mb-4 flex-grow">"{testimonial.quote}"</p>
                   <div className="flex items-center gap-4">
                      <Avatar>
-                        <AvatarFallback>{testimonial.author_name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{testimonial.authorName.charAt(0)}</AvatarFallback>
                     </Avatar>
-                    <div className="font-semibold">{testimonial.author_name}</div>
+                    <div className="font-semibold">{testimonial.authorName}</div>
                   </div>
                 </CardContent>
               </Card>

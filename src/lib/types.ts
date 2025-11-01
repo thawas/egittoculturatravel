@@ -19,10 +19,10 @@ export interface Tour {
 }
 
 export interface Testimonial {
-  id: number;
-  author_name: string;
+  id: string;
+  authorName: string;
   quote: string;
-  is_visible: boolean;
+  isVisible: boolean;
 }
 
 export interface Order {

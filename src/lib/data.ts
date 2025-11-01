@@ -19,7 +19,7 @@ function serializeFirestoreDate(timestamp: any): string | null {
 }
 
 
-function tourFromDoc(doc: any) {
+function tourFromDoc(doc: any): Tour {
     const data = doc.data();
     const tour = { id: doc.id, ...data } as Tour;
     
@@ -43,6 +43,12 @@ function orderFromDoc(doc: any): Order {
     order.orderDate = serializeFirestoreDate(order.orderDate) || new Date().toISOString();
     return order;
 }
+
+function testimonialFromDoc(doc: any): Testimonial {
+    const data = doc.data();
+    return { id: doc.id, ...data } as Testimonial;
+}
+
 
 function contentFromDoc(doc: any): Content {
     const data = doc.data();
@@ -106,6 +112,33 @@ export async function getOrderById(id: string): Promise<Order | undefined> {
     }
 }
 
+export async function getTestimonials(): Promise<Testimonial[]> {
+  try {
+    const testimonialsCollection = collection(firestore, 'testimonials');
+    const q = query(testimonialsCollection, where("isVisible", "==", true));
+    const testimonialSnapshot = await getDocs(q);
+    return testimonialSnapshot.docs.map(testimonialFromDoc);
+  } catch (error) {
+    console.error("Error fetching testimonials:", error);
+    return [];
+  }
+}
+
+export async function getTestimonialById(id: string): Promise<Testimonial | undefined> {
+    try {
+        const testimonialDoc = doc(firestore, 'testimonials', id);
+        const testimonialSnapshot = await getDoc(testimonialDoc);
+        if (testimonialSnapshot.exists()) {
+            return testimonialFromDoc(testimonialSnapshot);
+        }
+        return undefined;
+    } catch (error) {
+        console.error(`Error fetching testimonial by ID ${id}:`, error);
+        return undefined;
+    }
+}
+
+
 export async function getContent(): Promise<Content[]> {
     try {
         const contentCollection = collection(firestore, 'content');
@@ -131,34 +164,6 @@ export async function getContentById(id: string): Promise<Content | undefined> {
     }
 }
 
-
-const testimonials: Testimonial[] = [
-  {
-    id: 1,
-    author_name: 'Maria S.',
-    quote: 'Our trip to Egypt was a dream come true, thanks to EgittoCultura. The guides were exceptional, the hotels were top-notch, and the itinerary was perfectly planned. Seeing the Pyramids at sunrise was a moment I will never forget. A truly 5-star experience!',
-    is_visible: true,
-  },
-  {
-    id: 2,
-    author_name: 'David L.',
-    quote: 'The Nile cruise was the highlight of our vacation. The staff at EgittoCultura were professional and attentive to every detail from start to finish. We felt completely safe and well-cared-for throughout our journey. We highly recommend them to anyone wanting to explore Egypt.',
-    is_visible: true,
-  },
-  {
-    id: 3,
-    author_name: 'Fatima Z.',
-    quote: 'I booked the "Highlights of Egypt" tour and it was incredible. As a solo traveler, I appreciated how organized and safe everything was. Our guide, Mohammed, was a walking encyclopedia of Egyptian history. I learned so much and made new friends. Thank you!',
-    is_visible: true,
-  },
-  {
-    id: 4,
-    author_name: 'Chen W.',
-    quote: 'The desert safari was an adventure of a lifetime! EgittoCultura provided an authentic and thrilling experience. Camping in the White Desert was surreal and beautiful. I cannot recommend this unique tour enough. The logistics were flawless.',
-    is_visible: true,
-  },
-];
-
 // Mock data for inclusions, as it's not in the DB
 const includedNotIncluded = {
   "the-grand-pyramids-discovery": {
@@ -178,11 +183,6 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
-
-
-export async function getTestimonials(): Promise<Testimonial[]> {
-  return new Promise(resolve => setTimeout(() => resolve(testimonials.filter(t => t.is_visible)), 500));
-}
 
 // Need a firestore instance for admin actions
 export { firestore } from '@/firebase/lib';
