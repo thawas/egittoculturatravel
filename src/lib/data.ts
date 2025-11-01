@@ -2,7 +2,9 @@
 
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch } from 'firebase/firestore';
-import { firestore } from '@/firebase/lib';
+import { getFirestoreInstance } from '@/firebase/lib';
+
+const firestore = getFirestoreInstance();
 
 function serializeFirestoreDate(timestamp: any): string | null {
     if (timestamp instanceof Timestamp) {
@@ -419,5 +421,3 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
-
-    

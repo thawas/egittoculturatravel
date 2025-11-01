@@ -1,37 +1,42 @@
 
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getFirestore, Firestore } from 'firebase/firestore';
-import { getAuth, Auth } from 'firebase/auth';
 import { firebaseConfig } from './config';
 
 // This file is designed for server-side and build-time data fetching.
-// It ensures that a new instance is created for each server-side request if needed.
+// It ensures that a single instance of Firestore is created and reused.
 
-let app: FirebaseApp;
-let auth: Auth;
-let firestore: Firestore;
+let firestoreInstance: Firestore;
 
-if (typeof window === 'undefined') {
-    // Server-side initialization
+export function getFirestoreInstance(): Firestore {
+    if (firestoreInstance) {
+        return firestoreInstance;
+    }
+
+    let app: FirebaseApp;
     if (!getApps().length) {
         app = initializeApp(firebaseConfig);
     } else {
         app = getApp();
     }
-    firestore = getFirestore(app);
-    auth = getAuth(app);
-} else {
-    // Client-side initialization (handled by the provider)
-    // We can still export them but they will be initialized in the client-provider
-    if (!getApps().length) {
-        app = initializeApp(firebaseConfig);
-    } else {
-        app = getApp();
-    }
-    firestore = getFirestore(app);
-    auth = getAuth(app);
+    
+    firestoreInstance = getFirestore(app);
+    return firestoreInstance;
 }
 
-export { app, firestore, auth };
+// For client-side usage, initialization is handled in providers.
+// We export these for convenience, but they will be initialized in client-provider.
+let app: FirebaseApp;
+let firestore: Firestore;
 
-    
+if (typeof window !== 'undefined') {
+    if (!getApps().length) {
+        app = initializeApp(firebaseConfig);
+    } else {
+        app = getApp();
+    }
+    firestore = getFirestore(app);
+}
+
+// @ts-ignore
+export { app, firestore };
