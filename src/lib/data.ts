@@ -1,7 +1,7 @@
 
 
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
-import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
 
 function serializeFirestoreDate(timestamp: any): string | null {
@@ -178,8 +178,10 @@ export async function getContent(): Promise<Content[]> {
 
 export async function getContentItem(type: string): Promise<Content> {
     const defaultTextMap: { [key: string]: string } = {
+        'about-hero-image': 'https://picsum.photos/seed/about-hero/1200/600',
         'about-hero-title': 'Our Passion for Egypt',
         'about-hero-subtitle': 'Sharing the magic of our homeland, one journey at a time.',
+        'about-mission-image': 'https://picsum.photos/seed/about-mission/800/600',
         'about-mission-title': 'Our Mission',
         'about-mission-text-1': 'At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our mission is to move beyond the typical tourist trails and connect our guests with the rich culture, the monumental history, and the warm, welcoming people of this timeless land.',
         'about-mission-text-2': 'We believe in responsible, sustainable tourism that benefits local communities. Every tour is an opportunity to create authentic connections, whether it\'s sharing a meal with a local family, learning a craft from a village artisan, or simply watching the sun set over the Nile from the deck of a traditional felucca. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.',
@@ -192,26 +194,38 @@ export async function getContentItem(type: string): Promise<Content> {
         'about-sustainable-title': 'Sustainable Travel',
         'about-sustainable-text': 'We are committed to responsible tourism, supporting local communities and preserving Egypt\'s cultural and natural heritage for generations to come.',
         'about-cta-title': 'Let\'s Begin Your Egyptian Story',
-        'about-cta-subtitle': 'Ready to explore the wonders of ancient and modern Egypt? Browse our tours or get in touch to plan your custom itinerary.'
+        'about-cta-subtitle': 'Ready to explore the wonders of ancient and modern Egypt? Browse our tours or get in touch to plan your custom itinerary.',
+        'contact-image': 'https://picsum.photos/seed/contact-page/800/600'
     };
 
     try {
-        const contentDoc = doc(firestore, 'content', type);
-        const docSnap = await getDoc(contentDoc);
+        const contentDocRef = doc(firestore, 'content', type);
+        const docSnap = await getDoc(contentDocRef);
+        
         if (docSnap.exists()) {
             return contentFromDoc(docSnap);
+        } else {
+            // Document doesn't exist, so create it with the default value
+            const defaultValue = defaultTextMap[type] || `Default value for ${type}`;
+            const newContent: Content = { id: type, type, value: defaultValue };
+            
+            // Non-blocking write to Firestore
+            setDoc(contentDocRef, { type: newContent.type, value: newContent.value }).catch(err => {
+                console.error(`Failed to create default content for '${type}':`, err);
+            });
+            
+            return newContent;
         }
     } catch (error) {
         console.error(`Error fetching content by type ${type}:`, error);
+        // Return a default placeholder on error
+        const defaultValueOnError = defaultTextMap[type] || `Error loading value for ${type}`;
+         return {
+            id: type,
+            type: type,
+            value: defaultValueOnError
+        };
     }
-    
-    // Return a default placeholder if not found or on error
-    const defaultValue = defaultTextMap[type] || `https://picsum.photos/seed/${type}/1200/800`;
-    return {
-        id: type,
-        type: type,
-        value: defaultValue
-    };
 }
 
 

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Testimonial } from "@/lib/types"
@@ -16,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
+import DeleteContentButton from "../../content/_components/DeleteContentButton"
 
 export const columns: ColumnDef<Testimonial>[] = [
     {
@@ -57,9 +57,7 @@ export const columns: ColumnDef<Testimonial>[] = [
                             <Link href={`/admin/testimonials/${testimonial.id}/edit`}>Edit</Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
-                            Delete
-                        </DropdownMenuItem>
+                        <DeleteContentButton contentId={testimonial.id} />
                     </DropdownMenuContent>
                     </DropdownMenu>
                 </div>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Post } from "@/lib/types"
@@ -17,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
+import DeleteContentButton from "../../content/_components/DeleteContentButton";
 
 export const columns: ColumnDef<Post>[] = [
     {
@@ -92,9 +92,7 @@ export const columns: ColumnDef<Post>[] = [
                             <Link href={`/blog/${post.slug}`} target="_blank">View Post</Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
-                            Delete
-                        </DropdownMenuItem>
+                        <DeleteContentButton contentId={post.id} />
                     </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
