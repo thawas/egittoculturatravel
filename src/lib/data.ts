@@ -1,5 +1,4 @@
 
-
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
@@ -266,9 +265,10 @@ export async function seedDefaultContent() {
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
         await batch.commit();
-        // console.log("Default content and settings seed attempted successfully (non-destructive).");
+        console.log("Default content and settings seed attempted successfully (non-destructive).");
     } catch (error) {
         console.error("FATAL: Error seeding default data with writeBatch:", error);
+        throw error; // Re-throw the error to be caught by the server action
     }
 }
 
