@@ -419,3 +419,5 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
+
+    

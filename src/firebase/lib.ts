@@ -11,17 +11,27 @@ let app: FirebaseApp;
 let auth: Auth;
 let firestore: Firestore;
 
-function initializeServices() {
-  if (!getApps().length) {
-    app = initializeApp(firebaseConfig);
-  } else {
-    app = getApp();
-  }
-  firestore = getFirestore(app);
-  auth = getAuth(app);
+if (typeof window === 'undefined') {
+    // Server-side initialization
+    if (!getApps().length) {
+        app = initializeApp(firebaseConfig);
+    } else {
+        app = getApp();
+    }
+    firestore = getFirestore(app);
+    auth = getAuth(app);
+} else {
+    // Client-side initialization (handled by the provider)
+    // We can still export them but they will be initialized in the client-provider
+    if (!getApps().length) {
+        app = initializeApp(firebaseConfig);
+    } else {
+        app = getApp();
+    }
+    firestore = getFirestore(app);
+    auth = getAuth(app);
 }
 
-// Initialize services immediately
-initializeServices();
-
 export { app, firestore, auth };
+
+    

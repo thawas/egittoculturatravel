@@ -27,10 +27,18 @@ export const columns: ColumnDef<Content>[] = [
         header: "Content Value",
         cell: ({ row }) => {
             const value = row.getValue("value") as string;
-            if (value.startsWith('http')) {
+            // A simple check if the value is a URL
+            const isUrl = value.startsWith('http') || value.startsWith('/');
+
+            if (isUrl) {
+                // If it's an image URL, render an img tag. Otherwise, render an anchor tag.
+                const isImageUrl = /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(value);
+                if (isImageUrl) {
+                    return <img src={value} alt={row.getValue("type")} className="h-16 w-auto rounded-md object-contain" />;
+                }
                 return <a href={value} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline truncate max-w-xs block">{value}</a>
             }
-            return <div className="truncate max-w-xs">{value}</div>
+            return <div className="truncate max-w-sm">{value}</div>
         },
     },
     {
@@ -61,3 +69,5 @@ export const columns: ColumnDef<Content>[] = [
         },
     },
 ]
+
+    
