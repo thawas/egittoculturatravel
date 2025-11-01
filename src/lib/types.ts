@@ -1,4 +1,5 @@
 
+
 export interface Tour {
   id: string; // Changed to string for Firestore
   title: string;
@@ -59,6 +60,9 @@ export interface Slider {
     order: number;
     buttonText?: string;
     buttonUrl?: string;
+    overlayOpacity?: number;
 }
+
+    
 
     

@@ -212,6 +212,10 @@
         "buttonUrl": {
           "type": "string",
           "description": "The URL the call-to-action button links to."
+        },
+        "overlayOpacity": {
+          "type": "number",
+          "description": "The opacity of the overlay on the slide, from 0 to 100."
         }
       },
       "required": [

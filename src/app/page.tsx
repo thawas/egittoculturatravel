@@ -38,7 +38,10 @@ export default async function Home() {
                         className="object-cover"
                         priority
                         />
-                        <div className="absolute inset-0 bg-primary/70" />
+                        <div 
+                          className="absolute inset-0 bg-black"
+                          style={{ opacity: (slide.overlayOpacity ?? 20) / 100 }}
+                        />
                         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
                         <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
                             {slide.title}

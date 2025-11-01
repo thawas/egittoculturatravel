@@ -3,7 +3,8 @@
 
 import { Slider } from "@/lib/types"
 import { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, ArrowUpDown } from "lucide-react"
+import { MoreHorizontal, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react"
+import { useFormStatus } from "react-dom";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,8 +17,40 @@ import {
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
 import Image from "next/image"
+import { updateSliderOrder } from "../actions";
 
-export const columns: ColumnDef<Slider>[] = [
+const ReorderButton = ({ slideId, direction, allSlides }: { slideId: string; direction: 'up' | 'down', allSlides: Slider[] }) => {
+    const { pending } = useFormStatus();
+
+    const currentSlide = allSlides.find(s => s.id === slideId);
+    if (!currentSlide) return null;
+
+    const currentIndex = allSlides.indexOf(currentSlide);
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+
+    const isDisabled = pending || targetIndex < 0 || targetIndex >= allSlides.length;
+
+    const action = updateSliderOrder.bind(null, slideId, allSlides[targetIndex]?.id);
+
+    return (
+        <form action={action}>
+            <button
+                type="submit"
+                disabled={isDisabled}
+                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full disabled:cursor-not-allowed"
+            >
+                {direction === 'up' ? (
+                    <ArrowUp className="mr-2 h-4 w-4" />
+                ) : (
+                    <ArrowDown className="mr-2 h-4 w-4" />
+                )}
+                <span>Move {direction}</span>
+            </button>
+        </form>
+    )
+}
+
+export const columns = (allSlides: Slider[]): ColumnDef<Slider>[] => [
     {
         accessorKey: "imageUrl",
         header: "Image",
@@ -67,6 +100,13 @@ export const columns: ColumnDef<Slider>[] = [
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem asChild>
                             <Link href={`/admin/sliders/${slider.id}/edit`}>Edit</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                           <ReorderButton slideId={slider.id} direction="up" allSlides={allSlides} />
+                        </DropdownMenuItem>
+                         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                           <ReorderButton slideId={slider.id} direction="down" allSlides={allSlides} />
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">

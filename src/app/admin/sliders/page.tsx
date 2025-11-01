@@ -43,6 +43,8 @@ export default function AdminSlidersPage() {
     )
   }
 
+  const tableColumns = columns(sliders || []);
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -60,7 +62,7 @@ export default function AdminSlidersPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns}
+        columns={tableColumns}
         data={sliders || []}
         filterColumn="title"
         filterPlaceholder="Filter by title..."

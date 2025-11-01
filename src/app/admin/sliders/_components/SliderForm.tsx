@@ -9,12 +9,13 @@ import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Slider } from "@/lib/types";
+import type { Slider as SliderType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { Slider } from "@/components/ui/slider";
 import { Loader2 } from "lucide-react";
 
 const sliderFormSchema = z.object({
@@ -25,16 +26,17 @@ const sliderFormSchema = z.object({
   order: z.coerce.number().default(0),
   buttonText: z.string().optional(),
   buttonUrl: z.string().url("Please enter a valid URL.").or(z.literal("")).optional(),
+  overlayOpacity: z.number().min(0).max(100).default(20),
 });
 
 type SliderFormValues = z.infer<typeof sliderFormSchema>;
 
 type SliderFormProps = {
-  slider?: Slider | null;
+  slider?: SliderType | null;
 };
 
-export default function SliderForm({ slider }: SliderFormProps) {
-  const isEditing = !!slider;
+export default function SliderForm({ slider: sliderData }: SliderFormProps) {
+  const isEditing = !!sliderData;
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
@@ -42,13 +44,14 @@ export default function SliderForm({ slider }: SliderFormProps) {
   const form = useForm<SliderFormValues>({
     resolver: zodResolver(sliderFormSchema),
     defaultValues: {
-      id: slider?.id || undefined,
-      title: slider?.title || "",
-      description: slider?.description || "",
-      imageUrl: slider?.imageUrl || "",
-      order: slider?.order || 0,
-      buttonText: slider?.buttonText || "",
-      buttonUrl: slider?.buttonUrl || "",
+      id: sliderData?.id || undefined,
+      title: sliderData?.title || "",
+      description: sliderData?.description || "",
+      imageUrl: sliderData?.imageUrl || "",
+      order: sliderData?.order || 0,
+      buttonText: sliderData?.buttonText || "",
+      buttonUrl: sliderData?.buttonUrl || "",
+      overlayOpacity: sliderData?.overlayOpacity ?? 20,
     },
   });
 
@@ -85,7 +88,7 @@ export default function SliderForm({ slider }: SliderFormProps) {
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && slider?.id && <input type="hidden" value={slider.id} {...form.register("id")} />}
+        {isEditing && sliderData?.id && <input type="hidden" value={sliderData.id} {...form.register("id")} />}
 
         <Card>
             <CardHeader>
@@ -169,6 +172,27 @@ export default function SliderForm({ slider }: SliderFormProps) {
                             <FormControl>
                                 <Input type="number" {...field} />
                             </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="overlayOpacity"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Overlay Opacity (%)</FormLabel>
+                            <FormControl>
+                               <Slider
+                                    defaultValue={[field.value]}
+                                    max={100}
+                                    step={1}
+                                    onValueChange={(value) => field.onChange(value[0])}
+                                />
+                            </FormControl>
+                             <FormDescription>
+                                Set the opacity of the black overlay. Current: {field.value}%
+                            </FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
