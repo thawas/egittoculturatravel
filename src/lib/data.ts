@@ -248,7 +248,7 @@ export async function getSliderById(id: string): Promise<Slider | undefined> {
 
 export async function getPosts(): Promise<Post[]> {
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, orderBy("publishedAt", "desc"));
+    const q = query(postsCollection, where("isPublished", "==", true));
     const postSnapshot = await getDocs(q).catch((error) => {
         if (error.code === 'permission-denied') {
             throw new Error(
@@ -259,7 +259,7 @@ export async function getPosts(): Promise<Post[]> {
         }
         throw error;
     });
-    return postSnapshot.docs.map(postFromDoc).filter(p => p.isPublished);
+    return postSnapshot.docs.map(postFromDoc);
 }
 
 export async function getAllPostsForAdmin(): Promise<Post[]> {
