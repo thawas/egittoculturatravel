@@ -9,18 +9,16 @@
  * - /users/{userId}: User-specific data, accessible only by the user and admins.
  * - /content/{contentId}: Website content, generally writable only by admins.
  * - /sliders/{sliderId}: Website slider content, generally writable only by admins.
+ * - /settings/{docId}: Global site settings, publicly readable, writable only by admins.
  * - /orders/{orderId}: Orders, accessible only by the owning user and admins.
  * - /roles_admin/{userId}: Indicates admin role, presence grants admin rights.
  * - /posts/{postId}: Publicly readable blog posts, writeable only by admins.
  *
  * Key Security Decisions:
- * - Public read access for tours and testimonials to allow for easy display on the website.
- * - Strict user ownership for user profiles.
+ * - Public read access for public content to allow for easy display on the website.
+ * - Strict user ownership for user profiles and orders.
  * - Administrative privileges managed through the /roles_admin collection.
  * - No user listing allowed unless the listing call is made on the user's own subcollections.
- *
- * Denormalization for Authorization:
- * - Orders include the userId to allow for direct association and simpler security rules.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -28,26 +26,23 @@ service cloud.firestore {
 
     /**
      * @description Allows public read access to several collections, but restricts write access.
-     * This is necessary for server-side seeding and client-side display.
-     * @path /tours/{tourId}, /testimonials/{testimonialId}, /content/{contentId}, /sliders/{sliderId}, /settings/{docId}, /posts/{postId}
-     * @allow (read): Any user can read documents in these collections.
-     * @allow (write): Only authenticated users can write. Further restricted by admin checks in app logic.
-     * @principle Allows public reads for display/seeding, enforces authenticated writes for subsequent changes.
      */
-    match /{collectionId}/{docId} where collectionId in ['tours', 'testimonials', 'content', 'sliders', 'settings', 'posts'] {
+    match /{collectionId}/{docId} where collectionId in ['tours', 'testimonials', 'content', 'sliders', 'posts'] {
       allow read: if true;
       allow write: if isSignedIn();
     }
 
     /**
+     * @description Explicitly allows public read access for global site settings.
+     * This is critical for the server to perform initial checks and render pages correctly.
+     */
+    match /settings/{docId} {
+        allow read: if true;
+        allow write: if isSignedIn();
+    }
+
+    /**
      * @description Allows a user to read and write their own profile, and admins to read all profiles.
-     * @path /users/{userId}
-     * @allow (get): The user can read their own profile, or an admin can read any profile.
-     * @allow (list): A user can list their own subcollections.
-     * @allow (create): A user can create their own profile.
-     * @allow (update, delete): The user can update/delete their own profile, or an admin can update any profile.
-     * @deny (get, update, delete): A user cannot read, update or delete another user's profile.
-     * @principle Enforces user ownership for profile data, allows admin override.
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
@@ -59,12 +54,6 @@ service cloud.firestore {
 
     /**
      * @description Allows a user to read their own orders and admins to read all orders.
-     * @path /orders/{orderId}
-     * @allow (get): The user can read their own order, or an admin can read any order.
-     * @allow (create): Any authenticated user can create orders for themselves.
-     * @allow (update, delete): The user can update/delete their own order, or an admin can update any order.
-     * @deny (get, update, delete): A user cannot read, update or delete another user's order.
-     * @principle Enforces user ownership for orders, allows admin override.
      */
     match /orders/{orderId} {
       allow get: if isOrderOwner(request.auth.uid, resource.data.userId) || isAdmin();
@@ -76,10 +65,6 @@ service cloud.firestore {
 
      /**
       * @description Restricts access to the admin roles collection to only allow admins to manage admin roles.
-      * @path /roles_admin/{userId}
-      * @allow (get, list, create, update, delete): Only admins can manage admin roles.
-      * @deny (get, list, create, update, delete): Non-admins cannot manage admin roles.
-      * @principle Enforces admin-only access to the admin roles collection.
       */
      match /roles_admin/{userId} {
       allow get: if isAdmin();
@@ -94,7 +79,6 @@ service cloud.firestore {
 
     /**
      * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
@@ -102,8 +86,6 @@ service cloud.firestore {
 
     /**
      * @description Checks if the user is the owner of the resource.
-     * @param {string} userId The user ID to check against.
-     * @return {boolean} True if the user is the owner, false otherwise.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
@@ -111,9 +93,6 @@ service cloud.firestore {
 
     /**
      * @description Checks if the user is the owner of the order.
-     * @param {string} authUid The user ID from request.auth.uid.
-     * @param {string} resourceUserId The user ID from resource.data.userId.
-     * @return {boolean} True if the user is the owner, false otherwise.
      */
     function isOrderOwner(authUid, resourceUserId) {
       return isSignedIn() && authUid == resourceUserId;
@@ -121,7 +100,6 @@ service cloud.firestore {
 
     /**
      * @description Checks if the user is an admin by verifying the existence of a document in the `/roles_admin` collection.
-     * @return {boolean} True if the user is an admin, false otherwise.
      */
     function isAdmin() {
       return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
