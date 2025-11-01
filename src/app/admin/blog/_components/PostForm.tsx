@@ -77,35 +77,26 @@ export default function PostForm({ post }: PostFormProps) {
   }, [titleValue, isEditing, form]);
   
   async function onSubmit(values: PostFormValues) {
-    try {
-      const { id, ...data } = values;
-      const postData = {
-          ...data,
-          publishedAt: serverTimestamp(),
-      };
+    const { id, ...data } = values;
+    const postData = {
+        ...data,
+        publishedAt: serverTimestamp(),
+    };
 
-      if (id) {
-        const postRef = doc(firestore, "posts", id);
-        setDocumentNonBlocking(postRef, postData, { merge: true });
-      } else {
-        addDocumentNonBlocking(collection(firestore, "posts"), postData);
-      }
-
-      toast({
-        title: "Success!",
-        description: `Post successfully ${id ? 'updated' : 'created'}!`,
-      });
-
-      router.push("/admin/blog");
-      router.refresh();
-
-    } catch (e: any) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: e.message || "An unexpected error occurred."
-        });
+    if (id) {
+      const postRef = doc(firestore, "posts", id);
+      setDocumentNonBlocking(postRef, postData, { merge: true });
+    } else {
+      addDocumentNonBlocking(collection(firestore, "posts"), postData);
     }
+
+    toast({
+      title: "Success!",
+      description: `Post successfully ${id ? 'updated' : 'created'}!`,
+    });
+
+    router.push("/admin/blog");
+    router.refresh();
   }
 
 
