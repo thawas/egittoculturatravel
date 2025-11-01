@@ -26,8 +26,8 @@ export interface Tour {
 
 export interface Testimonial {
   id: string;
-  authorName: string;
-  quote: string;
+  authorName: string | TranslatableString;
+  quote: string | TranslatableString;
   isVisible: boolean;
 }
 
@@ -43,7 +43,7 @@ export interface Order {
 export interface Content {
     id: string;
     type: string;
-    value: string;
+    value: string | TranslatableString;
 }
 
 export interface SiteSettings {
@@ -76,10 +76,10 @@ export interface SiteSettings {
 export interface Slider {
     id: string;
     imageUrl: string;
-    title: string;
-    description: string;
+    title: string | TranslatableString;
+    description: string | TranslatableString;
     order: number;
-    buttonText?: string;
+    buttonText?: string | TranslatableString;
     buttonUrl?: string;
     overlayOpacity?: number;
     overlayColor?: string;
@@ -87,16 +87,16 @@ export interface Slider {
 
 export interface Post {
   id: string;
-  title: string;
+  title: string | TranslatableString;
   slug: string;
-  content: string;
-  author: string;
+  content: string | TranslatableString;
+  author: string | TranslatableString;
   imageUrl: string;
   publishedAt: string | null;
   isPublished: boolean;
-  metaTitle?: string;
-  metaDescription?: string;
-  keywords?: string;
+  metaTitle?: string | TranslatableString;
+  metaDescription?: string | TranslatableString;
+  keywords?: string | TranslatableString;
 }
 
 export interface Subscriber {

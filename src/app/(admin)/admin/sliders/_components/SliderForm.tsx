@@ -9,28 +9,45 @@ import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Slider as SliderType } from "@/lib/types";
+import type { Slider as SliderType, TranslatableString } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Loader2 } from "lucide-react";
 
+const translatableStringSchema = z.object({
+  en: z.string().min(1, "English value is required."),
+  ar: z.string().optional(),
+});
+
 const sliderFormSchema = z.object({
   id: z.string().optional(),
-  title: z.string().min(2, "Title is required."),
-  description: z.string().min(10, "Description must be at least 10 characters."),
+  title: translatableStringSchema,
+  description: translatableStringSchema,
   imageUrl: z.string().url("Please enter a valid URL."),
   order: z.coerce.number().default(0),
-  buttonText: z.string().optional(),
+  buttonText: translatableStringSchema.optional(),
   buttonUrl: z.string().url("Please enter a valid URL.").or(z.literal("")).optional(),
   overlayOpacity: z.number().min(0).max(100).default(20),
   overlayColor: z.string().optional(),
 });
 
 type SliderFormValues = z.infer<typeof sliderFormSchema>;
+
+function isTranslatable(value: any): value is TranslatableString {
+    return typeof value === 'object' && value !== null && 'en' in value;
+}
+
+function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
+    if (isTranslatable(field)) {
+        return { en: field.en || '', ar: field.ar || '' };
+    }
+    return { en: typeof field === 'string' ? field : '', ar: '' };
+}
 
 type SliderFormProps = {
   slider?: SliderType | null;
@@ -46,11 +63,11 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
     resolver: zodResolver(sliderFormSchema),
     defaultValues: {
       id: sliderData?.id || undefined,
-      title: sliderData?.title || "",
-      description: sliderData?.description || "",
+      title: getTranslatableDefault(sliderData?.title),
+      description: getTranslatableDefault(sliderData?.description),
       imageUrl: sliderData?.imageUrl || "",
       order: sliderData?.order || 0,
-      buttonText: sliderData?.buttonText || "",
+      buttonText: getTranslatableDefault(sliderData?.buttonText),
       buttonUrl: sliderData?.buttonUrl || "",
       overlayOpacity: sliderData?.overlayOpacity ?? 20,
       overlayColor: sliderData?.overlayColor || "#000000",
@@ -98,33 +115,36 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
                 <CardDescription>Fill in the details for this slide.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
+                <Tabs defaultValue="en" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="en">English</TabsTrigger>
+                        <TabsTrigger value="ar">Arabic</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="en" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="title.en" render={({ field }) => (
+                            <FormItem><FormLabel>Title (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="description.en" render={({ field }) => (
+                            <FormItem><FormLabel>Description (EN)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="buttonText.en" render={({ field }) => (
+                            <FormItem><FormLabel>Button Text (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                    <TabsContent value="ar" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="title.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Title (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="description.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Description (AR)</FormLabel><FormControl><Textarea {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                         <FormField control={form.control} name="buttonText.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Button Text (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                </Tabs>
+                
                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Title</FormLabel>
-                            <FormControl>
-                                <Input {...field} placeholder="e.g., Experience the Soul of Egypt" />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Description (Subtitle)</FormLabel>
-                            <FormControl>
-                                <Textarea {...field} placeholder="e.g., Discover 7000 years of history..." />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
                     control={form.control}
                     name="imageUrl"
                     render={({ field }) => (
@@ -137,34 +157,19 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
                         </FormItem>
                     )}
                     />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                        control={form.control}
-                        name="buttonText"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Button Text</FormLabel>
-                                <FormControl>
-                                    <Input {...field} placeholder="e.g., Explore Tours" />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                    <FormField
-                        control={form.control}
-                        name="buttonUrl"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Button URL</FormLabel>
-                                <FormControl>
-                                    <Input {...field} placeholder="/tours" />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                </div>
+                <FormField
+                    control={form.control}
+                    name="buttonUrl"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Button URL</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="/tours" />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
                  <FormField
                     control={form.control}
                     name="order"

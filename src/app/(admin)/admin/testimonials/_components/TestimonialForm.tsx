@@ -9,23 +9,40 @@ import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Testimonial } from "@/lib/types";
+import type { Testimonial, TranslatableString } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
+
+const translatableStringSchema = z.object({
+  en: z.string().min(2, "English value is required."),
+  ar: z.string().optional(),
+});
 
 const testimonialFormSchema = z.object({
   id: z.string().optional(),
-  authorName: z.string().min(2, "Author name is required."),
-  quote: z.string().min(10, "Quote must be at least 10 characters."),
+  authorName: translatableStringSchema,
+  quote: translatableStringSchema,
   isVisible: z.boolean().default(true),
 });
 
 type TestimonialFormValues = z.infer<typeof testimonialFormSchema>;
+
+function isTranslatable(value: any): value is TranslatableString {
+    return typeof value === 'object' && value !== null && 'en' in value;
+}
+
+function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
+    if (isTranslatable(field)) {
+        return { en: field.en || '', ar: field.ar || '' };
+    }
+    return { en: typeof field === 'string' ? field : '', ar: '' };
+}
 
 type TestimonialFormProps = {
   testimonial?: Testimonial | null;
@@ -41,8 +58,8 @@ export default function TestimonialForm({ testimonial }: TestimonialFormProps) {
     resolver: zodResolver(testimonialFormSchema),
     defaultValues: {
       id: testimonial?.id || undefined,
-      authorName: testimonial?.authorName || "",
-      quote: testimonial?.quote || "",
+      authorName: getTranslatableDefault(testimonial?.authorName),
+      quote: getTranslatableDefault(testimonial?.quote),
       isVisible: testimonial?.isVisible ?? true,
     },
   });
@@ -88,32 +105,28 @@ export default function TestimonialForm({ testimonial }: TestimonialFormProps) {
                 <CardDescription>Fill in the details for this testimonial.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
-                 <FormField
-                    control={form.control}
-                    name="authorName"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Author Name</FormLabel>
-                            <FormControl>
-                                <Input {...field} placeholder="e.g., Jane Doe" />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
-                    name="quote"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Quote</FormLabel>
-                            <FormControl>
-                                <Textarea {...field} placeholder="The customer's feedback..." className="min-h-[150px]" />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+                <Tabs defaultValue="en" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="en">English</TabsTrigger>
+                        <TabsTrigger value="ar">Arabic</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="en" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="authorName.en" render={({ field }) => (
+                            <FormItem><FormLabel>Author Name (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="quote.en" render={({ field }) => (
+                            <FormItem><FormLabel>Quote (EN)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                    <TabsContent value="ar" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="authorName.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Author Name (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="quote.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Quote (AR)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                </Tabs>
                 <FormField
                     control={form.control}
                     name="isVisible"
