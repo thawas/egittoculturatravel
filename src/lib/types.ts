@@ -1,11 +1,16 @@
 
 
+export type TranslatableString = {
+  en: string;
+  ar: string;
+};
+
 export interface Tour {
   id: string;
-  title: string;
+  title: string | TranslatableString;
   slug: string;
-  description: string;
-  itinerary: { day: number; title: string; description: string }[];
+  description: string | TranslatableString;
+  itinerary: any; // Can be string or object
   price: number;
   duration: string;
   durationDays: number;
@@ -13,9 +18,9 @@ export interface Tour {
   gallery: string[];
   included: string[];
   notIncluded: string[];
-  metaTitle?: string;
-  metaDescription?: string;
-  keywords?: string;
+  metaTitle?: string | TranslatableString;
+  metaDescription?: string | TranslatableString;
+  keywords?: string | TranslatableString;
   createdAt?: string | null;
 }
 

@@ -13,38 +13,61 @@ import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-import type { Tour } from "@/lib/types";
+import type { Tour, TranslatableString } from "@/lib/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
+
+const translatableStringSchema = z.object({
+  en: z.string().min(1, "English value is required."),
+  ar: z.string().optional(),
+});
 
 const tourFormSchema = z.object({
   id: z.string().optional(),
-  title: z.string().min(5, "Title must be at least 5 characters."),
+  title: translatableStringSchema,
   slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
-  description: z.string().min(20, "Description must be at least 20 characters."),
+  description: translatableStringSchema,
   price: z.coerce.number().min(0, "Price must be a positive number."),
   duration: z.string().min(3, "Duration is required."),
   gallery: z.string().min(1, "At least one image URL is required."),
-  itinerary: z.string().refine((val) => {
+  itinerary: translatableStringSchema.refine((data) => {
     try {
-      const parsed = JSON.parse(val);
-      return Array.isArray(parsed);
+        const parsedEn = JSON.parse(data.en);
+        if (data.ar) {
+            const parsedAr = JSON.parse(data.ar);
+            return Array.isArray(parsedEn) && Array.isArray(parsedAr);
+        }
+        return Array.isArray(parsedEn);
     } catch (e) {
       return false;
     }
-  }, { message: "Invalid JSON format for itinerary. Must be an array." }),
-  metaTitle: z.string().optional(),
-  metaDescription: z.string().optional(),
-  keywords: z.string().optional(),
+  }, { message: "Invalid JSON format for itinerary. Must be an array in both languages." }),
+  metaTitle: translatableStringSchema.optional(),
+  metaDescription: translatableStringSchema.optional(),
+  keywords: translatableStringSchema.optional(),
 });
 
 
 type TourFormValues = z.infer<typeof tourFormSchema>;
+
+// Helper to check if a value is a TranslatableString
+function isTranslatable(value: any): value is TranslatableString {
+    return typeof value === 'object' && value !== null && 'en' in value;
+}
+
+// Helper to get default translatable values
+function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
+    if (isTranslatable(field)) {
+        return { en: field.en || '', ar: field.ar || '' };
+    }
+    return { en: typeof field === 'string' ? field : '', ar: '' };
+}
 
 type TourFormProps = {
   tour?: Tour | null;
@@ -56,35 +79,42 @@ export default function TourForm({ tour }: TourFormProps) {
   const router = useRouter();
   const firestore = useFirestore();
 
+  const defaultItinerary = tour?.itinerary ?
+    (isTranslatable(tour.itinerary) ? 
+        { en: JSON.stringify(tour.itinerary.en, null, 2), ar: JSON.stringify(tour.itinerary.ar, null, 2) } :
+        { en: JSON.stringify(tour.itinerary, null, 2), ar: "[]" }
+    ) : 
+    { en: "[]", ar: "[]" };
+
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
     defaultValues: {
       id: tour?.id?.toString() || undefined,
-      title: tour?.title || "",
+      title: getTranslatableDefault(tour?.title),
       slug: tour?.slug || "",
-      description: tour?.description || "",
+      description: getTranslatableDefault(tour?.description),
       price: tour?.price || 0,
       duration: tour?.duration || "",
       gallery: tour?.gallery?.join('\n') || "",
-      itinerary: tour?.itinerary ? JSON.stringify(tour.itinerary, null, 2) : "[]",
-      metaTitle: tour?.metaTitle || "",
-      metaDescription: tour?.metaDescription || "",
-      keywords: tour?.keywords || "",
+      itinerary: defaultItinerary,
+      metaTitle: getTranslatableDefault(tour?.metaTitle),
+      metaDescription: getTranslatableDefault(tour?.metaDescription),
+      keywords: getTranslatableDefault(tour?.keywords),
     },
   });
 
   const { isSubmitting } = form.formState;
 
-  const titleValue = form.watch("title");
+  const titleEnValue = form.watch("title.en");
   useEffect(() => {
-    if (!isEditing && titleValue) {
-      const slug = slugify(titleValue, { lower: true, strict: true });
+    if (!isEditing && titleEnValue) {
+      const slug = slugify(titleEnValue, { lower: true, strict: true });
       form.setValue("slug", slug);
       if (!form.getValues("gallery")) {
         form.setValue("gallery", `https://picsum.photos/seed/${slug}/600/400`);
       }
     }
-  }, [titleValue, isEditing, form]);
+  }, [titleEnValue, isEditing, form]);
   
   async function onSubmit(values: TourFormValues) {
     try {
@@ -94,7 +124,10 @@ export default function TourForm({ tour }: TourFormProps) {
       
       const tourData = {
           ...data,
-          itinerary: JSON.parse(data.itinerary),
+          itinerary: {
+              en: JSON.parse(data.itinerary.en),
+              ar: JSON.parse(data.itinerary.ar || '[]')
+          },
           gallery: galleryUrls,
           imageUrl: galleryUrls[0] || "",
           price: Number(data.price),
@@ -102,11 +135,9 @@ export default function TourForm({ tour }: TourFormProps) {
       };
 
       if (id) {
-        // Update existing tour
         const tourRef = doc(firestore, "tours", id);
         setDocumentNonBlocking(tourRef, tourData, { merge: true });
       } else {
-        // Create new tour
         addDocumentNonBlocking(collection(firestore, "tours"), tourData);
       }
       
@@ -141,19 +172,6 @@ export default function TourForm({ tour }: TourFormProps) {
             <CardContent className="grid gap-6">
                  <FormField
                     control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Title</FormLabel>
-                            <FormControl>
-                                <Input {...field} placeholder="e.g., The Grand Pyramids Discovery" />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
                     name="slug"
                     render={({ field }) => (
                         <FormItem>
@@ -161,24 +179,42 @@ export default function TourForm({ tour }: TourFormProps) {
                             <FormControl>
                                 <Input {...field} placeholder="e.g., grand-pyramids-discovery" />
                             </FormControl>
-                            <FormDescription>This is the URL-friendly version of the title.</FormDescription>
+                            <FormDescription>This is the URL-friendly version of the title. It is not translatable and should be unique.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
                     />
-                 <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Description</FormLabel>
-                            <FormControl>
-                                <Textarea {...field} placeholder="A detailed summary of the tour..." className="min-h-[150px]" />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+                
+                <Tabs defaultValue="en" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="en">English</TabsTrigger>
+                        <TabsTrigger value="ar">Arabic</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="en" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="title.en" render={({ field }) => (
+                            <FormItem><FormLabel>Title (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="description.en" render={({ field }) => (
+                            <FormItem><FormLabel>Description (EN)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="itinerary.en" render={({ field }) => (
+                            <FormItem><FormLabel>Itinerary (EN - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                    <TabsContent value="ar" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="title.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Title (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="description.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Description (AR)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="itinerary.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Itinerary (AR - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                </Tabs>
+
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                         control={form.control}
@@ -221,20 +257,6 @@ export default function TourForm({ tour }: TourFormProps) {
                         </FormItem>
                     )}
                     />
-                <FormField
-                    control={form.control}
-                    name="itinerary"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Itinerary (JSON format)</FormLabel>
-                            <FormControl>
-                                <Textarea {...field} className="min-h-[250px] font-mono" />
-                            </FormControl>
-                            <FormDescription>Enter a valid JSON array of daily itinerary items.</FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
             </CardContent>
         </Card>
 
@@ -244,48 +266,34 @@ export default function TourForm({ tour }: TourFormProps) {
                 <CardDescription>Improve search engine visibility for this tour page.</CardDescription>
             </CardHeader>
              <CardContent className="grid gap-6">
-                <FormField
-                    control={form.control}
-                    name="metaTitle"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Meta Title</FormLabel>
-                            <FormControl>
-                                <Input {...field} />
-                            </FormControl>
-                            <FormDescription>Appears in the browser tab and search results. Aim for 50-60 characters.</FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
-                    name="metaDescription"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Meta Description</FormLabel>
-                            <FormControl>
-                                <Textarea {...field} />
-                            </FormControl>
-                             <FormDescription>A brief summary for search results. Aim for 150-160 characters.</FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
-                    name="keywords"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Keywords</FormLabel>
-                            <FormControl>
-                                <Input {...field} />
-                            </FormControl>
-                            <FormDescription>Comma-separated keywords relevant to the tour.</FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+                <Tabs defaultValue="en" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="en">English</TabsTrigger>
+                        <TabsTrigger value="ar">Arabic</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="en" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="metaTitle.en" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Title (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="metaDescription.en" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Description (EN)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="keywords.en" render={({ field }) => (
+                            <FormItem><FormLabel>Keywords (EN)</FormLabel><FormControl><Input {...field} /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                    <TabsContent value="ar" className="space-y-6 pt-4">
+                       <FormField control={form.control} name="metaTitle.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Title (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="metaDescription.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Description (AR)</FormLabel><FormControl><Textarea {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="keywords.ar" render={({ field }) => (
+                            <FormItem><FormLabel>Keywords (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                </Tabs>
             </CardContent>
         </Card>
 
