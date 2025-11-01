@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useCollection, useMemoFirebase } from '@/firebase';
@@ -5,10 +6,12 @@ import { collection, query } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { columns } from './_components/columns';
 import { DataTable } from '@/components/ui/data-table';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PlusCircle } from 'lucide-react';
 import type { Order } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function AdminOrdersPage() {
   const firestore = useFirestore();
@@ -51,6 +54,12 @@ export default function AdminOrdersPage() {
             View and manage customer orders.
           </p>
         </div>
+        <Button asChild>
+            <Link href="/admin/orders/new">
+                <PlusCircle className="mr-2 h-5 w-5" />
+                Add New Order
+            </Link>
+        </Button>
       </div>
       <DataTable
         columns={columns}

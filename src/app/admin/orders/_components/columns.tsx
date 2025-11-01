@@ -1,9 +1,11 @@
+
 'use client';
 
 import { Order } from '@/lib/types';
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown, MoreHorizontal } from 'lucide-react';
 import { format } from 'date-fns';
+import Link from "next/link";
 
 import { Button } from '@/components/ui/button';
 import {
@@ -127,14 +129,15 @@ export const columns: ColumnDef<Order>[] = [
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
+               <DropdownMenuItem asChild>
+                    <Link href={`/admin/orders/${order.id}/edit`}>Edit</Link>
+                </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => navigator.clipboard.writeText(order.id.toString())}
               >
                 Copy Order ID
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>View Order</DropdownMenuItem>
-              <DropdownMenuItem>View Customer</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

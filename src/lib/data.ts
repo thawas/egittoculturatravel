@@ -92,6 +92,20 @@ export async function getOrders(): Promise<Order[]> {
     }
 }
 
+export async function getOrderById(id: string): Promise<Order | undefined> {
+    try {
+        const orderDoc = doc(firestore, 'orders', id);
+        const orderSnapshot = await getDoc(orderDoc);
+        if (orderSnapshot.exists()) {
+            return orderFromDoc(orderSnapshot);
+        }
+        return undefined;
+    } catch (error) {
+        console.error(`Error fetching order by ID ${id}:`, error);
+        return undefined;
+    }
+}
+
 export async function getContent(): Promise<Content[]> {
     try {
         const contentCollection = collection(firestore, 'content');
@@ -100,6 +114,20 @@ export async function getContent(): Promise<Content[]> {
     } catch (error) {
         console.error("Error fetching content:", error);
         return [];
+    }
+}
+
+export async function getContentById(id: string): Promise<Content | undefined> {
+    try {
+        const contentDoc = doc(firestore, 'content', id);
+        const contentSnapshot = await getDoc(contentDoc);
+        if (contentSnapshot.exists()) {
+            return contentFromDoc(contentSnapshot);
+        }
+        return undefined;
+    } catch (error) {
+        console.error(`Error fetching content by ID ${id}:`, error);
+        return undefined;
     }
 }
 
