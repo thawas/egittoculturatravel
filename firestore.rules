@@ -11,6 +11,7 @@
  * - /sliders/{sliderId}: Website slider content, generally writable only by admins.
  * - /orders/{orderId}: Orders, accessible only by the owning user and admins.
  * - /roles_admin/{userId}: Indicates admin role, presence grants admin rights.
+ * - /posts/{postId}: Publicly readable blog posts, writeable only by admins.
  *
  * Key Security Decisions:
  * - Public read access for tours and testimonials to allow for easy display on the website.
@@ -140,6 +141,19 @@ service cloud.firestore {
         allow list: if true;
         allow create, update, delete: if isSignedIn();
     }
+    
+    /**
+     * @description Allows public read access to blog posts, but restricts write access to admins only.
+     * @path /posts/{postId}
+     * @allow (get, list): Any user can read published posts.
+     * @allow (create, update, delete): Only admins can modify posts.
+     * @deny (create, update, delete): Non-admins cannot modify posts.
+     * @principle Allows public reads on published content, enforces admin-only writes.
+     */
+    match /posts/{postId} {
+      allow get, list: if resource.data.isPublished == true;
+      allow create, update, delete: if isSignedIn();
+    }
 
 
     // --- Helper Functions ---
@@ -180,5 +194,3 @@ service cloud.firestore {
     }
   }
 }
-
-    

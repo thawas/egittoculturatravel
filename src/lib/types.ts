@@ -64,6 +64,16 @@ export interface Slider {
     overlayColor?: string;
 }
 
-    
-
-    
+export interface Post {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  author: string;
+  imageUrl: string;
+  publishedAt: any;
+  isPublished: boolean;
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+}

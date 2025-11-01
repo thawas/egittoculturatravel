@@ -1,5 +1,5 @@
 
-import type { Tour, Testimonial, Order, Content, SiteSettings, Slider } from './types';
+import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
 
@@ -62,6 +62,13 @@ function settingsFromDoc(doc: any): SiteSettings {
 function sliderFromDoc(doc: any): Slider {
     const data = doc.data();
     return { id: doc.id, ...data } as Slider;
+}
+
+function postFromDoc(doc: any): Post {
+    const data = doc.data();
+    const post = { id: doc.id, ...data } as Post;
+    post.publishedAt = serializeFirestoreDate(post.publishedAt);
+    return post;
 }
 
 
@@ -240,6 +247,63 @@ export async function getSliderById(id: string): Promise<Slider | undefined> {
     }
 }
 
+export async function getPosts(): Promise<Post[]> {
+  try {
+    const postsCollection = collection(firestore, 'posts');
+    const q = query(postsCollection, where("isPublished", "==", true), orderBy("publishedAt", "desc"));
+    const postSnapshot = await getDocs(q);
+    return postSnapshot.docs.map(postFromDoc);
+  } catch (error) {
+    console.error("Error fetching posts:", error);
+    return [];
+  }
+}
+
+export async function getAllPostsForAdmin(): Promise<Post[]> {
+  try {
+    const postsCollection = collection(firestore, 'posts');
+    const q = query(postsCollection, orderBy("publishedAt", "desc"));
+    const postSnapshot = await getDocs(q);
+    return postSnapshot.docs.map(postFromDoc);
+  } catch (error) {
+    console.error("Error fetching all posts for admin:", error);
+    return [];
+  }
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | undefined> {
+  try {
+    const postsCollection = collection(firestore, 'posts');
+    const q = query(postsCollection, where("slug", "==", slug), where("isPublished", "==", true));
+    const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty) {
+      return undefined;
+    }
+
+    const postDoc = querySnapshot.docs[0];
+    return postFromDoc(postDoc);
+
+  } catch (error) {
+    console.error(`Error fetching post by slug ${slug}:`, error);
+    return undefined;
+  }
+}
+
+export async function getPostById(id: string): Promise<Post | undefined> {
+    try {
+        const postDoc = doc(firestore, 'posts', id);
+        const postSnapshot = await getDoc(postDoc);
+        if (postSnapshot.exists()) {
+            return postFromDoc(postSnapshot);
+        }
+        return undefined;
+    } catch (error) {
+        console.error(`Error fetching post by ID ${id}:`, error);
+        return undefined;
+    }
+}
+
 
 // Mock data for inclusions, as it's not in the DB
 const includedNotIncluded = {
@@ -289,5 +353,3 @@ const placeholderImages = {
 
 // Need a firestore instance for admin actions
 export { firestore } from '@/firebase/lib';
-
-    
