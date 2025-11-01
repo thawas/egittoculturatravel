@@ -3,15 +3,14 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Topbar from '@/components/Topbar';
 import { FirebaseClientProvider } from '@/firebase';
-import type { SiteSettings } from '@/lib/types';
+import { getSettings } from '@/lib/data';
 
-export default function MainLayout({
+export default async function MainLayout({
   children,
-  settings
 }: {
   children: React.ReactNode;
-  settings: SiteSettings;
 }) {
+  const settings = await getSettings();
 
   return (
     <FirebaseClientProvider>

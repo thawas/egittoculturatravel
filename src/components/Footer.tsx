@@ -9,7 +9,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 // A simple component for social links to avoid repetition
-const SocialLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
+const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
   if (!href) return null;
   return <Link href={href} className="text-primary-foreground/70 hover:text-accent transition-colors">{children}</Link>;
 };

@@ -16,13 +16,11 @@ import {
 } from "@/components/ui/carousel"
 import { cn } from '@/lib/utils';
 import MainLayout from './(main)/layout';
-import { getSettings } from '@/lib/data';
 
-// Wrap the page component with an async function to fetch settings for the layout
+// Wrap the page component with MainLayout to ensure consistent header/footer
 export default async function HomePageWrapper() {
-  const settings = await getSettings();
   return (
-    <MainLayout settings={settings}>
+    <MainLayout>
       <Home />
     </MainLayout>
   );

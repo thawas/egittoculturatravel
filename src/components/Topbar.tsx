@@ -7,7 +7,7 @@ import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 
 // A simple component for social links to avoid repetition
-const SocialLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
+const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
     if (!href) return null;
     return <Link href={href} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">{children}</Link>;
 };
