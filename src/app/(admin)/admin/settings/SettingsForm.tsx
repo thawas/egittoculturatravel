@@ -18,7 +18,6 @@ import { Loader2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-import { useMemo } from 'react';
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
@@ -66,10 +65,6 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   const router = useRouter();
   const firestore = useFirestore();
   
-  const defaultCurrencies = useMemo(() => {
-    return JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2);
-  }, [settings?.currencies]);
-
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
@@ -97,7 +92,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       languages: settings?.languages?.join(', ') || 'en, ar, it',
       defaultLanguage: settings?.defaultLanguage || 'en',
       defaultCurrency: settings?.defaultCurrency || 'USD',
-      currencies: defaultCurrencies,
+      currencies: JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2),
     },
   });
 
@@ -468,5 +463,3 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     </Form>
   );
 }
-
-    
