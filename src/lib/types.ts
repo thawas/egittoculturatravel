@@ -1,3 +1,4 @@
+
 export interface Tour {
   id: string; // Changed to string for Firestore
   title: string;
@@ -22,4 +23,19 @@ export interface Testimonial {
   author_name: string;
   quote: string;
   is_visible: boolean;
+}
+
+export interface Order {
+  id: string;
+  tourId: string;
+  userId: string;
+  orderDate: string;
+  totalAmount: number;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+}
+
+export interface Content {
+    id: string;
+    type: string;
+    value: string;
 }

@@ -1,20 +1,29 @@
 
-import type { Tour, Testimonial } from './types';
+import type { Tour, Testimonial, Order, Content } from './types';
 import placeholderImages from './placeholder-images.json';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
+
+function serializeFirestoreDate(timestamp: any): string | null {
+    if (timestamp instanceof Timestamp) {
+        return timestamp.toDate().toISOString();
+    }
+     if (timestamp && typeof timestamp.toDate === 'function') {
+        return timestamp.toDate().toISOString();
+    }
+    // Handle cases where it might already be a string or another type
+    if (typeof timestamp === 'string') {
+        return timestamp;
+    }
+    return null;
+}
+
 
 function tourFromDoc(doc: any) {
     const data = doc.data();
     const tour = { id: doc.id, ...data } as Tour;
     
-    // Convert Firestore Timestamp to a serializable format (ISO string)
-    if (tour.createdAt instanceof Timestamp) {
-        tour.createdAt = tour.createdAt.toDate().toISOString();
-    } else if (tour.createdAt && typeof tour.createdAt.toDate === 'function') {
-        // Handle cases where it might be a different timestamp-like object
-        tour.createdAt = tour.createdAt.toDate().toISOString();
-    }
+    tour.createdAt = serializeFirestoreDate(tour.createdAt);
 
     const galleryImages = placeholderImages.gallery[tour.slug as keyof typeof placeholderImages.gallery] || [];
     const inclusions = includedNotIncluded[tour.slug as keyof typeof includedNotIncluded] || { included: [], notIncluded: [] };
@@ -26,6 +35,18 @@ function tourFromDoc(doc: any) {
         notIncluded: inclusions.notIncluded,
         durationDays: parseInt(tour.duration.split(" ")[0]) || 0
     }
+}
+
+function orderFromDoc(doc: any): Order {
+    const data = doc.data();
+    const order = { id: doc.id, ...data } as Order;
+    order.orderDate = serializeFirestoreDate(order.orderDate) || new Date().toISOString();
+    return order;
+}
+
+function contentFromDoc(doc: any): Content {
+    const data = doc.data();
+    return { id: doc.id, ...data } as Content;
 }
 
 
@@ -58,6 +79,28 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
     console.error(`Error fetching tour by slug ${slug}:`, error);
     return undefined;
   }
+}
+
+export async function getOrders(): Promise<Order[]> {
+    try {
+        const ordersCollection = collection(firestore, 'orders');
+        const orderSnapshot = await getDocs(ordersCollection);
+        return orderSnapshot.docs.map(orderFromDoc);
+    } catch (error) {
+        console.error("Error fetching orders:", error);
+        return [];
+    }
+}
+
+export async function getContent(): Promise<Content[]> {
+    try {
+        const contentCollection = collection(firestore, 'content');
+        const contentSnapshot = await getDocs(contentCollection);
+        return contentSnapshot.docs.map(contentFromDoc);
+    } catch (error) {
+        console.error("Error fetching content:", error);
+        return [];
+    }
 }
 
 
