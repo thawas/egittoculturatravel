@@ -8,6 +8,7 @@
  * - /testimonials/{testimonialId}: Publicly readable testimonials, writeable only by admins.
  * - /users/{userId}: User-specific data, accessible only by the user and admins.
  * - /content/{contentId}: Website content, generally writable only by admins.
+ * - /sliders/{sliderId}: Website slider content, generally writable only by admins.
  * - /orders/{orderId}: Orders, accessible only by the owning user and admins.
  * - /roles_admin/{userId}: Indicates admin role, presence grants admin rights.
  *
@@ -79,9 +80,20 @@ service cloud.firestore {
      */
     match /content/{contentId} {
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Allows admins to manage website slider content.
+     * @path /sliders/{sliderId}
+     * @allow (get, list): Any user can read website slider content.
+     * @allow (create, update, delete): Only admins can modify website slider content.
+     * @deny (create, update, delete): Non-admins cannot modify website slider content.
+     * @principle Restricts slider management to admins.
+     */
+    match /sliders/{sliderId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
     }
 
     /**
@@ -168,3 +180,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

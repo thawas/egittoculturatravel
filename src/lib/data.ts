@@ -1,6 +1,6 @@
 
-import type { Tour, Testimonial, Order, Content, SiteSettings } from './types';
-import { collection, getDocs, doc, getDoc, query, where, Timestamp } from 'firebase/firestore';
+import type { Tour, Testimonial, Order, Content, SiteSettings, Slider } from './types';
+import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
 
 function serializeFirestoreDate(timestamp: any): string | null {
@@ -57,6 +57,11 @@ function contentFromDoc(doc: any): Content {
 function settingsFromDoc(doc: any): SiteSettings {
     const data = doc.data();
     return { id: doc.id, ...data } as SiteSettings;
+}
+
+function sliderFromDoc(doc: any): Slider {
+    const data = doc.data();
+    return { id: doc.id, ...data } as Slider;
 }
 
 
@@ -209,6 +214,32 @@ export async function getSettings(): Promise<SiteSettings> {
     }
 }
 
+export async function getSliders(): Promise<Slider[]> {
+    try {
+        const slidersCollection = collection(firestore, 'sliders');
+        const q = query(slidersCollection, orderBy("order"));
+        const sliderSnapshot = await getDocs(q);
+        return sliderSnapshot.docs.map(sliderFromDoc);
+    } catch (error) {
+        console.error("Error fetching sliders:", error);
+        return [];
+    }
+}
+
+export async function getSliderById(id: string): Promise<Slider | undefined> {
+    try {
+        const sliderDoc = doc(firestore, 'sliders', id);
+        const sliderSnapshot = await getDoc(sliderDoc);
+        if (sliderSnapshot.exists()) {
+            return sliderFromDoc(sliderSnapshot);
+        }
+        return undefined;
+    } catch (error) {
+        console.error(`Error fetching slider by ID ${id}:`, error);
+        return undefined;
+    }
+}
+
 
 // Mock data for inclusions, as it's not in the DB
 const includedNotIncluded = {
@@ -258,3 +289,5 @@ const placeholderImages = {
 
 // Need a firestore instance for admin actions
 export { firestore } from '@/firebase/lib';
+
+    

@@ -50,3 +50,15 @@ export interface SiteSettings {
     socialInstagram: string;
     socialYoutube: string;
 }
+
+export interface Slider {
+    id: string;
+    imageUrl: string;
+    title: string;
+    description: string;
+    order: number;
+    buttonText?: string;
+    buttonUrl?: string;
+}
+
+    

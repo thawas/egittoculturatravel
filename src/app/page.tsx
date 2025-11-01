@@ -1,45 +1,93 @@
 
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getTours, getTestimonials } from '@/lib/data';
+import { getTours, getTestimonials, getSliders } from '@/lib/data';
 import TourCard from '@/components/TourCard';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import placeholderImages from '@/lib/placeholder-images.json';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
 
-// HMR refresh trigger
 export default async function Home() {
   const featuredTours = (await getTours()).slice(0, 4);
   const testimonials = await getTestimonials();
+  const sliders = await getSliders();
 
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <section className="relative h-[70vh] min-h-[450px] w-full">
-        <Image
-          src={placeholderImages.hero.src}
-          alt={placeholderImages.hero.alt}
-          fill
-          className="object-cover"
-          priority
-          data-ai-hint="pyramids giza"
-          loading="eager"
-        />
-        <div className="absolute inset-0 bg-primary/70" />
-        <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground">
-          <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
-            Experience the Soul of Egypt
-          </h1>
-          <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
-            Discover 7000 years of history with our expertly guided tours. Your journey into the land of pharaohs begins here.
-          </p>
-          <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link href="/tours">
-              Explore Our Tours <ArrowRight className="ml-2 h-5 w-5" />
-            </Link>
-          </Button>
-        </div>
+       <section className="relative h-[70vh] min-h-[450px] w-full">
+         {sliders.length > 0 ? (
+            <Carousel className="w-full h-full" opts={{ loop: true }}>
+                <CarouselContent className="h-full">
+                {sliders.map((slide) => (
+                    <CarouselItem key={slide.id} className="h-full">
+                    <div className="relative w-full h-full">
+                        <Image
+                        src={slide.imageUrl}
+                        alt={slide.title}
+                        fill
+                        className="object-cover"
+                        priority
+                        />
+                        <div className="absolute inset-0 bg-primary/70" />
+                        <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
+                        <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
+                            {slide.title}
+                        </h1>
+                        <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
+                            {slide.description}
+                        </p>
+                        {slide.buttonText && slide.buttonUrl && (
+                            <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+                            <Link href={slide.buttonUrl}>
+                                {slide.buttonText} <ArrowRight className="ml-2 h-5 w-5" />
+                            </Link>
+                            </Button>
+                        )}
+                        </div>
+                    </div>
+                    </CarouselItem>
+                ))}
+                </CarouselContent>
+                <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-20" />
+                <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-20" />
+          </Carousel>
+         ) : (
+            <div className="relative w-full h-full">
+                 <Image
+                    src={placeholderImages.hero.src}
+                    alt={placeholderImages.hero.alt}
+                    fill
+                    className="object-cover"
+                    priority
+                    data-ai-hint="pyramids giza"
+                    loading="eager"
+                />
+                <div className="absolute inset-0 bg-primary/70" />
+                <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground">
+                <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
+                    Experience the Soul of Egypt
+                </h1>
+                <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
+                    Discover 7000 years of history with our expertly guided tours. Your journey into the land of pharaohs begins here.
+                </p>
+                <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+                    <Link href="/tours">
+                    Explore Our Tours <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
+                </Button>
+                </div>
+            </div>
+         )}
       </section>
 
       {/* Featured Tours Section */}
@@ -125,3 +173,5 @@ export default async function Home() {
     </div>
   );
 }
+
+    

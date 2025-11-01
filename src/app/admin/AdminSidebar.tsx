@@ -17,7 +17,8 @@ import {
   Settings,
   Globe,
   LogOut,
-  Star
+  Star,
+  Image as ImageIcon
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -32,6 +33,7 @@ const menuItems = [
   { href: "/admin/tours", label: "Tours", icon: Car },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
+  { href: "/admin/sliders", label: "Sliders", icon: ImageIcon },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/settings", label: "Settings", icon: Settings },
@@ -104,3 +106,5 @@ export default function AdminSidebar() {
     </SidebarContent>
   );
 }
+
+    
