@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -14,8 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
 
 
 const contactFormSchema = z.object({
@@ -38,7 +38,7 @@ function SubmitButton() {
 export default function ContactForm() {
   const { toast } = useToast();
   const initialState: FormState = { message: "", status: 'idle' };
-  const [formState, formAction] = useFormState(handleContactSubmission, initialState);
+  const [formState, formAction] = useActionState(handleContactSubmission, initialState);
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
