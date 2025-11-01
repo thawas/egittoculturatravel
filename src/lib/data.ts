@@ -223,10 +223,11 @@ export async function getContentItem(type: string): Promise<Content> {
 
 export async function seedDefaultContent() {
     try {
+        // Use a more reliable check: see if the content collection itself is empty.
         const contentQuery = query(collection(firestore, 'content'), limit(1));
         const contentSnapshot = await getDocs(contentQuery);
         
-        // Only seed if the content collection is empty
+        // Only seed if the content collection is truly empty.
         if (!contentSnapshot.empty) {
             return;
         }
