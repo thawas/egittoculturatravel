@@ -238,6 +238,7 @@ export async function seedDefaultContent() {
         const batch = writeBatch(firestore);
 
         // Atomically create all content documents if they don't exist.
+        // Using { merge: true } makes this operation idempotent and non-destructive.
         for (const [key, value] of Object.entries(defaultContentMap)) {
             const docRef = doc(firestore, 'content', key);
             batch.set(docRef, { type: key, value: value }, { merge: true });
@@ -267,7 +268,6 @@ export async function seedDefaultContent() {
         await batch.commit();
         // console.log("Default content and settings seed attempted successfully (non-destructive).");
     } catch (error) {
-        // This is now an actual error, not a permissions issue on read.
         console.error("FATAL: Error seeding default data with writeBatch:", error);
     }
 }
