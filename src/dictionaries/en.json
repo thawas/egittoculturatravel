@@ -61,6 +61,23 @@
         "success_title": "Success!",
         "error_title": "An error occurred"
     },
+    "plan_page": {
+        "meta_title": "AI Trip Planner | EgittoCultura",
+        "meta_description": "Let our AI craft the perfect, personalized travel itinerary for your next adventure in Egypt.",
+        "title": "AI-Powered Trip Planner",
+        "subtitle": "Describe your dream vacation in Egypt and let our intelligent travel planner create a customized day-by-day itinerary for you. Just tell us your destination, trip duration, and interests!"
+    },
+    "trip_planner_form": {
+        "title": "Trip Details",
+        "description": "Tell us about your desired trip, and we'll generate a plan.",
+        "destination_label": "Destination",
+        "destination_placeholder": "e.g., Cairo, Luxor, and Aswan",
+        "duration_label": "Duration (in days)",
+        "interests_label": "Interests & Preferences",
+        "interests_placeholder": "e.g., Interested in art museums, historical sites, authentic local food, and maybe a day trip to the countryside.",
+        "generate_button": "Generate Itinerary",
+        "generating_button": "Generating Itinerary..."
+    },
     "footer": {
         "tagline": "Crafting unforgettable travel experiences in Egypt.",
         "quick_links": "Quick Links",

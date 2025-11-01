@@ -61,6 +61,23 @@
         "success_title": "Successo!",
         "error_title": "Si è verificato un errore"
     },
+    "plan_page": {
+        "meta_title": "Pianificatore di Viaggio AI | EgittoCultura",
+        "meta_description": "Lascia che la nostra IA crei l'itinerario di viaggio perfetto e personalizzato per la tua prossima avventura in Egitto.",
+        "title": "Pianificatore di Viaggio AI",
+        "subtitle": "Descrivi la tua vacanza da sogno in Egitto e lascia che il nostro pianificatore di viaggi intelligente crei un itinerario giornaliero personalizzato per te. Dicci solo la tua destinazione, la durata del viaggio e i tuoi interessi!"
+    },
+    "trip_planner_form": {
+        "title": "Dettagli del Viaggio",
+        "description": "Parlaci del viaggio che desideri e genereremo un piano.",
+        "destination_label": "Destinazione",
+        "destination_placeholder": "ad es. Il Cairo, Luxor e Assuan",
+        "duration_label": "Durata (in giorni)",
+        "interests_label": "Interessi e Preferenze",
+        "interests_placeholder": "ad es. Interessato a musei d'arte, siti storici, cibo locale autentico e forse una gita di un giorno in campagna.",
+        "generate_button": "Genera Itinerario",
+        "generating_button": "Generazione itinerario in corso..."
+    },
     "footer": {
         "tagline": "Creiamo esperienze di viaggio indimenticabili in Egitto.",
         "quick_links": "Link Veloci",

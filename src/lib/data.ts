@@ -195,25 +195,27 @@ export async function getContent(): Promise<Content[]> {
     }
 }
 
-const defaultContentMap: { [key: string]: string } = {
+const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: string} } = {
     'about-hero-image': 'https://picsum.photos/seed/about-hero/1200/600',
-    'about-hero-title': 'Our Passion for Egypt',
-    'about-hero-subtitle': 'Sharing the magic of our homeland, one journey at a time.',
+    'about-hero-title': {en: 'Our Passion for Egypt', ar: 'شغفنا بمصر', it: 'La Nostra Passione per l\'Egitto'},
+    'about-hero-subtitle': {en: 'Sharing the magic of our homeland, one journey at a time.', ar: 'نشارك سحر وطننا، رحلة تلو الأخرى.', it: 'Condividiamo la magia della nostra patria, un viaggio alla volta.'},
     'about-mission-image': 'https://picsum.photos/seed/about-mission/800/600',
-    'about-mission-title': 'Our Mission',
-    'about-mission-text-1': 'At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our mission is to move beyond the typical tourist trails and connect our guests with the rich culture, the monumental history, and the warm, welcoming people of this timeless land.',
-    'about-mission-text-2': 'We believe in responsible, sustainable tourism that benefits local communities. Every tour is an opportunity to create authentic connections, whether it\'s sharing a meal with a local family, learning a craft from a village artisan, or simply watching the sun set over the Nile from the deck of a traditional felucca. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.',
-    'about-why-us-title': 'Why Journey With Us?',
-    'about-why-us-subtitle': 'We pour our hearts into crafting experiences that are as unique as our travelers.',
-    'about-expertise-title': 'Local Expertise',
-    'about-expertise-text': 'Our guides aren\'t just licensed Egyptologists; they\'re locals who share personal stories and hidden gems you won\'t find in guidebooks.',
-    'about-authentic-title': 'Personalized & Authentic',
-    'about-authentic-text': 'We curate small-group tours that prioritize genuine interactions and flexibility, ensuring your trip feels like your own unique adventure.',
-    'about-sustainable-title': 'Sustainable Travel',
-    'about-sustainable-text': 'We are committed to responsible tourism, supporting local communities and preserving Egypt\'s cultural and natural heritage for generations to come.',
-    'about-cta-title': 'Let\'s Begin Your Egyptian Story',
-    'about-cta-subtitle': 'Ready to explore the wonders of ancient and modern Egypt? Browse our tours or get in touch to plan your custom itinerary.',
-    'contact-image': 'https://picsum.photos/seed/contact-page/800/600'
+    'about-mission-title': {en: 'Our Mission', ar: 'مهمتنا', it: 'La Nostra Missione'},
+    'about-mission-text-1': {en: 'At EgittoCultura, we are more than just a travel company...', ar: 'في EgittoCultura، نحن أكثر من مجرد شركة سفر...', it: 'A EgittoCultura, siamo più di una semplice compagnia di viaggi...'},
+    'about-mission-text-2': {en: 'We believe in responsible, sustainable tourism...', ar: 'نحن نؤمن بالسياحة المسؤولة والمستدامة...', it: 'Crediamo in un turismo responsabile e sostenibile...'},
+    'about-why-us-title': {en: 'Why Journey With Us?', ar: 'لماذا تسافر معنا؟', it: 'Perché Viaggiare con Noi?'},
+    'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعها مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.'},
+    'about-expertise-title': {en: 'Local Expertise', ar: 'خبرة محلية', it: 'Competenza Locale'},
+    'about-expertise-text': {en: 'Our guides aren\'t just licensed Egyptologists...', ar: 'مرشدونا ليسوا مجرد علماء مصريات مرخصين...', it: 'Le nostre guide non sono solo egittologi autorizzati...'},
+    'about-authentic-title': {en: 'Personalized & Authentic', ar: 'شخصية وأصيلة', it: 'Personalizzato e Autentico'},
+    'about-authentic-text': {en: 'We curate small-group tours that prioritize genuine interactions...', ar: 'نحن ننظم جولات لمجموعات صغيرة تعطي الأولوية للتفاعلات الحقيقية...', it: 'Curiamo tour per piccoli gruppi che danno priorità alle interazioni genuine...'},
+    'about-sustainable-title': {en: 'Sustainable Travel', ar: 'سفر مستدام', it: 'Viaggio Sostenibile'},
+    'about-sustainable-text': {en: 'We are committed to responsible tourism...', ar: 'نحن ملتزمون بالسياحة المسؤولة...', it: 'Siamo impegnati in un turismo responsabile...'},
+    'about-cta-title': {en: 'Let\'s Begin Your Egyptian Story', ar: 'لنبدأ قصتك المصرية', it: 'Iniziamo la Tua Storia Egiziana'},
+    'about-cta-subtitle': {en: 'Ready to explore the wonders of ancient and modern Egypt?', ar: 'هل أنت مستعد لاستكشاف عجائب مصر القديمة والحديثة؟', it: 'Pronto a esplorare le meraviglie dell\'Egitto antico e moderno?'},
+    'contact-image': 'https://picsum.photos/seed/contact-page/800/600',
+    'plan-title': {en: 'AI-Powered Trip Planner', ar: 'مخطط الرحلات بالذكاء الاصطناعي', it: 'Pianificatore di Viaggio AI'},
+    'plan-subtitle': {en: 'Describe your dream vacation in Egypt and let our intelligent travel planner create a customized day-by-day itinerary for you. Just tell us your destination, trip duration, and interests!', ar: 'صف إجازتك التي تحلم بها في مصر ودع مخطط السفر الذكي الخاص بنا ينشئ لك خط سير يومي مخصص. فقط أخبرنا وجهتك ومدة الرحلة واهتماماتك!', it: 'Descrivi la tua vacanza da sogno in Egitto e lascia che il nostro pianificatore di viaggi intelligente crei un itinerario giornaliero personalizzato per te. Dicci solo la tua destinazione, la durata del viaggio e i tuoi interessi!'}
 };
 
 export async function getContentItem(type: string): Promise<Content> {
@@ -274,6 +276,8 @@ export async function seedDefaultContent(db: Firestore) {
             headerFontColor: '#1A2B48',
             footerBackgroundColor: '#1A2B48',
             footerFontColor: '#FFFFFF',
+            languages: ['en', 'ar', 'it'],
+            defaultLanguage: 'en',
         };
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
@@ -310,6 +314,8 @@ export async function getSettings(): Promise<SiteSettings> {
         headerFontColor: '#1A2B48',
         footerBackgroundColor: '#1A2B48',
         footerFontColor: '#FFFFFF',
+        languages: ['en', 'ar', 'it'],
+        defaultLanguage: 'en',
     };
 
     try {
