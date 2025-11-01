@@ -1,6 +1,6 @@
 
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
-import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, limit } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
 
 // Helper to safely serialize Firestore Timestamps, whether they are from the server or client
@@ -231,20 +231,19 @@ export async function getContentItem(type: string): Promise<Content> {
     }
 }
 
-export async function seedDefaultContent() {
-    const firestore = getFirestoreInstance();
+export async function seedDefaultContent(db: Firestore) {
     try {
-        const batch = writeBatch(firestore);
+        const batch = writeBatch(db);
 
         // Atomically create all content documents if they don't exist.
         // Using { merge: true } makes this operation idempotent and non-destructive.
         for (const [key, value] of Object.entries(defaultContentMap)) {
-            const docRef = doc(firestore, 'content', key);
+            const docRef = doc(db, 'content', key);
             batch.set(docRef, { type: key, value: value }, { merge: true });
         }
 
         // Atomically create the settings document if it doesn't exist.
-        const settingsDocRef = doc(firestore, 'settings', 'site');
+        const settingsDocRef = doc(db, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
             logoUrl: 'https://hawasdesign.com/wp-content/uploads/2019/07/Hawas-websitec-2-e1606216300176.png',
@@ -268,7 +267,7 @@ export async function seedDefaultContent() {
         console.log("Default content and settings seed attempted successfully (non-destructive).");
     } catch (error) {
         console.error("FATAL: Error seeding default data with writeBatch:", error);
-        throw error; // Re-throw the error to be caught by the server action
+        throw error; // Re-throw the error to be caught by the client
     }
 }
 
