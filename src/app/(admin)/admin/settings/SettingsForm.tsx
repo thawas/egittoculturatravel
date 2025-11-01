@@ -65,7 +65,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
-
+  
   const defaultCurrencies = useMemo(() => {
     return JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2);
   }, [settings?.currencies]);
