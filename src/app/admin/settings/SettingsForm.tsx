@@ -13,12 +13,14 @@ import type { SiteSettings } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Loader2 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
 
 const settingsFormSchema = z.object({
   logoUrl: z.string().url('Invalid URL.').or(z.literal('')),
   logoAltText: z.string().min(1, 'Alt text is required.'),
+  displaySiteName: z.boolean().default(true),
   contactEmail: z.string().email('Invalid email address.'),
   contactPhone: z.string().min(1, 'Phone number is required.'),
   address: z.string().min(1, 'Address is required.'),
@@ -48,6 +50,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     defaultValues: {
       logoUrl: settings?.logoUrl || '',
       logoAltText: settings?.logoAltText || 'EgittoCultura Logo',
+      displaySiteName: settings?.displaySiteName ?? true,
       contactEmail: settings?.contactEmail || '',
       contactPhone: settings?.contactPhone || '',
       address: settings?.address || '',
@@ -90,35 +93,59 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
          <Card>
           <CardHeader>
             <CardTitle>Branding &amp; Logo</CardTitle>
-            <CardDescription>Manage your website's logo.</CardDescription>
+            <CardDescription>Manage your website's logo and branding.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-6 md:grid-cols-2">
+          <CardContent className="grid gap-6">
+            <div className="grid gap-6 md:grid-cols-2">
+                <FormField
+                control={form.control}
+                name="logoUrl"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Logo Image URL</FormLabel>
+                    <FormControl>
+                        <Input {...field} placeholder="https://example.com/logo.png" />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="logoAltText"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Logo Alt Text</FormLabel>
+                    <FormControl>
+                        <Input {...field} placeholder="Your Company Name" />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
             <FormField
-              control={form.control}
-              name="logoUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Logo Image URL</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="https://example.com/logo.png" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="logoAltText"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Logo Alt Text</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Your Company Name" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                control={form.control}
+                name="displaySiteName"
+                render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                            <FormLabel className="text-base">
+                                Display Site Name
+                            </FormLabel>
+                            <FormDescription>
+                                Show the site name text next to the logo in the header.
+                            </FormDescription>
+                        </div>
+                        <FormControl>
+                            <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                    </FormItem>
+                )}
+                />
           </CardContent>
         </Card>
 

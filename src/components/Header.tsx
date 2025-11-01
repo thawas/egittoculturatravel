@@ -33,11 +33,18 @@ export default function Header({ settings }: { settings: SiteSettings }) {
   const Logo = () => (
     <Link href="/" className="flex items-center gap-2 font-bold text-lg">
       {settings.logoUrl ? (
-        <Image src={settings.logoUrl} alt={settings.logoAltText} width={40} height={40} className="rounded-full" />
+        <div className={cn("relative", settings.displaySiteName ? "w-10 h-10" : "w-auto h-14")}>
+             <Image 
+                src={settings.logoUrl} 
+                alt={settings.logoAltText} 
+                fill
+                className="rounded-full object-contain"
+             />
+        </div>
       ) : (
         <EgittoCulturaLogo />
       )}
-      <span className="font-headline text-primary">EgittoCultura</span>
+      {settings.displaySiteName && <span className="font-headline text-primary">EgittoCultura</span>}
     </Link>
   )
   

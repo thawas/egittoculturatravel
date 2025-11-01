@@ -45,6 +45,7 @@ export interface SiteSettings {
     id: string;
     logoUrl: string;
     logoAltText: string;
+    displaySiteName: boolean;
     contactEmail: string;
     contactPhone: string;
     address: string;
