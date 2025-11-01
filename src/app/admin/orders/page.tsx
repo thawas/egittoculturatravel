@@ -1,8 +1,9 @@
 
 import { getOrders } from "@/lib/data";
 import { columns } from "./_components/columns";
-import { DataTable } from "@/app/admin/tours/_components/data-table"; // Reusing the tours data-table
+import { DataTable } from "@/components/ui/data-table"; 
 
+// HMR Refresh
 export default async function AdminOrdersPage() {
     const orders = await getOrders();
 
@@ -14,7 +15,12 @@ export default async function AdminOrdersPage() {
                 <p className="mt-2 text-muted-foreground">View and manage customer orders.</p>
             </div>
         </div>
-        <DataTable columns={columns} data={orders} />
+        <DataTable 
+            columns={columns} 
+            data={orders}
+            filterColumn="userId"
+            filterPlaceholder="Filter by customer ID..."
+        />
       </div>
     );
   }

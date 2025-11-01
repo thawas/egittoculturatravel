@@ -1,7 +1,7 @@
 
 import { getTours } from "@/lib/data";
 import { columns } from "./_components/columns";
-import { DataTable } from "./_components/data-table";
+import { DataTable } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
@@ -23,7 +23,12 @@ export default async function AdminToursPage() {
           </Link>
         </Button>
       </div>
-      <DataTable columns={columns} data={tours} />
+      <DataTable 
+        columns={columns} 
+        data={tours}
+        filterColumn="title"
+        filterPlaceholder="Filter by title..."
+      />
     </div>
   );
 }

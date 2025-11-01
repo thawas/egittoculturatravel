@@ -1,7 +1,7 @@
 
 import { getContent } from "@/lib/data";
 import { columns } from "./_components/columns";
-import { DataTable } from "@/app/admin/tours/_components/data-table";
+import { DataTable } from "@/components/ui/data-table";
 
 export default async function AdminContentPage() {
     const content = await getContent();
@@ -14,7 +14,12 @@ export default async function AdminContentPage() {
             <p className="mt-2 text-muted-foreground">Edit website content like logos and sliders.</p>
           </div>
         </div>
-        <DataTable columns={columns} data={content} />
+        <DataTable 
+            columns={columns} 
+            data={content}
+            filterColumn="type"
+            filterPlaceholder="Filter by content type..."
+        />
       </div>
     );
   }
