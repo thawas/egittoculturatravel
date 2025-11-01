@@ -96,7 +96,7 @@ service cloud.firestore {
      */
     match /orders/{orderId} {
       allow get: if isOrderOwner(request.auth.uid, resource.data.userId) || isAdmin();
-      allow list: if isAdmin();
+      allow list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if (isOrderOwner(request.auth.uid, resource.data.userId) && resource != null) || (isAdmin() && resource != null);
       allow delete: if (isOrderOwner(request.auth.uid, resource.data.userId) && resource != null) || (isAdmin() && resource != null);
