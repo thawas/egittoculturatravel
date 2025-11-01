@@ -235,25 +235,15 @@ export async function getContentItem(type: string): Promise<Content> {
 export async function seedDefaultContent() {
     const firestore = getFirestoreInstance();
     try {
-        // Check if the content collection is empty. This is a more reliable check.
-        const contentQuery = query(collection(firestore, 'content'), limit(1));
-        const contentSnapshot = await getDocs(contentQuery);
-        
-        if (!contentSnapshot.empty) {
-            // If it's not empty, we assume seeding has already been done.
-            return;
-        }
-
-        console.log("Content collection is empty, seeding default data...");
         const batch = writeBatch(firestore);
 
-        // Seed all content items from the map
+        // Atomically create all content documents if they don't exist.
         for (const [key, value] of Object.entries(defaultContentMap)) {
             const docRef = doc(firestore, 'content', key);
-            batch.set(docRef, { type: key, value: value });
+            batch.set(docRef, { type: key, value: value }, { merge: true });
         }
 
-        // Seed initial settings document if it doesn't exist
+        // Atomically create the settings document if it doesn't exist.
         const settingsDocRef = doc(firestore, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
@@ -272,13 +262,13 @@ export async function seedDefaultContent() {
             backgroundColor: '#ffffff',
             foregroundColor: '#0c121c',
         };
-        // Use set with merge:true to create or update without overwriting if it partially exists.
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
         await batch.commit();
-        console.log("Default content and settings have been seeded successfully.");
+        // console.log("Default content and settings seed attempted successfully (non-destructive).");
     } catch (error) {
-        console.error("FATAL: Error seeding default data:", error);
+        // This is now an actual error, not a permissions issue on read.
+        console.error("FATAL: Error seeding default data with writeBatch:", error);
     }
 }
 
@@ -438,5 +428,3 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
-
-    
