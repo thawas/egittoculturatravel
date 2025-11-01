@@ -135,7 +135,7 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
             </CardHeader>
             <CardContent className="grid gap-6">
                 <Tabs defaultValue={defaultLanguage} className="w-full">
-                    <TabsList className={`grid w-full grid-cols-${languages.length}`}>
+                    <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${languages.length}, 1fr)`}}>
                         {languages.map(lang => (
                             <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
                         ))}

@@ -139,7 +139,7 @@ export default function ContentForm({ content: contentData, languages, defaultLa
                 
                 {isValueTranslatable && !isUrl ? (
                      <Tabs defaultValue={defaultLanguage} className="w-full">
-                        <TabsList className={`grid w-full grid-cols-${languages.length}`}>
+                        <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${languages.length}, 1fr)`}}>
                            {languages.map(lang => (
                                 <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
                            ))}
