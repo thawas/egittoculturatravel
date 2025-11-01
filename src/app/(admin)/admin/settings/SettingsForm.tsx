@@ -48,7 +48,9 @@ const settingsFormSchema = z.object({
 }).refine((data) => {
     try {
       const parsed = JSON.parse(data.currencies);
-      if (!Array.isArray(parsed)) return false;
+      if (!Array.isArray(parsed)) {
+        return false;
+      }
       return parsed.every(c => c.code && c.symbol && typeof c.rate === 'number');
     } catch {
       return false;
