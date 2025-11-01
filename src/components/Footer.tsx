@@ -6,6 +6,7 @@ import { Twitter, Facebook, Instagram, Youtube, Sparkles, Phone } from "lucide-r
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
@@ -23,7 +24,10 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           <div className="md:col-span-1">
              <Link href="/" className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
               {settings.logoUrl ? (
-                <div className="relative h-10 w-10">
+                 <div className={cn(
+                    "relative", 
+                    settings.displaySiteName ? "h-10 w-10" : "h-14 w-48" // Adjusted width for footer
+                )}>
                     <Image 
                         src={settings.logoUrl} 
                         alt={settings.logoAltText} 
