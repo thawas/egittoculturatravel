@@ -126,7 +126,7 @@ service cloud.firestore {
     match /settings/{docId} {
         allow get: if true;
         allow list: if true;
-        allow create, update, delete: if isAdmin();
+        allow create, update, delete: if isSignedIn();
     }
 
 
