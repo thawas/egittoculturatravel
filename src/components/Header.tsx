@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import Link from "next/link"
@@ -26,10 +25,6 @@ const navLinks = [
 export default function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname()
   
-  if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
-    return null;
-  }
-
   const Logo = () => (
     <Link href="/" className="flex items-center gap-2 font-bold text-lg">
       {settings.logoUrl ? (
@@ -109,5 +104,3 @@ export default function Header({ settings }: { settings: SiteSettings }) {
     </header>
   )
 }
-
-    

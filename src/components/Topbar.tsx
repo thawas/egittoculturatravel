@@ -1,7 +1,6 @@
 
 "use client"
 
-import { usePathname } from "next/navigation";
 import type { SiteSettings } from "@/lib/types";
 import { Mail, Phone, Twitter, Facebook, Instagram, Youtube } from "lucide-react";
 import Link from "next/link";
@@ -15,12 +14,6 @@ const SocialLink = ({ href, children }: { href: string, children: React.ReactNod
 
 
 export default function Topbar({ settings }: { settings: SiteSettings }) {
-    const pathname = usePathname();
-
-    if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
-        return null;
-    }
-
     const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
     return (

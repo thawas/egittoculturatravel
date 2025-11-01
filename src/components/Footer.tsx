@@ -2,7 +2,6 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { Twitter, Facebook, Instagram, Youtube, Sparkles, Phone } from "lucide-react"
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
@@ -15,12 +14,6 @@ const SocialLink = ({ href, children }: { href: string, children: React.ReactNod
 };
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
-  const pathname = usePathname();
-  
-  if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
-    return null;
-  }
-
   const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
   return (
@@ -92,5 +85,3 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
     </footer>
   )
 }
-
-    
