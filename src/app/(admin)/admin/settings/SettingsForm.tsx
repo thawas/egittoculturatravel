@@ -57,7 +57,7 @@ const settingsFormSchema = z.object({
             return false;
         }
     }
-    return true; // Allow empty string
+    return true;
 }, { message: "Invalid JSON format for currencies. Must be an array of objects like: `[{\"code\": \"USD\", ...}]`", path: ['currencies'] });
 
 
