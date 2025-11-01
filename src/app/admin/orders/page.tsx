@@ -1,26 +1,63 @@
+'use client';
 
-import { getOrders } from "@/lib/data";
-import { columns } from "./_components/columns";
-import { DataTable } from "@/components/ui/data-table"; 
+import { useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { columns } from './_components/columns';
+import { DataTable } from '@/components/ui/data-table';
+import { Loader2 } from 'lucide-react';
+import type { Order } from '@/lib/types';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
-// HMR Refresh
-export default async function AdminOrdersPage() {
-    const orders = await getOrders();
+export default function AdminOrdersPage() {
+  const firestore = useFirestore();
 
+  const ordersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'orders'));
+  }, [firestore]);
+
+  const { data: orders, isLoading, error } = useCollection<Order>(ordersQuery);
+
+  if (isLoading) {
     return (
-      <div>
-        <div className="flex items-center justify-between mb-6">
-            <div>
-                <h1 className="text-3xl font-bold">Manage Orders</h1>
-                <p className="mt-2 text-muted-foreground">View and manage customer orders.</p>
-            </div>
-        </div>
-        <DataTable 
-            columns={columns} 
-            data={orders}
-            filterColumn="userId"
-            filterPlaceholder="Filter by customer ID..."
-        />
+      <div className="flex h-48 items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
   }
+
+  if (error) {
+    // The rich error will be thrown by the FirebaseErrorListener,
+    // and this UI will be replaced by the Next.js error overlay.
+    return (
+        <Alert variant="destructive">
+            <Terminal className="h-4 w-4" />
+            <AlertTitle>Error Fetching Orders</AlertTitle>
+            <AlertDescription>
+               There was a problem loading the order data. You may not have permission to view this content.
+            </AlertDescription>
+        </Alert>
+    )
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold">Manage Orders</h1>
+          <p className="mt-2 text-muted-foreground">
+            View and manage customer orders.
+          </p>
+        </div>
+      </div>
+      <DataTable
+        columns={columns}
+        data={orders || []}
+        filterColumn="userId"
+        filterPlaceholder="Filter by customer ID..."
+      />
+    </div>
+  );
+}
