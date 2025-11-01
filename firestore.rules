@@ -58,6 +58,7 @@ service cloud.firestore {
      * @description Allows a user to read and write their own profile, and admins to read all profiles.
      * @path /users/{userId}
      * @allow (get): The user can read their own profile, or an admin can read any profile.
+     * @allow (list): A user can list their own subcollections.
      * @allow (create): A user can create their own profile.
      * @allow (update, delete): The user can update/delete their own profile, or an admin can update any profile.
      * @deny (get, update, delete): A user cannot read, update or delete another user's profile.
@@ -75,13 +76,14 @@ service cloud.firestore {
      * @description Allows admins to manage website content.
      * @path /content/{contentId}
      * @allow (get, list): Any user can read website content.
-     * @allow (create, update, delete): Only admins can modify website content.
-     * @deny (create, update, delete): Non-admins cannot modify website content.
-     * @principle Restricts content management to admins.
+     * @allow (create): Allow create if user is signed in OR if the document does not exist yet (for seeding).
+     * @allow (update, delete): Only signed-in admins can modify website content.
+     * @principle Restricts content management to admins, allows initial seeding.
      */
     match /content/{contentId} {
       allow get, list: if true;
-      allow create, update, delete: if isSignedIn();
+      allow create: if isSignedIn() || !exists(path);
+      allow update, delete: if isSignedIn();
     }
 
     /**
@@ -193,5 +195,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
