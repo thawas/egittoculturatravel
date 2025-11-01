@@ -6,7 +6,10 @@ import { getSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
 import { i18n, type Locale } from '@/i18n-config'
 import { getDictionary } from '@/get-dictionary';
-import MainLayout from '../(main)/layout';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import Topbar from '@/components/Topbar';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 
 export async function generateStaticParams() {
@@ -69,11 +72,16 @@ export default async function RootLayout({
         <style>{colorStyles}</style>
       </head>
       <body className="font-body antialiased">
-          <MainLayout dictionary={dictionary} lang={params.lang}>
-            {children}
-          </MainLayout>
-          <Toaster />
-          <ScrollToTop />
+        <FirebaseClientProvider>
+            <div className="flex min-h-screen flex-col">
+                <Topbar settings={settings} lang={params.lang} />
+                <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
+                <main className="flex-grow">{children}</main>
+                <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang}/>
+            </div>
+            <Toaster />
+            <ScrollToTop />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

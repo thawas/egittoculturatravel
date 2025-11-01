@@ -1,7 +1,7 @@
 
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import AdminSidebar from "./AdminSidebar";
-import { FirebaseClientProvider } from "@/firebase";
+import { FirebaseClientProvider } from "@/firebase/client-provider";
 import AuthGuard from "./AuthGuard";
 
 
