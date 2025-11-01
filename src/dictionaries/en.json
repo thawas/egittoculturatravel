@@ -1,0 +1,59 @@
+{
+    "header": {
+        "home": "Home",
+        "tours": "Tours",
+        "about": "About Us",
+        "blog": "Blog",
+        "plan": "Plan a Trip",
+        "contact": "Contact"
+    },
+    "homepage": {
+        "hero_title": "Experience the Soul of Egypt",
+        "hero_subtitle": "Discover 7000 years of history with our expertly guided tours. Your journey into the land of pharaohs begins here.",
+        "explore_tours": "Explore Our Tours",
+        "featured_tours_title": "Signature Journeys",
+        "featured_tours_subtitle": "Handcrafted itineraries that unveil the magic of Egypt, from its ancient wonders to its vibrant culture.",
+        "view_all_tours": "View All Tours",
+        "ai_planner_title": "Design Your Dream Egyptian Holiday",
+        "ai_planner_subtitle": "Our AI-powered planner crafts a personalized itinerary based on your interests. The magic of Egypt, tailored to you.",
+        "plan_my_trip": "Plan My Trip",
+        "testimonials_title": "Stories from Our Travelers",
+        "testimonials_subtitle": "Hear from those who have journeyed with us into the heart of Egypt.",
+        "about_us_title": "Your Gateway to Authentic Egypt",
+        "about_us_subtitle": "At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our local experts craft immersive journeys that connect you with the culture, history, and people of this timeless land. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.",
+        "begin_your_journey": "Begin Your Journey"
+    },
+    "about": {
+        "hero_title": "Our Passion for Egypt",
+        "hero_subtitle": "Sharing the magic of our homeland, one journey at a time.",
+        "mission_title": "Our Mission",
+        "mission_text_1": "At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our mission is to move beyond the typical tourist trails and connect our guests with the rich culture, the monumental history, and the warm, welcoming people of this timeless land.",
+        "mission_text_2": "We believe in responsible, sustainable tourism that benefits local communities. Every tour is an opportunity to create authentic connections, whether it's sharing a meal with a local family, learning a craft from a village artisan, or simply watching the sun set over the Nile from the deck of a traditional felucca. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.",
+        "why_us_title": "Why Journey With Us?",
+        "why_us_subtitle": "We pour our hearts into crafting experiences that are as unique as our travelers.",
+        "expertise_title": "Local Expertise",
+        "expertise_text": "Our guides aren't just licensed Egyptologists; they're locals who share personal stories and hidden gems you won't find in guidebooks.",
+        "authentic_title": "Personalized & Authentic",
+        "authentic_text": "We curate small-group tours that prioritize genuine interactions and flexibility, ensuring your trip feels like your own unique adventure.",
+        "sustainable_title": "Sustainable Travel",
+        "sustainable_text": "We are committed to responsible tourism, supporting local communities and preserving Egypt's cultural and natural heritage for generations to come.",
+        "cta_title": "Let's Begin Your Egyptian Story",
+        "cta_subtitle": "Ready to explore the wonders of ancient and modern Egypt? Browse our tours or get in touch to plan your custom itinerary.",
+        "explore_our_tours": "Explore Our Tours",
+        "contact_us": "Contact Us"
+    },
+    "footer": {
+        "tagline": "Crafting unforgettable travel experiences in Egypt.",
+        "quick_links": "Quick Links",
+        "join_newsletter": "Join Our Newsletter",
+        "newsletter_subtitle": "Receive travel tips, tour promotions, and stories from Egypt directly in your inbox.",
+        "contact": "Contact",
+        "whatsapp": "WhatsApp",
+        "email_us": "Email Us",
+        "copyright": "All rights reserved.",
+        "your_email": "Your email address",
+        "subscribe_button": "Subscribe",
+        "subscribe_success": "Thank you for subscribing!",
+        "subscribe_error": "An unexpected error occurred. Please try again."
+    }
+}

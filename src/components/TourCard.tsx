@@ -8,9 +8,12 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 
 interface TourCardProps {
   tour: Tour;
+  lang: string;
 }
 
-export default function TourCard({ tour }: TourCardProps) {
+export default function TourCard({ tour, lang }: TourCardProps) {
+  const tourUrl = `/${lang}/tours/${tour.slug}`;
+  
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
       <Carousel className="w-full tour-card-carousel">
@@ -18,7 +21,7 @@ export default function TourCard({ tour }: TourCardProps) {
           {tour.gallery && tour.gallery.length > 0 ? (
             tour.gallery.map((src, index) => (
               <CarouselItem key={index}>
-                <Link href={`/tours/${tour.slug}`} className="block">
+                <Link href={tourUrl} className="block">
                   <div className="relative h-56 w-full">
                     <Image
                       src={src}
@@ -35,7 +38,7 @@ export default function TourCard({ tour }: TourCardProps) {
             ))
           ) : (
              <CarouselItem>
-                <Link href={`/tours/${tour.slug}`} className="block">
+                <Link href={tourUrl} className="block">
                   <div className="relative h-56 w-full">
                     <Image
                       src={tour.imageUrl}
@@ -60,7 +63,7 @@ export default function TourCard({ tour }: TourCardProps) {
       </Carousel>
       <CardContent className="p-6 flex-grow flex flex-col">
         <h3 className="text-xl font-semibold mb-2 flex-grow">
-          <Link href={`/tours/${tour.slug}`} className="hover:text-accent transition-colors">
+          <Link href={tourUrl} className="hover:text-accent transition-colors">
             {tour.title}
           </Link>
         </h3>
@@ -78,7 +81,7 @@ export default function TourCard({ tour }: TourCardProps) {
           {tour.description}
         </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-          <Link href={`/tours/${tour.slug}`}>View Details</Link>
+          <Link href={tourUrl}>View Details</Link>
         </Button>
       </CardContent>
     </Card>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -9,9 +10,10 @@ import { Label } from "@/components/ui/label";
 
 interface TourFiltersProps {
   tours: Tour[];
+  lang: string;
 }
 
-export default function TourFilters({ tours }: TourFiltersProps) {
+export default function TourFilters({ tours, lang }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
   
   const maxPriceInitial = useMemo(() => Math.ceil(Math.max(...tours.map(t => t.price), 0) / 100) * 100, [tours]);
@@ -96,7 +98,7 @@ export default function TourFilters({ tours }: TourFiltersProps) {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredAndSortedTours.length > 0 ? (
             filteredAndSortedTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} />
+              <TourCard key={tour.id} tour={tour} lang={lang}/>
             ))
         ) : (
             <p className="col-span-full text-center text-muted-foreground py-16">No tours match your current filters.</p>

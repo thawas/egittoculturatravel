@@ -26,7 +26,7 @@ const subscribeSchema = z.object({
 });
 type SubscribeFormValues = z.infer<typeof subscribeSchema>;
 
-function SubscribeForm() {
+function SubscribeForm({ dictionary }: { dictionary: any }) {
     const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<SubscribeFormValues>({
         resolver: zodResolver(subscribeSchema)
     });
@@ -37,14 +37,14 @@ function SubscribeForm() {
         if (result.success) {
             toast({
                 title: "Success!",
-                description: result.message,
+                description: dictionary.subscribe_success,
             });
             reset();
         } else {
             toast({
                 variant: "destructive",
                 title: "Uh oh!",
-                description: result.message,
+                description: dictionary.subscribe_error,
             });
         }
     };
@@ -56,7 +56,7 @@ function SubscribeForm() {
                 <Input
                     {...register("email")}
                     type="email"
-                    placeholder="Your email address"
+                    placeholder={dictionary.your_email}
                     className="pl-10 pr-28 h-12 bg-background/20 border-white/30 placeholder:text-white/60 text-white"
                 />
                 <Button type="submit" disabled={isSubmitting} className="absolute right-1.5 h-9">
@@ -68,7 +68,7 @@ function SubscribeForm() {
     )
 }
 
-export default function Footer({ settings }: { settings: SiteSettings }) {
+export default function Footer({ settings, dictionary, lang }: { settings: SiteSettings, dictionary: any, lang: string }) {
   const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
   return (
@@ -76,7 +76,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
           <div className="md:col-span-1">
-             <Link href="/" className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
+             <Link href={`/${lang}`} className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
               {settings.logoUrl ? (
                  <div className={cn(
                     "relative", 
@@ -95,7 +95,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               {settings.displaySiteName && <span className="font-headline">{settings.siteName}</span>}
             </Link>
             <p className="mt-2 text-sm opacity-70">
-              Crafting unforgettable travel experiences in Egypt.
+              {dictionary.tagline}
             </p>
              <div className="mt-4 flex justify-center md:justify-start space-x-4">
               <SocialLink href={settings.socialTwitter}><Twitter /></SocialLink>
@@ -105,34 +105,34 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             </div>
           </div>
           <div>
-            <h3 className="font-semibold tracking-wider uppercase text-accent">Quick Links</h3>
+            <h3 className="font-semibold tracking-wider uppercase text-accent">{dictionary.quick_links}</h3>
             <ul className="mt-2 space-y-1">
-              <li><Link href="/tours" className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Tours</Link></li>
-               <li><Link href="/about" className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">About Us</Link></li>
-               <li><Link href="/blog" className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Blog</Link></li>
-              <li><Link href="/plan" className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Sparkles className="h-4 w-4"/>Plan a Trip</Link></li>
-              <li><Link href="/contact" className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Contact</Link></li>
+              <li><Link href={`/${lang}/tours`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Tours</Link></li>
+               <li><Link href={`/${lang}/about`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">About Us</Link></li>
+               <li><Link href={`/${lang}/blog`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Blog</Link></li>
+              <li><Link href={`/${lang}/plan`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Sparkles className="h-4 w-4"/>Plan a Trip</Link></li>
+              <li><Link href={`/${lang}/contact`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Contact</Link></li>
             </ul>
           </div>
            <div>
-            <h3 className="font-semibold tracking-wider uppercase text-accent">Join Our Newsletter</h3>
+            <h3 className="font-semibold tracking-wider uppercase text-accent">{dictionary.join_newsletter}</h3>
              <p className="mt-2 text-sm opacity-70 mb-4">
-                Receive travel tips, tour promotions, and stories from Egypt directly in your inbox.
+                {dictionary.newsletter_subtitle}
             </p>
-            <SubscribeForm />
+            <SubscribeForm dictionary={dictionary} />
           </div>
           <div>
-            <h3 className="font-semibold tracking-wider uppercase text-accent">Contact</h3>
+            <h3 className="font-semibold tracking-wider uppercase text-accent">{dictionary.contact}</h3>
              <ul className="mt-2 space-y-2">
               {settings?.contactPhone && (
                  <li>
                     <a href={`https://wa.me/${cleanPhoneNumber}`} target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start">
-                      <Phone className="h-4 w-4"/><span>WhatsApp</span>
+                      <Phone className="h-4 w-4"/><span>{dictionary.whatsapp}</span>
                     </a>
                  </li>
               )}
                {settings?.contactEmail && (
-                 <li><a href={`mailto:${settings.contactEmail}`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Mail className="h-4 w-4"/>Email Us</a></li>
+                 <li><a href={`mailto:${settings.contactEmail}`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Mail className="h-4 w-4"/>{dictionary.email_us}</a></li>
               )}
                {settings?.address && (
                  <li className="opacity-70">{settings.address}</li>
@@ -141,7 +141,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           </div>
         </div>
         <div className="mt-8 border-t border-white/10 pt-4 text-center text-sm opacity-60">
-          <p>&copy; {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {settings.siteName}. {dictionary.copyright}</p>
         </div>
       </div>
     </footer>

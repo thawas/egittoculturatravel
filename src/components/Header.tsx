@@ -13,20 +13,20 @@ import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
 
 
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/tours", label: "Tours" },
-  { href: "/about", label: "About Us" },
-  { href: "/blog", label: "Blog" },
-  { href: "/plan", label: "Plan a Trip", icon: Sparkles },
-  { href: "/contact", label: "Contact" },
-]
-
-export default function Header({ settings }: { settings: SiteSettings }) {
+export default function Header({ settings, dictionary, lang }: { settings: SiteSettings, dictionary: any, lang: string }) {
   const pathname = usePathname()
+
+  const navLinks = [
+    { href: "/", label: dictionary.home },
+    { href: "/tours", label: dictionary.tours },
+    { href: "/about", label: dictionary.about },
+    { href: "/blog", label: dictionary.blog },
+    { href: "/plan", label: dictionary.plan, icon: Sparkles },
+    { href: "/contact", label: dictionary.contact },
+  ]
   
   const Logo = () => (
-    <Link href="/" className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
+    <Link href={`/${lang}`} className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
       {settings.logoUrl ? (
         <div className={cn(
             "relative", 
@@ -48,20 +48,25 @@ export default function Header({ settings }: { settings: SiteSettings }) {
   
   const NavLinks = ({ className }: { className?: string }) => (
     <nav className={cn("hidden md:flex items-center gap-6 text-sm font-medium", className)}>
-        {navLinks.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            style={{ color: pathname === href ? 'var(--accent)' : 'var(--header-foreground)' }}
-            className={cn(
-              "transition-colors hover:text-accent flex items-center gap-1.5 opacity-80 hover:opacity-100",
-              pathname === href ? "font-semibold opacity-100" : ""
-            )}
-          >
-            {Icon && <Icon className="h-4 w-4" />}
-            {label}
-          </Link>
-        ))}
+        {navLinks.map(({ href, label, icon: Icon }) => {
+            const localizedHref = `/${lang}${href === "/" ? "" : href}`;
+            const isActive = pathname === localizedHref || (href !== "/" && pathname.startsWith(localizedHref));
+            
+            return (
+              <Link
+                key={href}
+                href={localizedHref}
+                style={{ color: isActive ? 'var(--accent)' : 'var(--header-foreground)' }}
+                className={cn(
+                  "transition-colors hover:text-accent flex items-center gap-1.5 opacity-80 hover:opacity-100",
+                  isActive ? "font-semibold opacity-100" : ""
+                )}
+              >
+                {Icon && <Icon className="h-4 w-4" />}
+                {label}
+              </Link>
+            )
+        })}
       </nav>
   )
 
@@ -90,19 +95,23 @@ export default function Header({ settings }: { settings: SiteSettings }) {
                 <Logo />
               </div>
               <div className="grid gap-4 py-6 px-4">
-                {navLinks.map(({ href, label, icon: Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className={cn(
-                      "text-lg font-medium transition-colors hover:text-accent flex items-center gap-2",
-                       pathname === href ? "text-accent" : "text-muted-foreground"
-                    )}
-                  >
-                     {Icon && <Icon className="h-5 w-5" />}
-                    {label}
-                  </Link>
-                ))}
+                {navLinks.map(({ href, label, icon: Icon }) => {
+                   const localizedHref = `/${lang}${href === "/" ? "" : href}`;
+                   const isActive = pathname === localizedHref;
+                   return (
+                      <Link
+                        key={href}
+                        href={localizedHref}
+                        className={cn(
+                          "text-lg font-medium transition-colors hover:text-accent flex items-center gap-2",
+                           isActive ? "text-accent" : "text-muted-foreground"
+                        )}
+                      >
+                         {Icon && <Icon className="h-5 w-5" />}
+                        {label}
+                      </Link>
+                    )
+                })}
               </div>
             </SheetContent>
           </Sheet>

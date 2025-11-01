@@ -66,14 +66,22 @@
   body {
     @apply bg-background text-foreground;
   }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+  }
+
+  html[lang="ar"] body {
+      @apply font-arabic;
+  }
+
   h1 {
-    @apply font-headline text-4xl font-bold lg:text-5xl;
+    @apply text-4xl font-bold lg:text-5xl;
   }
   h2 {
-    @apply font-headline text-3xl font-semibold;
+    @apply text-3xl font-semibold;
   }
   h3 {
-    @apply font-headline text-2xl font-semibold;
+    @apply text-2xl font-semibold;
   }
 }
 
