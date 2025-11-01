@@ -45,18 +45,17 @@ const settingsFormSchema = z.object({
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
   currencies: z.string().refine((val) => {
-    if (!val) return false;
+    if (!val) return true; // Allow empty string
     try {
       const parsed = JSON.parse(val);
-      if (Array.isArray(parsed) && parsed.every(c => c.code && c.symbol && typeof c.rate === 'number')) {
-        return true;
-      }
-      return false;
+      if (!Array.isArray(parsed)) return false;
+      return parsed.every(c => c.code && c.symbol && typeof c.rate === 'number');
     } catch {
       return false;
     }
-  }, { message: "Invalid JSON format for currencies." })
+  }, { message: "Invalid JSON format for currencies. Must be an array of objects like: `[{\"code\": \"USD\", ...}]`" })
 });
+
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
