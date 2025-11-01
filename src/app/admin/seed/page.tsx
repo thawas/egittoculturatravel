@@ -1,11 +1,52 @@
 
+"use client";
+
+import { useEffect } from "react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { seedDatabaseAction } from "./actions";
+import { seedDatabaseAction, type FormState } from "./actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
+import { Terminal, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+      {pending ? "Seeding..." : "Seed Database Content"}
+    </Button>
+  );
+}
 
 export default function SeedDataPage() {
+    const { toast } = useToast();
+    const router = useRouter();
+    const initialState: FormState = { message: "", status: 'idle' };
+    const [state, formAction] = useActionState(seedDatabaseAction, initialState);
+
+    useEffect(() => {
+        if (state.status === 'success') {
+            toast({
+                title: "Success!",
+                description: state.message,
+            });
+            router.push('/admin/content');
+        } else if (state.status === 'error') {
+            toast({
+                variant: "destructive",
+                title: "Seeding Failed",
+                description: state.message,
+            });
+        }
+    }, [state, toast, router]);
+
+
   return (
     <Card className="max-w-xl mx-auto">
       <CardHeader>
@@ -26,10 +67,8 @@ export default function SeedDataPage() {
         </Alert>
       </CardContent>
       <CardFooter>
-        <form action={seedDatabaseAction}>
-            <Button type="submit">
-                Seed Database Content
-            </Button>
+        <form action={formAction}>
+            <SubmitButton />
         </form>
       </CardFooter>
     </Card>

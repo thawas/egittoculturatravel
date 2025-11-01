@@ -3,9 +3,16 @@
 
 import { seedDefaultContent } from "@/lib/data";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
-export async function seedDatabaseAction() {
+export type FormState = {
+  message: string;
+  status: 'success' | 'error' | 'idle';
+};
+
+export async function seedDatabaseAction(
+    prevState: FormState,
+    formData: FormData
+): Promise<FormState> {
     try {
         await seedDefaultContent();
         // Revalidate the pages that would be affected by the seeding
@@ -14,12 +21,17 @@ export async function seedDatabaseAction() {
         revalidatePath('/admin/tours');
         revalidatePath('/admin/testimonials');
         revalidatePath('/admin/settings');
-    } catch(error) {
-        console.error("Seeding failed:", error);
-        // In a real app, you might want to return an error state to the UI
-        return { success: false, message: "Database seeding failed." };
-    }
 
-    // Redirect to the content page so the user can see the result
-    redirect('/admin/content');
+        return {
+            status: 'success',
+            message: 'Database has been populated with default content.'
+        }
+
+    } catch(error: any) {
+        console.error("Seeding failed:", error);
+        return { 
+            status: 'error',
+            message: error.message || "An unknown error occurred during seeding." 
+        };
+    }
 }
