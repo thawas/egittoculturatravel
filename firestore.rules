@@ -151,7 +151,8 @@ service cloud.firestore {
      * @principle Allows public reads on published content, enforces admin-only writes.
      */
     match /posts/{postId} {
-      allow get, list: if resource.data.isPublished == true;
+      allow get: if resource.data.isPublished == true || isSignedIn();
+      allow list: if isSignedIn();
       allow create, update, delete: if isSignedIn();
     }
 
