@@ -1,29 +1,40 @@
 
 import type { Tour, Testimonial } from './types';
 import placeholderImages from './placeholder-images.json';
-import { collection, getDocs, doc, getDoc, query, where } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, Timestamp } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
+
+function tourFromDoc(doc: any) {
+    const data = doc.data();
+    const tour = { id: doc.id, ...data } as Tour;
+    
+    // Convert Firestore Timestamp to a serializable format (ISO string)
+    if (tour.createdAt instanceof Timestamp) {
+        tour.createdAt = tour.createdAt.toDate().toISOString();
+    } else if (tour.createdAt && typeof tour.createdAt.toDate === 'function') {
+        // Handle cases where it might be a different timestamp-like object
+        tour.createdAt = tour.createdAt.toDate().toISOString();
+    }
+
+    const galleryImages = placeholderImages.gallery[tour.slug as keyof typeof placeholderImages.gallery] || [];
+    const inclusions = includedNotIncluded[tour.slug as keyof typeof includedNotIncluded] || { included: [], notIncluded: [] };
+    
+    return {
+        ...tour,
+        gallery: galleryImages,
+        included: inclusions.included,
+        notIncluded: inclusions.notIncluded,
+        durationDays: parseInt(tour.duration.split(" ")[0]) || 0
+    }
+}
+
 
 // This function now fetches tours directly from Firestore
 export async function getTours(): Promise<Tour[]> {
   try {
     const toursCollection = collection(firestore, 'tours');
     const tourSnapshot = await getDocs(toursCollection);
-    const tours = tourSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Tour));
-    
-    // Add gallery images from local json file as Firestore doesn't store them
-    return tours.map(tour => {
-        const galleryImages = placeholderImages.gallery[tour.slug as keyof typeof placeholderImages.gallery] || [];
-        const inclusions = includedNotIncluded[tour.slug as keyof typeof includedNotIncluded] || { included: [], notIncluded: [] };
-        return {
-            ...tour,
-            gallery: galleryImages,
-            included: inclusions.included,
-            notIncluded: inclusions.notIncluded,
-            durationDays: parseInt(tour.duration.split(" ")[0]) || 0
-        }
-    });
-
+    return tourSnapshot.docs.map(tourFromDoc);
   } catch (error) {
     console.error("Error fetching tours:", error);
     return [];
@@ -41,19 +52,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
     }
 
     const tourDoc = querySnapshot.docs[0];
-    const tour = { id: tourDoc.id, ...tourDoc.data() } as Tour;
-
-    // Add gallery images and inclusions from local files
-    const galleryImages = placeholderImages.gallery[tour.slug as keyof typeof placeholderImages.gallery] || [];
-    const inclusions = includedNotIncluded[tour.slug as keyof typeof includedNotIncluded] || { included: [], notIncluded: [] };
-
-    return {
-      ...tour,
-      gallery: galleryImages,
-      included: inclusions.included,
-      notIncluded: inclusions.notIncluded,
-      durationDays: parseInt(tour.duration.split(" ")[0]) || 0
-    };
+    return tourFromDoc(tourDoc);
 
   } catch (error) {
     console.error(`Error fetching tour by slug ${slug}:`, error);
