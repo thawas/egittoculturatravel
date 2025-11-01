@@ -26,7 +26,7 @@ export default async function RootLayout({
   const headersList = headers();
   const pathname = headersList.get('x-next-pathname') || '';
 
-  const showHeaderFooter = !pathname.startsWith('/admin') && !pathname.startsWith('/login');
+  const showHeaderFooter = !pathname.startsWith('/admin');
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
   const accentHsl = settings.accentColor ? hexToHsl(settings.accentColor) : null;
