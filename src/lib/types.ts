@@ -43,6 +43,7 @@ export interface Content {
 
 export interface SiteSettings {
     id: string;
+    siteName: string;
     logoUrl: string;
     logoAltText: string;
     displaySiteName: boolean;
@@ -84,3 +85,5 @@ export interface Post {
   metaDescription?: string;
   keywords?: string;
 }
+
+    

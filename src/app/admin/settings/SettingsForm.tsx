@@ -18,6 +18,7 @@ import { Loader2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 
 const settingsFormSchema = z.object({
+  siteName: z.string().min(1, 'Site name is required.'),
   logoUrl: z.string().url('Invalid URL.').or(z.literal('')),
   logoAltText: z.string().min(1, 'Alt text is required.'),
   displaySiteName: z.boolean().default(true),
@@ -48,6 +49,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
+      siteName: settings?.siteName || 'EgittoCultura',
       logoUrl: settings?.logoUrl || '',
       logoAltText: settings?.logoAltText || 'EgittoCultura Logo',
       displaySiteName: settings?.displaySiteName ?? true,
@@ -96,6 +98,19 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
             <CardDescription>Manage your website's logo and branding.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6">
+            <FormField
+              control={form.control}
+              name="siteName"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Site Name</FormLabel>
+                  <FormControl>
+                      <Input {...field} placeholder="Your Website Name" />
+                  </FormControl>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
             <div className="grid gap-6 md:grid-cols-2">
                 <FormField
                 control={form.control}
@@ -337,3 +352,5 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     </Form>
   );
 }
+
+    

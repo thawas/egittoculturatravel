@@ -33,18 +33,18 @@ export default function Header({ settings }: { settings: SiteSettings }) {
   const Logo = () => (
     <Link href="/" className="flex items-center gap-2 font-bold text-lg">
       {settings.logoUrl ? (
-        <div className={cn("relative", settings.displaySiteName ? "w-10 h-10" : "w-auto h-14")}>
+        <div className={cn("relative h-10 w-10", !settings.displaySiteName && "h-14 w-auto")}>
              <Image 
                 src={settings.logoUrl} 
                 alt={settings.logoAltText} 
                 fill
-                className="rounded-full object-contain"
+                className="object-contain"
              />
         </div>
       ) : (
         <EgittoCulturaLogo />
       )}
-      {settings.displaySiteName && <span className="font-headline text-primary">EgittoCultura</span>}
+      {settings.displaySiteName && <span className="font-headline text-primary">{settings.siteName}</span>}
     </Link>
   )
   
@@ -106,3 +106,5 @@ export default function Header({ settings }: { settings: SiteSettings }) {
     </header>
   )
 }
+
+    

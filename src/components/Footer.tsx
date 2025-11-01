@@ -34,7 +34,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               ) : (
                 <EgittoCulturaLogo />
               )}
-              <span className="font-headline">EgittoCultura</span>
+              <span className="font-headline">{settings.siteName}</span>
             </Link>
             <p className="mt-2 text-sm text-primary-foreground/70">
               Crafting unforgettable travel experiences in Egypt.
@@ -79,9 +79,11 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           </div>
         </div>
         <div className="mt-8 border-t border-primary-foreground/20 pt-4 text-center text-sm text-primary-foreground/60">
-          <p>&copy; {new Date().getFullYear()} EgittoCultura. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
         </div>
       </div>
     </footer>
   )
 }
+
+    

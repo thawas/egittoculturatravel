@@ -191,6 +191,7 @@ export async function getContentItem(type: string): Promise<Content> {
 export async function getSettings(): Promise<SiteSettings> {
     const defaultSettings: SiteSettings = {
         id: 'site',
+        siteName: 'EgittoCultura',
         logoUrl: '',
         logoAltText: 'EgittoCultura Logo',
         displaySiteName: true,
@@ -250,7 +251,16 @@ export async function getSliderById(id: string): Promise<Slider | undefined> {
 export async function getPosts(): Promise<Post[]> {
   const postsCollection = collection(firestore, 'posts');
   const q = query(postsCollection, where("isPublished", "==", true));
-  const postSnapshot = await getDocs(q);
+  const postSnapshot = await getDocs(q).catch((error) => {
+        if (error.code === 'permission-denied') {
+            throw new Error(
+                'Firestore Security Rules are denying access to the posts collection. ' +
+                'Ensure that public, unauthenticated users have permission to read documents ' +
+                'from the "posts" collection where "isPublished" is true.'
+            );
+        }
+        throw error;
+    });
   return postSnapshot.docs.map(postFromDoc);
 }
 
@@ -349,3 +359,5 @@ const placeholderImages = {
 
 // Need a firestore instance for admin actions
 export { firestore } from '@/firebase/lib';
+
+    
