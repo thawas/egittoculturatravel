@@ -61,6 +61,10 @@ export interface SiteSettings {
     socialInstagram: string;
     socialYoutube: string;
     
+    // i18n
+    languages: string[];
+    defaultLanguage: string;
+
     // Theme
     topbarBackgroundColor: string;
     topbarFontColor: string;

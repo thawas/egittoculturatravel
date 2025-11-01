@@ -40,6 +40,8 @@ const settingsFormSchema = z.object({
   headerFontColor: z.string().optional(),
   footerBackgroundColor: z.string().optional(),
   footerFontColor: z.string().optional(),
+  languages: z.string().min(1, 'You must have at least one language.'),
+  defaultLanguage: z.string().min(2).max(2, 'Default language must be a 2-letter code.'),
 });
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
@@ -77,6 +79,8 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       headerFontColor: settings?.headerFontColor || '#1A2B48',
       footerBackgroundColor: settings?.footerBackgroundColor || '#1A2B48',
       footerFontColor: settings?.footerFontColor || '#FFFFFF',
+      languages: settings?.languages?.join(', ') || 'en, ar, it',
+      defaultLanguage: settings?.defaultLanguage || 'en',
     },
   });
 
@@ -85,7 +89,15 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   async function onSubmit(values: SettingsFormValues) {
     try {
       const settingsRef = doc(firestore, 'settings', 'site');
-      setDocumentNonBlocking(settingsRef, values, { merge: true });
+      
+      const languagesArray = values.languages.split(',').map(lang => lang.trim()).filter(Boolean);
+
+      const dataToSave = {
+        ...values,
+        languages: languagesArray,
+      }
+
+      setDocumentNonBlocking(settingsRef, dataToSave, { merge: true });
 
       toast({
         title: 'Success!',
@@ -174,6 +186,47 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                     </FormItem>
                 )}
                 />
+          </CardContent>
+        </Card>
+
+         <Card>
+          <CardHeader>
+            <CardTitle>Internationalization (i18n)</CardTitle>
+            <CardDescription>Manage your website's languages.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6">
+             <FormField
+              control={form.control}
+              name="languages"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Active Languages</FormLabel>
+                  <FormControl>
+                      <Input {...field} placeholder="en, ar, it" />
+                  </FormControl>
+                   <FormDescription>
+                        Comma-separated list of 2-letter language codes (e.g., en, es, fr).
+                    </FormDescription>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="defaultLanguage"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Default Language Code</FormLabel>
+                  <FormControl>
+                      <Input {...field} placeholder="en" />
+                  </FormControl>
+                  <FormDescription>
+                        The 2-letter code for the default language. Must be one of the active languages.
+                    </FormDescription>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
           </CardContent>
         </Card>
 
