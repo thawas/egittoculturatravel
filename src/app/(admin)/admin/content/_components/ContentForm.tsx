@@ -32,7 +32,7 @@ function isTranslatable(value: any): value is TranslatableString {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
+function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
     const defaultObj: Record<string, string> = {};
     languages.forEach(lang => defaultObj[lang] = '');
 
@@ -40,7 +40,8 @@ function getTranslatableDefault(field: string | TranslatableString | undefined, 
         return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
-        return { ...defaultObj, en: field }; // Assuming 'en' is a default lang if field is string
+        // If it's just a string, assign it to the default language
+        return { ...defaultObj, [defaultLanguage]: field };
     }
     return defaultObj;
 }
@@ -57,15 +58,18 @@ export default function ContentForm({ content: contentData, languages, defaultLa
   const router = useRouter();
   const firestore = useFirestore();
 
-  const isValueTranslatable = isTranslatable(contentData?.value);
-  const isUrl = typeof contentData?.value === 'string' && (contentData.value.startsWith('http') || contentData.value.startsWith('/'));
+  // Determine if the content *should* be presented as translatable.
+  // It's translatable if it's not a URL. New items are always translatable.
+  const isContentTranslatable = !isEditing || typeof contentData.value !== 'string' || (!contentData.value.startsWith('http') && !contentData.value.startsWith('/'));
 
   const form = useForm<ContentFormValues>({
     resolver: zodResolver(contentFormSchema),
     defaultValues: {
       id: contentData?.id || undefined,
       type: contentData?.type || "",
-      value: isValueTranslatable ? getTranslatableDefault(contentData.value, languages) : (contentData?.value || ""),
+      value: isContentTranslatable
+        ? getTranslatableDefault(contentData?.value, languages, defaultLanguage)
+        : (contentData?.value || ""),
     },
   });
 
@@ -137,7 +141,7 @@ export default function ContentForm({ content: contentData, languages, defaultLa
                     )}
                     />
                 
-                {isValueTranslatable && !isUrl ? (
+                {isContentTranslatable ? (
                      <Tabs defaultValue={defaultLanguage} className="w-full">
                         <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${languages.length}, 1fr)`}}>
                            {languages.map(lang => (
