@@ -4,30 +4,32 @@ import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } fr
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
 
-const firestore = getFirestoreInstance();
-
+// Helper to safely serialize Firestore Timestamps, whether they are from the server or client
 function serializeFirestoreDate(timestamp: any): string | null {
+    if (!timestamp) return null;
     if (timestamp instanceof Timestamp) {
         return timestamp.toDate().toISOString();
     }
-     if (timestamp && typeof timestamp.toDate === 'function') {
+    if (timestamp && typeof timestamp.toDate === 'function') {
         return timestamp.toDate().toISOString();
     }
-    // Handle cases where it might already be a string or another type
     if (typeof timestamp === 'string') {
-        return timestamp;
+        return new Date(timestamp).toISOString();
+    }
+    // Handle Firestore's object representation on the client before it's converted
+    if (typeof timestamp === 'object' && timestamp.seconds !== undefined && timestamp.nanoseconds !== undefined) {
+      return new Date(timestamp.seconds * 1000).toISOString();
     }
     return null;
 }
 
 
-function tourFromDoc(doc: any): Tour {
-    const data = doc.data();
-    const tour = { id: doc.id, ...data } as Tour;
+function tourFromDoc(docSnap: any): Tour {
+    const data = docSnap.data();
+    const tour = { id: docSnap.id, ...data } as Tour;
     
     tour.createdAt = serializeFirestoreDate(tour.createdAt);
 
-    // Ensure gallery is an array
     if (!Array.isArray(tour.gallery)) {
         tour.gallery = tour.imageUrl ? [tour.imageUrl] : [];
     }
@@ -44,49 +46,50 @@ function tourFromDoc(doc: any): Tour {
         ...tour,
         included: inclusions.included,
         notIncluded: inclusions.notIncluded,
-        durationDays: parseInt(tour.duration.split(" ")[0]) || 0
+        durationDays: parseInt(tour.duration?.split(" ")[0] || '0')
     }
 }
 
-function orderFromDoc(doc: any): Order {
-    const data = doc.data();
-    const order = { id: doc.id, ...data } as Order;
+function orderFromDoc(docSnap: any): Order {
+    const data = docSnap.data();
+    const order = { id: docSnap.id, ...data } as Order;
     order.orderDate = serializeFirestoreDate(order.orderDate) || new Date().toISOString();
     return order;
 }
 
-function testimonialFromDoc(doc: any): Testimonial {
-    const data = doc.data();
-    return { id: doc.id, ...data } as Testimonial;
+function testimonialFromDoc(docSnap: any): Testimonial {
+    const data = docSnap.data();
+    return { id: docSnap.id, ...data } as Testimonial;
 }
 
 
-function contentFromDoc(doc: any): Content {
-    const data = doc.data();
-    return { id: doc.id, ...data } as Content;
+function contentFromDoc(docSnap: any): Content {
+    const data = docSnap.data();
+    return { id: docSnap.id, ...data } as Content;
 }
 
-function settingsFromDoc(doc: any): SiteSettings {
-    const data = doc.data();
-    return { id: doc.id, ...data } as SiteSettings;
+function settingsFromDoc(docSnap: any): SiteSettings {
+    const data = docSnap.data();
+    return { id: docSnap.id, ...data } as SiteSettings;
 }
 
-function sliderFromDoc(doc: any): Slider {
-    const data = doc.data();
-    return { id: doc.id, ...data } as Slider;
+function sliderFromDoc(docSnap: any): Slider {
+    const data = docSnap.data();
+    return { id: docSnap.id, ...data } as Slider;
 }
 
-function postFromDoc(doc: any): Post {
-    const data = doc.data();
-    const post = { id: doc.id, ...data } as Post;
+function postFromDoc(docSnap: any): Post {
+    const data = docSnap.data();
+    const post = { id: docSnap.id, ...data } as Post;
     post.publishedAt = serializeFirestoreDate(post.publishedAt);
     return post;
 }
 
+// --- DATA FETCHING FUNCTIONS ---
 
-// This function now fetches tours directly from Firestore
 export async function getTours(): Promise<Tour[]> {
   try {
+    const firestore = getFirestoreInstance();
     const toursCollection = collection(firestore, 'tours');
     const tourSnapshot = await getDocs(toursCollection);
     return tourSnapshot.docs.map(tourFromDoc);
@@ -98,6 +101,7 @@ export async function getTours(): Promise<Tour[]> {
 
 export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
   try {
+    const firestore = getFirestoreInstance();
     const toursCollection = collection(firestore, 'tours');
     const q = query(toursCollection, where("slug", "==", slug));
     const querySnapshot = await getDocs(q);
@@ -117,6 +121,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
 
 export async function getOrders(): Promise<Order[]> {
     try {
+        const firestore = getFirestoreInstance();
         const ordersCollection = collection(firestore, 'orders');
         const orderSnapshot = await getDocs(ordersCollection);
         return orderSnapshot.docs.map(orderFromDoc);
@@ -128,6 +133,7 @@ export async function getOrders(): Promise<Order[]> {
 
 export async function getOrderById(id: string): Promise<Order | undefined> {
     try {
+        const firestore = getFirestoreInstance();
         const orderDoc = doc(firestore, 'orders', id);
         const orderSnapshot = await getDoc(orderDoc);
         if (orderSnapshot.exists()) {
@@ -142,6 +148,7 @@ export async function getOrderById(id: string): Promise<Order | undefined> {
 
 export async function getTestimonials(): Promise<Testimonial[]> {
   try {
+    const firestore = getFirestoreInstance();
     const testimonialsCollection = collection(firestore, 'testimonials');
     const q = query(testimonialsCollection, where("isVisible", "==", true));
     const testimonialSnapshot = await getDocs(q);
@@ -154,6 +161,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 
 export async function getTestimonialById(id: string): Promise<Testimonial | undefined> {
     try {
+        const firestore = getFirestoreInstance();
         const testimonialDoc = doc(firestore, 'testimonials', id);
         const testimonialSnapshot = await getDoc(testimonialDoc);
         if (testimonialSnapshot.exists()) {
@@ -169,10 +177,12 @@ export async function getTestimonialById(id: string): Promise<Testimonial | unde
 
 export async function getContent(): Promise<Content[]> {
     try {
+        const firestore = getFirestoreInstance();
         const contentCollection = collection(firestore, 'content');
         const contentSnapshot = await getDocs(contentCollection);
         return contentSnapshot.docs.map(contentFromDoc);
-    } catch (error) {
+    } catch (error)
+    {
         console.error("Error fetching content:", error);
         return [];
     }
@@ -200,6 +210,7 @@ const defaultContentMap: { [key: string]: string } = {
 };
 
 export async function getContentItem(type: string): Promise<Content> {
+    const firestore = getFirestoreInstance();
     try {
         const contentDocRef = doc(firestore, 'content', type);
         const docSnap = await getDoc(contentDocRef);
@@ -222,18 +233,16 @@ export async function getContentItem(type: string): Promise<Content> {
 }
 
 export async function seedDefaultContent() {
+    const firestore = getFirestoreInstance();
     try {
-        // Use a more reliable check: see if the content collection itself is empty.
         const contentQuery = query(collection(firestore, 'content'), limit(1));
         const contentSnapshot = await getDocs(contentQuery);
         
-        // Only seed if the content collection is truly empty.
         if (!contentSnapshot.empty) {
             return;
         }
 
         console.log("Content collection is empty, seeding default data...");
-
         const batch = writeBatch(firestore);
 
         // Seed content
@@ -263,11 +272,10 @@ export async function seedDefaultContent() {
         };
         batch.set(settingsDocRef, defaultSettings);
 
-
         await batch.commit();
         console.log("Default content and settings have been seeded successfully.");
     } catch (error) {
-        console.error("Error seeding default data:", error);
+        console.error("FATAL: Error seeding default data:", error);
     }
 }
 
@@ -293,10 +301,10 @@ export async function getSettings(): Promise<SiteSettings> {
     };
 
     try {
+        const firestore = getFirestoreInstance();
         const settingsDoc = doc(firestore, 'settings', 'site');
         const settingsSnapshot = await getDoc(settingsDoc);
         if (settingsSnapshot.exists()) {
-            // Merge fetched settings with defaults to ensure all keys are present
             return { ...defaultSettings, ...settingsFromDoc(settingsSnapshot) };
         }
         return defaultSettings;
@@ -308,6 +316,7 @@ export async function getSettings(): Promise<SiteSettings> {
 
 export async function getSliders(): Promise<Slider[]> {
     try {
+        const firestore = getFirestoreInstance();
         const slidersCollection = collection(firestore, 'sliders');
         const q = query(slidersCollection, orderBy("order"));
         const sliderSnapshot = await getDocs(q);
@@ -320,6 +329,7 @@ export async function getSliders(): Promise<Slider[]> {
 
 export async function getSliderById(id: string): Promise<Slider | undefined> {
     try {
+        const firestore = getFirestoreInstance();
         const sliderDoc = doc(firestore, 'sliders', id);
         const sliderSnapshot = await getDoc(sliderDoc);
         if (sliderSnapshot.exists()) {
@@ -334,6 +344,7 @@ export async function getSliderById(id: string): Promise<Slider | undefined> {
 
 export async function getPosts(): Promise<Post[]> {
   try {
+    const firestore = getFirestoreInstance();
     const postsCollection = collection(firestore, 'posts');
     const q = query(postsCollection, where("isPublished", "==", true));
     const postSnapshot = await getDocs(q);
@@ -345,7 +356,6 @@ export async function getPosts(): Promise<Post[]> {
             'Ensure that public, unauthenticated users have permission to read documents ' +
             'from the "posts" collection where "isPublished" is true.'
         );
-        // We throw here to make it obvious on the server that a rule is failing.
          throw new Error(
             'Firestore Security Rules are denying access to the posts collection. ' +
             'Ensure that public, unauthenticated users have permission to read documents ' +
@@ -360,6 +370,7 @@ export async function getPosts(): Promise<Post[]> {
 
 export async function getAllPostsForAdmin(): Promise<Post[]> {
   try {
+    const firestore = getFirestoreInstance();
     const postsCollection = collection(firestore, 'posts');
     const q = query(postsCollection, orderBy("publishedAt", "desc"));
     const postSnapshot = await getDocs(q);
@@ -372,6 +383,7 @@ export async function getAllPostsForAdmin(): Promise<Post[]> {
 
 export async function getPostBySlug(slug: string): Promise<Post | undefined> {
   try {
+    const firestore = getFirestoreInstance();
     const postsCollection = collection(firestore, 'posts');
     const q = query(postsCollection, where("slug", "==", slug), where("isPublished", "==", true));
     const querySnapshot = await getDocs(q);
@@ -391,6 +403,7 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
 
 export async function getPostById(id: string): Promise<Post | undefined> {
     try {
+        const firestore = getFirestoreInstance();
         const postDoc = doc(firestore, 'posts', id);
         const postSnapshot = await getDoc(postDoc);
         if (postSnapshot.exists()) {
@@ -404,7 +417,6 @@ export async function getPostById(id: string): Promise<Post | undefined> {
 }
 
 
-// Mock data for inclusions, as it's not in the DB
 const includedNotIncluded = {
   "the-grand-pyramids-discovery": {
     included: ["9 nights accommodation", "Domestic flights (Cairo-Luxor, Aswan-Cairo)", "Nile cruise", "Most meals", "All entrance fees to sites", "Egyptologist guide"],
@@ -423,5 +435,3 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
-
-    

@@ -37,6 +37,7 @@ export default function AdminContentPage() {
             <AlertTitle>Error Fetching Content</AlertTitle>
             <AlertDescription>
                There was a problem loading the content data. You may not have permission to view this content.
+               <pre className="mt-2 whitespace-pre-wrap">{error.message}</pre>
             </AlertDescription>
         </Alert>
     )

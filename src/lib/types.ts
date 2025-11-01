@@ -1,7 +1,7 @@
 
 
 export interface Tour {
-  id: string; // Changed to string for Firestore
+  id: string;
   title: string;
   slug: string;
   description: string;
@@ -9,14 +9,14 @@ export interface Tour {
   price: number;
   duration: string;
   durationDays: number;
-  imageUrl: string; // Will be the first image from the gallery
+  imageUrl: string; 
   gallery: string[];
   included: string[];
   notIncluded: string[];
   metaTitle?: string;
   metaDescription?: string;
   keywords?: string;
-  createdAt?: any;
+  createdAt?: string | null;
 }
 
 export interface Testimonial {
@@ -79,11 +79,9 @@ export interface Post {
   content: string;
   author: string;
   imageUrl: string;
-  publishedAt: any;
+  publishedAt: string | null;
   isPublished: boolean;
   metaTitle?: string;
   metaDescription?: string;
   keywords?: string;
 }
-
-    
