@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
 import '../globals.css';
