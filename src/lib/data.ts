@@ -278,8 +278,11 @@ export async function seedDefaultContent(db: Firestore) {
             footerFontColor: '#FFFFFF',
             languages: ['en', 'ar', 'it'],
             defaultLanguage: 'en',
-            currency: 'USD',
-            currencySymbol: '$'
+            defaultCurrency: 'USD',
+            currencies: [
+                { code: 'USD', symbol: '$', rate: 1 },
+                { code: 'EUR', symbol: '€', rate: 0.92 }
+            ],
         };
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
@@ -318,8 +321,11 @@ export async function getSettings(): Promise<SiteSettings> {
         footerFontColor: '#FFFFFF',
         languages: ['en', 'ar', 'it'],
         defaultLanguage: 'en',
-        currency: 'USD',
-        currencySymbol: '$'
+        defaultCurrency: 'USD',
+        currencies: [
+            { code: 'USD', symbol: '$', rate: 1 },
+            { code: 'EUR', symbol: '€', rate: 0.92 }
+        ],
     };
 
     try {
