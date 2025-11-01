@@ -1,7 +1,7 @@
 
 
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
-import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
 
 const firestore = getFirestoreInstance();
@@ -223,15 +223,15 @@ export async function getContentItem(type: string): Promise<Content> {
 
 export async function seedDefaultContent() {
     try {
-        const settingsDocRef = doc(firestore, 'settings', 'site');
-        const settingsDoc = await getDoc(settingsDocRef);
+        const contentQuery = query(collection(firestore, 'content'), limit(1));
+        const contentSnapshot = await getDocs(contentQuery);
         
-        // Only seed if a key document (like settings) is missing
-        if (settingsDoc.exists()) {
+        // Only seed if the content collection is empty
+        if (!contentSnapshot.empty) {
             return;
         }
 
-        console.log("Key document missing, seeding default data...");
+        console.log("Content collection is empty, seeding default data...");
 
         const batch = writeBatch(firestore);
 
@@ -242,6 +242,7 @@ export async function seedDefaultContent() {
         }
 
         // Seed initial settings
+        const settingsDocRef = doc(firestore, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
             logoUrl: '',
@@ -421,3 +422,5 @@ const includedNotIncluded = {
     notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
   }
 };
+
+    
