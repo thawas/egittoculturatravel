@@ -21,6 +21,7 @@ import { Loader2 } from "lucide-react";
 const translatableStringSchema = z.object({
   en: z.string().min(1, "English value is required."),
   ar: z.string().optional(),
+  it: z.string().optional(),
 });
 
 const contentFormSchema = z.object({
@@ -32,14 +33,14 @@ const contentFormSchema = z.object({
 type ContentFormValues = z.infer<typeof contentFormSchema>;
 
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && 'en' in value;
+    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
 }
 
 function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '' };
+        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '' };
+    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
 }
 
 type ContentFormProps = {
@@ -124,9 +125,10 @@ export default function ContentForm({ content: contentData }: ContentFormProps) 
                 
                 {isValueTranslatable && !isUrl ? (
                      <Tabs defaultValue="en" className="w-full">
-                        <TabsList className="grid w-full grid-cols-2">
+                        <TabsList className="grid w-full grid-cols-3">
                             <TabsTrigger value="en">English</TabsTrigger>
                             <TabsTrigger value="ar">Arabic</TabsTrigger>
+                            <TabsTrigger value="it">Italian</TabsTrigger>
                         </TabsList>
                         <TabsContent value="en">
                              <FormField
@@ -151,6 +153,20 @@ export default function ContentForm({ content: contentData }: ContentFormProps) 
                                         <FormLabel>Content Value (AR)</FormLabel>
                                         <FormControl>
                                             <Textarea {...field} placeholder="أدخل النص باللغة العربية..." className="min-h-[250px]" dir="rtl" />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )} />
+                        </TabsContent>
+                        <TabsContent value="it">
+                              <FormField
+                                control={form.control}
+                                name="value.it"
+                                render={({ field }) => (
+                                    <FormItem className="pt-4">
+                                        <FormLabel>Content Value (IT)</FormLabel>
+                                        <FormControl>
+                                            <Textarea {...field} placeholder="Inserisci il testo in italiano..." className="min-h-[250px]" />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>

@@ -3,6 +3,7 @@
 export type TranslatableString = {
   en: string;
   ar: string;
+  it: string;
 };
 
 export interface Tour {

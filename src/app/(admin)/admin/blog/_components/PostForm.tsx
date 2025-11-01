@@ -27,6 +27,7 @@ import { Loader2 } from "lucide-react";
 const translatableStringSchema = z.object({
   en: z.string().min(1, "English value is required."),
   ar: z.string().optional(),
+  it: z.string().optional(),
 });
 
 const postFormSchema = z.object({
@@ -46,14 +47,14 @@ const postFormSchema = z.object({
 type PostFormValues = z.infer<typeof postFormSchema>;
 
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && 'en' in value;
+    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
 }
 
 function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '' };
+        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '' };
+    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
 }
 
 type PostFormProps = {
@@ -144,9 +145,10 @@ export default function PostForm({ post }: PostFormProps) {
                     />
                 
                 <Tabs defaultValue="en" className="w-full">
-                     <TabsList className="grid w-full grid-cols-2">
+                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="en">English</TabsTrigger>
                         <TabsTrigger value="ar">Arabic</TabsTrigger>
+                        <TabsTrigger value="it">Italian</TabsTrigger>
                     </TabsList>
                     <TabsContent value="en" className="space-y-6 pt-4">
                          <FormField control={form.control} name="title.en" render={({ field }) => (
@@ -168,6 +170,17 @@ export default function PostForm({ post }: PostFormProps) {
                         )}/>
                           <FormField control={form.control} name="author.ar" render={({ field }) => (
                             <FormItem><FormLabel>Author (AR)</FormLabel><FormControl><Input {...field} dir="rtl"/></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                    <TabsContent value="it" className="space-y-6 pt-4">
+                         <FormField control={form.control} name="title.it" render={({ field }) => (
+                            <FormItem><FormLabel>Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                         <FormField control={form.control} name="content.it" render={({ field }) => (
+                            <FormItem><FormLabel>Content (IT)</FormLabel><FormControl><Textarea {...field} className="min-h-[300px]" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                          <FormField control={form.control} name="author.it" render={({ field }) => (
+                            <FormItem><FormLabel>Author (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                         )}/>
                     </TabsContent>
                 </Tabs>
@@ -217,9 +230,10 @@ export default function PostForm({ post }: PostFormProps) {
             </CardHeader>
              <CardContent className="grid gap-6">
                 <Tabs defaultValue="en" className="w-full">
-                     <TabsList className="grid w-full grid-cols-2">
+                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="en">English</TabsTrigger>
                         <TabsTrigger value="ar">Arabic</TabsTrigger>
+                        <TabsTrigger value="it">Italian</TabsTrigger>
                     </TabsList>
                     <TabsContent value="en" className="space-y-6 pt-4">
                         <FormField control={form.control} name="metaTitle.en" render={({ field }) => (
@@ -241,6 +255,17 @@ export default function PostForm({ post }: PostFormProps) {
                         )}/>
                         <FormField control={form.control} name="keywords.ar" render={({ field }) => (
                             <FormItem><FormLabel>Keywords (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                    <TabsContent value="it" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="metaTitle.it" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormDescription>Appears in the browser tab and search results. Aim for 50-60 characters.</FormDescription><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="metaDescription.it" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Description (IT)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormDescription>A brief summary for search results. Aim for 150-160 characters.</FormDescription><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="keywords.it" render={({ field }) => (
+                            <FormItem><FormLabel>Keywords (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
                         )}/>
                     </TabsContent>
                 </Tabs>

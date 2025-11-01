@@ -1,0 +1,59 @@
+{
+    "header": {
+        "home": "Home",
+        "tours": "Tour",
+        "about": "Chi Siamo",
+        "blog": "Blog",
+        "plan": "Pianifica un Viaggio",
+        "contact": "Contatti"
+    },
+    "homepage": {
+        "hero_title": "Vivi l'Anima dell'Egitto",
+        "hero_subtitle": "Scopri 7000 anni di storia con i nostri tour guidati da esperti. Il tuo viaggio nella terra dei faraoni inizia qui.",
+        "explore_tours": "Esplora i Nostri Tour",
+        "featured_tours_title": "Viaggi d'Autore",
+        "featured_tours_subtitle": "Itinerari artigianali che svelano la magia dell'Egitto, dalle sue antiche meraviglie alla sua vibrante cultura.",
+        "view_all_tours": "Guarda tutti i Tour",
+        "ai_planner_title": "Progetta la Tua Vacanza da Sogno in Egitto",
+        "ai_planner_subtitle": "Il nostro pianificatore basato su IA crea un itinerario personalizzato in base ai tuoi interessi. La magia dell'Egitto, su misura per te.",
+        "plan_my_trip": "Pianifica il Mio Viaggio",
+        "testimonials_title": "Storie dai Nostri Viaggiatori",
+        "testimonials_subtitle": "Ascolta coloro che hanno viaggiato con noi nel cuore dell'Egitto.",
+        "about_us_title": "La Tua Porta d'Accesso all'Egitto Autentico",
+        "about_us_subtitle": "A EgittoCultura, siamo più di una semplice compagnia di viaggi; siamo narratori, storici ed esploratori appassionati dedicati a rivelare la vera essenza dell'Egitto. I nostri esperti locali creano viaggi immersivi che ti connettono con la cultura, la storia e le persone di questa terra senza tempo. Ci occupiamo di ogni dettaglio, assicurando che la tua avventura sia perfetta, sicura e indimenticabile.",
+        "begin_your_journey": "Inizia il Tuo Viaggio"
+    },
+    "about": {
+        "hero_title": "La Nostra Passione per l'Egitto",
+        "hero_subtitle": "Condividiamo la magia della nostra patria, un viaggio alla volta.",
+        "mission_title": "La Nostra Missione",
+        "mission_text_1": "A EgittoCultura, siamo più di una semplice compagnia di viaggi; siamo narratori, storici ed esploratori appassionati dedicati a rivelare la vera essenza dell'Egitto. La nostra missione è andare oltre i sentieri turistici tipici e connettere i nostri ospiti con la ricca cultura, la storia monumentale e le persone calde e accoglienti di questa terra senza tempo.",
+        "mission_text_2": "Crediamo in un turismo responsabile e sostenibile che avvantaggia le comunità locali. Ogni tour è un'opportunità per creare connessioni autentiche, che si tratti di condividere un pasto con una famiglia locale, imparare un mestiere da un artigiano del villaggio o semplicemente guardare il tramonto sul Nilo dal ponte di una feluca tradizionale. Ci occupiamo di ogni dettaglio, assicurando che la tua avventura sia perfetta, sicura e indimenticabile.",
+        "why_us_title": "Perché Viaggiare con Noi?",
+        "why_us_subtitle": "Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.",
+        "expertise_title": "Competenza Locale",
+        "expertise_text": "Le nostre guide non sono solo egittologi autorizzati; sono locali che condividono storie personali e gemme nascoste che non troverai nelle guide.",
+        "authentic_title": "Personalizzato e Autentico",
+        "authentic_text": "Curiamo tour per piccoli gruppi che danno priorità alle interazioni genuine e alla flessibilità, assicurando che il tuo viaggio sembri la tua avventura unica.",
+        "sustainable_title": "Viaggio Sostenibile",
+        "sustainable_text": "Siamo impegnati in un turismo responsabile, sostenendo le comunità locali e preservando il patrimonio culturale e naturale dell'Egitto per le generazioni future.",
+        "cta_title": "Iniziamo la Tua Storia Egiziana",
+        "cta_subtitle": "Pronto a esplorare le meraviglie dell'Egitto antico e moderno? Sfoglia i nostri tour o contattaci per pianificare il tuo itinerario personalizzato.",
+        "explore_our_tours": "Esplora i Nostri Tour",
+        "contact_us": "Contattaci"
+    },
+    "footer": {
+        "tagline": "Creiamo esperienze di viaggio indimenticabili in Egitto.",
+        "quick_links": "Link Veloci",
+        "join_newsletter": "Iscriviti alla Nostra Newsletter",
+        "newsletter_subtitle": "Ricevi consigli di viaggio, promozioni sui tour e storie dall'Egitto direttamente nella tua casella di posta.",
+        "contact": "Contatti",
+        "whatsapp": "WhatsApp",
+        "email_us": "Mandaci un'email",
+        "copyright": "Tutti i diritti riservati.",
+        "your_email": "Il tuo indirizzo email",
+        "subscribe_button": "Iscriviti",
+        "subscribe_success": "Grazie per esserti iscritto!",
+        "subscribe_error": "Si è verificato un errore imprevisto. Per favore riprova."
+    }
+}

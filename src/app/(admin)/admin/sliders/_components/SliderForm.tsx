@@ -22,6 +22,7 @@ import { Loader2 } from "lucide-react";
 const translatableStringSchema = z.object({
   en: z.string().min(1, "English value is required."),
   ar: z.string().optional(),
+  it: z.string().optional(),
 });
 
 const sliderFormSchema = z.object({
@@ -39,14 +40,14 @@ const sliderFormSchema = z.object({
 type SliderFormValues = z.infer<typeof sliderFormSchema>;
 
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && 'en' in value;
+    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
 }
 
 function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '' };
+        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '' };
+    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
 }
 
 type SliderFormProps = {
@@ -116,9 +117,10 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
             </CardHeader>
             <CardContent className="grid gap-6">
                 <Tabs defaultValue="en" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
+                    <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="en">English</TabsTrigger>
                         <TabsTrigger value="ar">Arabic</TabsTrigger>
+                        <TabsTrigger value="it">Italian</TabsTrigger>
                     </TabsList>
                     <TabsContent value="en" className="space-y-6 pt-4">
                         <FormField control={form.control} name="title.en" render={({ field }) => (
@@ -140,6 +142,17 @@ export default function SliderForm({ slider: sliderData }: SliderFormProps) {
                         )}/>
                          <FormField control={form.control} name="buttonText.ar" render={({ field }) => (
                             <FormItem><FormLabel>Button Text (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                    <TabsContent value="it" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="title.it" render={({ field }) => (
+                            <FormItem><FormLabel>Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="description.it" render={({ field }) => (
+                            <FormItem><FormLabel>Description (IT)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                         <FormField control={form.control} name="buttonText.it" render={({ field }) => (
+                            <FormItem><FormLabel>Button Text (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                         )}/>
                     </TabsContent>
                 </Tabs>

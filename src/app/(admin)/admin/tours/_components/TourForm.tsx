@@ -26,6 +26,7 @@ import { Loader2 } from "lucide-react";
 const translatableStringSchema = z.object({
   en: z.string().min(1, "English value is required."),
   ar: z.string().optional(),
+  it: z.string().optional(),
 });
 
 const tourFormSchema = z.object({
@@ -41,13 +42,17 @@ const tourFormSchema = z.object({
         const parsedEn = JSON.parse(data.en);
         if (data.ar) {
             const parsedAr = JSON.parse(data.ar);
+            if(data.it) {
+                const parsedIt = JSON.parse(data.it);
+                return Array.isArray(parsedEn) && Array.isArray(parsedAr) && Array.isArray(parsedIt);
+            }
             return Array.isArray(parsedEn) && Array.isArray(parsedAr);
         }
         return Array.isArray(parsedEn);
     } catch (e) {
       return false;
     }
-  }, { message: "Invalid JSON format for itinerary. Must be an array in both languages." }),
+  }, { message: "Invalid JSON format for itinerary. Must be an array in all languages." }),
   metaTitle: translatableStringSchema.optional(),
   metaDescription: translatableStringSchema.optional(),
   keywords: translatableStringSchema.optional(),
@@ -58,15 +63,15 @@ type TourFormValues = z.infer<typeof tourFormSchema>;
 
 // Helper to check if a value is a TranslatableString
 function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && 'en' in value;
+    return typeof value === 'object' && value !== null && ('en' in value || 'ar' in value || 'it' in value);
 }
 
 // Helper to get default translatable values
 function getTranslatableDefault(field: string | TranslatableString | undefined): TranslatableString {
     if (isTranslatable(field)) {
-        return { en: field.en || '', ar: field.ar || '' };
+        return { en: field.en || '', ar: field.ar || '', it: field.it || '' };
     }
-    return { en: typeof field === 'string' ? field : '', ar: '' };
+    return { en: typeof field === 'string' ? field : '', ar: '', it: '' };
 }
 
 type TourFormProps = {
@@ -81,10 +86,14 @@ export default function TourForm({ tour }: TourFormProps) {
 
   const defaultItinerary = tour?.itinerary ?
     (isTranslatable(tour.itinerary) ? 
-        { en: JSON.stringify(tour.itinerary.en, null, 2), ar: JSON.stringify(tour.itinerary.ar, null, 2) } :
-        { en: JSON.stringify(tour.itinerary, null, 2), ar: "[]" }
+        { 
+            en: JSON.stringify(tour.itinerary.en || [], null, 2), 
+            ar: JSON.stringify(tour.itinerary.ar || [], null, 2),
+            it: JSON.stringify(tour.itinerary.it || [], null, 2),
+        } :
+        { en: JSON.stringify(tour.itinerary, null, 2), ar: "[]", it: "[]" }
     ) : 
-    { en: "[]", ar: "[]" };
+    { en: "[]", ar: "[]", it: "[]" };
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
@@ -126,7 +135,8 @@ export default function TourForm({ tour }: TourFormProps) {
           ...data,
           itinerary: {
               en: JSON.parse(data.itinerary.en),
-              ar: JSON.parse(data.itinerary.ar || '[]')
+              ar: JSON.parse(data.itinerary.ar || '[]'),
+              it: JSON.parse(data.itinerary.it || '[]'),
           },
           gallery: galleryUrls,
           imageUrl: galleryUrls[0] || "",
@@ -186,9 +196,10 @@ export default function TourForm({ tour }: TourFormProps) {
                     />
                 
                 <Tabs defaultValue="en" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
+                    <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="en">English</TabsTrigger>
                         <TabsTrigger value="ar">Arabic</TabsTrigger>
+                        <TabsTrigger value="it">Italian</TabsTrigger>
                     </TabsList>
                     <TabsContent value="en" className="space-y-6 pt-4">
                         <FormField control={form.control} name="title.en" render={({ field }) => (
@@ -210,6 +221,17 @@ export default function TourForm({ tour }: TourFormProps) {
                         )}/>
                         <FormField control={form.control} name="itinerary.ar" render={({ field }) => (
                             <FormItem><FormLabel>Itinerary (AR - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" dir="rtl" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                     <TabsContent value="it" className="space-y-6 pt-4">
+                        <FormField control={form.control} name="title.it" render={({ field }) => (
+                            <FormItem><FormLabel>Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="description.it" render={({ field }) => (
+                            <FormItem><FormLabel>Description (IT)</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="itinerary.it" render={({ field }) => (
+                            <FormItem><FormLabel>Itinerary (IT - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" /></FormControl><FormMessage /></FormItem>
                         )}/>
                     </TabsContent>
                 </Tabs>
@@ -267,9 +289,10 @@ export default function TourForm({ tour }: TourFormProps) {
             </CardHeader>
              <CardContent className="grid gap-6">
                 <Tabs defaultValue="en" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
+                    <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="en">English</TabsTrigger>
                         <TabsTrigger value="ar">Arabic</TabsTrigger>
+                        <TabsTrigger value="it">Italian</TabsTrigger>
                     </TabsList>
                     <TabsContent value="en" className="space-y-6 pt-4">
                         <FormField control={form.control} name="metaTitle.en" render={({ field }) => (
@@ -291,6 +314,17 @@ export default function TourForm({ tour }: TourFormProps) {
                         )}/>
                         <FormField control={form.control} name="keywords.ar" render={({ field }) => (
                             <FormItem><FormLabel>Keywords (AR)</FormLabel><FormControl><Input {...field} dir="rtl" /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
+                        )}/>
+                    </TabsContent>
+                     <TabsContent value="it" className="space-y-6 pt-4">
+                       <FormField control={form.control} name="metaTitle.it" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Title (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="metaDescription.it" render={({ field }) => (
+                            <FormItem><FormLabel>Meta Description (IT)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="keywords.it" render={({ field }) => (
+                            <FormItem><FormLabel>Keywords (IT)</FormLabel><FormControl><Input {...field} /></FormControl><FormDescription>Comma-separated keywords.</FormDescription><FormMessage /></FormItem>
                         )}/>
                     </TabsContent>
                 </Tabs>
