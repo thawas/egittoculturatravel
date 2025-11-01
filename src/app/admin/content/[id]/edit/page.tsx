@@ -1,7 +1,7 @@
 
 import { getContentItem } from "@/lib/data";
 import { notFound } from "next/navigation";
-import ContentForm from "../../../_components/ContentForm";
+import ContentForm from "../../_components/ContentForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 
