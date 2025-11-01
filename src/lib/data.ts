@@ -1,4 +1,5 @@
 
+
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy } from 'firebase/firestore';
 import { firestore } from '@/firebase/lib';
@@ -248,15 +249,19 @@ export async function getSliderById(id: string): Promise<Slider | undefined> {
 }
 
 export async function getPosts(): Promise<Post[]> {
-  try {
     const postsCollection = collection(firestore, 'posts');
     const q = query(postsCollection, where("isPublished", "==", true), orderBy("publishedAt", "desc"));
-    const postSnapshot = await getDocs(q);
+    const postSnapshot = await getDocs(q).catch((error) => {
+        if (error.code === 'permission-denied') {
+            throw new Error(
+                'Firestore Security Rules are denying access to the posts collection. ' +
+                'Ensure that public, unauthenticated users have permission to read documents ' +
+                'from the "posts" collection where "isPublished" is true.'
+            );
+        }
+        throw error;
+    });
     return postSnapshot.docs.map(postFromDoc);
-  } catch (error) {
-    console.error("Error fetching posts:", error);
-    return [];
-  }
 }
 
 export async function getAllPostsForAdmin(): Promise<Post[]> {
