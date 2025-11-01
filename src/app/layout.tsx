@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
-import { FirebaseClientProvider } from '@/firebase';
 import './globals.css';
 import { getSettings, seedDefaultContent } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
@@ -48,11 +47,9 @@ export default async function RootLayout({
         <style>{colorStyles}</style>
       </head>
       <body className="font-body antialiased">
-        <FirebaseClientProvider>
           {children}
           <Toaster />
           <ScrollToTop />
-        </FirebaseClientProvider>
       </body>
     </html>
   );

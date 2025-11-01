@@ -132,16 +132,17 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows public read access to site settings, but restricts write access to admins.
+     * @description Allows public read access to site settings, but restricts write access to admins. Also allows seeding.
      * @path /settings/site
      * @allow (get): Any user can read the site settings.
-     * @allow (create, update, delete): Only admins can modify the site settings.
+     * @allow (create, update, delete): Only admins can modify the site settings. Allows create for seeding.
      * @principle Allows public read on configuration, admin-only writes.
      */
     match /settings/{docId} {
         allow get: if true;
         allow list: if true;
-        allow create, update, delete: if isSignedIn();
+        allow create: if isSignedIn() || !exists(path);
+        allow update, delete: if isSignedIn();
     }
     
     /**

@@ -221,27 +221,49 @@ export async function getContentItem(type: string): Promise<Content> {
 
 export async function seedDefaultContent() {
     try {
-        const contentCollectionRef = collection(firestore, 'content');
-        const contentSnapshot = await getDocs(contentCollectionRef);
-
-        // Only seed if the collection is empty
-        if (!contentSnapshot.empty) {
+        const settingsDocRef = doc(firestore, 'settings', 'site');
+        const settingsDoc = await getDoc(settingsDocRef);
+        
+        // Only seed if a key document (like settings) is missing
+        if (settingsDoc.exists()) {
             return;
         }
 
-        console.log("Content collection is empty, seeding default data...");
+        console.log("Key document missing, seeding default data...");
 
         const batch = writeBatch(firestore);
 
+        // Seed content
         for (const [key, value] of Object.entries(defaultContentMap)) {
             const docRef = doc(firestore, 'content', key);
             batch.set(docRef, { type: key, value: value });
         }
 
+        // Seed initial settings
+        const defaultSettings: Omit<SiteSettings, 'id'> = {
+            siteName: 'EgittoCultura',
+            logoUrl: '',
+            logoAltText: 'EgittoCultura Logo',
+            displaySiteName: true,
+            contactEmail: 'contact@example.com',
+            contactPhone: '+1 (123) 456-7890',
+            address: '123 Example Street, City, Country',
+            socialTwitter: '',
+            socialFacebook: '',
+            socialInstagram: '',
+            socialYoutube: '',
+            primaryColor: '#1c2b4d',
+            accentColor: '#C89943',
+            backgroundColor: '#ffffff',
+            foregroundColor: '#0c121c',
+        };
+        batch.set(settingsDocRef, defaultSettings);
+
+
         await batch.commit();
-        console.log("Default content has been seeded successfully.");
+        console.log("Default content and settings have been seeded successfully.");
     } catch (error) {
-        console.error("Error seeding default content:", error);
+        console.error("Error seeding default data:", error);
     }
 }
 
