@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
+import DeleteContentButton from "../../_components/DeleteContentButton"
 
 export const columns: ColumnDef<Tour>[] = [
   {
@@ -87,9 +88,7 @@ export const columns: ColumnDef<Tour>[] = [
                 <DropdownMenuItem asChild>
                     <Link href={`/admin/tours/${tour.slug}/edit`}>Edit</Link>
                 </DropdownMenuItem>
-                 <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
-                    Delete
-                </DropdownMenuItem>
+                 <DeleteContentButton contentId={tour.id} collectionName="tours" />
             </DropdownMenuContent>
             </DropdownMenu>
         </div>

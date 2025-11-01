@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Content } from "@/lib/types"
@@ -14,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
-import DeleteContentButton from "./DeleteContentButton"
+import DeleteContentButton from "../../_components/DeleteContentButton"
 
 export const columns: ColumnDef<Content>[] = [
     {
@@ -52,7 +53,7 @@ export const columns: ColumnDef<Content>[] = [
                            <Link href={`/admin/content/${content.id}/edit`}>Edit</Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DeleteContentButton contentId={content.id} />
+                        <DeleteContentButton contentId={content.id} collectionName="content" />
                     </DropdownMenuContent>
                     </DropdownMenu>
                 </div>

@@ -18,7 +18,7 @@ import {
 import Link from "next/link"
 import Image from "next/image"
 import { updateSliderOrder } from "../actions";
-import DeleteContentButton from "../../content/_components/DeleteContentButton";
+import DeleteContentButton from "../../_components/DeleteContentButton";
 
 const ReorderButton = ({ slideId, direction, allSlides }: { slideId: string; direction: 'up' | 'down', allSlides: Slider[] }) => {
     const { pending } = useFormStatus();
@@ -110,7 +110,7 @@ export const columns = (allSlides: Slider[]): ColumnDef<Slider>[] => [
                            <ReorderButton slideId={slider.id} direction="down" allSlides={allSlides} />
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DeleteContentButton contentId={slider.id} />
+                        <DeleteContentButton contentId={slider.id} collectionName="sliders" />
                     </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
@@ -118,5 +118,3 @@ export const columns = (allSlides: Slider[]): ColumnDef<Slider>[] => [
         },
     },
 ]
-
-    
