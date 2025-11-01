@@ -45,6 +45,14 @@ export default function AdminContentPage() {
 
   return (
     <div>
+        <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-6" role="alert">
+            <p className="font-bold">Debug View</p>
+            <p>The following data is being returned from the database:</p>
+            <pre className="mt-2 text-sm bg-gray-800 text-white p-2 rounded-md overflow-x-auto">
+                {JSON.stringify(content, null, 2)}
+            </pre>
+        </div>
+
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold">Manage Content</h1>
