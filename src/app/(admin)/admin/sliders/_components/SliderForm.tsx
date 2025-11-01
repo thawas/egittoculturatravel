@@ -24,6 +24,7 @@ const translatableStringSchema = z.record(z.string()).optional();
 const sliderFormSchema = z.object({
   id: z.string().optional(),
   title: translatableStringSchema,
+  altText: translatableStringSchema,
   description: translatableStringSchema,
   imageUrl: z.string().url("Please enter a valid URL."),
   order: z.coerce.number().default(0),
@@ -69,6 +70,7 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     defaultValues: {
       id: sliderData?.id || undefined,
       title: getTranslatableDefault(sliderData?.title, languages),
+      altText: getTranslatableDefault(sliderData?.altText, languages),
       description: getTranslatableDefault(sliderData?.description, languages),
       imageUrl: sliderData?.imageUrl || "",
       order: sliderData?.order || 0,
@@ -144,6 +146,9 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
                         <TabsContent key={lang} value={lang} className="space-y-6 pt-4">
                             <FormField control={form.control} name={`title.${lang}`} render={({ field }) => (
                                 <FormItem><FormLabel>Title ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`altText.${lang}`} render={({ field }) => (
+                                <FormItem><FormLabel>Image Alt Text ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormDescription>Describe the image for screen readers.</FormDescription><FormMessage /></FormItem>
                             )}/>
                             <FormField control={form.control} name={`description.${lang}`} render={({ field }) => (
                                 <FormItem><FormLabel>Description ({lang.toUpperCase()})</FormLabel><FormControl><Textarea {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>

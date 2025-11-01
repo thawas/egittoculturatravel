@@ -17,6 +17,14 @@ import {
 import { cn } from '@/lib/utils';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
+import { TranslatableString } from '@/lib/types';
+
+function getTranslatedValue(field: string | TranslatableString, lang: Locale, fallback?: string): string {
+    if (typeof field === 'object' && field !== null) {
+        return (field as any)[lang] || (field as any).en || fallback || '';
+    }
+    return field as string || fallback || '';
+}
 
 export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
   const featuredTours = (await getTours()).slice(0, 4);
@@ -33,41 +41,48 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
          {sliders.length > 0 ? (
             <Carousel className="w-full h-full" opts={{ loop: true }}>
                 <CarouselContent className="h-[650px]">
-                {sliders.map((slide) => (
-                    <CarouselItem key={slide.id} className="h-full">
-                    <div className="relative w-full h-full">
-                        <Image
-                        src={slide.imageUrl}
-                        alt={slide.title.en}
-                        fill
-                        className="object-cover"
-                        priority
-                        />
-                        <div 
-                          className={cn("absolute inset-0")}
-                          style={{ 
-                            backgroundColor: slide.overlayColor || '#000000',
-                            opacity: (slide.overlayOpacity ?? 20) / 100 
-                          }}
-                        />
-                        <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
-                        <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
-                            {slide.title[lang] || slide.title.en}
-                        </h1>
-                        <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
-                            {slide.description[lang] || slide.description.en}
-                        </p>
-                        {slide.buttonText && slide.buttonUrl && (
-                            <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
-                            <Link href={`/${lang}${slide.buttonUrl}`}>
-                                {slide.buttonText[lang] || slide.buttonText.en} <ArrowRight className="ml-2 h-5 w-5" />
-                            </Link>
-                            </Button>
-                        )}
+                {sliders.map((slide) => {
+                    const title = getTranslatedValue(slide.title, lang);
+                    const description = getTranslatedValue(slide.description, lang);
+                    const buttonText = getTranslatedValue(slide.buttonText || '', lang);
+                    const altText = getTranslatedValue(slide.altText || '', lang, title);
+
+                    return (
+                        <CarouselItem key={slide.id} className="h-full">
+                        <div className="relative w-full h-full">
+                            <Image
+                                src={slide.imageUrl}
+                                alt={altText}
+                                fill
+                                className="object-cover"
+                                priority
+                            />
+                            <div 
+                              className={cn("absolute inset-0")}
+                              style={{ 
+                                backgroundColor: slide.overlayColor || '#000000',
+                                opacity: (slide.overlayOpacity ?? 20) / 100 
+                              }}
+                            />
+                            <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
+                            <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
+                                {title}
+                            </h1>
+                            <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
+                                {description}
+                            </p>
+                            {slide.buttonText && slide.buttonUrl && (
+                                <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+                                <Link href={`/${lang}${slide.buttonUrl}`}>
+                                    {buttonText} <ArrowRight className="ml-2 h-5 w-5" />
+                                </Link>
+                                </Button>
+                            )}
+                            </div>
                         </div>
-                    </div>
-                    </CarouselItem>
-                ))}
+                        </CarouselItem>
+                    )
+                })}
                 </CarouselContent>
                 <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-20" />
                 <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-20" />

@@ -82,6 +82,7 @@ export interface Slider {
     id: string;
     imageUrl: string;
     title: string | TranslatableString;
+    altText?: string | TranslatableString;
     description: string | TranslatableString;
     order: number;
     buttonText?: string | TranslatableString;
