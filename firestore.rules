@@ -44,7 +44,7 @@ service cloud.firestore {
     // Subscribers can be created by anyone, but only read/deleted by admins
     match /subscribers/{subscriberId} {
         allow create: if true;
-        allow read, list, delete: if isAdmin();
+        allow list, read, delete: if isAdmin();
     }
   }
 }
