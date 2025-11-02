@@ -45,6 +45,7 @@ const tourFormSchema = z.object({
   metaTitle: translatableStringSchema.optional(),
   metaDescription: translatableStringSchema.optional(),
   keywords: translatableStringSchema.optional(),
+  createdAt: z.any().optional(),
 });
 
 
@@ -106,6 +107,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       metaTitle: getTranslatableDefault(tour?.metaTitle, languages),
       metaDescription: getTranslatableDefault(tour?.metaDescription, languages),
       keywords: getTranslatableDefault(tour?.keywords, languages),
+      createdAt: tour?.createdAt,
     },
   });
 
@@ -134,7 +136,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
           const key = keyStr as keyof typeof processedData;
-          if (key === 'itinerary') return;
+          if (key === 'itinerary' || key === 'createdAt') return;
           const value = processedData[key];
           if (isTranslatable(value)) {
               const translatableValue = value as Record<string, string>;
@@ -171,7 +173,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
           price: Number(processedData.price),
           durationDays: Number(processedData.durationDays),
           durationNights: Number(processedData.durationNights),
-          createdAt: serverTimestamp(),
+          createdAt: isEditing ? data.createdAt : serverTimestamp(),
       };
 
       if (id) {
@@ -421,3 +423,5 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
     </Form>
   );
 }
+
+    
