@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import ContactForm from './ContactForm';
 import { Mail, Phone, MapPin } from 'lucide-react';
-import { getSettings, getContentItem } from '@/lib/data';
+import { getSiteSettings, getContentItem } from '@/lib/data';
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { TranslatableString } from '@/lib/types';
@@ -24,7 +24,7 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 }
 
 export default async function ContactPage({ params: { lang } }: { params: { lang: Locale } }) {
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
   const contactImage = await getContentItem('contact-image');
   const dictionary = await getDictionary(lang);
   const t = dictionary.contact;

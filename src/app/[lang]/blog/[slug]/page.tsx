@@ -1,4 +1,5 @@
 
+
 import { getPostBySlug, getPosts } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -7,6 +8,7 @@ import { format } from 'date-fns';
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { TranslatableString } from '@/lib/types';
+import { renderMarkdown } from '@/lib/utils';
 
 type PostPageProps = {
   params: {
@@ -59,6 +61,8 @@ export default async function PostPage({ params }: PostPageProps) {
   const title = getTranslatedValue(post.title, params.lang);
   const content = getTranslatedValue(post.content, params.lang);
   const author = getTranslatedValue(post.author, params.lang);
+  
+  const contentHtml = renderMarkdown(content);
 
   return (
     <article className="container mx-auto px-4 py-12 max-w-4xl">
@@ -88,7 +92,7 @@ export default async function PostPage({ params }: PostPageProps) {
 
       <div 
         className="prose prose-lg dark:prose-invert max-w-none"
-        dangerouslySetInnerHTML={{ __html: content.replace(/\n/g, '<br />') }} 
+        dangerouslySetInnerHTML={{ __html: contentHtml || '' }} 
       />
 
     </article>

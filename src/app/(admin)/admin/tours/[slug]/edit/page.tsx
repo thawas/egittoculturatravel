@@ -1,6 +1,6 @@
 
 
-import { getTourBySlug, getSettings } from "@/lib/data";
+import { getTourBySlug, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TourForm from "../../_components/TourForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -19,7 +19,7 @@ export default async function EditTourPage({ params }: EditTourPageProps) {
     notFound();
   }
   
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
   const title = typeof tour.title === 'string' ? tour.title : (tour.title.en || Object.values(tour.title)[0]);
 
   return (

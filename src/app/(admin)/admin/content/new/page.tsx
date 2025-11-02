@@ -1,10 +1,10 @@
 
 import ContentForm from "../_components/ContentForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { getSettings } from "@/lib/data";
+import { getSiteSettings } from "@/lib/data";
 
 export default async function NewContentPage() {
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
   return (
     <div>
         <Breadcrumb className="mb-6">

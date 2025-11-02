@@ -51,3 +51,41 @@ export function hexToHsl(hex: string): { h: number; s: number; l: number } | nul
     l: Math.round(l * 100)
   };
 }
+
+export function renderMarkdown(text: string) {
+    if (!text) return null;
+    let html = text
+        // Escape HTML to prevent XSS
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    // Bold: **text** or __text__
+    html = html.replace(/\*\*(.*?)\*\*|__(.*?)__/g, '<strong>$1$2</strong>');
+    
+    // Italic: *text* or _text_
+    html = html.replace(/\*(.*?)\*|_(.*?)_/g, '<em>$1$2</em>');
+
+    // Bullets: - item, * item, + item
+    // This is more complex because it involves list structure.
+    html = html.replace(/^\s*[-*+]\s+(.*)$/gm, '<li>$1</li>');
+    
+    // Wrap list items in <ul>
+    if (/<li>/.test(html)) {
+      html = '<ul>' + html + '</ul>';
+      // Clean up adjacent list tags that might be created by line breaks
+      html = html.replace(/<\/ul>\s*<ul>/g, '');
+    }
+
+    // Handle line breaks - replace them with <br> tags, but not inside <ul>
+    const parts = html.split(/(<ul>.*?<\/ul>)/g);
+    return parts.map(part => {
+        if (part.startsWith('<ul>')) {
+            // Remove line breaks inside the list that are now redundant
+            return part.replace(/<br \/>\s*<li>/g, '<li>');
+        }
+        return part.replace(/\n/g, '<br />');
+    }).join('');
+}

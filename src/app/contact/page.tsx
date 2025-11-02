@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import ContactForm from './ContactForm';
 import { Mail, Phone, MapPin } from 'lucide-react';
-import { getSettings, getContentItem } from '@/lib/data';
+import { getSiteSettings, getContentItem } from '@/lib/data';
 
 export const metadata = {
   title: "Contact Us | EgittoCultura",
@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export default async function ContactPage() {
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
   const contactImage = await getContentItem('contact-image');
 
   return (

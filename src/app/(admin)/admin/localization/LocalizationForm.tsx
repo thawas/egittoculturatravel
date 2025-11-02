@@ -37,7 +37,7 @@ const localizationFormSchema = z.object({
       const parsed = JSON.parse(val);
       z.array(currencySchema).parse(parsed);
       return true;
-    } catch {
+    } catch (e) {
       return false;
     }
   }, { message: "Currencies must be a valid JSON array of objects with code, symbol, and rate." }),

@@ -1,5 +1,5 @@
 
-import { getContentItem, getSettings } from "@/lib/data";
+import { getContentItem, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import ContentForm from "../../_components/ContentForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,7 +13,7 @@ type EditContentPageProps = {
 
 export default async function EditContentPage({ params }: EditContentPageProps) {
   const contentItem = await getContentItem(params.id);
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
 
   if (!contentItem || (typeof contentItem.value === 'string' && contentItem.value.includes('picsum.photos'))) {
     notFound();

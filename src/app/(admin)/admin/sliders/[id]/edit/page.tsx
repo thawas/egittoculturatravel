@@ -1,5 +1,5 @@
 
-import { getSliderById, getSettings } from "@/lib/data";
+import { getSliderById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import SliderForm from "../../_components/SliderForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,7 +13,7 @@ type EditSliderPageProps = {
 
 export default async function EditSliderPage({ params }: EditSliderPageProps) {
   const slider = await getSliderById(params.id);
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
 
   if (!slider) {
     notFound();

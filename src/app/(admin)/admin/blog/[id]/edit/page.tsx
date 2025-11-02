@@ -1,5 +1,5 @@
 
-import { getPostById, getSettings } from "@/lib/data";
+import { getPostById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import PostForm from "../../_components/PostForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,7 +13,7 @@ type EditPostPageProps = {
 
 export default async function EditPostPage({ params }: EditPostPageProps) {
   const post = await getPostById(params.id);
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
 
   if (!post) {
     notFound();

@@ -11,6 +11,7 @@ import { Locale } from '@/i18n-config';
 import { TranslatableString, Tour } from '@/lib/types';
 import Price from '@/components/Price';
 import { getDictionary } from '@/get-dictionary';
+import { renderMarkdown } from '@/lib/utils';
 
 
 function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
@@ -18,24 +19,6 @@ function getTranslatedValue(field: string | TranslatableString | undefined, lang
         return (field as any)[lang] || (field as any).en || fallback || '';
     }
     return (field as string) || fallback || '';
-}
-
-function renderMarkdown(text: string) {
-    if (!text) return null;
-    const bold = /\*\*(.*?)\*\*/g;
-    const italic = /\*(.*?)\*/g;
-    const bullets = /^\s*[\*-]\s(.*)/gm;
-
-    let html = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    html = html.replace(bold, '<strong>$1</strong>');
-    html = html.replace(italic, '<em>$1</em>');
-    
-    if (bullets.test(html)) {
-        html = '<ul>' + html.replace(bullets, '<li>$1</li>') + '</ul>';
-        html = html.replace(/<\/ul>\n?<ul>/g, '').replace(/<\/li>\n?<li>/g, '</li><li>');
-    }
-    
-    return html.replace(/\n/g, '<br />').replace(/<br \/><li>/g, '<li>');
 }
 
 

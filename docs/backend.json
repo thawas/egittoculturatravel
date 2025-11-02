@@ -39,6 +39,11 @@
           "type": "string",
           "description": "The URL of the image representing the tour."
         },
+        "gallery": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "An array of image URLs for the tour gallery."
+        },
         "createdAt": {
           "type": "string",
           "description": "The timestamp when the tour was created.",
@@ -146,6 +151,10 @@
         "value": {
           "type": "string",
           "description": "The actual content (HTML or plain text)."
+        },
+        "altText": {
+          "type": "string",
+          "description": "Alternative text for image content."
         }
       },
       "required": [
@@ -332,6 +341,18 @@
         }
       },
       "required": ["id", "languages", "defaultLanguage", "defaultCurrency", "currencies"]
+    },
+    "Subscriber": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Subscriber",
+        "description": "Represents a user who subscribed to the mailing list.",
+        "type": "object",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the subscriber." },
+            "email": { "type": "string", "format": "email", "description": "The email address of the subscriber." },
+            "subscribedAt": { "type": "string", "format": "date-time", "description": "The date and time the user subscribed." }
+        },
+        "required": ["id", "email", "subscribedAt"]
     }
   },
   "auth": {
@@ -341,147 +362,49 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/tours/{tourId}",
-        "definition": {
-          "entityName": "Tour",
-          "schema": {
-            "$ref": "#/backend/entities/Tour"
-          },
-          "description": "Stores tour information.  Admin-only create/update. Public read.",
-          "params": [
-            {
-              "name": "tourId",
-              "description": "Unique identifier for the tour."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/testimonials/{testimonialId}",
-        "definition": {
-          "entityName": "Testimonial",
-          "schema": {
-            "$ref": "#/backend/entities/Testimonial"
-          },
-          "description": "Stores user testimonials. Admin-only create/update. Public read (with isVisible check).",
-          "params": [
-            {
-              "name": "testimonialId",
-              "description": "Unique identifier for the testimonial."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profile information. User can only read/write their own profile. Admin can read all profiles.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "Unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/content/{contentId}",
-        "definition": {
-          "entityName": "Content",
-          "schema": {
-            "$ref": "#/backend/entities/Content"
-          },
-          "description": "Stores website content (logos, sliders, text). Access control based on content type (e.g., only admins can modify logo content).",
-          "params": [
-            {
-              "name": "contentId",
-              "description": "Unique identifier for the content."
-            }
-          ]
-        }
-      },
-       {
-        "path": "/sliders/{sliderId}",
-        "definition": {
-          "entityName": "Slider",
-          "schema": {
-            "$ref": "#/backend/entities/Slider"
-          },
-          "description": "Stores hero slider content. Admin-only create/update. Public read.",
-          "params": [
-            {
-              "name": "sliderId",
-              "description": "Unique identifier for the slider."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/orders/{orderId}",
-        "definition": {
-          "entityName": "Order",
-          "schema": {
-            "$ref": "#/backend/entities/Order"
-          },
-          "description": "Stores order information. Includes denormalized 'userId' for authorization independence. User can only read their own orders. Admin can read all orders.",
-          "params": [
-            {
-              "name": "orderId",
-              "description": "Unique identifier for the order."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "RoleAdmin",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Indicates admin role. Existence of document grants admin rights.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "Unique identifier for the admin user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/posts/{postId}",
-        "definition": {
-          "entityName": "Post",
-          "schema": { "$ref": "#/backend/entities/Post" },
-          "description": "Stores blog post information. Admin-only create/update. Public read for published posts.",
-          "params": [{ "name": "postId", "description": "Unique identifier for the blog post." }]
-        }
-      },
-      {
-        "path": "/categories/{categoryId}",
-        "definition": {
-          "entityName": "Category",
-          "schema": { "$ref": "#/backend/entities/Category" },
-          "description": "Stores categories for filtering (destinations, activities, etc.). Admin-only write, public read.",
-          "params": [{ "name": "categoryId", "description": "Unique identifier for the category." }]
-        }
-      },
-      {
-        "path": "/localization/{docId}",
-        "definition": {
-          "entityName": "Localization",
-          "schema": { "$ref": "#/backend/entities/Localization" },
-          "description": "Stores localization settings like languages and currencies. Admin-only write, public read.",
-          "params": [{ "name": "docId", "description": "Should be a single document, e.g., 'site'." }]
-        }
-      }
-    ],
-    "reasoning": "The Firestore data structure is designed to manage tours, testimonials, users, website content (logos, sliders, general content), and orders for a travel agency. It prioritizes authorization independence and supports efficient list operations while ensuring data integrity.\\n\\n**Authorization Independence (Denormalization):**\\n*   User roles are stored directly in the `/users/{userId}` document (DBAC - Database-Based Access Control). This avoids the need for custom claims and allows for simpler security rules based on `request.auth.uid`.\\n*   The `/orders/{orderId}` collection includes the `userId` to directly associate orders with users. Similarly, `tourId` links to a specific tour.\\n\\n**Structural Segregation:**\\n*   `/tours` stores all tour documents. Security rules can be applied uniformly to all documents in this collection.\\n*   `/testimonials` stores all testimonials.  Similar to tours, rules are uniform.\\n*   `/users/{userId}` stores user profiles, allowing path-based ownership for user-specific data and settings.  Admin-level access can be managed through a separate `/roles_admin/{userId}` collection, as described below.\\n*   `/content/{contentId}` is used for storing various types of website content (logos, general text).\\n*   `/sliders/{sliderId}` is used for storing hero slider content.\\n*   `/posts/{postId}` stores blog posts.\\n*   `/categories` stores all filterable categories (destinations, activities, etc.) together, with a 'type' field for differentiation. This simplifies management.\\n*   `/localization` stores site-wide language and currency settings in a single, easily accessible document.\\n\\n**Access Modeling:**\\n*   **Private Data:** User profiles are stored at `/users/{userId}`, ensuring only the authenticated user (or an admin) can access their data.\\n*   **Global Roles:** Administrative privileges are managed using the `/roles_admin/{userId}` collection. The presence of a document with the user's ID in this collection grants admin rights. This simplifies rule creation: `exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))`. (Existence over Content).\\n*   **Collaborative Data (N/A):** This application doesn't have collaborative data that requires Membership Maps.\\n\\n**QAPs (Rules are not Filters):**\\n*   The segregation of data into collections (`/tours`, `/testimonials`, `/users`, `/content`, `/orders`, `/posts`, `/categories`, `/localization`) allows for secure list operations using collection-level rules. For example, anyone can list tours, but only admins can create or update them. User listing and access control are handled through the `/users/{userId}` structure and optional admin roles.\\n\\n**Invariants:**\\n*   Timestamps can be enforced using server-side timestamps upon creation (`FieldValue.serverTimestamp()`).\\n*   Data integrity between orders and tours/users can be managed at the application level when creating or updating orders. Firestore transactions or backend functions can maintain the relationships between entities."
+    "/tours/{tourId}": {
+      "schema": { "$ref": "#/entities/Tour" },
+      "description": "Stores tour information. Admin-only create/update. Public read."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Stores user testimonials. Admin-only create/update. Public read (with isVisible check)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profile information. User can only read/write their own profile. Admin can read all profiles."
+    },
+    "/content/{contentId}": {
+      "schema": { "$ref": "#/entities/Content" },
+      "description": "Stores website content (logos, sliders, text). Access control based on content type (e.g., only admins can modify logo content)."
+    },
+    "/sliders/{sliderId}": {
+      "schema": { "$ref": "#/entities/Slider" },
+      "description": "Stores hero slider content. Admin-only create/update. Public read."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Stores order information. Includes denormalized 'userId' for authorization independence. User can only read their own orders. Admin can read all orders."
+    },
+    "/roles_admin/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Indicates admin role. Existence of document grants admin rights."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Stores blog post information. Admin-only create/update. Public read for published posts."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Stores categories for filtering (destinations, activities, etc.). Admin-only write, public read."
+    },
+    "/localization/{docId}": {
+      "schema": { "$ref": "#/entities/Localization" },
+      "description": "Stores localization settings like languages and currencies. Admin-only write, public read."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "Stores mailing list subscribers. Public create, admin-only read/delete."
+    }
   }
 }

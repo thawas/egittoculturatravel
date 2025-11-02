@@ -17,7 +17,6 @@ export interface Tour {
   metaDescription?: string | TranslatableString;
   keywords?: string | TranslatableString;
   createdAt?: string | null;
-  // Deprecating complex fields not in schema
   gallery?: string[];
 }
 
@@ -124,4 +123,3 @@ export interface Subscriber {
   email: string;
   subscribedAt: string;
 }
-

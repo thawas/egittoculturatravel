@@ -1,5 +1,5 @@
 
-import { getTestimonialById, getSettings } from "@/lib/data";
+import { getTestimonialById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TestimonialForm from "../../_components/TestimonialForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -13,7 +13,7 @@ type EditTestimonialPageProps = {
 
 export default async function EditTestimonialPage({ params }: EditTestimonialPageProps) {
   const testimonial = await getTestimonialById(params.id);
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
 
   if (!testimonial) {
     notFound();

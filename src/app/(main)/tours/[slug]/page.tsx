@@ -1,4 +1,5 @@
 
+
 import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -7,6 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
 import { Tour } from '@/lib/types';
+import { renderMarkdown } from '@/lib/utils';
 
 type TourDetailPageProps = {
   params: {
@@ -60,6 +62,8 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
       console.error("Failed to parse itinerary JSON:", error);
   }
 
+  const descriptionHtml = renderMarkdown(typeof tour.description === 'string' ? tour.description : tour.description.en);
+
 
   // Use a simple check for gallery images, defaulting to imageUrl
   const galleryImages = tour.gallery && tour.gallery.length > 0 ? tour.gallery : [tour.imageUrl];
@@ -112,20 +116,24 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                     <span className="text-lg">From ${tour.price.toLocaleString()}</span>
                 </div>
             </div>
-            <p className="text-lg text-muted-foreground">
-              {typeof tour.description === 'string' ? tour.description : tour.description.en}
-            </p>
+            <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: descriptionHtml || '' }} />
+
 
             <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
-            <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
-              {Array.isArray(itineraryItems) && itineraryItems.map((item) => (
-                <AccordionItem value={`item-${item.day}`} key={item.day}>
-                  <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {typeof item.title === 'string' ? item.title : item.title.en}</AccordionTrigger>
-                  <AccordionContent className="text-base text-muted-foreground pt-2">
-                    {typeof item.description === 'string' ? item.description : item.description.en}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
+            <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+              {Array.isArray(itineraryItems) && itineraryItems.map((item, index) => {
+                const dayTitle = typeof item.title === 'string' ? item.title : item.title.en;
+                const dayDescriptionHtml = renderMarkdown(typeof item.description === 'string' ? item.description : item.description.en);
+
+                return (
+                    <AccordionItem value={`item-${index}`} key={item.day}>
+                      <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {dayTitle}</AccordionTrigger>
+                      <AccordionContent className="prose dark:prose-invert max-w-none text-base text-muted-foreground pt-2">
+                        <div dangerouslySetInnerHTML={{ __html: dayDescriptionHtml || '' }} />
+                      </AccordionContent>
+                    </AccordionItem>
+                )
+              })}
             </Accordion>
           </div>
 

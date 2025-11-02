@@ -1,10 +1,10 @@
 
 import TestimonialForm from "../_components/TestimonialForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { getSettings } from "@/lib/data";
+import { getSiteSettings } from "@/lib/data";
 
 export default async function NewTestimonialPage() {
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
 
   return (
     <div>
