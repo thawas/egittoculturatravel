@@ -33,7 +33,6 @@ const itineraryItemSchema = z.object({
 });
 
 const tourFormSchema = z.object({
-  // ID is handled separately and not part of the validation schema
   title: translatableStringSchema,
   slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   description: translatableStringSchema,
@@ -41,6 +40,8 @@ const tourFormSchema = z.object({
   durationDays: z.coerce.number().min(1, "Duration must be at least 1 day."),
   durationNights: z.coerce.number().min(0, "Nights must be 0 or more."),
   gallery: z.string().min(1, "At least one image URL is required."),
+  included: z.string().optional(),
+  notIncluded: z.string().optional(),
   itinerary: z.array(itineraryItemSchema),
   metaTitle: translatableStringSchema.optional(),
   metaDescription: translatableStringSchema.optional(),
@@ -102,6 +103,8 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       durationDays: tour?.durationDays || 0,
       durationNights: tour?.durationNights || 0,
       gallery: tour?.gallery?.join('\n') || "",
+      included: tour?.included?.join('\n') || "",
+      notIncluded: tour?.notIncluded?.join('\n') || "",
       itinerary: getItineraryDefaults(),
       metaTitle: getTranslatableDefault(tour?.metaTitle, languages),
       metaDescription: getTranslatableDefault(tour?.metaDescription, languages),
@@ -154,7 +157,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
           const key = keyStr as keyof typeof processedData;
-          if (key === 'itinerary' || key === 'createdAt') return;
+          if (key === 'itinerary' || key === 'createdAt' || key === 'included' || key === 'notIncluded' || key === 'gallery') return;
           const value = processedData[key];
           if (isTranslatable(value)) {
               const translatableValue = value as Record<string, string>;
@@ -166,8 +169,10 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
           }
       });
       
-      const galleryUrls = processedData.gallery.split('\n').map((url:string) => url.trim()).filter((url:string) => url.length > 0);
-      
+      const galleryUrls = data.gallery.split('\n').map((url:string) => url.trim()).filter((url:string) => url.length > 0);
+      const includedItems = data.included?.split('\n').map(item => item.trim()).filter(item => item.length > 0) || [];
+      const notIncludedItems = data.notIncluded?.split('\n').map(item => item.trim()).filter(item => item.length > 0) || [];
+
       const tourData = {
           ...processedData,
           itinerary: processedData.itinerary.map((item:any) => {
@@ -188,11 +193,15 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
           duration: `${data.durationDays} Days / ${data.durationNights} Nights`,
           gallery: galleryUrls,
           imageUrl: galleryUrls[0] || "",
+          included: includedItems,
+          notIncluded: notIncludedItems,
           price: Number(processedData.price),
           durationDays: Number(processedData.durationDays),
           durationNights: Number(processedData.durationNights),
           createdAt: isEditing ? data.createdAt : serverTimestamp(),
       };
+      
+      delete tourData.id;
 
       if (isEditing && tour?.id) {
         const tourRef = doc(firestore, "tours", tour.id);
@@ -219,7 +228,6 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
   }
 
   function onInvalid(errors: any) {
-    // Log validation errors to the console for debugging
     console.error("Form validation errors:", errors);
     toast({
         variant: "destructive",
@@ -335,6 +343,34 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                         </FormItem>
                     )}
                     />
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                        control={form.control}
+                        name="included"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>What's Included</FormLabel>
+                                <FormControl>
+                                    <Textarea {...field} placeholder="One item per line..." className="min-h-[150px]" />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="notIncluded"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>What's Not Included</FormLabel>
+                                <FormControl>
+                                    <Textarea {...field} placeholder="One item per line..." className="min-h-[150px]" />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                 </div>
             </CardContent>
         </Card>
 
@@ -346,7 +382,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                 </div>
                 <Button type="button" variant="outline" onClick={handleGenerateItinerary}>
                     <Wand2 className="mr-2 h-4 w-4" />
-                    Generate Itinerary
+                    Generate from Duration
                 </Button>
             </CardHeader>
             <CardContent className="space-y-6">

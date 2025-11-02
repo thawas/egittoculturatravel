@@ -29,12 +29,14 @@ function renderMarkdown(text: string) {
     html = html.replace(bold, '<strong>$1</strong>');
     html = html.replace(italic, '<em>$1</em>');
     
+    // Process bullet points
     if (bullets.test(html)) {
-        html = html.replace(bullets, '<li>$1</li>');
-        html = `<ul>${html}</ul>`.replace(/<\/li>\n?<ul>/g, '</li><li>').replace(/<\/ul>\n?<li>/g, '</ul></li>');
+        html = '<ul>' + html.replace(bullets, '<li>$1</li>') + '</ul>';
+        // Clean up multiple <ul> tags that might be created
+        html = html.replace(/<\/ul>\n?<ul>/g, '').replace(/<\/li>\n?<li>/g, '</li><li>');
     }
     
-    return html.replace(/\n/g, '<br />');
+    return html.replace(/\n/g, '<br />').replace(/<br \/><li>/g, '<li>'); // Fix for newlines before list items
 }
 
 
@@ -155,15 +157,13 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
               {Array.isArray(itinerary) && itinerary.map((item: any, index) => {
-                const dayTitle = getTranslatedValue(item.title, params.lang, `Day ${item.day}`);
-                const dayDescription = getTranslatedValue(item.description, params.lang);
+                const dayTitle = getTranslatedValue(item.title, params.lang);
+                const dayDescriptionHtml = renderMarkdown(getTranslatedValue(item.description, params.lang));
                 
                 return (
                     <AccordionItem value={`item-${index}`} key={index}>
-                    <AccordionTrigger className="text-xl font-semibold">{dayTitle}</AccordionTrigger>
-                    <AccordionContent className="text-base text-muted-foreground pt-2 prose dark:prose-invert max-w-none">
-                        <p>{dayDescription}</p>
-                    </AccordionContent>
+                    <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {dayTitle}</AccordionTrigger>
+                    <AccordionContent className="text-base text-muted-foreground pt-2 prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: dayDescriptionHtml || ''}} />
                     </AccordionItem>
                 )
               })}
@@ -175,28 +175,32 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <div className="sticky top-24 rounded-lg border bg-card text-card-foreground shadow-sm p-6">
                 <h2 className="text-2xl font-semibold mb-6">Book This Adventure</h2>
                 <div className="space-y-6">
-                    <div>
-                        <h3 className="text-xl font-semibold mb-3">What's Included</h3>
-                        <ul className="space-y-2">
-                            {tour.included.map((item, index) => (
-                                <li key={index} className="flex items-start gap-3">
-                                    <Check className="h-5 w-5 text-green-500 mt-1 shrink-0" />
-                                    <span className="text-muted-foreground">{item}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                     <div>
-                        <h3 className="text-xl font-semibold mb-3">What's Not Included</h3>
-                         <ul className="space-y-2">
-                            {tour.notIncluded.map((item, index) => (
-                                <li key={index} className="flex items-start gap-3">
-                                    <X className="h-5 w-5 text-destructive mt-1 shrink-0" />
-                                    <span className="text-muted-foreground">{item}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                    {tour.included && tour.included.length > 0 && (
+                        <div>
+                            <h3 className="text-xl font-semibold mb-3">What's Included</h3>
+                            <ul className="space-y-2">
+                                {tour.included.map((item, index) => (
+                                    <li key={index} className="flex items-start gap-3">
+                                        <Check className="h-5 w-5 text-green-500 mt-1 shrink-0" />
+                                        <span className="text-muted-foreground">{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                     {tour.notIncluded && tour.notIncluded.length > 0 && (
+                        <div>
+                            <h3 className="text-xl font-semibold mb-3">What's Not Included</h3>
+                            <ul className="space-y-2">
+                                {tour.notIncluded.map((item, index) => (
+                                    <li key={index} className="flex items-start gap-3">
+                                        <X className="h-5 w-5 text-destructive mt-1 shrink-0" />
+                                        <span className="text-muted-foreground">{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                     )}
                 </div>
                 <BookingForm tourName={title} />
             </div>
@@ -206,7 +210,3 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     </div>
   );
 }
-
-    
-
-    

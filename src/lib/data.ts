@@ -1,5 +1,4 @@
 
-
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
@@ -39,14 +38,13 @@ function tourFromDoc(docSnap: any): Tour {
      if (tour.gallery.length > 0 && !tour.imageUrl) {
         tour.imageUrl = tour.gallery[0];
     }
-
-    const inclusions = includedNotIncluded[tour.slug as keyof typeof includedNotIncluded] || { included: [], notIncluded: [] };
     
     return {
         ...tour,
-        included: inclusions.included,
-        notIncluded: inclusions.notIncluded,
-        durationDays: parseInt(tour.duration?.split(" ")[0] || '0')
+        included: tour.included || [],
+        notIncluded: tour.notIncluded || [],
+        durationDays: tour.durationDays || parseInt(tour.duration?.split(" ")[0] || '0'),
+        durationNights: tour.durationNights || parseInt(tour.duration?.split(" ")[2] || '0')
     }
 }
 
@@ -456,23 +454,3 @@ export async function getSubscribers(): Promise<Subscriber[]> {
         return [];
     }
 }
-
-
-const includedNotIncluded = {
-  "the-grand-pyramids-discovery": {
-    included: ["9 nights accommodation", "Domestic flights (Cairo-Luxor, Aswan-Cairo)", "Nile cruise", "Most meals", "All entrance fees to sites", "Egyptologist guide"],
-    notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Optional tipping", "Some lunches and dinners"],
-  },
-  "nile-cruise-red-sea": {
-    included: ["4-night Nile Cruise", "3 nights in Hurghada", "All transfers", "Breakfast daily, all-inclusive on cruise", "Guided tours in Luxor & Aswan", "Desert Safari"],
-    notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Snorkeling equipment rental"],
-  },
-  "highlights-of-egypt": {
-    included: ["6 nights accommodation", "Domestic flights (Cairo-Luxor-Cairo)", "Breakfast daily", "Entrance fees to all mentioned sites", "Nile dinner cruise", "Expert guide"],
-    notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Lunches and some dinners"],
-  },
-  "western-desert-oases": {
-    included: ["7 nights accommodation (hotels & camping)", "4x4 vehicle and driver", "All meals in the desert", "Camping equipment", "Entrance fees", "Guide"],
-    notIncluded: ["International airfare", "Visa for Egypt", "Travel insurance", "Meals in cities"],
-  }
-};
