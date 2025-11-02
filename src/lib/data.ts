@@ -3,6 +3,7 @@
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber, LocalizationSettings, Category } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 // Helper to safely serialize Firestore Timestamps, whether they are from the server or client
 function serializeFirestoreDate(timestamp: any): string | null {
@@ -189,10 +190,10 @@ export async function getContent(): Promise<Content[]> {
 }
 
 const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: string} } = {
-    'about-hero-image': 'https://picsum.photos/seed/about-hero/1200/600',
+    'about-hero-image': placeholderImages.aboutHero.src,
     'about-hero-title': {en: 'Our Passion for Egypt', ar: 'شغفنا بمصر', it: 'La Nostra Passione per l\'Egitto'},
     'about-hero-subtitle': {en: 'Sharing the magic of our homeland, one journey at a time.', ar: 'نشارك سحر وطننا، رحلة تلو الأخرى.', it: 'Condividiamo la magia della nostra patria, un viaggio alla volta.'},
-    'about-mission-image': 'https://picsum.photos/seed/about-mission/800/600',
+    'about-mission-image': placeholderImages.aboutMission.src,
     'about-mission-title': {en: 'Our Mission', ar: 'مهمتنا', it: 'La Nostra Missione'},
     'about-mission-text-1': {en: 'At EgittoCultura, we are more than just a travel company...', ar: 'في EgittoCultura، نحن أكثر من مجرد شركة سفر...', it: 'A EgittoCultura, siamo più di una semplice compagnia di viaggi...'},
     'about-mission-text-2': {en: 'We believe in responsible, sustainable tourism...', ar: 'نحن نؤمن بالسياحة المسؤولة والمستدامة...', it: 'Crediamo in un turismo responsabile e sostenibile...'},
@@ -206,7 +207,7 @@ const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: 
     'about-sustainable-text': {en: 'We are committed to responsible tourism...', ar: 'نحن ملتزمون بالسياحة المسؤولة...', it: 'Siamo impegnati in un turismo responsabile...'},
     'about-cta-title': {en: 'Let\'s Begin Your Egyptian Story', ar: 'لنبدأ قصتك المصرية', it: 'Iniziamo la Tua Storia Egiziana'},
     'about-cta-subtitle': {en: 'Ready to explore the wonders of ancient and modern Egypt?', ar: 'هل أنت مستعد لاستكشاف عجائب مصر القديمة والحديثة؟', it: 'Pronto a esplorare le meraviglie dell\'Egitto antico e moderno?'},
-    'contact-image': 'https://picsum.photos/seed/contact-page/800/600',
+    'contact-image': placeholderImages.contact.src,
     'plan-title': {en: 'AI-Powered Trip Planner', ar: 'مخطط الرحلات بالذكاء الاصطناعي', it: 'Pianificatore di Viaggio AI'},
     'plan-subtitle': {en: 'Describe your dream vacation in Egypt and let our intelligent travel planner create a customized day-by-day itinerary for you. Just tell us your destination, trip duration, and interests!', ar: 'صف إجازتك التي تحلم بها في مصر ودع مخطط السفر الذكي الخاص بنا ينشئ لك خط سير يومي مخصص. فقط أخبرنا وجهتك ومدة الرحلة واهتماماتك!', it: 'Descrivi la tua vacanza da sogno in Egitto e lascia che il nostro pianificatore di viaggi intelligente crei un itinerario giornaliero personalizzato per te. Dicci solo la tua destinazione, la durata del viaggio e i tuoi interessi!'}
 };

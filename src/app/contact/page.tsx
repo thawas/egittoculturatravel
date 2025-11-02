@@ -4,6 +4,7 @@ import Image from 'next/image';
 import ContactForm from './ContactForm';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { getSiteSettings, getContentItem } from '@/lib/data';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export const metadata = {
   title: "Contact Us | EgittoCultura",
@@ -12,7 +13,6 @@ export const metadata = {
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();
-  const contactImage = await getContentItem('contact-image');
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -50,8 +50,8 @@ export default async function ContactPage() {
             </div>
             <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-lg">
                 <Image
-                    src={contactImage.value}
-                    alt="Ancient Egyptian hieroglyphics carved in stone."
+                    src={placeholderImages.contact.src}
+                    alt={placeholderImages.contact.alt}
                     fill
                     className="object-cover"
                     data-ai-hint="egyptian hieroglyphics"

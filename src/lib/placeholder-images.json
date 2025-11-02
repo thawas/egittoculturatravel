@@ -7,6 +7,14 @@
     "src": "https://picsum.photos/seed/egyptAbout/800/600",
     "alt": "A felucca sailing on the Nile river at dusk."
   },
+  "aboutHero": {
+    "src": "https://picsum.photos/seed/about-hero/1200/600",
+    "alt": "Team of EgittoCultura guides in Egypt"
+  },
+  "aboutMission": {
+    "src": "https://picsum.photos/seed/about-mission/800/600",
+    "alt": "Local artisan in Egypt"
+  },
   "contact": {
     "src": "https://picsum.photos/seed/egyptContact/1200/800",
     "alt": "Ancient Egyptian hieroglyphics carved in stone."

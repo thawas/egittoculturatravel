@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -5,6 +6,7 @@ import { getContentItem } from '@/lib/data';
 import { Award, Globe, Heart } from 'lucide-react';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
@@ -15,9 +17,6 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 }
 
 export default async function AboutPage({ params: { lang } }: { params: { lang: Locale } }) {
-    const heroImage = await getContentItem('about-hero-image');
-    const missionImage = await getContentItem('about-mission-image');
-    
     const dictionary = await getDictionary(lang);
     const t = dictionary.about;
 
@@ -26,8 +25,8 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
             {/* Hero Section */}
             <section className="relative h-[50vh] min-h-[300px] w-full flex items-center justify-center text-center">
                 <Image
-                    src={heroImage.value}
-                    alt="Team of EgittoCultura guides in Egypt"
+                    src={placeholderImages.aboutHero.src}
+                    alt={placeholderImages.aboutHero.alt}
                     fill
                     className="object-cover"
                     priority
@@ -59,8 +58,8 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
                         </div>
                         <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                              <Image
-                                src={missionImage.value}
-                                alt="Local artisan in Egypt"
+                                src={placeholderImages.aboutMission.src}
+                                alt={placeholderImages.aboutMission.alt}
                                 fill
                                 className="object-cover"
                                 data-ai-hint="Egyptian market"

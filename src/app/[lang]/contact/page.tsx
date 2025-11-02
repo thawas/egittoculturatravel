@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import ContactForm from './ContactForm';
 import { Mail, Phone, MapPin } from 'lucide-react';
@@ -6,6 +7,7 @@ import { getSiteSettings, getContentItem } from '@/lib/data';
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { TranslatableString } from '@/lib/types';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
     if (typeof field === 'object' && field !== null && lang in field) {
@@ -25,7 +27,6 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 export default async function ContactPage({ params: { lang } }: { params: { lang: Locale } }) {
   const settings = await getSiteSettings();
-  const contactImage = await getContentItem('contact-image');
   const dictionary = await getDictionary(lang);
   const t = dictionary.contact;
 
@@ -65,8 +66,8 @@ export default async function ContactPage({ params: { lang } }: { params: { lang
             </div>
             <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-lg">
                 <Image
-                    src={contactImage.value as string}
-                    alt={getTranslatedValue(contactImage.altText || 'Contact Us Image', lang)}
+                    src={placeholderImages.contact.src}
+                    alt={placeholderImages.contact.alt}
                     fill
                     className="object-cover"
                     data-ai-hint="egyptian hieroglyphics"
