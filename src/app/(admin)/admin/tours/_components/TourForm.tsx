@@ -94,7 +94,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
     defaultValues: {
-      id: tour?.id?.toString() || undefined,
+      id: tour?.id || undefined,
       title: getTranslatableDefault(tour?.title, languages),
       slug: tour?.slug || "",
       description: getTranslatableDefault(tour?.description, languages),
@@ -241,7 +241,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                                     <FormControl>
                                         <Textarea {...field} className="min-h-[200px]" dir={lang === 'ar' ? 'rtl' : 'ltr'} />
                                     </FormControl>
-                                    <FormDescription>Supports Markdown for basic formatting (bold, italics, bullet points).</FormDescription>
+                                    <FormDescription>Supports Markdown for basic formatting. Use **bold**, *italics*, and - for bullet points.</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}/>
@@ -421,7 +421,3 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
     </Form>
   );
 }
-
-    
-
-    
