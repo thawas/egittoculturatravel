@@ -64,10 +64,10 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-       <section className="relative w-full h-[650px]">
+       <section className="relative w-full">
          {sliders.length > 0 ? (
-            <Carousel className="w-full h-full" opts={{ loop: true }}>
-                <CarouselContent className="h-[650px]">
+            <Carousel className="w-full" opts={{ loop: true }}>
+                <CarouselContent>
                 {sliders.map((slide) => {
                     const title = getTranslatedValue(slide.title, lang);
                     const description = getTranslatedValue(slide.description, lang);
@@ -75,8 +75,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     const altText = getTranslatedValue(slide.altText || '', lang, title);
 
                     return (
-                        <CarouselItem key={slide.id} className="h-full">
-                        <div className="relative w-full h-full">
+                        <CarouselItem key={slide.id}>
+                        <div className="relative w-full aspect-[16/9]">
                             <Image
                                 src={slide.imageUrl}
                                 alt={altText}
@@ -115,7 +115,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-20" />
           </Carousel>
          ) : (
-            <div className="relative w-full h-full">
+            <div className="relative w-full aspect-[16/9]">
                  <Image
                     src={placeholderImages.hero.src}
                     alt={placeholderImages.hero.alt}
@@ -226,5 +226,3 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     </div>
   );
 }
-
-    

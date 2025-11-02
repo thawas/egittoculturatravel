@@ -83,7 +83,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <CarouselContent>
                 {galleryImages.map((src, index) => (
                     <CarouselItem key={index}>
-                        <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
+                        <div className="relative w-full overflow-hidden rounded-lg shadow-lg aspect-[16/9]">
                         <Image
                             src={src}
                             alt={`${title} gallery image ${index + 1}`}

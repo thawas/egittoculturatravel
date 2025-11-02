@@ -80,7 +80,7 @@ export default async function PostPage({ params }: PostPageProps) {
         </div>
       </header>
 
-      <div className="relative h-96 md:h-[500px] w-full mb-8 rounded-lg overflow-hidden shadow-lg">
+      <div className="relative w-full mb-8 rounded-lg overflow-hidden shadow-lg aspect-[16/9]">
         <Image
           src={post.imageUrl}
           alt={`Feature image for ${title}`}
