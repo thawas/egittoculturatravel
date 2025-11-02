@@ -138,7 +138,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
         name: "itinerary",
     });
 
-  const { isSubmitting } = form.formState;
+  const { isSubmitting, errors } = form.formState;
 
   const handleGenerateItinerary = () => {
     const duration = form.getValues("durationDays");
@@ -672,4 +672,3 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
     </Form>
   );
 }
-
