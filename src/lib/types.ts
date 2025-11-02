@@ -125,4 +125,3 @@ export interface Subscriber {
   subscribedAt: string;
 }
 
-    
