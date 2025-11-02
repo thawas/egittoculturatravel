@@ -247,7 +247,7 @@ export async function seedDefaultContent(db: Firestore) {
         const settingsDocRef = doc(db, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
-            logoUrl: 'https://hawasdesign.com/wp-content/uploads/2019/07/Hawas-websitec-2-e1606216300176.png',
+            logoUrl: 'https://egittoculturatravel.com/wp-content/uploads/2024/01/logo-1.png',
             logoAltText: 'EgittoCultura Logo',
             displaySiteName: true,
             contactEmail: 'contact@egittocultura.com',
@@ -483,5 +483,3 @@ export async function getSubscribers(): Promise<Subscriber[]> {
         return [];
     }
 }
-
-    

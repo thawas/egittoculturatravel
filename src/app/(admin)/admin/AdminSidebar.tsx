@@ -40,7 +40,6 @@ const menuItems = [
   { href: "/admin/sliders", label: "Sliders", icon: ImageIcon },
   { href: "/admin/blog", label: "Blog", icon: Newspaper },
   { href: "/admin/subscribers", label: "Subscribers", icon: Mails },
-  { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/categorization", label: "Categorization", icon: Tags },
   { href: "/admin/settings", label: "Settings", icon: Settings },
@@ -70,7 +69,7 @@ export default function AdminSidebar() {
     <SidebarContent>
       <div className="flex flex-col gap-2 p-4">
         <Link href="/admin" className="flex items-center justify-center gap-2 font-bold text-lg">
-          <Image src="https://hawasdesign.com/wp-content/uploads/2019/07/Hawas-websitec-2-e1606216300176.png" alt="Admin Logo" width={150} height={40} className="object-contain" />
+          <Image src="https://egittoculturatravel.com/wp-content/uploads/2024/01/logo-1.png" alt="Admin Logo" width={150} height={40} className="object-contain" />
         </Link>
       </div>
       <SidebarMenu>
@@ -114,5 +113,3 @@ export default function AdminSidebar() {
     </SidebarContent>
   );
 }
-
-    
