@@ -105,8 +105,8 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     },
   });
 
-  const { isSubmitting } = form.formState;
   const { control } = form;
+  const { isSubmitting } = form.formState;
 
   const { fields: destinationFields, append: appendDestination, remove: removeDestination } = useFieldArray({ control, name: 'destinations' });
   const { fields: activityFields, append: appendActivity, remove: removeActivity } = useFieldArray({ control, name: 'activities' });
