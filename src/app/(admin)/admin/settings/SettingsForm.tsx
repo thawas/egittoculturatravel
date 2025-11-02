@@ -65,72 +65,6 @@ type SettingsFormProps = {
   settings: SiteSettings;
 };
 
-// Helper function to render a field array for a translatable lookup
-const LookupFieldArray = ({ control, name, languages, title, description }: {
-    control: any;
-    name: "destinations" | "activities" | "tripTypes" | "difficulties";
-    languages: string[];
-    title: string;
-    description: string;
-}) => {
-    const { fields, append, remove } = useFieldArray({
-        control,
-        name,
-    });
-
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle>{title}</CardTitle>
-                <CardDescription>{description}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {fields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            size="icon"
-                            onClick={() => remove(index)}
-                            className="absolute top-2 right-2 h-7 w-7"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {languages.map(lang => (
-                                <FormField
-                                    key={`${field.id}-${lang}`}
-                                    control={control}
-                                    name={`${name}.${index}.${lang}`}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
-                                            <FormControl>
-                                                <Input {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                ))}
-                 <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => append({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}
-                >
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add {title.slice(0, -1)}
-                </Button>
-            </CardContent>
-        </Card>
-    );
-};
-
-
 export default function SettingsForm({ settings }: SettingsFormProps) {
   const { toast } = useToast();
   const router = useRouter();
@@ -172,6 +106,13 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   });
 
   const { isSubmitting } = form.formState;
+  const { control } = form;
+
+  const { fields: destinationFields, append: appendDestination, remove: removeDestination } = useFieldArray({ control, name: 'destinations' });
+  const { fields: activityFields, append: appendActivity, remove: removeActivity } = useFieldArray({ control, name: 'activities' });
+  const { fields: tripTypeFields, append: appendTripType, remove: removeTripType } = useFieldArray({ control, name: 'tripTypes' });
+  const { fields: difficultyFields, append: appendDifficulty, remove: removeDifficulty } = useFieldArray({ control, name: 'difficulties' });
+
 
   const stringToArray = (str: string | undefined) => str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
 
@@ -387,35 +328,130 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
           </CardContent>
         </Card>
 
-        <LookupFieldArray
-            control={form.control}
-            name="destinations"
-            languages={languages}
-            title="Destinations"
-            description="Manage the destinations that can be assigned to tours."
-        />
-        <LookupFieldArray
-            control={form.control}
-            name="activities"
-            languages={languages}
-            title="Activities"
-            description="Manage the activities that can be assigned to tours."
-        />
-        <LookupFieldArray
-            control={form.control}
-            name="tripTypes"
-            languages={languages}
-            title="Trip Types"
-            description="Manage the trip types (e.g., Private, Group) that can be assigned to tours."
-        />
-        <LookupFieldArray
-            control={form.control}
-            name="difficulties"
-            languages={languages}
-            title="Difficulties"
-            description="Manage the difficulty levels (e.g., Easy, Moderate) that can be assigned to tours."
-        />
+        <Card>
+            <CardHeader>
+                <CardTitle>Destinations</CardTitle>
+                <CardDescription>Manage the destinations that can be assigned to tours.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {destinationFields.map((field, index) => (
+                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
+                        <Button type="button" variant="destructive" size="icon" onClick={() => removeDestination(index)} className="absolute top-2 right-2 h-7 w-7">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {languages.map(lang => (
+                                <FormField key={field.id + '-' + lang} control={form.control} name={`destinations.${index}.${lang}`} render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
+                                        <FormControl><Input {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => appendDestination({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Destination
+                </Button>
+            </CardContent>
+        </Card>
 
+        <Card>
+            <CardHeader>
+                <CardTitle>Activities</CardTitle>
+                <CardDescription>Manage the activities that can be assigned to tours.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {activityFields.map((field, index) => (
+                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
+                        <Button type="button" variant="destructive" size="icon" onClick={() => removeActivity(index)} className="absolute top-2 right-2 h-7 w-7">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {languages.map(lang => (
+                                <FormField key={field.id + '-' + lang} control={form.control} name={`activities.${index}.${lang}`} render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
+                                        <FormControl><Input {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => appendActivity({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Activity
+                </Button>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Trip Types</CardTitle>
+                <CardDescription>Manage the trip types (e.g., Private, Group) that can be assigned to tours.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {tripTypeFields.map((field, index) => (
+                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
+                        <Button type="button" variant="destructive" size="icon" onClick={() => removeTripType(index)} className="absolute top-2 right-2 h-7 w-7">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {languages.map(lang => (
+                                <FormField key={field.id + '-' + lang} control={form.control} name={`tripTypes.${index}.${lang}`} render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
+                                        <FormControl><Input {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => appendTripType({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Trip Type
+                </Button>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Difficulties</CardTitle>
+                <CardDescription>Manage the difficulty levels (e.g., Easy, Moderate) that can be assigned to tours.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {difficultyFields.map((field, index) => (
+                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
+                        <Button type="button" variant="destructive" size="icon" onClick={() => removeDifficulty(index)} className="absolute top-2 right-2 h-7 w-7">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {languages.map(lang => (
+                                <FormField key={field.id + '-' + lang} control={form.control} name={`difficulties.${index}.${lang}`} render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
+                                        <FormControl><Input {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => appendDifficulty({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Difficulty
+                </Button>
+            </CardContent>
+        </Card>
+        
         <Card>
           <CardHeader>
             <CardTitle>Theme Colors</CardTitle>
