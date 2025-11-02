@@ -1,6 +1,6 @@
 
 
-import { getTourBySlug } from '@/lib/data';
+import { getTourBySlug, getSettings } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Clock, Tag, Check, X } from 'lucide-react';
@@ -10,6 +10,7 @@ import BookingForm from '@/components/BookingForm';
 import { Locale } from '@/i18n-config';
 import { TranslatableString } from '@/lib/types';
 import Price from '@/components/Price';
+import { getDictionary } from '@/get-dictionary';
 
 
 function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
@@ -69,6 +70,8 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
   const tour = await getTourBySlug(params.slug);
+  const dictionary = await getDictionary(params.lang);
+  const t = dictionary.tour_page;
 
   if (!tour) {
     notFound();
@@ -136,17 +139,17 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <div className="flex items-center gap-8 mb-8 text-muted-foreground">
                 <div className="flex items-center gap-3">
                     <Clock className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{tour.duration}</span>
+                    <span className="text-lg">{tour.durationDays} {t.days} / {tour.durationNights} {t.nights}</span>
                 </div>
                  <div className="flex items-center gap-3">
                     <Tag className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">From <Price amount={tour.price} /></span>
+                    <span className="text-lg">{t.from} <Price amount={typeof tour.price === 'number' ? tour.price : tour.price.adult} /></span>
                 </div>
             </div>
             
             <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: descriptionHtml || '' }} />
 
-            <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
+            <h2 className="mt-12 mb-4 text-3xl font-semibold">{t.itinerary_title}</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
               {Array.isArray(itinerary) && itinerary.map((item: any, index) => {
                 const dayTitle = getTranslatedValue(item.title, params.lang);
@@ -154,7 +157,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                 
                 return (
                     <AccordionItem value={`item-${index}`} key={index}>
-                      <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {dayTitle}</AccordionTrigger>
+                      <AccordionTrigger className="text-xl font-semibold">{t.day} {item.day}: {dayTitle}</AccordionTrigger>
                       <AccordionContent>
                          <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: dayDescriptionHtml || ''}} />
                       </AccordionContent>
@@ -167,11 +170,11 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
           {/* Sidebar */}
           <aside className="lg:col-span-1">
             <div className="sticky top-24 rounded-lg border bg-card text-card-foreground shadow-sm p-6">
-                <h2 className="text-2xl font-semibold mb-6">Book This Adventure</h2>
+                <h2 className="text-2xl font-semibold mb-6">{t.booking_title}</h2>
                 <div className="space-y-6">
                     {tour.included && tour.included.length > 0 && (
                         <div>
-                            <h3 className="text-xl font-semibold mb-3">What's Included</h3>
+                            <h3 className="text-xl font-semibold mb-3">{t.included_title}</h3>
                             <ul className="space-y-2">
                                 {tour.included.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3">
@@ -184,7 +187,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                     )}
                      {tour.notIncluded && tour.notIncluded.length > 0 && (
                         <div>
-                            <h3 className="text-xl font-semibold mb-3">What's Not Included</h3>
+                            <h3 className="text-xl font-semibold mb-3">{t.not_included_title}</h3>
                             <ul className="space-y-2">
                                 {tour.notIncluded.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3">
@@ -196,7 +199,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         </div>
                      )}
                 </div>
-                <BookingForm tourName={title} />
+                <BookingForm tourName={title} dictionary={dictionary.booking_form} />
             </div>
           </aside>
         </div>

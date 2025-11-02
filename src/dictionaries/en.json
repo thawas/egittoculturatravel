@@ -1,4 +1,5 @@
 
+
 {
     "header": {
         "home": "Home",
@@ -91,5 +92,55 @@
         "subscribe_button": "Subscribe",
         "subscribe_success": "Thank you for subscribing!",
         "subscribe_error": "An unexpected error occurred. Please try again."
+    },
+    "tour_page": {
+        "days": "Days",
+        "nights": "Nights",
+        "from": "From",
+        "itinerary_title": "Daily Itinerary",
+        "day": "Day",
+        "booking_title": "Book This Adventure",
+        "included_title": "What's Included",
+        "not_included_title": "What's Not Included"
+    },
+    "tours_page": {
+        "meta_title": "Explore Our Egypt Tours | EgittoCultura",
+        "meta_description": "Browse our collection of curated tours and find your next adventure in Egypt.",
+        "title": "Find Your Perfect Egyptian Adventure",
+        "subtitle": "We offer a wide range of tours to suit every traveler. Explore our curated experiences below."
+    },
+    "tour_filters": {
+        "from": "From",
+        "view_details": "View Details",
+        "sort_by": "Sort by",
+        "sort_by_placeholder": "Sort tours",
+        "price_asc": "Price: Low to High",
+        "price_desc": "Price: High to Low",
+        "duration_asc": "Duration: Short to Long",
+        "duration_desc": "Duration: Long to Short",
+        "price_range": "Price Range",
+        "duration_range": "Duration",
+        "days": "days",
+        "destinations": "Destinations",
+        "activities": "Activities",
+        "trip_types": "Trip Types",
+        "difficulties": "Difficulties",
+        "no_tours_found": "No tours match your current filters."
+    },
+    "booking_form": {
+        "book_button": "Book This Tour",
+        "title_prefix": "Book:",
+        "description": "Fill out the form below to request your booking. We'll contact you to confirm availability and payment.",
+        "name_label": "Full Name",
+        "email_label": "Email Address",
+        "phone_label": "Phone Number",
+        "adults_label": "Adults",
+        "children_label": "Children (optional)",
+        "cancel_button": "Cancel",
+        "submit_button": "Submit Booking Request",
+        "submitting_button": "Submitting...",
+        "success_title": "Booking Request Sent!",
+        "success_message_start": "Thank you,",
+        "success_message_end": "We've received your request for the"
     }
 }

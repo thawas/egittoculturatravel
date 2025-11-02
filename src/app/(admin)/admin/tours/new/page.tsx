@@ -1,4 +1,5 @@
 
+
 import TourForm from "../_components/TourForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { getSettings } from "@/lib/data";
@@ -24,7 +25,7 @@ export default async function NewTourPage() {
             </BreadcrumbList>
         </Breadcrumb>
       <h1 className="text-3xl font-bold mb-6">Add New Tour</h1>
-      <TourForm languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
+      <TourForm settings={settings} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
 }

@@ -1,8 +1,9 @@
 
+
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Tour } from '@/lib/types';
+import type { Tour, SiteSettings } from '@/lib/types';
 import TourCard from './TourCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -13,13 +14,24 @@ import { useCurrency } from '@/context/CurrencyContext';
 interface TourFiltersProps {
   tours: Tour[];
   lang: Locale;
+  settings: SiteSettings;
+  dictionary: any;
 }
 
-export default function TourFilters({ tours, lang }: TourFiltersProps) {
+export default function TourFilters({ tours, lang, settings, dictionary }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
+  const [selectedDestinations, setSelectedDestinations] = useState<string[]>([]);
+  const [selectedActivities, setSelectedActivities] = useState<string[]>([]);
+  const [selectedTripTypes, setSelectedTripTypes] = useState<string[]>([]);
+  const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([]);
+
   const { formatPrice } = useCurrency();
   
-  const maxPriceInitial = useMemo(() => Math.ceil(Math.max(...tours.map(t => t.price), 0) / 100) * 100, [tours]);
+  const maxPriceInitial = useMemo(() => {
+    const prices = tours.map(t => typeof t.price === 'number' ? t.price : t.price.adult);
+    return Math.ceil(Math.max(...prices, 0) / 100) * 100;
+  }, [tours]);
+  
   const maxDurationInitial = useMemo(() => Math.max(...tours.map(t => t.durationDays), 0), [tours]);
 
   const [priceRange, setPriceRange] = useState([0, maxPriceInitial]);
@@ -31,20 +43,32 @@ export default function TourFilters({ tours, lang }: TourFiltersProps) {
     setDurationRange([0, maxDurationInitial]);
   },[maxPriceInitial, maxDurationInitial]);
 
+  const handleMultiSelectChange = (setter: React.Dispatch<React.SetStateAction<string[]>>) => (value: string) => {
+    setter(prev => prev.includes(value) ? prev.filter(i => i !== value) : [...prev, value]);
+  }
 
   const filteredAndSortedTours = useMemo(() => {
     return tours
-      .filter(tour => tour.price >= priceRange[0] && tour.price <= priceRange[1])
+      .filter(tour => {
+        const adultPrice = typeof tour.price === 'number' ? tour.price : tour.price.adult;
+        return adultPrice >= priceRange[0] && adultPrice <= priceRange[1];
+      })
       .filter(tour => {
         const duration = tour.durationDays;
         return duration >= durationRange[0] && duration <= durationRange[1];
       })
+      .filter(tour => selectedDestinations.length === 0 || tour.destinations?.some(dest => selectedDestinations.includes(dest)))
+      .filter(tour => selectedActivities.length === 0 || tour.activities?.some(act => selectedActivities.includes(act)))
+      .filter(tour => selectedTripTypes.length === 0 || (tour.tripType && selectedTripTypes.includes(tour.tripType)))
+      .filter(tour => selectedDifficulties.length === 0 || (tour.difficulty && selectedDifficulties.includes(tour.difficulty)))
       .sort((a, b) => {
+        const priceA = typeof a.price === 'number' ? a.price : a.price.adult;
+        const priceB = typeof b.price === 'number' ? b.price : b.price.adult;
         switch (sortOption) {
           case 'price-asc':
-            return a.price - b.price;
+            return priceA - priceB;
           case 'price-desc':
-            return b.price - a.price;
+            return priceB - priceA;
           case 'duration-asc':
             return a.durationDays - b.durationDays;
           case 'duration-desc':
@@ -53,62 +77,88 @@ export default function TourFilters({ tours, lang }: TourFiltersProps) {
             return 0;
         }
       });
-  }, [tours, sortOption, priceRange, durationRange]);
+  }, [tours, sortOption, priceRange, durationRange, selectedDestinations, selectedActivities, selectedTripTypes, selectedDifficulties]);
+
+  const renderMultiSelect = (title: string, options: string[] | undefined, selected: string[], handler: (value: string) => void) => (
+    <div>
+        <h4 className="font-semibold mb-2">{title}</h4>
+        <div className="space-y-2">
+            {options?.map(option => (
+                <button 
+                    key={option} 
+                    onClick={() => handler(option)}
+                    className={`w-full text-left p-2 rounded-md text-sm ${selected.includes(option) ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}
+                >
+                    {option}
+                </button>
+            ))}
+        </div>
+    </div>
+  );
 
   return (
-    <div>
-        <div className="bg-muted p-6 rounded-lg mb-12 grid md:grid-cols-2 lg:grid-cols-3 gap-8 items-center">
-            <div className="lg:col-span-1">
-                 <Label className="font-semibold">Sort by</Label>
-                 <Select value={sortOption} onValueChange={setSortOption}>
-                    <SelectTrigger className="mt-2">
-                        <SelectValue placeholder="Sort tours" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                        <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                        <SelectItem value="duration-asc">Duration: Short to Long</SelectItem>
-                        <SelectItem value="duration-desc">Duration: Long to Short</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            <div className="lg:col-span-1">
-                <Label htmlFor="price-range" className="font-semibold">Price Range: {formatPrice(priceRange[0])} - {formatPrice(priceRange[1])}</Label>
-                <Slider
-                    id="price-range"
-                    min={0}
-                    max={maxPriceInitial}
-                    step={100}
-                    value={priceRange}
-                    onValueChange={(value) => setPriceRange(value)}
-                    className="mt-4"
-                />
-            </div>
-            <div className="lg:col-span-1">
-                 <Label htmlFor="duration-range" className="font-semibold">Duration: {durationRange[0]} - {durationRange[1]} days</Label>
-                <Slider
-                    id="duration-range"
-                    min={0}
-                    max={maxDurationInitial}
-                    step={1}
-                    value={durationRange}
-                    onValueChange={(value) => setDurationRange(value)}
-                    className="mt-4"
-                />
-            </div>
-        </div>
+    <div className="grid lg:grid-cols-4 gap-12">
+        <aside className="lg:col-span-1">
+            <div className="sticky top-24 space-y-8">
+                <div>
+                    <Label className="font-semibold">{dictionary.sort_by}</Label>
+                    <Select value={sortOption} onValueChange={setSortOption}>
+                        <SelectTrigger className="mt-2">
+                            <SelectValue placeholder={dictionary.sort_by_placeholder} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="price-asc">{dictionary.price_asc}</SelectItem>
+                            <SelectItem value="price-desc">{dictionary.price_desc}</SelectItem>
+                            <SelectItem value="duration-asc">{dictionary.duration_asc}</SelectItem>
+                            <SelectItem value="duration-desc">{dictionary.duration_desc}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filteredAndSortedTours.length > 0 ? (
-            filteredAndSortedTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} lang={lang} />
-            ))
-        ) : (
-            <p className="col-span-full text-center text-muted-foreground py-16">No tours match your current filters.</p>
-        )}
-      </div>
+                <div>
+                    <Label htmlFor="price-range" className="font-semibold">{dictionary.price_range}: {formatPrice(priceRange[0])} - {formatPrice(priceRange[1])}</Label>
+                    <Slider
+                        id="price-range"
+                        min={0}
+                        max={maxPriceInitial}
+                        step={100}
+                        value={priceRange}
+                        onValueChange={(value) => setPriceRange(value)}
+                        className="mt-4"
+                    />
+                </div>
+
+                <div>
+                    <Label htmlFor="duration-range" className="font-semibold">{dictionary.duration_range}: {durationRange[0]} - {durationRange[1]} {dictionary.days}</Label>
+                    <Slider
+                        id="duration-range"
+                        min={0}
+                        max={maxDurationInitial}
+                        step={1}
+                        value={durationRange}
+                        onValueChange={(value) => setDurationRange(value)}
+                        className="mt-4"
+                    />
+                </div>
+
+                {renderMultiSelect(dictionary.destinations, settings.destinations, selectedDestinations, handleMultiSelectChange(setSelectedDestinations))}
+                {renderMultiSelect(dictionary.activities, settings.activities, selectedActivities, handleMultiSelectChange(setSelectedActivities))}
+                {renderMultiSelect(dictionary.trip_types, settings.tripTypes, selectedTripTypes, handleMultiSelectChange(setSelectedTripTypes))}
+                {renderMultiSelect(dictionary.difficulties, settings.difficulties, selectedDifficulties, handleMultiSelectChange(setSelectedDifficulties))}
+            </div>
+        </aside>
+
+        <main className="lg:col-span-3">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+                {filteredAndSortedTours.length > 0 ? (
+                    filteredAndSortedTours.map((tour) => (
+                    <TourCard key={tour.id} tour={tour} lang={lang} dictionary={dictionary} />
+                    ))
+                ) : (
+                    <p className="col-span-full text-center text-muted-foreground py-16">{dictionary.no_tours_found}</p>
+                )}
+            </div>
+        </main>
     </div>
   );
 }
-
-    

@@ -1,4 +1,5 @@
 
+
 {
     "header": {
         "home": "Home",
@@ -91,5 +92,55 @@
         "subscribe_button": "Iscriviti",
         "subscribe_success": "Grazie per esserti iscritto!",
         "subscribe_error": "Si è verificato un errore imprevisto. Per favore riprova."
+    },
+    "tour_page": {
+        "days": "Giorni",
+        "nights": "Notti",
+        "from": "Da",
+        "itinerary_title": "Itinerario Giornaliero",
+        "day": "Giorno",
+        "booking_title": "Prenota Questa Avventura",
+        "included_title": "Cosa è Incluso",
+        "not_included_title": "Cosa non è Incluso"
+    },
+    "tours_page": {
+        "meta_title": "Esplora i Nostri Tour in Egitto | EgittoCultura",
+        "meta_description": "Sfoglia la nostra collezione di tour curati e trova la tua prossima avventura in Egitto.",
+        "title": "Trova la Tua Avventura Egiziana Perfetta",
+        "subtitle": "Offriamo una vasta gamma di tour per soddisfare ogni viaggiatore. Esplora le nostre esperienze curate di seguito."
+    },
+    "tour_filters": {
+        "from": "Da",
+        "view_details": "Vedi Dettagli",
+        "sort_by": "Ordina per",
+        "sort_by_placeholder": "Ordina tour",
+        "price_asc": "Prezzo: dal più basso al più alto",
+        "price_desc": "Prezzo: dal più alto al più basso",
+        "duration_asc": "Durata: dal più breve al più lungo",
+        "duration_desc": "Durata: dal più lungo al più breve",
+        "price_range": "Fascia di Prezzo",
+        "duration_range": "Durata",
+        "days": "giorni",
+        "destinations": "Destinazioni",
+        "activities": "Attività",
+        "trip_types": "Tipi di Viaggio",
+        "difficulties": "Difficoltà",
+        "no_tours_found": "Nessun tour corrisponde ai filtri correnti."
+    },
+    "booking_form": {
+        "book_button": "Prenota Questo Tour",
+        "title_prefix": "Prenota:",
+        "description": "Compila il modulo sottostante per richiedere la tua prenotazione. Ti contatteremo per confermare la disponibilità e il pagamento.",
+        "name_label": "Nome e Cognome",
+        "email_label": "Indirizzo Email",
+        "phone_label": "Numero di Telefono",
+        "adults_label": "Adulti",
+        "children_label": "Bambini (opzionale)",
+        "cancel_button": "Annulla",
+        "submit_button": "Invia Richiesta di Prenotazione",
+        "submitting_button": "Invio in corso...",
+        "success_title": "Richiesta di Prenotazione Inviata!",
+        "success_message_start": "Grazie,",
+        "success_message_end": "Abbiamo ricevuto la tua richiesta per il tour"
     }
 }

@@ -1,4 +1,5 @@
 
+
 import { getTourBySlug, getSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TourForm from "../../_components/TourForm";
@@ -39,7 +40,7 @@ export default async function EditTourPage({ params }: EditTourPageProps) {
             </BreadcrumbList>
         </Breadcrumb>
       <h1 className="text-3xl font-bold mb-6">Edit: {title}</h1>
-      <TourForm tour={tour} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
+      <TourForm tour={tour} settings={settings} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
 }

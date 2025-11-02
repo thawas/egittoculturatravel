@@ -4,6 +4,11 @@ export type TranslatableString = {
   [key: string]: string;
 };
 
+export interface TourPrice {
+  adult: number;
+  child?: number;
+}
+
 export interface Tour {
   id: string;
   title: string | TranslatableString;
@@ -14,7 +19,7 @@ export interface Tour {
     title: string | TranslatableString;
     description: string | TranslatableString;
   }[];
-  price: number;
+  price: TourPrice | number; // Updated to support new structure
   duration: string;
   durationDays: number;
   durationNights: number;
@@ -22,6 +27,14 @@ export interface Tour {
   gallery: string[];
   included: string[];
   notIncluded: string[];
+
+  // New Lookup Fields
+  destinations?: string[];
+  activities?: string[];
+  tripType?: string;
+  difficulty?: 'Easy' | 'Moderate' | 'Challenging';
+  tags?: string[];
+
   metaTitle?: string | TranslatableString;
   metaDescription?: string | TranslatableString;
   keywords?: string | TranslatableString;
@@ -88,6 +101,12 @@ export interface SiteSettings {
     accentColor: string;
     backgroundColor: string;
     foregroundColor: string;
+
+    // New Lookups for Tours
+    destinations?: string[];
+    activities?: string[];
+    tripTypes?: string[];
+    difficulties?: string[];
 }
 
 export interface Slider {

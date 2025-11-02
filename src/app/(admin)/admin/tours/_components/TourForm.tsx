@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useForm, useFieldArray } from "react-hook-form";
@@ -13,7 +14,7 @@ import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-import type { Tour, TranslatableString } from "@/lib/types";
+import type { Tour, TranslatableString, SiteSettings } from "@/lib/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
@@ -36,13 +39,23 @@ const tourFormSchema = z.object({
   title: translatableStringSchema,
   slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   description: translatableStringSchema,
-  price: z.coerce.number().min(0, "Price must be a positive number."),
+  price: z.object({
+    adult: z.coerce.number().min(0, "Price must be a positive number."),
+    child: z.coerce.number().min(0, "Price must be a positive number.").optional(),
+  }),
   durationDays: z.coerce.number().min(1, "Duration must be at least 1 day."),
   durationNights: z.coerce.number().min(0, "Nights must be 0 or more."),
   gallery: z.string().min(1, "At least one image URL is required."),
   included: z.string().optional(),
   notIncluded: z.string().optional(),
   itinerary: z.array(itineraryItemSchema),
+
+  destinations: z.array(z.string()).optional(),
+  activities: z.array(z.string()).optional(),
+  tripType: z.string().optional(),
+  difficulty: z.string().optional(),
+  tags: z.string().optional(),
+
   metaTitle: translatableStringSchema.optional(),
   metaDescription: translatableStringSchema.optional(),
   keywords: translatableStringSchema.optional(),
@@ -73,11 +86,12 @@ function getTranslatableDefault(field: string | TranslatableString | undefined, 
 
 type TourFormProps = {
   tour?: Tour | null;
+  settings: SiteSettings;
   languages: string[];
   defaultLanguage: string;
 };
 
-export default function TourForm({ tour, languages, defaultLanguage }: TourFormProps) {
+export default function TourForm({ tour, settings, languages, defaultLanguage }: TourFormProps) {
   const isEditing = !!tour;
   const { toast } = useToast();
   const router = useRouter();
@@ -92,20 +106,27 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
      }));
   }
 
-
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
     defaultValues: {
       title: getTranslatableDefault(tour?.title, languages),
       slug: tour?.slug || "",
       description: getTranslatableDefault(tour?.description, languages),
-      price: tour?.price || 0,
+      price: {
+        adult: typeof tour?.price === 'object' ? tour.price.adult : (tour?.price || 0),
+        child: typeof tour?.price === 'object' ? tour.price.child : undefined,
+      },
       durationDays: tour?.durationDays || 0,
       durationNights: tour?.durationNights || 0,
       gallery: tour?.gallery?.join('\n') || "",
       included: tour?.included?.join('\n') || "",
       notIncluded: tour?.notIncluded?.join('\n') || "",
       itinerary: getItineraryDefaults(),
+      destinations: tour?.destinations || [],
+      activities: tour?.activities || [],
+      tripType: tour?.tripType || undefined,
+      difficulty: tour?.difficulty || undefined,
+      tags: tour?.tags?.join(', ') || '',
       metaTitle: getTranslatableDefault(tour?.metaTitle, languages),
       metaDescription: getTranslatableDefault(tour?.metaDescription, languages),
       keywords: getTranslatableDefault(tour?.keywords, languages),
@@ -157,7 +178,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
           const key = keyStr as keyof typeof processedData;
-          if (key === 'itinerary' || key === 'createdAt' || key === 'included' || key === 'notIncluded' || key === 'gallery') return;
+          if (['id', 'itinerary', 'createdAt', 'included', 'notIncluded', 'gallery', 'destinations', 'activities', 'tags'].includes(key)) return;
           const value = processedData[key];
           if (isTranslatable(value)) {
               const translatableValue = value as Record<string, string>;
@@ -172,6 +193,8 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       const galleryUrls = data.gallery.split('\n').map((url:string) => url.trim()).filter((url:string) => url.length > 0);
       const includedItems = data.included?.split('\n').map(item => item.trim()).filter(item => item.length > 0) || [];
       const notIncludedItems = data.notIncluded?.split('\n').map(item => item.trim()).filter(item => item.length > 0) || [];
+      const tagsArray = data.tags?.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0) || [];
+
 
       const tourData = {
           ...processedData,
@@ -195,7 +218,11 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
           imageUrl: galleryUrls[0] || "",
           included: includedItems,
           notIncluded: notIncludedItems,
-          price: Number(processedData.price),
+          tags: tagsArray,
+          price: {
+            adult: Number(data.price.adult),
+            child: data.price.child ? Number(data.price.child) : undefined,
+          },
           durationDays: Number(processedData.durationDays),
           durationNights: Number(processedData.durationNights),
           createdAt: isEditing ? data.createdAt : serverTimestamp(),
@@ -287,17 +314,31 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                 </Tabs>
 
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <FormField
                         control={form.control}
-                        name="price"
+                        name="price.adult"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Base Price</FormLabel>
+                                <FormLabel>Price (Adult)</FormLabel>
                                 <FormControl>
                                     <Input type="number" {...field} />
                                 </FormControl>
-                                <FormDescription>Price in your store's default currency (e.g., USD).</FormDescription>
+                                <FormDescription>Base price for one adult.</FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                     <FormField
+                        control={form.control}
+                        name="price.child"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Price (Child)</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormDescription>Optional price for one child.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}
@@ -371,6 +412,141 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                         )}
                         />
                  </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Categorization & Tags</CardTitle>
+                <CardDescription>Help users filter and find this tour.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                        control={form.control}
+                        name="tripType"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Trip Type</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a trip type" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {settings.tripTypes?.map(type => (
+                                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="difficulty"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Difficulty</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a difficulty" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                     {settings.difficulties?.map(level => (
+                                        <SelectItem key={level} value={level}>{level}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                 <div>
+                    <FormLabel>Destinations</FormLabel>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2 p-4 border rounded-md">
+                        {settings.destinations?.map((item) => (
+                            <FormField
+                            key={item}
+                            control={form.control}
+                            name="destinations"
+                            render={({ field }) => {
+                                return (
+                                <FormItem key={item} className="flex flex-row items-start space-x-3 space-y-0">
+                                    <FormControl>
+                                    <Checkbox
+                                        checked={field.value?.includes(item)}
+                                        onCheckedChange={(checked) => {
+                                        return checked
+                                            ? field.onChange([...(field.value || []), item])
+                                            : field.onChange(
+                                                field.value?.filter(
+                                                (value) => value !== item
+                                                )
+                                            )
+                                        }}
+                                    />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">{item}</FormLabel>
+                                </FormItem>
+                                )
+                            }}
+                            />
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <FormLabel>Activities</FormLabel>
+                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2 p-4 border rounded-md">
+                        {settings.activities?.map((item) => (
+                            <FormField
+                            key={item}
+                            control={form.control}
+                            name="activities"
+                            render={({ field }) => {
+                                return (
+                                <FormItem key={item} className="flex flex-row items-start space-x-3 space-y-0">
+                                    <FormControl>
+                                    <Checkbox
+                                        checked={field.value?.includes(item)}
+                                        onCheckedChange={(checked) => {
+                                        return checked
+                                            ? field.onChange([...(field.value || []), item])
+                                            : field.onChange(
+                                                field.value?.filter(
+                                                (value) => value !== item
+                                                )
+                                            )
+                                        }}
+                                    />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">{item}</FormLabel>
+                                </FormItem>
+                                )
+                            }}
+                            />
+                        ))}
+                    </div>
+                </div>
+                <FormField
+                    control={form.control}
+                    name="tags"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Tags</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="Nile, Pharaoh, Adventure" />
+                            </FormControl>
+                            <FormDescription>Comma-separated tags for additional searchability.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
             </CardContent>
         </Card>
 

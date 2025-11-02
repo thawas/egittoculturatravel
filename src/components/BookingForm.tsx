@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -24,12 +25,13 @@ const bookingSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Please enter a valid email address." }),
   phone: z.string().min(10, { message: "Please enter a valid phone number." }),
-  travelers: z.coerce.number().min(1, { message: "Must have at least 1 traveler." }),
+  adults: z.coerce.number().min(1, { message: "Must have at least 1 adult." }),
+  children: z.coerce.number().min(0).optional(),
 });
 
 type BookingFormValues = z.infer<typeof bookingSchema>;
 
-export default function BookingForm({ tourName }: { tourName: string }) {
+export default function BookingForm({ tourName, dictionary }: { tourName: string, dictionary: any }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const {
@@ -39,6 +41,10 @@ export default function BookingForm({ tourName }: { tourName: string }) {
     reset,
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
+    defaultValues: {
+      adults: 1,
+      children: 0,
+    }
   });
 
   const onSubmit = async (data: BookingFormValues) => {
@@ -47,8 +53,8 @@ export default function BookingForm({ tourName }: { tourName: string }) {
     console.log("Booking submitted:", { ...data, tourName });
 
     toast({
-      title: "Booking Request Sent!",
-      description: `Thank you, ${data.name}! We've received your request for the ${tourName} tour. We'll be in touch shortly.`,
+      title: dictionary.success_title,
+      description: `${dictionary.success_message_start} ${data.name}! ${dictionary.success_message_end} ${tourName}.`,
     });
     
     reset();
@@ -59,43 +65,50 @@ export default function BookingForm({ tourName }: { tourName: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="lg" className="w-full mt-8">
-          Book This Tour
+          {dictionary.book_button}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Book: {tourName}</DialogTitle>
+          <DialogTitle>{dictionary.title_prefix} {tourName}</DialogTitle>
           <DialogDescription>
-            Fill out the form below to request your booking. We'll contact you to confirm availability and payment.
+            {dictionary.description}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="name">Full Name</Label>
+            <Label htmlFor="name">{dictionary.name_label}</Label>
             <Input id="name" {...register("name")} />
             {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="email">Email Address</Label>
+            <Label htmlFor="email">{dictionary.email_label}</Label>
             <Input id="email" type="email" {...register("email")} />
              {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="phone">Phone Number</Label>
+            <Label htmlFor="phone">{dictionary.phone_label}</Label>
             <Input id="phone" {...register("phone")} />
              {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="travelers">Number of Travelers</Label>
-            <Input id="travelers" type="number" min="1" defaultValue="1" {...register("travelers")} />
-             {errors.travelers && <p className="text-sm text-destructive">{errors.travelers.message}</p>}
+           <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="adults">{dictionary.adults_label}</Label>
+                <Input id="adults" type="number" min="1" {...register("adults")} />
+                {errors.adults && <p className="text-sm text-destructive">{errors.adults.message}</p>}
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="children">{dictionary.children_label}</Label>
+                <Input id="children" type="number" min="0" {...register("children")} />
+                {errors.children && <p className="text-sm text-destructive">{errors.children.message}</p>}
+              </div>
           </div>
           <DialogFooter>
             <DialogClose asChild>
-                <Button type="button" variant="secondary">Cancel</Button>
+                <Button type="button" variant="secondary">{dictionary.cancel_button}</Button>
             </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Submitting..." : "Submit Booking Request"}
+              {isSubmitting ? dictionary.submitting_button : dictionary.submit_button}
             </Button>
           </DialogFooter>
         </form>

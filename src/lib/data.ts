@@ -1,4 +1,5 @@
 
+
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
@@ -39,10 +40,18 @@ function tourFromDoc(docSnap: any): Tour {
         tour.imageUrl = tour.gallery[0];
     }
     
+    // Normalize price to be an object
+    if (typeof tour.price === 'number') {
+        tour.price = { adult: tour.price };
+    }
+    
     return {
         ...tour,
         included: tour.included || [],
         notIncluded: tour.notIncluded || [],
+        destinations: tour.destinations || [],
+        activities: tour.activities || [],
+        tags: tour.tags || [],
         durationDays: tour.durationDays || parseInt(tour.duration?.split(" ")[0] || '0'),
         durationNights: tour.durationNights || parseInt(tour.duration?.split(" ")[2] || '0')
     }
@@ -202,7 +211,7 @@ const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: 
     'about-mission-text-1': {en: 'At EgittoCultura, we are more than just a travel company...', ar: 'في EgittoCultura، نحن أكثر من مجرد شركة سفر...', it: 'A EgittoCultura, siamo più di una semplice compagnia di viaggi...'},
     'about-mission-text-2': {en: 'We believe in responsible, sustainable tourism...', ar: 'نحن نؤمن بالسياحة المسؤولة والمستدامة...', it: 'Crediamo in un turismo responsabile e sostenibile...'},
     'about-why-us-title': {en: 'Why Journey With Us?', ar: 'لماذا تسافر معنا؟', it: 'Perché Viaggiare con Noi?'},
-    'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعها مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.'},
+    'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعha مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.'},
     'about-expertise-title': {en: 'Local Expertise', ar: 'خبرة محلية', it: 'Competenza Locale'},
     'about-expertise-text': {en: 'Our guides aren\'t just licensed Egyptologists...', ar: 'مرشدونا ليسوا مجرد علماء مصريات مرخصين...', it: 'Le nostre guide non sono solo egittologi autorizzati...'},
     'about-authentic-title': {en: 'Personalized & Authentic', ar: 'شخصية وأصيلة', it: 'Personalizzato e Autentico'},
@@ -281,6 +290,10 @@ export async function seedDefaultContent(db: Firestore) {
                 { code: 'USD', symbol: '$', rate: 1 },
                 { code: 'EUR', symbol: '€', rate: 0.92 }
             ],
+            destinations: ['Cairo', 'Luxor', 'Aswan', 'Giza', 'Sharm El Sheikh', 'Hurghada', 'Alexandria'],
+            activities: ['Historical Sites', 'Museums', 'Nile Cruise', 'Diving', 'Desert Safari', 'Cultural Immersion'],
+            tripTypes: ['Private', 'Group', 'Family', 'Luxury', 'Adventure'],
+            difficulties: ['Easy', 'Moderate', 'Challenging'],
         };
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
@@ -324,6 +337,10 @@ export async function getSettings(): Promise<SiteSettings> {
             { code: 'USD', symbol: '$', rate: 1 },
             { code: 'EUR', symbol: '€', rate: 0.92 }
         ],
+        destinations: ['Cairo', 'Luxor', 'Aswan', 'Giza', 'Sharm El Sheikh', 'Hurghada', 'Alexandria'],
+        activities: ['Historical Sites', 'Museums', 'Nile Cruise', 'Diving', 'Desert Safari', 'Cultural Immersion'],
+        tripTypes: ['Private', 'Group', 'Family', 'Luxury', 'Adventure'],
+        difficulties: ['Easy', 'Moderate', 'Challenging'],
     };
 
     try {
@@ -411,7 +428,7 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
   try {
     const firestore = getFirestoreInstance();
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, where("slug", "==", slug), where("isPublished", "==", true));
+    const q = query(postsCollection, where("slug", "==", slug));
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {

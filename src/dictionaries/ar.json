@@ -1,4 +1,5 @@
 
+
 {
     "header": {
         "home": "الرئيسية",
@@ -91,5 +92,55 @@
         "subscribe_button": "اشتراك",
         "subscribe_success": "شكرا لأشتراكك!",
         "subscribe_error": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
+    },
+    "tour_page": {
+        "days": "أيام",
+        "nights": "ليالي",
+        "from": "من",
+        "itinerary_title": "مسار الرحلة اليومي",
+        "day": "يوم",
+        "booking_title": "احجز هذه المغامرة",
+        "included_title": "ما هو مدرج",
+        "not_included_title": "ما هو غير مدرج"
+    },
+    "tours_page": {
+        "meta_title": "اكتشف جولاتنا في مصر | EgittoCultura",
+        "meta_description": "تصفح مجموعتنا من الجولات المنظمة وابحث عن مغامرتك القادمة في مصر.",
+        "title": "ابحث عن مغامرتك المصرية المثالية",
+        "subtitle": "نحن نقدم مجموعة واسعة من الجولات لتناسب كل مسافر. اكتشف تجاربنا المنظمة أدناه."
+    },
+    "tour_filters": {
+        "from": "من",
+        "view_details": "عرض التفاصيل",
+        "sort_by": "ترتيب حسب",
+        "sort_by_placeholder": "ترتيب الجولات",
+        "price_asc": "السعر: من الأقل إلى الأعلى",
+        "price_desc": "السعر: من الأعلى إلى الأقل",
+        "duration_asc": "المدة: من الأقصر إلى الأطول",
+        "duration_desc": "المدة: من الأطول إلى الأقصر",
+        "price_range": "نطاق السعر",
+        "duration_range": "المدة",
+        "days": "أيام",
+        "destinations": "الوجهات",
+        "activities": "الأنشطة",
+        "trip_types": "أنواع الرحلات",
+        "difficulties": "درجات الصعوبة",
+        "no_tours_found": "لا توجد جولات تطابق عوامل التصفية الحالية."
+    },
+    "booking_form": {
+        "book_button": "احجز هذا الجولة",
+        "title_prefix": "احجز:",
+        "description": "املأ النموذج أدناه لطلب حجزك. سنتصل بك لتأكيد التوافر والدفع.",
+        "name_label": "الاسم الكامل",
+        "email_label": "عنوان البريد الإلكتروني",
+        "phone_label": "رقم الهاتف",
+        "adults_label": "البالغون",
+        "children_label": "الأطفال (اختياري)",
+        "cancel_button": "إلغاء",
+        "submit_button": "إرسال طلب الحجز",
+        "submitting_button": "جارٍ الإرسال...",
+        "success_title": "تم إرسال طلب الحجز!",
+        "success_message_start": "شكرا لك،",
+        "success_message_end": "لقد تلقينا طلبك لجولة"
     }
 }

@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,6 +13,10 @@ import Price from './Price';
 interface TourCardProps {
   tour: Tour;
   lang: Locale;
+  dictionary: {
+    from: string;
+    view_details: string;
+  };
 }
 
 function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
@@ -21,10 +26,11 @@ function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
     return field as string;
 }
 
-export default function TourCard({ tour, lang }: TourCardProps) {
+export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
   const tourUrl = `/${lang}/tours/${tour.slug}`;
   const title = getTranslatedValue(tour.title, lang);
   const description = getTranslatedValue(tour.description, lang);
+  const price = typeof tour.price === 'number' ? tour.price : tour.price.adult;
   
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
@@ -86,14 +92,14 @@ export default function TourCard({ tour, lang }: TourCardProps) {
             </div>
              <div className="flex items-center gap-2">
                 <Tag className="h-4 w-4"/>
-                <span>From <Price amount={tour.price} /></span>
+                <span>{dictionary.from} <Price amount={price} /></span>
             </div>
         </div>
         <p className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">
           {description}
         </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-          <Link href={tourUrl}>View Details</Link>
+          <Link href={tourUrl}>{dictionary.view_details}</Link>
         </Button>
       </CardContent>
     </Card>
@@ -101,3 +107,4 @@ export default function TourCard({ tour, lang }: TourCardProps) {
 }
 
     
+

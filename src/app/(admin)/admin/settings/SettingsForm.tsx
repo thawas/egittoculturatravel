@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -45,6 +46,12 @@ const settingsFormSchema = z.object({
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
   currencies: z.string(),
+
+  // New Lookup fields
+  destinations: z.string().optional(),
+  activities: z.string().optional(),
+  tripTypes: z.string().optional(),
+  difficulties: z.string().optional(),
 });
 
 
@@ -87,16 +94,22 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       defaultLanguage: settings?.defaultLanguage || 'en',
       defaultCurrency: settings?.defaultCurrency || 'USD',
       currencies: JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2),
+      destinations: settings?.destinations?.join(', ') || '',
+      activities: settings?.activities?.join(', ') || '',
+      tripTypes: settings?.tripTypes?.join(', ') || '',
+      difficulties: settings?.difficulties?.join(', ') || '',
     },
   });
 
   const { isSubmitting } = form.formState;
 
+  const stringToArray = (str: string | undefined) => str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
+
   async function onSubmit(values: SettingsFormValues) {
     try {
       const settingsRef = doc(firestore, 'settings', 'site');
       
-      const languagesArray = values.languages.split(',').map(lang => lang.trim().toLowerCase()).filter(Boolean);
+      const languagesArray = stringToArray(values.languages);
       
       let currenciesArray;
       try {
@@ -113,11 +126,14 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
         return;
       }
 
-
       const dataToSave = {
         ...values,
         languages: languagesArray,
         currencies: currenciesArray,
+        destinations: stringToArray(values.destinations),
+        activities: stringToArray(values.activities),
+        tripTypes: stringToArray(values.tripTypes),
+        difficulties: stringToArray(values.difficulties),
       }
 
       setDocumentNonBlocking(settingsRef, dataToSave, { merge: true });
@@ -285,6 +301,43 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
               )}
             />
           </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Tour Filter Options</CardTitle>
+                <CardDescription>Manage the lookup values for tour categorization and filtering. Use comma-separated values.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <FormField control={form.control} name="destinations" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Destinations</FormLabel>
+                        <FormControl><Input {...field} placeholder="Cairo, Luxor, Aswan, ..." /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}/>
+                 <FormField control={form.control} name="activities" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Activities</FormLabel>
+                        <FormControl><Input {...field} placeholder="Historical Sites, Nile Cruise, Diving, ..." /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}/>
+                 <FormField control={form.control} name="tripTypes" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Trip Types</FormLabel>
+                        <FormControl><Input {...field} placeholder="Private, Group, Family, ..." /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}/>
+                 <FormField control={form.control} name="difficulties" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Difficulties</FormLabel>
+                        <FormControl><Input {...field} placeholder="Easy, Moderate, Challenging" /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}/>
+            </CardContent>
         </Card>
 
         <Card>
