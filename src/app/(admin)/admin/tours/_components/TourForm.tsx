@@ -172,7 +172,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
   
   async function onSubmit(values: TourFormValues) {
     try {
-      const data = values;
+      const { id, ...data } = values as any;
 
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
@@ -190,16 +190,17 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
       });
       
       const galleryUrls = data.gallery.split('\n').map((url:string) => url.trim()).filter((url:string) => url.length > 0);
-      const includedItems = data.included?.split('\n').map(item => item.trim()).filter(item => item.length > 0) || [];
-      const notIncludedItems = data.notIncluded?.split('\n').map(item => item.trim()).filter(item => item.length > 0) || [];
-      const tagsArray = data.tags?.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0) || [];
+      const includedItems = data.included?.split('\n').map((item:string) => item.trim()).filter((item:string) => item.length > 0) || [];
+      const notIncludedItems = data.notIncluded?.split('\n').map((item:string) => item.trim()).filter((item:string) => item.length > 0) || [];
+      const tagsArray = data.tags?.split(',').map((tag:string) => tag.trim()).filter((tag:string) => tag.length > 0) || [];
 
       // Handle optional price fields
       const price: any = {};
       if (data.price.adult !== undefined && !isNaN(data.price.adult)) {
         price.adult = Number(data.price.adult);
       }
-      if (data.price.child !== undefined && !isNaN(data.price.child)) {
+      // Omit child price if it's undefined, null, or not a number
+      if (data.price.child !== undefined && data.price.child !== null && !isNaN(data.price.child)) {
         price.child = Number(data.price.child);
       }
 
@@ -672,3 +673,5 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
     </Form>
   );
 }
+
+    
