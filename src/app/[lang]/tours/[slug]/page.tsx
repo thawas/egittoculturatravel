@@ -1,6 +1,6 @@
 
 
-import { getTourBySlug, getSettings } from '@/lib/data';
+import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Clock, Tag, Check, X } from 'lucide-react';
@@ -8,7 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
 import { Locale } from '@/i18n-config';
-import { TranslatableString } from '@/lib/types';
+import { TranslatableString, Tour } from '@/lib/types';
 import Price from '@/components/Price';
 import { getDictionary } from '@/get-dictionary';
 
@@ -30,14 +30,12 @@ function renderMarkdown(text: string) {
     html = html.replace(bold, '<strong>$1</strong>');
     html = html.replace(italic, '<em>$1</em>');
     
-    // Process bullet points
     if (bullets.test(html)) {
         html = '<ul>' + html.replace(bullets, '<li>$1</li>') + '</ul>';
-        // Clean up multiple <ul> tags that might be created
         html = html.replace(/<\/ul>\n?<ul>/g, '').replace(/<\/li>\n?<li>/g, '</li><li>');
     }
     
-    return html.replace(/\n/g, '<br />').replace(/<br \/><li>/g, '<li>'); // Fix for newlines before list items
+    return html.replace(/\n/g, '<br />').replace(/<br \/><li>/g, '<li>');
 }
 
 
@@ -69,7 +67,7 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 }
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
-  const tour = await getTourBySlug(params.slug);
+  const tour: Tour | undefined = await getTourBySlug(params.slug);
   const dictionary = await getDictionary(params.lang);
   const t = dictionary.tour_page;
 
@@ -79,9 +77,20 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
   
   const title = getTranslatedValue(tour.title, params.lang);
   const description = getTranslatedValue(tour.description, params.lang);
-  const itinerary = tour.itinerary || [];
   
   const descriptionHtml = renderMarkdown(description);
+  
+  let itineraryItems = [];
+  try {
+      if (tour.itinerary) {
+          itineraryItems = JSON.parse(tour.itinerary);
+      }
+  } catch (error) {
+      console.error("Failed to parse itinerary JSON:", error);
+  }
+
+  const galleryImages = tour.gallery && tour.gallery.length > 0 ? tour.gallery : [tour.imageUrl];
+
 
   return (
     <div className="bg-background">
@@ -89,8 +98,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
       <div className="container mx-auto px-4 py-8">
         <Carousel className="w-full">
             <CarouselContent>
-                {tour.gallery && tour.gallery.length > 0 ? (
-                    tour.gallery.map((src, index) => (
+                {galleryImages.map((src, index) => (
                     <CarouselItem key={index}>
                         <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
                         <Image
@@ -105,24 +113,9 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         />
                         </div>
                     </CarouselItem>
-                    ))
-                ) : (
-                    <CarouselItem>
-                        <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
-                        <Image
-                            src={tour.imageUrl}
-                            alt={`${title} main image`}
-                            fill
-                            className="object-cover"
-                            sizes="100vw"
-                            priority
-                            data-ai-hint="egypt tour destination"
-                        />
-                        </div>
-                    </CarouselItem>
-                )}
+                ))}
             </CarouselContent>
-            {tour.gallery && tour.gallery.length > 1 && (
+            {galleryImages.length > 1 && (
                 <>
                     <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-10" />
                     <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-10" />
@@ -139,11 +132,11 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <div className="flex items-center gap-8 mb-8 text-muted-foreground">
                 <div className="flex items-center gap-3">
                     <Clock className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{tour.durationDays} {t.days} / {tour.durationNights} {t.nights}</span>
+                    <span className="text-lg">{tour.duration}</span>
                 </div>
                  <div className="flex items-center gap-3">
                     <Tag className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{t.from} <Price amount={typeof tour.price === 'number' ? tour.price : tour.price.adult} /></span>
+                    <span className="text-lg">{t.from} <Price amount={tour.price} /></span>
                 </div>
             </div>
             
@@ -151,7 +144,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
 
             <h2 className="mt-12 mb-4 text-3xl font-semibold">{t.itinerary_title}</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-              {Array.isArray(itinerary) && itinerary.map((item: any, index) => {
+              {Array.isArray(itineraryItems) && itineraryItems.map((item: any, index) => {
                 const dayTitle = getTranslatedValue(item.title, params.lang);
                 const dayDescriptionHtml = renderMarkdown(getTranslatedValue(item.description, params.lang));
                 
@@ -171,34 +164,6 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
           <aside className="lg:col-span-1">
             <div className="sticky top-24 rounded-lg border bg-card text-card-foreground shadow-sm p-6">
                 <h2 className="text-2xl font-semibold mb-6">{t.booking_title}</h2>
-                <div className="space-y-6">
-                    {tour.included && tour.included.length > 0 && (
-                        <div>
-                            <h3 className="text-xl font-semibold mb-3">{t.included_title}</h3>
-                            <ul className="space-y-2">
-                                {tour.included.map((item, index) => (
-                                    <li key={index} className="flex items-start gap-3">
-                                        <Check className="h-5 w-5 text-green-500 mt-1 shrink-0" />
-                                        <span className="text-muted-foreground">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                     {tour.notIncluded && tour.notIncluded.length > 0 && (
-                        <div>
-                            <h3 className="text-xl font-semibold mb-3">{t.not_included_title}</h3>
-                            <ul className="space-y-2">
-                                {tour.notIncluded.map((item, index) => (
-                                    <li key={index} className="flex items-start gap-3">
-                                        <X className="h-5 w-5 text-destructive mt-1 shrink-0" />
-                                        <span className="text-muted-foreground">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                     )}
-                </div>
                 <BookingForm tourName={title} dictionary={dictionary.booking_form} />
             </div>
           </aside>

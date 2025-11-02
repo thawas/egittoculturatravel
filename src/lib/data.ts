@@ -30,31 +30,7 @@ function tourFromDoc(docSnap: any): Tour {
     
     tour.createdAt = serializeFirestoreDate(tour.createdAt);
 
-    if (!Array.isArray(tour.gallery)) {
-        tour.gallery = tour.imageUrl ? [tour.imageUrl] : [];
-    }
-    if (tour.gallery.length === 0 && tour.imageUrl) {
-        tour.gallery.push(tour.imageUrl);
-    }
-     if (tour.gallery.length > 0 && !tour.imageUrl) {
-        tour.imageUrl = tour.gallery[0];
-    }
-    
-    // Normalize price to be an object
-    if (typeof tour.price === 'number') {
-        tour.price = { adult: tour.price };
-    }
-    
-    return {
-        ...tour,
-        included: tour.included || [],
-        notIncluded: tour.notIncluded || [],
-        destinations: tour.destinations || [],
-        activities: tour.activities || [],
-        tags: tour.tags || [],
-        durationDays: tour.durationDays || parseInt(tour.duration?.split(" ")[0] || '0'),
-        durationNights: tour.durationNights || parseInt(tour.duration?.split(" ")[2] || '0')
-    }
+    return tour;
 }
 
 function orderFromDoc(docSnap: any): Order {
@@ -211,7 +187,7 @@ const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: 
     'about-mission-text-1': {en: 'At EgittoCultura, we are more than just a travel company...', ar: 'في EgittoCultura، نحن أكثر من مجرد شركة سفر...', it: 'A EgittoCultura, siamo più di una semplice compagnia di viaggi...'},
     'about-mission-text-2': {en: 'We believe in responsible, sustainable tourism...', ar: 'نحن نؤمن بالسياحة المسؤولة والمستدامة...', it: 'Crediamo in un turismo responsabile e sostenibile...'},
     'about-why-us-title': {en: 'Why Journey With Us?', ar: 'لماذا تسافر معنا؟', it: 'Perché Viaggiare con Noi?'},
-    'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعha مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.'},
+    'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعها مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.'},
     'about-expertise-title': {en: 'Local Expertise', ar: 'خبرة محلية', it: 'Competenza Locale'},
     'about-expertise-text': {en: 'Our guides aren\'t just licensed Egyptologists...', ar: 'مرشدونا ليسوا مجرد علماء مصريات مرخصين...', it: 'Le nostre guide non sono solo egittologi autorizzati...'},
     'about-authentic-title': {en: 'Personalized & Authentic', ar: 'شخصية وأصيلة', it: 'Personalizzato e Autentico'},
@@ -252,14 +228,11 @@ export async function seedDefaultContent(db: Firestore) {
     try {
         const batch = writeBatch(db);
 
-        // Atomically create all content documents if they don't exist.
-        // Using { merge: true } makes this operation idempotent and non-destructive.
         for (const [key, value] of Object.entries(defaultContentMap)) {
             const docRef = doc(db, 'content', key);
             batch.set(docRef, { type: key, value: value }, { merge: true });
         }
 
-        // Atomically create the settings document if it doesn't exist.
         const settingsDocRef = doc(db, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
@@ -290,10 +263,6 @@ export async function seedDefaultContent(db: Firestore) {
                 { code: 'USD', symbol: '$', rate: 1 },
                 { code: 'EUR', symbol: '€', rate: 0.92 }
             ],
-            destinations: ['Cairo', 'Luxor', 'Aswan', 'Giza', 'Sharm El Sheikh', 'Hurghada', 'Alexandria'],
-            activities: ['Historical Sites', 'Museums', 'Nile Cruise', 'Diving', 'Desert Safari', 'Cultural Immersion'],
-            tripTypes: ['Private', 'Group', 'Family', 'Luxury', 'Adventure'],
-            difficulties: ['Easy', 'Moderate', 'Challenging'],
         };
         batch.set(settingsDocRef, defaultSettings, { merge: true });
 
@@ -301,7 +270,7 @@ export async function seedDefaultContent(db: Firestore) {
         console.log("Default content and settings seed attempted successfully (non-destructive).");
     } catch (error) {
         console.error("FATAL: Error seeding default data with writeBatch:", error);
-        throw error; // Re-throw the error to be caught by the client
+        throw error;
     }
 }
 
@@ -337,10 +306,6 @@ export async function getSettings(): Promise<SiteSettings> {
             { code: 'USD', symbol: '$', rate: 1 },
             { code: 'EUR', symbol: '€', rate: 0.92 }
         ],
-        destinations: ['Cairo', 'Luxor', 'Aswan', 'Giza', 'Sharm El Sheikh', 'Hurghada', 'Alexandria'],
-        activities: ['Historical Sites', 'Museums', 'Nile Cruise', 'Diving', 'Desert Safari', 'Cultural Immersion'],
-        tripTypes: ['Private', 'Group', 'Family', 'Luxury', 'Adventure'],
-        difficulties: ['Easy', 'Moderate', 'Challenging'],
     };
 
     try {

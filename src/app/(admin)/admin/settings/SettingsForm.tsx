@@ -81,21 +81,18 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     },
   });
 
-  const { isSubmitting } = form.formState;
+  const { formState: { isSubmitting } } = form;
 
   async function onSubmit(values: SettingsFormValues) {
     try {
       const settingsRef = doc(firestore, 'settings', 'site');
       
-      const dataToSave = {
-        ...values,
-      }
-
-      setDocumentNonBlocking(settingsRef, dataToSave, { merge: true });
+      // Values are already in the correct format from the form
+      setDocumentNonBlocking(settingsRef, values, { merge: true });
 
       toast({
         title: 'Success!',
-        description: 'Settings updated successfully!',
+        description: 'General settings updated successfully!',
       });
       router.refresh();
     } catch (e: any) {

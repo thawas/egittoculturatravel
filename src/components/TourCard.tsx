@@ -30,55 +30,23 @@ export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
   const tourUrl = `/${lang}/tours/${tour.slug}`;
   const title = getTranslatedValue(tour.title, lang);
   const description = getTranslatedValue(tour.description, lang);
-  const price = typeof tour.price === 'number' ? tour.price : tour.price.adult;
+  const price = tour.price;
   
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
-      <Carousel className="w-full tour-card-carousel">
-        <CarouselContent>
-          {tour.gallery && tour.gallery.length > 0 ? (
-            tour.gallery.map((src, index) => (
-              <CarouselItem key={index}>
-                <Link href={tourUrl} className="block">
-                  <div className="relative h-56 w-full">
-                    <Image
-                      src={src}
-                      alt={`Image of ${title} ${index + 1}`}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      loading="lazy"
-                      data-ai-hint="egypt tour"
-                    />
-                  </div>
-                </Link>
-              </CarouselItem>
-            ))
-          ) : (
-             <CarouselItem>
-                <Link href={tourUrl} className="block">
-                  <div className="relative h-56 w-full">
-                    <Image
-                      src={tour.imageUrl}
-                      alt={`Image of ${title}`}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      loading="lazy"
-                      data-ai-hint="egypt tour"
-                    />
-                  </div>
-                </Link>
-              </CarouselItem>
-          )}
-        </CarouselContent>
-        {tour.gallery && tour.gallery.length > 1 && (
-          <>
-            <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-background/50 hover:bg-background/80" />
-            <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-background/50 hover:bg-background/80" />
-          </>
-        )}
-      </Carousel>
+      <Link href={tourUrl} className="block">
+        <div className="relative h-56 w-full">
+          <Image
+            src={tour.imageUrl}
+            alt={`Image of ${title}`}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            loading="lazy"
+            data-ai-hint="egypt tour"
+          />
+        </div>
+      </Link>
       <CardContent className="p-6 flex-grow flex flex-col">
         <h3 className="text-xl font-semibold mb-2 flex-grow">
           <Link href={tourUrl} className="hover:text-accent transition-colors">
@@ -105,6 +73,3 @@ export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
     </Card>
   );
 }
-
-    
-

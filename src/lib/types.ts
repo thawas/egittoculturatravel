@@ -6,41 +6,21 @@ export type TranslatableString = {
   [key: string]: string;
 };
 
-export interface TourPrice {
-  adult?: number;
-  child?: number;
-}
-
 export interface Tour {
   id: string;
   title: string | TranslatableString;
   slug: string;
   description: string | TranslatableString;
-  itinerary: {
-    day: number;
-    title: string | TranslatableString;
-    description: string | TranslatableString;
-  }[];
-  price: TourPrice | number; // Updated to support new structure
+  itinerary: string; // JSON string
+  price: number;
   duration: string;
-  durationDays: number;
-  durationNights: number;
   imageUrl: string; 
-  gallery: string[];
-  included: string[];
-  notIncluded: string[];
-
-  // New Lookup Fields
-  destinations?: string[] | TranslatableString[];
-  activities?: string[] | TranslatableString[];
-  tripType?: string | TranslatableString;
-  difficulty?: string | TranslatableString;
-  tags?: string[];
-
   metaTitle?: string | TranslatableString;
   metaDescription?: string | TranslatableString;
   keywords?: string | TranslatableString;
   createdAt?: string | null;
+  // Deprecating complex fields not in schema
+  gallery?: string[];
 }
 
 export interface Testimonial {
@@ -104,7 +84,7 @@ export interface SiteSettings {
     backgroundColor: string;
     foregroundColor: string;
 
-    // Lookups for Tours
+    // These are no longer part of settings, managed in their own collections if needed, but are not in the schema.
     destinations?: TranslatableString[];
     activities?: TranslatableString[];
     tripTypes?: TranslatableString[];

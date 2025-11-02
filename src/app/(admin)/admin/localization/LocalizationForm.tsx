@@ -47,9 +47,9 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
     },
   });
 
-  const { isSubmitting } = form.formState;
+  const { formState: { isSubmitting } } = form;
 
-  const stringToArray = (str: string | undefined) => str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
+  const stringToArray = (str: string | undefined) => (str ? str.split(',').map(item => item.trim()).filter(Boolean) : []);
 
   async function onSubmit(values: LocalizationFormValues) {
     try {
