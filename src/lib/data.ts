@@ -1,6 +1,6 @@
 
 
-import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber } from './types';
+import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber, LocalizationSettings, Category } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
 
@@ -51,9 +51,19 @@ function contentFromDoc(docSnap: any): Content {
     return { id: docSnap.id, ...data } as Content;
 }
 
-function settingsFromDoc(docSnap: any): SiteSettings {
+function siteSettingsFromDoc(docSnap: any): SiteSettings {
     const data = docSnap.data();
     return { id: docSnap.id, ...data } as SiteSettings;
+}
+
+function localizationSettingsFromDoc(docSnap: any): LocalizationSettings {
+    const data = docSnap.data();
+    return { id: docSnap.id, ...data } as LocalizationSettings;
+}
+
+function categoryFromDoc(docSnap: any): Category {
+    const data = docSnap.data();
+    return { id: docSnap.id, ...data } as Category;
 }
 
 function sliderFromDoc(docSnap: any): Slider {
@@ -256,6 +266,11 @@ export async function seedDefaultContent(db: Firestore) {
             headerFontColor: '#1A2B48',
             footerBackgroundColor: '#1A2B48',
             footerFontColor: '#FFFFFF',
+        };
+        batch.set(settingsDocRef, defaultSettings, { merge: true });
+        
+        const localizationDocRef = doc(db, 'localization', 'site');
+        const defaultLocalization: Omit<LocalizationSettings, 'id'> = {
             languages: ['en', 'ar', 'it'],
             defaultLanguage: 'en',
             defaultCurrency: 'USD',
@@ -264,7 +279,7 @@ export async function seedDefaultContent(db: Firestore) {
                 { code: 'EUR', symbol: '€', rate: 0.92 }
             ],
         };
-        batch.set(settingsDocRef, defaultSettings, { merge: true });
+        batch.set(localizationDocRef, defaultLocalization, { merge: true });
 
         await batch.commit();
         console.log("Default content and settings seed attempted successfully (non-destructive).");
@@ -274,8 +289,7 @@ export async function seedDefaultContent(db: Firestore) {
     }
 }
 
-
-export async function getSettings(): Promise<SiteSettings> {
+export async function getSiteSettings(): Promise<SiteSettings> {
     const defaultSettings: SiteSettings = {
         id: 'site',
         siteName: 'EgittoCultura',
@@ -299,6 +313,25 @@ export async function getSettings(): Promise<SiteSettings> {
         headerFontColor: '#1A2B48',
         footerBackgroundColor: '#1A2B48',
         footerFontColor: '#FFFFFF',
+    };
+
+    try {
+        const firestore = getFirestoreInstance();
+        const settingsDoc = doc(firestore, 'settings', 'site');
+        const settingsSnapshot = await getDoc(settingsDoc);
+        if (settingsSnapshot.exists()) {
+            return { ...defaultSettings, ...siteSettingsFromDoc(settingsSnapshot) };
+        }
+        return defaultSettings;
+    } catch (error) {
+        console.error("Error fetching site settings:", error);
+        return defaultSettings;
+    }
+}
+
+export async function getLocalizationSettings(): Promise<LocalizationSettings> {
+    const defaultLocalization: LocalizationSettings = {
+        id: 'site',
         languages: ['en', 'ar', 'it'],
         defaultLanguage: 'en',
         defaultCurrency: 'USD',
@@ -310,17 +343,30 @@ export async function getSettings(): Promise<SiteSettings> {
 
     try {
         const firestore = getFirestoreInstance();
-        const settingsDoc = doc(firestore, 'settings', 'site');
-        const settingsSnapshot = await getDoc(settingsDoc);
-        if (settingsSnapshot.exists()) {
-            return { ...defaultSettings, ...settingsFromDoc(settingsSnapshot) };
+        const locDoc = doc(firestore, 'localization', 'site');
+        const locSnapshot = await getDoc(locDoc);
+        if (locSnapshot.exists()) {
+            return { ...defaultLocalization, ...localizationSettingsFromDoc(locSnapshot) };
         }
-        return defaultSettings;
+        return defaultLocalization;
     } catch (error) {
-        console.error("Error fetching settings:", error);
-        return defaultSettings;
+        console.error("Error fetching localization settings:", error);
+        return defaultLocalization;
     }
 }
+
+export async function getCategories(): Promise<Category[]> {
+    try {
+        const firestore = getFirestoreInstance();
+        const categoriesCollection = collection(firestore, 'categories');
+        const categorySnapshot = await getDocs(categoriesCollection);
+        return categorySnapshot.docs.map(categoryFromDoc);
+    } catch (error) {
+        console.error("Error fetching categories:", error);
+        return [];
+    }
+}
+
 
 export async function getSliders(): Promise<Slider[]> {
     try {
@@ -436,3 +482,5 @@ export async function getSubscribers(): Promise<Subscriber[]> {
         return [];
     }
 }
+
+    

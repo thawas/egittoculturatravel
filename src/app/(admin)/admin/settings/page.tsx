@@ -1,9 +1,9 @@
 
-import { getSettings } from "@/lib/data";
+import { getSiteSettings } from "@/lib/data";
 import SettingsForm from "./SettingsForm";
 
 export default async function AdminSettingsPage() {
-    const settings = await getSettings();
+    const settings = await getSiteSettings();
 
     return (
       <div>
@@ -13,3 +13,5 @@ export default async function AdminSettingsPage() {
       </div>
     );
   }
+
+    

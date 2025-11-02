@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
 import '../globals.css';
-import { getSettings } from '@/lib/data';
+import { getSiteSettings, getLocalizationSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
 import { i18n, type Locale } from '@/i18n-config'
 import { getDictionary } from '@/get-dictionary';
@@ -21,7 +21,7 @@ export async function generateStaticParams() {
 
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }): Promise<Metadata> {
-    const settings = await getSettings();
+    const settings = await getSiteSettings();
     
     return {
         title: {
@@ -52,7 +52,8 @@ export default async function RootLayout({
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
-  const settings = await getSettings();
+  const settings = await getSiteSettings();
+  const localization = await getLocalizationSettings();
   const dictionary = await getDictionary(params.lang)
 
 
@@ -96,9 +97,9 @@ export default async function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          <CurrencyProvider currencies={settings.currencies} defaultCurrencyCode={settings.defaultCurrency}>
+          <CurrencyProvider currencies={localization.currencies} defaultCurrencyCode={localization.defaultCurrency}>
             <div className="flex min-h-screen flex-col">
-                <Topbar settings={settings} lang={params.lang} />
+                <Topbar settings={settings} localization={localization} lang={params.lang} />
                 <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
                 <main className="flex-grow">{children}</main>
                 <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang}/>
@@ -111,7 +112,5 @@ export default async function RootLayout({
     </html>
   );
 }
-
-    
 
     

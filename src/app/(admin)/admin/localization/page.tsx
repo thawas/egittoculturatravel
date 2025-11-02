@@ -1,9 +1,9 @@
 
-import { getSettings } from "@/lib/data";
+import { getLocalizationSettings } from "@/lib/data";
 import LocalizationForm from "./LocalizationForm";
 
 export default async function AdminLocalizationPage() {
-    const settings = await getSettings();
+    const settings = await getLocalizationSettings();
 
     return (
       <div>
@@ -13,3 +13,5 @@ export default async function AdminLocalizationPage() {
       </div>
     );
   }
+
+    

@@ -23,6 +23,7 @@ import {
   DatabaseZap,
   Mails,
   Languages,
+  Tags,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -41,6 +42,7 @@ const menuItems = [
   { href: "/admin/subscribers", label: "Subscribers", icon: Mails },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: FileText },
+  { href: "/admin/categorization", label: "Categorization", icon: Tags },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/localization", label: "Localization", icon: Languages },
   { href: "/admin/seed", label: "Seed Data", icon: DatabaseZap },
@@ -112,3 +114,5 @@ export default function AdminSidebar() {
     </SidebarContent>
   );
 }
+
+    

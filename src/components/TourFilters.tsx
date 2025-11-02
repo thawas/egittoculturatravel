@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Tour, SiteSettings, TranslatableString } from '@/lib/types';
+import type { Tour, Category, TranslatableString } from '@/lib/types';
 import TourCard from './TourCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -14,7 +14,7 @@ import { Checkbox } from './ui/checkbox';
 interface TourFiltersProps {
   tours: Tour[];
   lang: Locale;
-  settings: SiteSettings;
+  categories: Category[];
   dictionary: any;
 }
 
@@ -25,7 +25,7 @@ function getTranslatedValue(value: string | TranslatableString, lang: string) {
     return value;
 }
 
-export default function TourFilters({ tours, lang, settings, dictionary }: TourFiltersProps) {
+export default function TourFilters({ tours, lang, categories, dictionary }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
   const [destinations, setDestinations] = useState<string[]>([]);
   const [activities, setActivities] = useState<string[]>([]);
@@ -84,9 +84,9 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
 
   const renderMultiSelect = (
     title: string, 
-    items: { id: string; name: string | TranslatableString }[] | undefined, 
-    filterType: 'destinations' | 'activities' | 'tripTypes' | 'difficulties'
+    filterType: 'destination' | 'activity' | 'tripType' | 'difficulty'
   ) => {
+    const items = categories.filter(c => c.type === filterType);
     if (!items || items.length === 0) return null;
     
     return (
@@ -97,7 +97,7 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
                     <div key={item.id} className="flex items-center space-x-2">
                         <Checkbox 
                             id={`${filterType}-${item.id}`}
-                            onCheckedChange={() => handleFilterChange(filterType, item.id)}
+                            onCheckedChange={() => handleFilterChange(`${filterType}s` as any, item.id)}
                         />
                         <label
                             htmlFor={`${filterType}-${item.id}`}
@@ -142,10 +142,10 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
                     />
                 </div>
                 
-                {renderMultiSelect(dictionary.destinations, settings.destinations, 'destinations')}
-                {renderMultiSelect(dictionary.activities, settings.activities, 'activities')}
-                {renderMultiSelect(dictionary.trip_types, settings.tripTypes, 'tripTypes')}
-                {renderMultiSelect(dictionary.difficulties, settings.difficulties, 'difficulties')}
+                {renderMultiSelect(dictionary.destinations, 'destination')}
+                {renderMultiSelect(dictionary.activities, 'activity')}
+                {renderMultiSelect(dictionary.trip_types, 'tripType')}
+                {renderMultiSelect(dictionary.difficulties, 'difficulty')}
 
             </div>
         </aside>
@@ -164,3 +164,5 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
     </div>
   );
 }
+
+    

@@ -44,8 +44,18 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Settings are public readable but admin-only writable
+    // Settings, Localization, and Categories are public readable but admin-only writable
     match /settings/{docId} {
+        allow read: if true;
+        allow write: if isAdmin();
+    }
+
+    match /localization/{docId} {
+        allow read: if true;
+        allow write: if isAdmin();
+    }
+    
+    match /categories/{categoryId} {
         allow read: if true;
         allow write: if isAdmin();
     }
@@ -68,3 +78,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

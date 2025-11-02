@@ -1,8 +1,6 @@
 
 
 export type TranslatableString = {
-  id: string;
-  en: string;
   [key: string]: string;
 };
 
@@ -52,11 +50,11 @@ export interface Currency {
   rate: number;
 }
 
-export interface LookupItem {
+export interface Category {
     id: string;
-    name: string | TranslatableString;
+    type: 'destination' | 'activity' | 'tripType' | 'difficulty';
+    name: TranslatableString;
 }
-
 
 export interface SiteSettings {
     id: string;
@@ -72,12 +70,6 @@ export interface SiteSettings {
     socialInstagram: string;
     socialYoutube: string;
     
-    // i18n
-    languages: string[];
-    defaultLanguage: string;
-    defaultCurrency: string;
-    currencies: Currency[];
-
     // Theme
     topbarBackgroundColor: string;
     topbarFontColor: string;
@@ -89,12 +81,16 @@ export interface SiteSettings {
     accentColor: string;
     backgroundColor: string;
     foregroundColor: string;
-
-    destinations?: LookupItem[];
-    activities?: LookupItem[];
-    tripTypes?: LookupItem[];
-    difficulties?: LookupItem[];
 }
+
+export interface LocalizationSettings {
+    id: string;
+    languages: string[];
+    defaultLanguage: string;
+    defaultCurrency: string;
+    currencies: Currency[];
+}
+
 
 export interface Slider {
     id: string;
@@ -128,3 +124,5 @@ export interface Subscriber {
   email: string;
   subscribedAt: string;
 }
+
+    

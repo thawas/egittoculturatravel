@@ -1,7 +1,7 @@
 
 "use client"
 
-import type { SiteSettings, Currency } from "@/lib/types";
+import type { SiteSettings, Currency, LocalizationSettings } from "@/lib/types";
 import { Mail, Phone, Twitter, Facebook, Instagram, Youtube, Globe } from "lucide-react";
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
@@ -22,7 +22,7 @@ const SocialLink = ({ href, children }: { href?: string, children: React.ReactNo
     return <Link href={href} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">{children}</Link>;
 };
 
-const LanguageSwitcher = ({ lang }: { lang: string }) => {
+const LanguageSwitcher = ({ lang, locales }: { lang: string, locales: string[] }) => {
   const pathName = usePathname();
 
   const redirectedPathName = (locale: string) => {
@@ -41,7 +41,7 @@ const LanguageSwitcher = ({ lang }: { lang: string }) => {
             </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-             {i18n.locales.map(locale => (
+             {locales.map(locale => (
                 <DropdownMenuItem key={locale} asChild>
                     <Link href={redirectedPathName(locale)}>{locale.toUpperCase()}</Link>
                 </DropdownMenuItem>
@@ -75,7 +75,7 @@ const CurrencySwitcher = ({ currencies }: { currencies: Currency[] }) => {
 }
 
 
-export default function Topbar({ settings, lang }: { settings: SiteSettings, lang: string }) {
+export default function Topbar({ settings, localization, lang }: { settings: SiteSettings, localization: LocalizationSettings, lang: string }) {
     const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
     return (
@@ -96,8 +96,8 @@ export default function Topbar({ settings, lang }: { settings: SiteSettings, lan
                      )}
                 </div>
                  <div className="flex items-center gap-3">
-                     <LanguageSwitcher lang={lang} />
-                     <CurrencySwitcher currencies={settings.currencies} />
+                     <LanguageSwitcher lang={lang} locales={localization.languages} />
+                     <CurrencySwitcher currencies={localization.currencies} />
                     {cleanPhoneNumber && (
                         <a href={`https://wa.me/${cleanPhoneNumber}`} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors text-lg">
                            <FaWhatsapp />

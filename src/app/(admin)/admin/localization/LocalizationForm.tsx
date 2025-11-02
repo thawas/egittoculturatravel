@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import type { SiteSettings, Currency } from '@/lib/types';
+import type { LocalizationSettings, Currency } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -32,12 +32,11 @@ const localizationFormSchema = z.object({
   languages: z.string().min(1, 'You must have at least one language.'),
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
-  currencies: z.string().refine(async (val) => {
+  currencies: z.string().refine((val) => {
     try {
       const parsed = JSON.parse(val);
-      if (!Array.isArray(parsed)) return false;
-      const validationResult = await z.array(currencySchema).safeParseAsync(parsed);
-      return validationResult.success;
+      z.array(currencySchema).parse(parsed);
+      return true;
     } catch {
       return false;
     }
@@ -48,7 +47,7 @@ const localizationFormSchema = z.object({
 type LocalizationFormValues = z.infer<typeof localizationFormSchema>;
 
 type LocalizationFormProps = {
-  settings: SiteSettings;
+  settings: LocalizationSettings;
 };
 
 
@@ -67,11 +66,9 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
     },
   });
 
-  const { isSubmitting } = form.formState;
-
   async function onSubmit(values: LocalizationFormValues) {
     try {
-      const settingsRef = doc(firestore, 'settings', 'site');
+      const settingsRef = doc(firestore, 'localization', 'site');
       
       const languagesArray = stringToArray(values.languages);
       
@@ -193,8 +190,8 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
         </Card>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? (
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Saving...

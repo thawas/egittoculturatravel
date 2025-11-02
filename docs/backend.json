@@ -290,6 +290,44 @@
         "keywords": { "type": "string", "description": "Comma-separated SEO keywords." }
       },
       "required": ["id", "title", "slug", "content", "author", "publishedAt", "isPublished"]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "description": "Represents a category or tag (e.g., destination, activity) with translations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the category." },
+        "type": { "type": "string", "description": "The type of category (e.g., 'destination', 'activity', 'tripType', 'difficulty')." },
+        "name": { "type": "object", "description": "A translatable object for the category name (e.g., {en: 'Adventure', es: 'Aventura'})." }
+      },
+      "required": ["id", "type", "name"]
+    },
+     "Localization": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Localization",
+      "description": "Stores the website's localization settings, like languages and currencies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier, typically a single document like 'site'." },
+        "languages": { "type": "array", "items": { "type": "string" }, "description": "Array of supported language codes (e.g., ['en', 'ar'])." },
+        "defaultLanguage": { "type": "string", "description": "The default language code." },
+        "defaultCurrency": { "type": "string", "description": "The default currency code (e.g., 'USD')." },
+        "currencies": { 
+          "type": "array", 
+          "description": "Array of currency objects.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "symbol": { "type": "string" },
+              "rate": { "type": "number" }
+            },
+            "required": ["code", "symbol", "rate"]
+          }
+        }
+      },
+      "required": ["id", "languages", "defaultLanguage", "defaultCurrency", "currencies"]
     }
   },
   "auth": {
@@ -420,8 +458,28 @@
           "description": "Stores blog post information. Admin-only create/update. Public read for published posts.",
           "params": [{ "name": "postId", "description": "Unique identifier for the blog post." }]
         }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": { "$ref": "#/backend/entities/Category" },
+          "description": "Stores categories for filtering (destinations, activities, etc.). Admin-only write, public read.",
+          "params": [{ "name": "categoryId", "description": "Unique identifier for the category." }]
+        }
+      },
+      {
+        "path": "/localization/{docId}",
+        "definition": {
+          "entityName": "Localization",
+          "schema": { "$ref": "#/backend/entities/Localization" },
+          "description": "Stores localization settings like languages and currencies. Admin-only write, public read.",
+          "params": [{ "name": "docId", "description": "Should be a single document, e.g., 'site'." }]
+        }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to manage tours, testimonials, users, website content (logos, sliders, general content), and orders for a travel agency. It prioritizes authorization independence and supports efficient list operations while ensuring data integrity.\n\n**Authorization Independence (Denormalization):**\n*   User roles are stored directly in the `/users/{userId}` document (DBAC - Database-Based Access Control). This avoids the need for custom claims and allows for simpler security rules based on `request.auth.uid`.\n*   The `/orders/{orderId}` collection includes the `userId` to directly associate orders with users. Similarly, `tourId` links to a specific tour.\n\n**Structural Segregation:**\n*   `/tours` stores all tour documents. Security rules can be applied uniformly to all documents in this collection.\n*   `/testimonials` stores all testimonials.  Similar to tours, rules are uniform.\n*   `/users/{userId}` stores user profiles, allowing path-based ownership for user-specific data and settings.  Admin-level access can be managed through a separate `/roles_admin/{userId}` collection, as described below.\n*   `/content/{contentId}` is used for storing various types of website content (logos, general text).\n*   `/sliders/{sliderId}` is used for storing hero slider content.\n*   `/posts/{postId}` stores blog posts.\n\n**Access Modeling:**\n*   **Private Data:** User profiles are stored at `/users/{userId}`, ensuring only the authenticated user (or an admin) can access their data.\n*   **Global Roles:** Administrative privileges are managed using the `/roles_admin/{userId}` collection. The presence of a document with the user's ID in this collection grants admin rights. This simplifies rule creation: `exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))`. (Existence over Content).\n*   **Collaborative Data (N/A):** This application doesn't have collaborative data that requires Membership Maps.\n\n**QAPs (Rules are not Filters):**\n*   The segregation of data into collections (`/tours`, `/testimonials`, `/users`, `/content`, `/orders`, `/posts`) allows for secure list operations using collection-level rules. For example, anyone can list tours, but only admins can create or update them.  User listing and access control are handled through the `/users/{userId}` structure and optional admin roles.\n\n**Invariants:**\n*   Timestamps can be enforced using server-side timestamps upon creation (`FieldValue.serverTimestamp()`).\n*   Data integrity between orders and tours/users can be managed at the application level when creating or updating orders. Firestore transactions or backend functions can maintain the relationships between entities."
+    "reasoning": "The Firestore data structure is designed to manage tours, testimonials, users, website content (logos, sliders, general content), and orders for a travel agency. It prioritizes authorization independence and supports efficient list operations while ensuring data integrity.\n\n**Authorization Independence (Denormalization):**\n*   User roles are stored directly in the `/users/{userId}` document (DBAC - Database-Based Access Control). This avoids the need for custom claims and allows for simpler security rules based on `request.auth.uid`.\n*   The `/orders/{orderId}` collection includes the `userId` to directly associate orders with users. Similarly, `tourId` links to a specific tour.\n\n**Structural Segregation:**\n*   `/tours` stores all tour documents. Security rules can be applied uniformly to all documents in this collection.\n*   `/testimonials` stores all testimonials.  Similar to tours, rules are uniform.\n*   `/users/{userId}` stores user profiles, allowing path-based ownership for user-specific data and settings.  Admin-level access can be managed through a separate `/roles_admin/{userId}` collection, as described below.\n*   `/content/{contentId}` is used for storing various types of website content (logos, general text).\n*   `/sliders/{sliderId}` is used for storing hero slider content.\n*   `/posts/{postId}` stores blog posts.\n*   `/categories` stores all filterable categories (destinations, activities, etc.) together, with a 'type' field for differentiation. This simplifies management.\n*   `/localization` stores site-wide language and currency settings in a single, easily accessible document.\n\n**Access Modeling:**\n*   **Private Data:** User profiles are stored at `/users/{userId}`, ensuring only the authenticated user (or an admin) can access their data.\n*   **Global Roles:** Administrative privileges are managed using the `/roles_admin/{userId}` collection. The presence of a document with the user's ID in this collection grants admin rights. This simplifies rule creation: `exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))`. (Existence over Content).\n*   **Collaborative Data (N/A):** This application doesn't have collaborative data that requires Membership Maps.\n\n**QAPs (Rules are not Filters):**\n*   The segregation of data into collections (`/tours`, `/testimonials`, `/users`, `/content`, `/orders`, `/posts`, `/categories`, `/localization`) allows for secure list operations using collection-level rules. For example, anyone can list tours, but only admins can create or update them. User listing and access control are handled through the `/users/{userId}` structure and optional admin roles.\n\n**Invariants:**\n*   Timestamps can be enforced using server-side timestamps upon creation (`FieldValue.serverTimestamp()`).\n*   Data integrity between orders and tours/users can be managed at the application level when creating or updating orders. Firestore transactions or backend functions can maintain the relationships between entities."
   }
 }
+
+    
