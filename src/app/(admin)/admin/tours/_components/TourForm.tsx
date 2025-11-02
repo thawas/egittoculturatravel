@@ -226,7 +226,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
           included: includedItems,
           notIncluded: notIncludedItems,
           tags: tagsArray,
-          price: price,
+          price: Object.keys(price).length > 0 ? price : {},
           durationDays: Number(processedData.durationDays),
           durationNights: Number(processedData.durationNights),
           createdAt: isEditing ? data.createdAt : serverTimestamp(),
@@ -673,4 +673,3 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
   );
 }
 
-    
