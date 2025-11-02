@@ -196,13 +196,13 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
 
       // Handle optional price fields
       const price: any = {};
-      if (data.price.adult !== undefined && !isNaN(data.price.adult)) {
+      if (data.price.adult !== undefined && data.price.adult !== null && !isNaN(data.price.adult) && data.price.adult !== '') {
         price.adult = Number(data.price.adult);
       }
-      // Omit child price if it's undefined, null, or not a number
-      if (data.price.child !== undefined && data.price.child !== null && !isNaN(data.price.child)) {
+      if (data.price.child !== undefined && data.price.child !== null && !isNaN(data.price.child) && data.price.child !== '') {
         price.child = Number(data.price.child);
       }
+
 
       const tourData = {
           ...processedData,
@@ -481,7 +481,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
                             name="destinations"
                             render={({ field }) => {
                                 return (
-                                <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
+                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
                                     <FormControl>
                                     <Checkbox
                                         checked={field.value?.includes(item.id)}
@@ -514,7 +514,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
                             name="activities"
                             render={({ field }) => {
                                 return (
-                                <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
+                                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
                                     <FormControl>
                                     <Checkbox
                                         checked={field.value?.includes(item.id)}
@@ -673,5 +673,3 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
     </Form>
   );
 }
-
-    
