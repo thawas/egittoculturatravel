@@ -14,12 +14,12 @@ type EditTourPageProps = {
 
 export default async function EditTourPage({ params }: EditTourPageProps) {
   const tour = await getTourBySlug(params.slug);
-  const settings = await getSettings();
-
+  
   if (!tour) {
     notFound();
   }
-
+  
+  const settings = await getSettings();
   const title = typeof tour.title === 'string' ? tour.title : (tour.title.en || Object.values(tour.title)[0]);
 
   return (
