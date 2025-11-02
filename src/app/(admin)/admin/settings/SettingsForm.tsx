@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
@@ -9,14 +9,23 @@ import { useRouter } from 'next/navigation';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import type { SiteSettings } from '@/lib/types';
+import type { SiteSettings, TranslatableString } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+
+
+const translatableStringSchema = z.record(z.string()).optional();
+
+const lookupItemSchema = z.object({
+    id: z.string(),
+    name: translatableStringSchema,
+});
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
@@ -40,6 +49,10 @@ const settingsFormSchema = z.object({
   headerFontColor: z.string().optional(),
   footerBackgroundColor: z.string().optional(),
   footerFontColor: z.string().optional(),
+  destinations: z.array(lookupItemSchema).optional(),
+  activities: z.array(lookupItemSchema).optional(),
+  tripTypes: z.array(lookupItemSchema).optional(),
+  difficulties: z.array(lookupItemSchema).optional(),
 });
 
 
@@ -49,10 +62,80 @@ type SettingsFormProps = {
   settings: SiteSettings;
 };
 
+const getTranslatableDefault = (field: string | TranslatableString | undefined, languages: string[]): Record<string, string> => {
+    const defaultObj: Record<string, string> = {};
+    languages.forEach(lang => defaultObj[lang] = '');
+
+    if (typeof field === 'object' && field !== null && !Array.isArray(value)) {
+        return { ...defaultObj, ...field };
+    }
+    if (typeof field === 'string') {
+        return { ...defaultObj, en: field };
+    }
+    return defaultObj;
+};
+
+const LookupFieldArray = ({ name, control, languages, defaultLanguage }: { name: "destinations" | "activities" | "tripTypes" | "difficulties", control: any, languages: string[], defaultLanguage: string }) => {
+    const { fields, append, remove } = useFieldArray({ control, name });
+    const capitalizedName = name.charAt(0).toUpperCase() + name.slice(1);
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{capitalizedName}</CardTitle>
+                <CardDescription>Manage the available {name} for tour filtering.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {fields.map((field, index) => (
+                    <div key={field.id} className="flex items-end gap-2 p-4 border rounded-md">
+                        <div className="flex-grow">
+                             <Tabs defaultValue={defaultLanguage} className="w-full">
+                                <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${languages.length}, 1fr)`}}>
+                                    {languages.map(lang => ( <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger> ))}
+                                </TabsList>
+                                {languages.map(lang => (
+                                    <TabsContent key={lang} value={lang} className="pt-4">
+                                        <FormField
+                                            control={control}
+                                            name={`${name}.${index}.name.${lang}`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
+                                                    <FormControl>
+                                                        <Input {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </TabsContent>
+                                ))}
+                            </Tabs>
+                        </div>
+                        <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}>
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
+                ))}
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => append({ id: crypto.randomUUID(), name: getTranslatableDefault(undefined, languages) })}
+                >
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add {capitalizedName.slice(0, -1)}
+                </Button>
+            </CardContent>
+        </Card>
+    );
+};
+
+
 export default function SettingsForm({ settings }: SettingsFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
+  const languages = settings.languages || ['en'];
+  const defaultLanguage = settings.defaultLanguage || 'en';
   
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
@@ -78,10 +161,15 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       headerFontColor: settings?.headerFontColor || '#1A2B48',
       footerBackgroundColor: settings?.footerBackgroundColor || '#1A2B48',
       footerFontColor: settings?.footerFontColor || '#FFFFFF',
+      destinations: settings?.destinations || [],
+      activities: settings?.activities || [],
+      tripTypes: settings?.tripTypes || [],
+      difficulties: settings?.difficulties || [],
     },
   });
 
-  const { formState: { isSubmitting } } = form;
+  const { control } = form;
+  const { isSubmitting } = form.formState;
 
   async function onSubmit(values: SettingsFormValues) {
     try {
@@ -348,6 +436,11 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
             />
           </CardContent>
         </Card>
+        
+        <LookupFieldArray name="destinations" control={control} languages={languages} defaultLanguage={defaultLanguage} />
+        <LookupFieldArray name="activities" control={control} languages={languages} defaultLanguage={defaultLanguage} />
+        <LookupFieldArray name="tripTypes" control={control} languages={languages} defaultLanguage={defaultLanguage} />
+        <LookupFieldArray name="difficulties" control={control} languages={languages} defaultLanguage={defaultLanguage} />
 
         <div className="flex justify-end">
           <Button type="submit" disabled={isSubmitting}>

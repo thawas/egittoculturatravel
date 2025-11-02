@@ -52,6 +52,12 @@ export interface Currency {
   rate: number;
 }
 
+export interface LookupItem {
+    id: string;
+    name: string | TranslatableString;
+}
+
+
 export interface SiteSettings {
     id: string;
     siteName: string;
@@ -84,11 +90,10 @@ export interface SiteSettings {
     backgroundColor: string;
     foregroundColor: string;
 
-    // These are no longer part of settings, managed in their own collections if needed, but are not in the schema.
-    destinations?: TranslatableString[];
-    activities?: TranslatableString[];
-    tripTypes?: TranslatableString[];
-    difficulties?: TranslatableString[];
+    destinations?: LookupItem[];
+    activities?: LookupItem[];
+    tripTypes?: LookupItem[];
+    difficulties?: LookupItem[];
 }
 
 export interface Slider {

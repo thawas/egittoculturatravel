@@ -50,6 +50,7 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
         const price = tour.price || 0;
         return price >= priceRange[0] && price <= priceRange[1];
       })
+      // Add filtering logic for categories here when data is available
       .sort((a, b) => {
         const priceA = a.price || 0;
         const priceB = b.price || 0;
@@ -140,6 +141,12 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
                         className="mt-4"
                     />
                 </div>
+                
+                {renderMultiSelect(dictionary.destinations, settings.destinations, 'destinations')}
+                {renderMultiSelect(dictionary.activities, settings.activities, 'activities')}
+                {renderMultiSelect(dictionary.trip_types, settings.tripTypes, 'tripTypes')}
+                {renderMultiSelect(dictionary.difficulties, settings.difficulties, 'difficulties')}
+
             </div>
         </aside>
 
