@@ -13,8 +13,6 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
         <FirebaseClientProvider>
             <AuthGuard>
                 <SidebarProvider>
@@ -30,7 +28,5 @@ export default function AdminRootLayout({
             </AuthGuard>
             <Toaster />
         </FirebaseClientProvider>
-      </body>
-    </html>
   );
 }

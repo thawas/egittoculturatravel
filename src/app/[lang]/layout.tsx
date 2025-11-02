@@ -87,18 +87,10 @@ export default async function RootLayout({
   `;
 
   return (
-    <html lang={params.lang} dir={params.lang === 'ar' ? 'rtl' : 'ltr'}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
-        <style>{colorStyles}</style>
-      </head>
-      <body className="font-body antialiased">
         <FirebaseClientProvider>
           <CurrencyProvider currencies={localization.currencies} defaultCurrencyCode={localization.defaultCurrency}>
             <div className="flex min-h-screen flex-col">
+                <style>{colorStyles}</style>
                 <Topbar settings={settings} localization={localization} lang={params.lang} />
                 <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
                 <main className="flex-grow">{children}</main>
@@ -108,9 +100,5 @@ export default async function RootLayout({
             <ScrollToTop />
           </CurrencyProvider>
         </FirebaseClientProvider>
-      </body>
-    </html>
   );
 }
-
-    
