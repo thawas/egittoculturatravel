@@ -7,7 +7,7 @@ import { Clock, Tag, Check, X } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
-import { Locale, i18n } from '@/i18n-config';
+import { Locale } from '@/i18n-config';
 import { TranslatableString } from '@/lib/types';
 import Price from '@/components/Price';
 
@@ -154,8 +154,10 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                 
                 return (
                     <AccordionItem value={`item-${index}`} key={index}>
-                    <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {dayTitle}</AccordionTrigger>
-                    <AccordionContent className="text-base text-muted-foreground pt-2 prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: dayDescriptionHtml || ''}} />
+                      <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {dayTitle}</AccordionTrigger>
+                      <AccordionContent>
+                         <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: dayDescriptionHtml || ''}} />
+                      </AccordionContent>
                     </AccordionItem>
                 )
               })}
