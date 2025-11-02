@@ -89,7 +89,7 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
     if (!items || items.length === 0) return null;
     
     return (
-        <div>
+        <div key={title}>
             <Label className="font-semibold">{title}</Label>
             <div className="mt-2 space-y-2">
                 {items.map((item) => (
