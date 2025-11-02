@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useForm, useFieldArray } from "react-hook-form";
@@ -673,3 +672,5 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
     </Form>
   );
 }
+
+    
