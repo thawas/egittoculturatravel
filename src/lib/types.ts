@@ -1,11 +1,13 @@
 
 
 export type TranslatableString = {
+  id: string;
+  en: string;
   [key: string]: string;
 };
 
 export interface TourPrice {
-  adult: number;
+  adult?: number;
   child?: number;
 }
 
@@ -29,10 +31,10 @@ export interface Tour {
   notIncluded: string[];
 
   // New Lookup Fields
-  destinations?: string[];
-  activities?: string[];
-  tripType?: string;
-  difficulty?: 'Easy' | 'Moderate' | 'Challenging';
+  destinations?: string[] | TranslatableString[];
+  activities?: string[] | TranslatableString[];
+  tripType?: string | TranslatableString;
+  difficulty?: string | TranslatableString;
   tags?: string[];
 
   metaTitle?: string | TranslatableString;
@@ -102,11 +104,11 @@ export interface SiteSettings {
     backgroundColor: string;
     foregroundColor: string;
 
-    // New Lookups for Tours
-    destinations?: string[];
-    activities?: string[];
-    tripTypes?: string[];
-    difficulties?: string[];
+    // Lookups for Tours
+    destinations?: TranslatableString[];
+    activities?: TranslatableString[];
+    tripTypes?: TranslatableString[];
+    difficulties?: TranslatableString[];
 }
 
 export interface Slider {
@@ -141,7 +143,3 @@ export interface Subscriber {
   email: string;
   subscribedAt: string;
 }
-
-    
-
-    

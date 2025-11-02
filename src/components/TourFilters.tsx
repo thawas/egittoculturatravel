@@ -3,7 +3,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Tour, SiteSettings } from '@/lib/types';
+import type { Tour, SiteSettings, TranslatableString } from '@/lib/types';
 import TourCard from './TourCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -18,6 +18,13 @@ interface TourFiltersProps {
   dictionary: any;
 }
 
+function getTranslatedValue(field: string | TranslatableString, lang: Locale, fallback?: string): string {
+    if (typeof field === 'object' && field !== null && lang in field) {
+        return (field as any)[lang] || (field as any).en || fallback || '';
+    }
+    return (field as string) || fallback || '';
+}
+
 export default function TourFilters({ tours, lang, settings, dictionary }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
   const [selectedDestinations, setSelectedDestinations] = useState<string[]>([]);
@@ -28,7 +35,7 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
   const { formatPrice } = useCurrency();
   
   const maxPriceInitial = useMemo(() => {
-    const prices = tours.map(t => typeof t.price === 'number' ? t.price : t.price.adult);
+    const prices = tours.map(t => typeof t.price === 'number' ? t.price : t.price.adult || 0);
     return Math.ceil(Math.max(...prices, 0) / 100) * 100;
   }, [tours]);
   
@@ -37,7 +44,6 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
   const [priceRange, setPriceRange] = useState([0, maxPriceInitial]);
   const [durationRange, setDurationRange] = useState([0, maxDurationInitial]);
   
-  // Effect to update ranges when tours data changes
   useEffect(() => {
     setPriceRange([0, maxPriceInitial]);
     setDurationRange([0, maxDurationInitial]);
@@ -50,20 +56,20 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
   const filteredAndSortedTours = useMemo(() => {
     return tours
       .filter(tour => {
-        const adultPrice = typeof tour.price === 'number' ? tour.price : tour.price.adult;
+        const adultPrice = typeof tour.price === 'number' ? tour.price : tour.price.adult || 0;
         return adultPrice >= priceRange[0] && adultPrice <= priceRange[1];
       })
       .filter(tour => {
         const duration = tour.durationDays;
         return duration >= durationRange[0] && duration <= durationRange[1];
       })
-      .filter(tour => selectedDestinations.length === 0 || tour.destinations?.some(dest => selectedDestinations.includes(dest)))
-      .filter(tour => selectedActivities.length === 0 || tour.activities?.some(act => selectedActivities.includes(act)))
+      .filter(tour => selectedDestinations.length === 0 || tour.destinations?.some(destId => selectedDestinations.includes(destId)))
+      .filter(tour => selectedActivities.length === 0 || tour.activities?.some(actId => selectedActivities.includes(actId)))
       .filter(tour => selectedTripTypes.length === 0 || (tour.tripType && selectedTripTypes.includes(tour.tripType)))
       .filter(tour => selectedDifficulties.length === 0 || (tour.difficulty && selectedDifficulties.includes(tour.difficulty)))
       .sort((a, b) => {
-        const priceA = typeof a.price === 'number' ? a.price : a.price.adult;
-        const priceB = typeof b.price === 'number' ? b.price : b.price.adult;
+        const priceA = typeof a.price === 'number' ? a.price : a.price.adult || 0;
+        const priceB = typeof b.price === 'number' ? b.price : b.price.adult || 0;
         switch (sortOption) {
           case 'price-asc':
             return priceA - priceB;
@@ -79,22 +85,25 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
       });
   }, [tours, sortOption, priceRange, durationRange, selectedDestinations, selectedActivities, selectedTripTypes, selectedDifficulties]);
 
-  const renderMultiSelect = (title: string, options: string[] | undefined, selected: string[], handler: (value: string) => void) => (
-    <div>
-        <h4 className="font-semibold mb-2">{title}</h4>
-        <div className="space-y-2">
-            {options?.map(option => (
-                <button 
-                    key={option} 
-                    onClick={() => handler(option)}
-                    className={`w-full text-left p-2 rounded-md text-sm ${selected.includes(option) ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}
-                >
-                    {option}
-                </button>
-            ))}
+  const renderMultiSelect = (title: string, options: TranslatableString[] | undefined, selected: string[], handler: (value: string) => void) => {
+    if (!options || options.length === 0) return null;
+    return (
+        <div>
+            <h4 className="font-semibold mb-2">{title}</h4>
+            <div className="space-y-2">
+                {options?.map(option => (
+                    <button 
+                        key={option.id} 
+                        onClick={() => handler(option.id)}
+                        className={`w-full text-left p-2 rounded-md text-sm ${selected.includes(option.id) ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}
+                    >
+                        {getTranslatedValue(option, lang)}
+                    </button>
+                ))}
+            </div>
         </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="grid lg:grid-cols-4 gap-12">

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
@@ -10,15 +10,24 @@ import { useRouter } from 'next/navigation';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import type { SiteSettings } from '@/lib/types';
+import type { SiteSettings, TranslatableString } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+
+const translatableStringSchema = z.object({
+  id: z.string(),
+  en: z.string().min(1, 'English value is required.'),
+  ar: z.string().optional(),
+  it: z.string().optional(),
+});
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
@@ -46,12 +55,10 @@ const settingsFormSchema = z.object({
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
   currencies: z.string(),
-
-  // New Lookup fields
-  destinations: z.string().optional(),
-  activities: z.string().optional(),
-  tripTypes: z.string().optional(),
-  difficulties: z.string().optional(),
+  destinations: z.array(translatableStringSchema).optional(),
+  activities: z.array(translatableStringSchema).optional(),
+  tripTypes: z.array(translatableStringSchema).optional(),
+  difficulties: z.array(translatableStringSchema).optional(),
 });
 
 
@@ -60,6 +67,72 @@ type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 type SettingsFormProps = {
   settings: SiteSettings;
 };
+
+// Helper function to render a field array for a translatable lookup
+const LookupFieldArray = ({ control, name, languages, title, description }: {
+    control: any;
+    name: "destinations" | "activities" | "tripTypes" | "difficulties";
+    languages: string[];
+    title: string;
+    description: string;
+}) => {
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name,
+    });
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{title}</CardTitle>
+                <CardDescription>{description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {fields.map((field, index) => (
+                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            onClick={() => remove(index)}
+                            className="absolute top-2 right-2 h-7 w-7"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {languages.map(lang => (
+                                <FormField
+                                    key={`${field.id}-${lang}`}
+                                    control={control}
+                                    name={`${name}.${index}.${lang}`}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
+                                            <FormControl>
+                                                <Input {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ))}
+                 <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => append({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}
+                >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add {title.slice(0, -1)}
+                </Button>
+            </CardContent>
+        </Card>
+    );
+};
+
 
 export default function SettingsForm({ settings }: SettingsFormProps) {
   const { toast } = useToast();
@@ -94,10 +167,10 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       defaultLanguage: settings?.defaultLanguage || 'en',
       defaultCurrency: settings?.defaultCurrency || 'USD',
       currencies: JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2),
-      destinations: settings?.destinations?.join(', ') || '',
-      activities: settings?.activities?.join(', ') || '',
-      tripTypes: settings?.tripTypes?.join(', ') || '',
-      difficulties: settings?.difficulties?.join(', ') || '',
+      destinations: settings?.destinations || [],
+      activities: settings?.activities || [],
+      tripTypes: settings?.tripTypes || [],
+      difficulties: settings?.difficulties || [],
     },
   });
 
@@ -125,15 +198,27 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
         });
         return;
       }
+      
+      const fillTranslations = (items: TranslatableString[] = []) => {
+        return items.map(item => {
+            const newItem = {...item};
+            languagesArray.forEach(lang => {
+                if (!(newItem as any)[lang]) {
+                    (newItem as any)[lang] = newItem.en;
+                }
+            });
+            return newItem;
+        });
+      };
 
       const dataToSave = {
         ...values,
         languages: languagesArray,
         currencies: currenciesArray,
-        destinations: stringToArray(values.destinations),
-        activities: stringToArray(values.activities),
-        tripTypes: stringToArray(values.tripTypes),
-        difficulties: stringToArray(values.difficulties),
+        destinations: fillTranslations(values.destinations),
+        activities: fillTranslations(values.activities),
+        tripTypes: fillTranslations(values.tripTypes),
+        difficulties: fillTranslations(values.difficulties),
       }
 
       setDocumentNonBlocking(settingsRef, dataToSave, { merge: true });
@@ -151,6 +236,8 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       });
     }
   }
+
+  const languages = form.watch('languages').split(',').map(l => l.trim()).filter(Boolean);
 
   return (
     <Form {...form}>
@@ -303,42 +390,34 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
           </CardContent>
         </Card>
 
-        <Card>
-            <CardHeader>
-                <CardTitle>Tour Filter Options</CardTitle>
-                <CardDescription>Manage the lookup values for tour categorization and filtering. Use comma-separated values.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <FormField control={form.control} name="destinations" render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Destinations</FormLabel>
-                        <FormControl><Input {...field} placeholder="Cairo, Luxor, Aswan, ..." /></FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}/>
-                 <FormField control={form.control} name="activities" render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Activities</FormLabel>
-                        <FormControl><Input {...field} placeholder="Historical Sites, Nile Cruise, Diving, ..." /></FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}/>
-                 <FormField control={form.control} name="tripTypes" render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Trip Types</FormLabel>
-                        <FormControl><Input {...field} placeholder="Private, Group, Family, ..." /></FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}/>
-                 <FormField control={form.control} name="difficulties" render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Difficulties</FormLabel>
-                        <FormControl><Input {...field} placeholder="Easy, Moderate, Challenging" /></FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}/>
-            </CardContent>
-        </Card>
+        <LookupFieldArray
+            control={form.control}
+            name="destinations"
+            languages={languages}
+            title="Destinations"
+            description="Manage the destinations that can be assigned to tours."
+        />
+        <LookupFieldArray
+            control={form.control}
+            name="activities"
+            languages={languages}
+            title="Activities"
+            description="Manage the activities that can be assigned to tours."
+        />
+        <LookupFieldArray
+            control={form.control}
+            name="tripTypes"
+            languages={languages}
+            title="Trip Types"
+            description="Manage the trip types (e.g., Private, Group) that can be assigned to tours."
+        />
+        <LookupFieldArray
+            control={form.control}
+            name="difficulties"
+            languages={languages}
+            title="Difficulties"
+            description="Manage the difficulty levels (e.g., Easy, Moderate) that can be assigned to tours."
+        />
 
         <Card>
           <CardHeader>
