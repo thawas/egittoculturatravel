@@ -18,11 +18,24 @@ import { Loader2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 
+const currencySchema = z.object({
+  code: z.string().min(3).max(3),
+  symbol: z.string().min(1),
+  rate: z.number(),
+});
+
 const localizationFormSchema = z.object({
   languages: z.string().min(1, 'You must have at least one language.'),
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
-  currencies: z.string(),
+  currencies: z.string().refine((val) => {
+    try {
+      const parsed = JSON.parse(val);
+      return Array.isArray(parsed) && parsed.every(item => currencySchema.safeParse(item).success);
+    } catch {
+      return false;
+    }
+  }, { message: "Currencies must be a valid JSON array of objects with code, symbol, and rate." }),
 });
 
 
@@ -47,9 +60,9 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
     },
   });
 
-  const { formState: { isSubmitting } } = form;
+  const { isSubmitting } = form.formState;
 
-  const stringToArray = (str: string | undefined) => (str ? str.split(',').map(item => item.trim()).filter(Boolean) : []);
+  const stringToArray = (str: string | undefined): string[] => (str ? str.split(',').map(item => item.trim()).filter(Boolean) : []);
 
   async function onSubmit(values: LocalizationFormValues) {
     try {
