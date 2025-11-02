@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import type { SiteSettings } from '@/lib/types';
+import type { SiteSettings, Currency } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -17,6 +17,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Loader2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+
+function stringToArray(str: string | undefined): string[] {
+    return str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
+}
 
 const currencySchema = z.object({
   code: z.string().min(3).max(3),
@@ -28,10 +32,12 @@ const localizationFormSchema = z.object({
   languages: z.string().min(1, 'You must have at least one language.'),
   defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
   defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
-  currencies: z.string().refine((val) => {
+  currencies: z.string().refine(async (val) => {
     try {
       const parsed = JSON.parse(val);
-      return Array.isArray(parsed) && parsed.every(item => currencySchema.safeParse(item).success);
+      if (!Array.isArray(parsed)) return false;
+      const validationResult = await z.array(currencySchema).safeParseAsync(parsed);
+      return validationResult.success;
     } catch {
       return false;
     }
@@ -45,9 +51,6 @@ type LocalizationFormProps = {
   settings: SiteSettings;
 };
 
-function stringToArray(str: string | undefined): string[] {
-    return str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
-}
 
 export default function LocalizationForm({ settings }: LocalizationFormProps) {
   const { toast } = useToast();
@@ -72,7 +75,7 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
       
       const languagesArray = stringToArray(values.languages);
       
-      let currenciesArray;
+      let currenciesArray: Currency[];
       try {
         currenciesArray = JSON.parse(values.currencies);
          if (!Array.isArray(currenciesArray)) {
@@ -92,7 +95,7 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
         defaultLanguage: values.defaultLanguage,
         defaultCurrency: values.defaultCurrency,
         currencies: currenciesArray,
-      }
+      };
 
       setDocumentNonBlocking(settingsRef, dataToSave, { merge: true });
 
