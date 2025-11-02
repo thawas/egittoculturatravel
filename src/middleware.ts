@@ -28,22 +28,22 @@ function getLocale(request: NextRequest): string | undefined {
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
-  // Ignore internal next paths and static assets
+  // If the path is for the admin area or login, do nothing.
+  if (pathname.startsWith('/admin') || pathname.startsWith('/login')) {
+    return NextResponse.next();
+  }
+
+  // Check if there is any supported locale in the pathname
   const pathnameIsMissingLocale = i18n.locales.every(
     (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
   )
 
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
-    // Skip i18n for admin routes
-    if (pathname.startsWith('/admin')) {
-      return NextResponse.next()
-    }
-    
     const locale = getLocale(request)
 
     // e.g. incoming request is /products
-    // The new URL is now /en-US/products
+    // The new URL is now /en/products
     return NextResponse.redirect(
       new URL(
         `/${locale}${pathname.startsWith('/') ? '' : '/'}${pathname}`,
