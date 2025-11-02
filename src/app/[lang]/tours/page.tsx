@@ -1,12 +1,18 @@
 
+
 import { getTours, getSettings } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
 import { Locale } from "@/i18n-config";
+import { getDictionary } from "@/get-dictionary";
 
-export const metadata = {
-  title: "Explore Our Egypt Tours | EgittoCultura",
-  description: "Browse our collection of curated tours and find your next adventure in Egypt.",
-};
+
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
+  const dictionary = await getDictionary(lang);
+  return {
+    title: `Explore Our Egypt Tours | EgittoCultura`,
+    description: "Browse our collection of curated tours and find your next adventure in Egypt.",
+  };
+}
 
 export default async function ToursPage({ params: { lang } }: { params: { lang: Locale } }) {
   const tours = await getTours();
@@ -23,5 +29,7 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
     </div>
   );
 }
+
+    
 
     

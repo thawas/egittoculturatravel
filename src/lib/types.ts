@@ -9,10 +9,15 @@ export interface Tour {
   title: string | TranslatableString;
   slug: string;
   description: string | TranslatableString;
-  itinerary: any; // Can be string or object
+  itinerary: {
+    day: number;
+    title: string | TranslatableString;
+    description: string | TranslatableString;
+  }[];
   price: number;
   duration: string;
   durationDays: number;
+  durationNights: number;
   imageUrl: string; 
   gallery: string[];
   included: string[];
@@ -117,5 +122,7 @@ export interface Subscriber {
   email: string;
   subscribedAt: string;
 }
+
+    
 
     

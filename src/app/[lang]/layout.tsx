@@ -1,4 +1,5 @@
 
+
 import type { Metadata } from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
@@ -19,10 +20,30 @@ export async function generateStaticParams() {
 }
 
 
-export const metadata: Metadata = {
-  title: 'EgittoCultura | Your Adventure Awaits',
-  description: 'Custom tour and travel website for unforgettable journeys in Egypt.',
-};
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }): Promise<Metadata> {
+    const settings = await getSettings();
+    
+    return {
+        title: {
+            default: settings.siteName || 'EgittoCultura',
+            template: `%s | ${settings.siteName}`,
+        },
+        description: 'Custom tour and travel website for unforgettable journeys in Egypt.',
+        keywords: 'Egypt tours, travel Egypt, Pyramids, Nile cruise, Cairo, Luxor, Aswan',
+        openGraph: {
+            title: settings.siteName || 'EgittoCultura',
+            description: 'Custom tour and travel website for unforgettable journeys in Egypt.',
+            images: [
+                {
+                    url: settings.logoUrl,
+                    width: 1200,
+                    height: 630,
+                    alt: settings.siteName,
+                },
+            ],
+        },
+    };
+}
 
 export default async function RootLayout({
   children,
@@ -90,5 +111,7 @@ export default async function RootLayout({
     </html>
   );
 }
+
+    
 
     

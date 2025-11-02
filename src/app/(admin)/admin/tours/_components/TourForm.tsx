@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useEffect } from "react";
@@ -21,9 +21,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2 } from "lucide-react";
+import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 const translatableStringSchema = z.record(z.string()).optional();
+
+const itineraryItemSchema = z.object({
+    day: z.number(),
+    title: translatableStringSchema,
+    description: translatableStringSchema,
+});
 
 const tourFormSchema = z.object({
   id: z.string().optional(),
@@ -31,22 +38,10 @@ const tourFormSchema = z.object({
   slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   description: translatableStringSchema,
   price: z.coerce.number().min(0, "Price must be a positive number."),
-  duration: z.string().min(3, "Duration is required."),
+  durationDays: z.coerce.number().min(1, "Duration must be at least 1 day."),
+  durationNights: z.coerce.number().min(0, "Nights must be 0 or more."),
   gallery: z.string().min(1, "At least one image URL is required."),
-  itinerary: translatableStringSchema.refine((data) => {
-    if (!data) return true;
-    try {
-        for (const lang in data) {
-            if (data[lang]) {
-                const parsed = JSON.parse(data[lang]);
-                if (!Array.isArray(parsed)) return false;
-            }
-        }
-        return true;
-    } catch (e) {
-      return false;
-    }
-  }, { message: "Invalid JSON format for itinerary. Must be an array in all provided languages." }),
+  itinerary: z.array(itineraryItemSchema),
   metaTitle: translatableStringSchema.optional(),
   metaDescription: translatableStringSchema.optional(),
   keywords: translatableStringSchema.optional(),
@@ -87,20 +82,14 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
   const firestore = useFirestore();
 
   const getItineraryDefaults = () => {
-    const defaults: Record<string, string> = {};
-    languages.forEach(lang => {
-        let itineraryContent = "[]";
-        if (tour?.itinerary) {
-            if (isTranslatable(tour.itinerary) && tour.itinerary[lang]) {
-                itineraryContent = JSON.stringify(tour.itinerary[lang], null, 2);
-            } else if (lang === defaultLanguage && !isTranslatable(tour.itinerary)) {
-                itineraryContent = JSON.stringify(tour.itinerary, null, 2);
-            }
-        }
-        defaults[lang] = itineraryContent;
-    });
-    return defaults;
+     if (!tour || !tour.itinerary || !Array.isArray(tour.itinerary)) return [];
+     return tour.itinerary.map(item => ({
+        day: item.day,
+        title: getTranslatableDefault(item.title, languages),
+        description: getTranslatableDefault(item.description, languages),
+     }));
   }
+
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
@@ -110,7 +99,8 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       slug: tour?.slug || "",
       description: getTranslatableDefault(tour?.description, languages),
       price: tour?.price || 0,
-      duration: tour?.duration || "",
+      durationDays: tour?.durationDays || 0,
+      durationNights: tour?.durationNights || 0,
       gallery: tour?.gallery?.join('\n') || "",
       itinerary: getItineraryDefaults(),
       metaTitle: getTranslatableDefault(tour?.metaTitle, languages),
@@ -118,6 +108,11 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       keywords: getTranslatableDefault(tour?.keywords, languages),
     },
   });
+
+    const { fields, append, remove } = useFieldArray({
+        control: form.control,
+        name: "itinerary",
+    });
 
   const { isSubmitting } = form.formState;
 
@@ -136,9 +131,10 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
     try {
       const { id, ...data } = values;
 
-      const processedData = { ...data };
+      const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
           const key = keyStr as keyof typeof processedData;
+          if (key === 'itinerary') return;
           const value = processedData[key];
           if (isTranslatable(value)) {
               const translatableValue = value as Record<string, string>;
@@ -150,21 +146,31 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
           }
       });
       
-      const galleryUrls = processedData.gallery.split('\n').map(url => url.trim()).filter(url => url.length > 0);
+      const galleryUrls = processedData.gallery.split('\n').map((url:string) => url.trim()).filter((url:string) => url.length > 0);
       
-      const itineraryParsed: Record<string, any> = {};
-      if (processedData.itinerary) {
-          for (const lang in processedData.itinerary) {
-              itineraryParsed[lang] = JSON.parse(processedData.itinerary[lang] || '[]');
-          }
-      }
-
       const tourData = {
           ...processedData,
-          itinerary: itineraryParsed,
+          itinerary: processedData.itinerary.map((item:any) => {
+            const newItem = {...item};
+            Object.keys(newItem).forEach(key => {
+                const value = newItem[key];
+                 if (isTranslatable(value)) {
+                    const translatableValue = value as Record<string, string>;
+                    languages.forEach(lang => {
+                        if (!translatableValue[lang] && lang !== defaultLanguage) {
+                            translatableValue[lang] = translatableValue[defaultLanguage];
+                        }
+                    });
+                }
+            });
+            return newItem;
+          }),
+          duration: `${data.durationDays} Days / ${data.durationNights} Nights`,
           gallery: galleryUrls,
           imageUrl: galleryUrls[0] || "",
           price: Number(processedData.price),
+          durationDays: Number(processedData.durationDays),
+          durationNights: Number(processedData.durationNights),
           createdAt: serverTimestamp(),
       };
 
@@ -191,7 +197,6 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
         });
     }
   }
-
 
   return (
     <Form {...form}>
@@ -231,17 +236,21 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                                 <FormItem><FormLabel>Title ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
                             )}/>
                             <FormField control={form.control} name={`description.${lang}`} render={({ field }) => (
-                                <FormItem><FormLabel>Description ({lang.toUpperCase()})</FormLabel><FormControl><Textarea {...field} className="min-h-[150px]" dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
-                            )}/>
-                            <FormField control={form.control} name={`itinerary.${lang}`} render={({ field }) => (
-                                <FormItem><FormLabel>Itinerary ({lang.toUpperCase()} - JSON format)</FormLabel><FormControl><Textarea {...field} className="min-h-[250px] font-mono" dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
+                                <FormItem>
+                                    <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
+                                    <FormControl>
+                                        <Textarea {...field} className="min-h-[200px]" dir={lang === 'ar' ? 'rtl' : 'ltr'} />
+                                    </FormControl>
+                                    <FormDescription>Supports Markdown for basic formatting (bold, italics, bullet points).</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
                             )}/>
                         </TabsContent>
                     ))}
                 </Tabs>
 
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <FormField
                         control={form.control}
                         name="price"
@@ -258,12 +267,25 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                         />
                      <FormField
                         control={form.control}
-                        name="duration"
+                        name="durationDays"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Duration</FormLabel>
+                                <FormLabel>Duration (Days)</FormLabel>
                                 <FormControl>
-                                    <Input {...field} placeholder="e.g., 9 Days / 8 Nights" />
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                     <FormField
+                        control={form.control}
+                        name="durationNights"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Duration (Nights)</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -286,6 +308,73 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                     />
             </CardContent>
         </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Itinerary Builder</CardTitle>
+                <CardDescription>Add day-by-day details for the tour. All fields support multiple languages.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                {fields.map((field, index) => (
+                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
+                        <div className="flex justify-between items-center">
+                            <h4 className="font-semibold text-lg">Day {index + 1}</h4>
+                             <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                onClick={() => remove(index)}
+                                className="absolute top-2 right-2 h-7 w-7"
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <Tabs defaultValue={defaultLanguage} className="w-full">
+                            <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${languages.length}, 1fr)`}}>
+                                {languages.map(lang => (
+                                    <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                                ))}
+                            </TabsList>
+                            {languages.map(lang => (
+                                <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
+                                     <FormField
+                                        control={form.control}
+                                        name={`itinerary.${index}.title.${lang}`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Title ({lang.toUpperCase()})</FormLabel>
+                                                <FormControl><Input {...field} placeholder={`Day ${index + 1} Title`} dir={lang === 'ar' ? 'rtl' : 'ltr'}/></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name={`itinerary.${index}.description.${lang}`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
+                                                <FormControl><Textarea {...field} placeholder={`Details for day ${index + 1}`} className="min-h-[120px]" dir={lang === 'ar' ? 'rtl' : 'ltr'}/></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </TabsContent>
+                            ))}
+                        </Tabs>
+                    </div>
+                ))}
+                 <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => append({ day: fields.length + 1, title: {}, description: {} })}
+                >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Day
+                </Button>
+            </CardContent>
+        </Card>
+
 
         <Card>
              <CardHeader>
@@ -332,5 +421,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
     </Form>
   );
 }
+
+    
 
     

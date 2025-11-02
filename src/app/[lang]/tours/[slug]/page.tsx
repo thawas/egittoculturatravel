@@ -1,4 +1,5 @@
 
+
 import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -11,19 +12,31 @@ import { TranslatableString } from '@/lib/types';
 import Price from '@/components/Price';
 
 
-function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale): string {
-    if (typeof field === 'object' && field !== null && lang in field) {
-        return (field as any)[lang] || (field as any).en;
+function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
+    if (typeof field === 'object' && field !== null) {
+        return (field as any)[lang] || (field as any).en || fallback || '';
     }
-    return field as string || '';
+    return (field as string) || fallback || '';
 }
 
-function getTranslatedItinerary(itinerary: any, lang: Locale) {
-    if (typeof itinerary === 'object' && itinerary !== null && (itinerary.en || itinerary.ar || itinerary.it)) {
-        return itinerary[lang] || itinerary.en || [];
+function renderMarkdown(text: string) {
+    if (!text) return null;
+    const bold = /\*\*(.*?)\*\*/g;
+    const italic = /\*(.*?)\*/g;
+    const bullets = /^\s*[\*-]\s(.*)/gm;
+
+    let html = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    html = html.replace(bold, '<strong>$1</strong>');
+    html = html.replace(italic, '<em>$1</em>');
+    
+    if (bullets.test(html)) {
+        html = html.replace(bullets, '<li>$1</li>');
+        html = `<ul>${html}</ul>`.replace(/<\/li>\n?<ul>/g, '</li><li>').replace(/<\/ul>\n?<li>/g, '</ul></li>');
     }
-    return itinerary || [];
+    
+    return html.replace(/\n/g, '<br />');
 }
+
 
 type TourDetailPageProps = {
   params: {
@@ -48,13 +61,15 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
       title: 'Tour Not Found',
     };
   }
-
-  const title = getTranslatedValue(tour.title, params.lang);
-  const description = getTranslatedValue(tour.description, params.lang).substring(0, 160);
+  
+  const title = getTranslatedValue(tour.metaTitle, params.lang, getTranslatedValue(tour.title, params.lang));
+  const description = getTranslatedValue(tour.metaDescription, params.lang, getTranslatedValue(tour.description, params.lang, '').substring(0, 160));
+  const keywords = getTranslatedValue(tour.keywords, params.lang);
 
   return {
     title: `${title} | EgittoCultura`,
-    description: description,
+    description,
+    keywords
   };
 }
 
@@ -67,7 +82,9 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
   
   const title = getTranslatedValue(tour.title, params.lang);
   const description = getTranslatedValue(tour.description, params.lang);
-  const itinerary = getTranslatedItinerary(tour.itinerary, params.lang);
+  const itinerary = tour.itinerary || [];
+  
+  const descriptionHtml = renderMarkdown(description);
 
   return (
     <div className="bg-background">
@@ -132,20 +149,24 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                     <span className="text-lg">From <Price amount={tour.price} /></span>
                 </div>
             </div>
-            <p className="text-lg text-muted-foreground">
-              {description}
-            </p>
+            
+            <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: descriptionHtml || '' }} />
 
             <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
-            <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
-              {itinerary && Array.isArray(itinerary) && itinerary.map((item: any) => (
-                <AccordionItem value={`item-${item.day}`} key={item.day}>
-                  <AccordionTrigger className="text-xl font-semibold">Day {item.day}: {item.title}</AccordionTrigger>
-                  <AccordionContent className="text-base text-muted-foreground pt-2">
-                    {item.description}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
+            <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+              {Array.isArray(itinerary) && itinerary.map((item: any, index) => {
+                const dayTitle = getTranslatedValue(item.title, params.lang, `Day ${item.day}`);
+                const dayDescription = getTranslatedValue(item.description, params.lang);
+                
+                return (
+                    <AccordionItem value={`item-${index}`} key={index}>
+                    <AccordionTrigger className="text-xl font-semibold">{dayTitle}</AccordionTrigger>
+                    <AccordionContent className="text-base text-muted-foreground pt-2 prose dark:prose-invert max-w-none">
+                        <p>{dayDescription}</p>
+                    </AccordionContent>
+                    </AccordionItem>
+                )
+              })}
             </Accordion>
           </div>
 
@@ -185,5 +206,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     </div>
   );
 }
+
+    
 
     

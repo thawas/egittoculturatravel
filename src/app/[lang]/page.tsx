@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,31 @@ function getTranslatedValue(field: string | TranslatableString, lang: Locale, fa
     }
     return field as string || fallback || '';
 }
+
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
+  const dictionary = await getDictionary(lang);
+  const settings = await getSettings();
+  const t = dictionary.homepage;
+
+  return {
+    title: `${settings.siteName} | ${t.hero_title}`,
+    description: t.hero_subtitle,
+    keywords: 'Egypt tours, travel Egypt, Pyramids, Nile cruise, Cairo, Luxor, Aswan',
+    openGraph: {
+        title: `${settings.siteName} | ${t.hero_title}`,
+        description: t.hero_subtitle,
+        images: [
+            {
+                url: settings.logoUrl || placeholderImages.hero.src,
+                width: 1200,
+                height: 630,
+                alt: settings.siteName,
+            },
+        ],
+    },
+  };
+}
+
 
 export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
   const featuredTours = (await getTours()).slice(0, 4);
@@ -200,5 +226,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     </div>
   );
 }
+
+    
 
     

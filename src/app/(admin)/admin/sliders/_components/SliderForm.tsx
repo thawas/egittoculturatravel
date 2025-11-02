@@ -148,7 +148,7 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
                                 <FormItem><FormLabel>Title ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
                             )}/>
                             <FormField control={form.control} name={`altText.${lang}`} render={({ field }) => (
-                                <FormItem><FormLabel>Image Alt Text ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormDescription>Describe the image for screen readers.</FormDescription><FormMessage /></FormItem>
+                                <FormItem><FormLabel>Image Alt Text ({lang.toUpperCase()})</FormLabel><FormControl><Input {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormDescription>Describe the image for screen readers and SEO.</FormDescription><FormMessage /></FormItem>
                             )}/>
                             <FormField control={form.control} name={`description.${lang}`} render={({ field }) => (
                                 <FormItem><FormLabel>Description ({lang.toUpperCase()})</FormLabel><FormControl><Textarea {...field} dir={lang === 'ar' ? 'rtl' : 'ltr'} /></FormControl><FormMessage /></FormItem>
@@ -254,3 +254,6 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     </Form>
   );
 }
+
+
+    
