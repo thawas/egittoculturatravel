@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -10,6 +9,7 @@ import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Locale } from '@/i18n-config';
 import { useCurrency } from '@/context/CurrencyContext';
+import { Checkbox } from './ui/checkbox';
 
 interface TourFiltersProps {
   tours: Tour[];
@@ -18,8 +18,19 @@ interface TourFiltersProps {
   dictionary: any;
 }
 
+function getTranslatedValue(value: string | TranslatableString, lang: string) {
+    if (typeof value === 'object' && value !== null) {
+        return (value as any)[lang] || (value as any).en || '';
+    }
+    return value;
+}
+
 export default function TourFilters({ tours, lang, settings, dictionary }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
+  const [destinations, setDestinations] = useState<string[]>([]);
+  const [activities, setActivities] = useState<string[]>([]);
+  const [tripTypes, setTripTypes] = useState<string[]>([]);
+  const [difficulties, setDifficulties] = useState<string[]>([]);
   const { formatPrice } = useCurrency();
   
   const maxPriceInitial = useMemo(() => {
@@ -52,6 +63,53 @@ export default function TourFilters({ tours, lang, settings, dictionary }: TourF
         }
       });
   }, [tours, sortOption, priceRange]);
+
+
+  const handleFilterChange = (filterType: 'destinations' | 'activities' | 'tripTypes' | 'difficulties', value: string) => {
+    const setters = {
+        destinations: setDestinations,
+        activities: setActivities,
+        tripTypes: setTripTypes,
+        difficulties: setDifficulties,
+    };
+
+    const setter = setters[filterType];
+    setter((prev: string[]) => 
+        prev.includes(value) 
+            ? prev.filter(item => item !== value) 
+            : [...prev, value]
+    );
+  };
+
+  const renderMultiSelect = (
+    title: string, 
+    items: { id: string; name: string | TranslatableString }[] | undefined, 
+    filterType: 'destinations' | 'activities' | 'tripTypes' | 'difficulties'
+  ) => {
+    if (!items || items.length === 0) return null;
+    
+    return (
+        <div>
+            <Label className="font-semibold">{title}</Label>
+            <div className="mt-2 space-y-2">
+                {items.map((item) => (
+                    <div key={item.id} className="flex items-center space-x-2">
+                        <Checkbox 
+                            id={`${filterType}-${item.id}`}
+                            onCheckedChange={() => handleFilterChange(filterType, item.id)}
+                        />
+                        <label
+                            htmlFor={`${filterType}-${item.id}`}
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                            {getTranslatedValue(item.name, lang)}
+                        </label>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+  };
 
   return (
     <div className="grid lg:grid-cols-4 gap-12">
