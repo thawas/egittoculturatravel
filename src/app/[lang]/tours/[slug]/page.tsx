@@ -1,6 +1,6 @@
 
 
-import { getTourBySlug, getTours } from '@/lib/data';
+import { getTourBySlug } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Clock, Tag, Check, X } from 'lucide-react';
@@ -46,14 +46,6 @@ type TourDetailPageProps = {
     lang: Locale;
   };
 };
-
-export async function generateStaticParams() {
-  const tours = await getTours();
-  const params = i18n.locales.flatMap(lang => 
-    tours.map(tour => ({ lang, slug: tour.slug }))
-  );
-  return params;
-}
 
 export async function generateMetadata({ params }: TourDetailPageProps) {
   const tour = await getTourBySlug(params.slug);
