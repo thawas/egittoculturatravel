@@ -45,6 +45,10 @@ type LocalizationFormProps = {
   settings: SiteSettings;
 };
 
+function stringToArray(str: string | undefined): string[] {
+    return str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
+}
+
 export default function LocalizationForm({ settings }: LocalizationFormProps) {
   const { toast } = useToast();
   const router = useRouter();
@@ -61,8 +65,6 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
   });
 
   const { isSubmitting } = form.formState;
-
-  const stringToArray = (str: string | undefined): string[] => (str ? str.split(',').map(item => item.trim()).filter(Boolean) : []);
 
   async function onSubmit(values: LocalizationFormValues) {
     try {
