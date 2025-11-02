@@ -17,10 +17,14 @@ export async function handleMailingListSubscription(email: string) {
     const firestore = getFirestoreInstance();
 
     try {
-        // The previous logic to check for existing email was causing permission errors
-        // as public users cannot query the collection.
-        // We will now directly add the email. If a user is already subscribed,
-        // it's acceptable for this application to have a duplicate entry.
+        const subscribersRef = collection(firestore, "subscribers");
+        const q = query(subscribersRef, where("email", "==", validatedEmail.data));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+            return { success: false, message: "This email is already subscribed." };
+        }
+        
         await addDoc(collection(firestore, "subscribers"), {
             email: validatedEmail.data,
             subscribedAt: serverTimestamp(),
@@ -33,3 +37,5 @@ export async function handleMailingListSubscription(email: string) {
         return { success: false, message: "An unexpected error occurred. Please try again." };
     }
 }
+
+    

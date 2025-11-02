@@ -163,31 +163,6 @@
         "value"
       ]
     },
-    "Logo": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Logo",
-      "type": "object",
-      "description": "Stores information about the website logo.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the logo entity."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the logo image."
-        },
-        "altText": {
-          "type": "string",
-          "description": "Alternative text for the logo image (for accessibility and SEO)."
-        }
-      },
-      "required": [
-        "id",
-        "imageUrl",
-        "altText"
-      ]
-    },
     "Slider": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Slider",
@@ -408,3 +383,5 @@
     }
   }
 }
+
+    

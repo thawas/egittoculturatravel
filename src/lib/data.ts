@@ -400,7 +400,7 @@ export async function getPosts(): Promise<Post[]> {
   try {
     const firestore = getFirestoreInstance();
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, where("isPublished", "==", true));
+    const q = query(postsCollection, where("isPublished", "==", true), orderBy("publishedAt", "desc"));
     const postSnapshot = await getDocs(q);
     return postSnapshot.docs.map(postFromDoc);
   } catch (error) {
