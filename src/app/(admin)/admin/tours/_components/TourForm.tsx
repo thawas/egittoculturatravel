@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 const translatableStringSchema = z.record(z.string()).optional();
@@ -33,7 +33,7 @@ const itineraryItemSchema = z.object({
 });
 
 const tourFormSchema = z.object({
-  id: z.string().optional(),
+  // ID is handled separately and not part of the validation schema
   title: translatableStringSchema,
   slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   description: translatableStringSchema,
@@ -95,7 +95,6 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
     defaultValues: {
-      id: tour?.id || undefined,
       title: getTranslatableDefault(tour?.title, languages),
       slug: tour?.slug || "",
       description: getTranslatableDefault(tour?.description, languages),
@@ -111,12 +110,31 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
     },
   });
 
-    const { fields, append, remove } = useFieldArray({
+    const { fields, append, remove, replace } = useFieldArray({
         control: form.control,
         name: "itinerary",
     });
 
   const { isSubmitting } = form.formState;
+
+  const handleGenerateItinerary = () => {
+    const duration = form.getValues("durationDays");
+    if (duration > 0) {
+        const newItinerary = Array.from({ length: duration }, (_, i) => ({
+            day: i + 1,
+            title: getTranslatableDefault(undefined, languages),
+            description: getTranslatableDefault(undefined, languages),
+        }));
+        replace(newItinerary);
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Set Duration",
+            description: "Please set the 'Duration (Days)' field to a number greater than 0 first.",
+        });
+    }
+  };
+
 
   const titleEnValue = form.watch(`title.${defaultLanguage}`);
   useEffect(() => {
@@ -131,7 +149,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
   
   async function onSubmit(values: TourFormValues) {
     try {
-      const { id, ...data } = values;
+      const data = values;
 
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
@@ -176,8 +194,8 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
           createdAt: isEditing ? data.createdAt : serverTimestamp(),
       };
 
-      if (id) {
-        const tourRef = doc(firestore, "tours", id);
+      if (isEditing && tour?.id) {
+        const tourRef = doc(firestore, "tours", tour.id);
         setDocumentNonBlocking(tourRef, tourData, { merge: true });
       } else {
         addDocumentNonBlocking(collection(firestore, "tours"), tourData);
@@ -185,7 +203,7 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
       
       toast({
         title: "Success!",
-        description: `Tour successfully ${id ? 'updated' : 'created'}!`,
+        description: `Tour successfully ${isEditing ? 'updated' : 'created'}!`,
       });
 
       router.push("/admin/tours");
@@ -200,11 +218,20 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
     }
   }
 
+  function onInvalid(errors: any) {
+    // Log validation errors to the console for debugging
+    console.error("Form validation errors:", errors);
+    toast({
+        variant: "destructive",
+        title: "Validation Error",
+        description: "Please check the form for errors.",
+    });
+  }
+
   return (
     <Form {...form}>
-       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && tour?.id && <input type="hidden" value={tour.id} {...form.register("id")} />}
-
+       <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-8">
+        
         <Card>
             <CardHeader>
                 <CardTitle>Tour Details</CardTitle>
@@ -312,11 +339,18 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
         </Card>
 
         <Card>
-            <CardHeader>
-                <CardTitle>Itinerary Builder</CardTitle>
-                <CardDescription>Add day-by-day details for the tour. All fields support multiple languages.</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Itinerary Builder</CardTitle>
+                    <CardDescription>Add day-by-day details for the tour. All fields support multiple languages.</CardDescription>
+                </div>
+                <Button type="button" variant="outline" onClick={handleGenerateItinerary}>
+                    <Wand2 className="mr-2 h-4 w-4" />
+                    Generate Itinerary
+                </Button>
             </CardHeader>
             <CardContent className="space-y-6">
+                 <Separator />
                 {fields.map((field, index) => (
                     <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
                         <div className="flex justify-between items-center">
@@ -369,10 +403,10 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
                  <Button
                     type="button"
                     variant="outline"
-                    onClick={() => append({ day: fields.length + 1, title: {}, description: {} })}
+                    onClick={() => append({ day: fields.length + 1, title: getTranslatableDefault(undefined, languages), description: getTranslatableDefault(undefined, languages) })}
                 >
                     <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Day
+                    Add Day Manually
                 </Button>
             </CardContent>
         </Card>
@@ -423,5 +457,3 @@ export default function TourForm({ tour, languages, defaultLanguage }: TourFormP
     </Form>
   );
 }
-
-    
