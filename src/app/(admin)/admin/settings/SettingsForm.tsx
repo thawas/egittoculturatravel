@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
@@ -9,22 +9,14 @@ import { useRouter } from 'next/navigation';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import type { SiteSettings, TranslatableString } from '@/lib/types';
+import type { SiteSettings } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
-import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { Textarea } from '@/components/ui/textarea';
-
-const translatableStringSchema = z.object({
-  id: z.string(),
-  en: z.string().min(1, 'English value is required.'),
-  ar: z.string().optional(),
-  it: z.string().optional(),
-});
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
@@ -48,14 +40,6 @@ const settingsFormSchema = z.object({
   headerFontColor: z.string().optional(),
   footerBackgroundColor: z.string().optional(),
   footerFontColor: z.string().optional(),
-  languages: z.string().min(1, 'You must have at least one language.'),
-  defaultLanguage: z.string().min(2, 'Default language must be a 2-letter code.'),
-  defaultCurrency: z.string().min(3, "Default currency must be a 3-letter code.").max(3),
-  currencies: z.string(),
-  destinations: z.array(translatableStringSchema).optional(),
-  activities: z.array(translatableStringSchema).optional(),
-  tripTypes: z.array(translatableStringSchema).optional(),
-  difficulties: z.array(translatableStringSchema).optional(),
 });
 
 
@@ -94,69 +78,17 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       headerFontColor: settings?.headerFontColor || '#1A2B48',
       footerBackgroundColor: settings?.footerBackgroundColor || '#1A2B48',
       footerFontColor: settings?.footerFontColor || '#FFFFFF',
-      languages: settings?.languages?.join(', ') || 'en, ar, it',
-      defaultLanguage: settings?.defaultLanguage || 'en',
-      defaultCurrency: settings?.defaultCurrency || 'USD',
-      currencies: JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2),
-      destinations: settings?.destinations || [],
-      activities: settings?.activities || [],
-      tripTypes: settings?.tripTypes || [],
-      difficulties: settings?.difficulties || [],
     },
   });
 
-  const { control } = form;
   const { isSubmitting } = form.formState;
-
-  const { fields: destinationFields, append: appendDestination, remove: removeDestination } = useFieldArray({ control, name: 'destinations' });
-  const { fields: activityFields, append: appendActivity, remove: removeActivity } = useFieldArray({ control, name: 'activities' });
-  const { fields: tripTypeFields, append: appendTripType, remove: removeTripType } = useFieldArray({ control, name: 'tripTypes' });
-  const { fields: difficultyFields, append: appendDifficulty, remove: removeDifficulty } = useFieldArray({ control, name: 'difficulties' });
-
-
-  const stringToArray = (str: string | undefined) => str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
 
   async function onSubmit(values: SettingsFormValues) {
     try {
       const settingsRef = doc(firestore, 'settings', 'site');
       
-      const languagesArray = stringToArray(values.languages);
-      
-      let currenciesArray;
-      try {
-        currenciesArray = JSON.parse(values.currencies);
-         if (!Array.isArray(currenciesArray)) {
-            throw new Error("Currencies must be a JSON array.");
-        }
-      } catch (e) {
-        toast({
-            variant: "destructive",
-            title: "Invalid JSON",
-            description: "The currencies field does not contain valid JSON.",
-        });
-        return;
-      }
-      
-      const fillTranslations = (items: TranslatableString[] = []) => {
-        return items.map(item => {
-            const newItem = {...item};
-            languagesArray.forEach(lang => {
-                if (!(newItem as any)[lang]) {
-                    (newItem as any)[lang] = newItem.en;
-                }
-            });
-            return newItem;
-        });
-      };
-
       const dataToSave = {
         ...values,
-        languages: languagesArray,
-        currencies: currenciesArray,
-        destinations: fillTranslations(values.destinations),
-        activities: fillTranslations(values.activities),
-        tripTypes: fillTranslations(values.tripTypes),
-        difficulties: fillTranslations(values.difficulties),
       }
 
       setDocumentNonBlocking(settingsRef, dataToSave, { merge: true });
@@ -174,8 +106,6 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       });
     }
   }
-
-  const languages = form.watch('languages').split(',').map(l => l.trim()).filter(Boolean);
 
   return (
     <Form {...form}>
@@ -251,205 +181,6 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                 )}
                 />
           </CardContent>
-        </Card>
-
-         <Card>
-          <CardHeader>
-            <CardTitle>Localization</CardTitle>
-            <CardDescription>Manage your website's languages and currencies.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-6">
-             <FormField
-              control={form.control}
-              name="languages"
-              render={({ field }) => (
-                  <FormItem>
-                  <FormLabel>Active Languages</FormLabel>
-                  <FormControl>
-                      <Input {...field} placeholder="en, ar, it" />
-                  </FormControl>
-                   <FormDescription>
-                        Comma-separated list of 2-letter language codes (e.g., en, es, fr).
-                    </FormDescription>
-                  <FormMessage />
-                  </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="defaultLanguage"
-              render={({ field }) => (
-                  <FormItem>
-                  <FormLabel>Default Language Code</FormLabel>
-                  <FormControl>
-                      <Input {...field} placeholder="en" />
-                  </FormControl>
-                  <FormDescription>
-                        The 2-letter code for the default language. Must be one of the active languages.
-                    </FormDescription>
-                  <FormMessage />
-                  </FormItem>
-              )}
-            />
-            <Separator />
-             <FormField
-              control={form.control}
-              name="defaultCurrency"
-              render={({ field }) => (
-                  <FormItem>
-                  <FormLabel>Default Currency (Base for Rates)</FormLabel>
-                  <FormControl>
-                      <Input {...field} placeholder="USD" />
-                  </FormControl>
-                  <FormDescription>
-                        The 3-letter ISO code for the base currency that all tour prices are entered in.
-                    </FormDescription>
-                  <FormMessage />
-                  </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="currencies"
-              render={({ field }) => (
-                  <FormItem>
-                  <FormLabel>Available Currencies (JSON format)</FormLabel>
-                  <FormControl>
-                      <Textarea {...field} className="min-h-[200px] font-mono" />
-                  </FormControl>
-                   <FormDescription>
-                        JSON array of currency objects. The exchange rate is relative to the default currency (e.g., 1 USD = X rate).
-                        Example: `[{"code": "USD", "symbol": "$", "rate": 1}, {"code": "EUR", "symbol": "€", "rate": 0.92}]`
-                    </FormDescription>
-                  <FormMessage />
-                  </FormItem>
-              )}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Destinations</CardTitle>
-                <CardDescription>Manage the destinations that can be assigned to tours.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {destinationFields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                        <Button type="button" variant="destructive" size="icon" onClick={() => removeDestination(index)} className="absolute top-2 right-2 h-7 w-7">
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {languages.map(lang => (
-                                <FormField key={field.id + '-' + lang} control={form.control} name={`destinations.${index}.${lang}`} render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
-                                        <FormControl><Input {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}/>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendDestination({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Destination
-                </Button>
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Activities</CardTitle>
-                <CardDescription>Manage the activities that can be assigned to tours.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {activityFields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                        <Button type="button" variant="destructive" size="icon" onClick={() => removeActivity(index)} className="absolute top-2 right-2 h-7 w-7">
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {languages.map(lang => (
-                                <FormField key={field.id + '-' + lang} control={form.control} name={`activities.${index}.${lang}`} render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
-                                        <FormControl><Input {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}/>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendActivity({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Activity
-                </Button>
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Trip Types</CardTitle>
-                <CardDescription>Manage the trip types (e.g., Private, Group) that can be assigned to tours.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {tripTypeFields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                        <Button type="button" variant="destructive" size="icon" onClick={() => removeTripType(index)} className="absolute top-2 right-2 h-7 w-7">
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {languages.map(lang => (
-                                <FormField key={field.id + '-' + lang} control={form.control} name={`tripTypes.${index}.${lang}`} render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
-                                        <FormControl><Input {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}/>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendTripType({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Trip Type
-                </Button>
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Difficulties</CardTitle>
-                <CardDescription>Manage the difficulty levels (e.g., Easy, Moderate) that can be assigned to tours.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {difficultyFields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                        <Button type="button" variant="destructive" size="icon" onClick={() => removeDifficulty(index)} className="absolute top-2 right-2 h-7 w-7">
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {languages.map(lang => (
-                                <FormField key={field.id + '-' + lang} control={form.control} name={`difficulties.${index}.${lang}`} render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
-                                        <FormControl><Input {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}/>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendDifficulty({ id: crypto.randomUUID(), en: '', ar: '', it: '' })}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Difficulty
-                </Button>
-            </CardContent>
         </Card>
         
         <Card>

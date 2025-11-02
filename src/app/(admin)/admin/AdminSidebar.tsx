@@ -21,7 +21,9 @@ import {
   Image as ImageIcon,
   Newspaper,
   DatabaseZap,
-  Mails
+  Mails,
+  Languages,
+  Tags
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -41,6 +43,8 @@ const menuItems = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin/localization", label: "Localization", icon: Languages },
+  { href: "/admin/categorization", label: "Categorization", icon: Tags },
   { href: "/admin/seed", label: "Seed Data", icon: DatabaseZap },
 ];
 
