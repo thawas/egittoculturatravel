@@ -51,17 +51,27 @@ type LocalizationFormProps = {
 };
 
 
-export default function LocalizationForm({ settings }: LocalizationFormProps) {
+export default function LocalizationForm({ settings: initialSettings }: LocalizationFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
+
+  const defaultSettings: LocalizationSettings = {
+    id: 'site',
+    languages: ['en', 'ar', 'it'],
+    defaultLanguage: 'en',
+    defaultCurrency: 'USD',
+    currencies: [{ code: 'USD', symbol: '$', rate: 1 }],
+  };
   
+  const settings = { ...defaultSettings, ...initialSettings };
+
   const form = useForm<LocalizationFormValues>({
     resolver: zodResolver(localizationFormSchema),
     defaultValues: {
-      languages: settings?.languages?.join(', ') || 'en, ar, it',
-      defaultLanguage: settings?.defaultLanguage || 'en',
-      defaultCurrency: settings?.defaultCurrency || 'USD',
+      languages: settings?.languages?.join(', ') || '',
+      defaultLanguage: settings?.defaultLanguage || '',
+      defaultCurrency: settings?.defaultCurrency || '',
       currencies: settings?.currencies ? JSON.stringify(settings.currencies, null, 2) : '[]',
     },
   });
