@@ -32,7 +32,7 @@ const postFormSchema = z.object({
   slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   content: translatableStringSchema,
   author: translatableStringSchema,
-  imageUrl: z.string().url("Please enter a valid URL for the feature image."),
+  imageUrl: z.string().min(1, "Please enter a valid URL for the feature image."),
   isPublished: z.boolean().default(false),
   metaTitle: translatableStringSchema,
   metaDescription: translatableStringSchema,
@@ -95,7 +95,7 @@ export default function PostForm({ post, languages, defaultLanguage }: PostFormP
     if (!isEditing && titleEnValue) {
       const slug = slugify(titleEnValue, { lower: true, strict: true });
       form.setValue("slug", slug);
-      form.setValue("imageUrl", `https://picsum.photos/seed/${slug}/1200/800`);
+      form.setValue("imageUrl", `/images/blog-${slug}.jpg`);
     }
   }, [titleEnValue, isEditing, form, defaultLanguage]);
   
@@ -192,7 +192,7 @@ export default function PostForm({ post, languages, defaultLanguage }: PostFormP
                         <FormItem>
                             <FormLabel>Feature Image URL</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="https://example.com/image.jpg" />
+                                <Input {...field} placeholder="/images/blog-placeholder.jpg" />
                             </FormControl>
                             <FormMessage />
                         </FormItem>

@@ -26,7 +26,7 @@ const sliderFormSchema = z.object({
   title: translatableStringSchema,
   altText: translatableStringSchema,
   description: translatableStringSchema,
-  imageUrl: z.string().url("Please enter a valid URL."),
+  imageUrl: z.string().min(1, "Please enter a valid URL."),
   order: z.coerce.number().default(0),
   buttonText: translatableStringSchema.optional(),
   buttonUrl: z.string().url("Please enter a valid URL.").or(z.literal("")).optional(),
@@ -167,7 +167,7 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
                         <FormItem>
                             <FormLabel>Image URL</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="https://picsum.photos/seed/slide/1920/1080" />
+                                <Input {...field} placeholder="/images/hero.jpg" />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -254,6 +254,3 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     </Form>
   );
 }
-
-
-    

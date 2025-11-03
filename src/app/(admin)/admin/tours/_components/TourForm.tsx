@@ -38,7 +38,7 @@ const tourFormSchema = z.object({
   description: translatableStringSchema,
   price: z.coerce.number().min(0, "Price must be a positive number."),
   duration: z.string().min(1, "Duration is required."),
-  imageUrl: z.string().url("A valid image URL is required."),
+  imageUrl: z.string().min(1, "A valid image URL is required."),
   itinerary: z.array(itineraryItemSchema),
 
   metaTitle: translatableStringSchema.optional(),
@@ -148,7 +148,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
       const slug = slugify(titleEnValue, { lower: true, strict: true });
       form.setValue("slug", slug);
       if (!form.getValues("imageUrl")) {
-        form.setValue("imageUrl", `https://picsum.photos/seed/${slug}/600/400`);
+        form.setValue("imageUrl", `/images/tour-${slug}.jpg`);
       }
     }
   }, [titleEnValue, isEditing, form, defaultLanguage]);

@@ -20,7 +20,7 @@ import { Separator } from '@/components/ui/separator';
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
-  logoUrl: z.string().url('Invalid URL.').or(z.literal('')),
+  logoUrl: z.string().min(1, 'Logo URL is required.'),
   logoAltText: z.string().min(1, 'Alt text is required.'),
   displaySiteName: z.boolean().default(true),
   contactEmail: z.string().email('Invalid email address.'),
@@ -59,7 +59,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
       siteName: settings?.siteName || 'EgittoCultura',
-      logoUrl: settings?.logoUrl || '',
+      logoUrl: settings?.logoUrl || '/images/logo.png',
       logoAltText: settings?.logoAltText || 'EgittoCultura Logo',
       displaySiteName: settings?.displaySiteName ?? true,
       contactEmail: settings?.contactEmail || '',
@@ -135,7 +135,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                     <FormItem>
                     <FormLabel>Logo Image URL</FormLabel>
                     <FormControl>
-                        <Input {...field} placeholder="https://example.com/logo.png" />
+                        <Input {...field} placeholder="/images/logo.png" />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -365,5 +365,3 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
     </Form>
   );
 }
-
-    

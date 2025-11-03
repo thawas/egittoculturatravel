@@ -1,66 +1,53 @@
 {
   "hero": {
-    "src": "https://picsum.photos/seed/egyptHero/1920/1080",
+    "src": "/images/hero.jpg",
     "alt": "The Great Sphinx and Pyramids of Giza at sunset."
   },
   "about": {
-    "src": "https://picsum.photos/seed/egyptAbout/800/600",
+    "src": "/images/about-us.jpg",
     "alt": "A felucca sailing on the Nile river at dusk."
   },
   "aboutHero": {
-    "src": "https://picsum.photos/seed/about-hero/1200/600",
+    "src": "/images/about-hero.jpg",
     "alt": "Team of EgittoCultura guides in Egypt"
   },
   "aboutMission": {
-    "src": "https://picsum.photos/seed/about-mission/800/600",
+    "src": "/images/about-mission.jpg",
     "alt": "Local artisan in Egypt"
   },
   "contact": {
-    "src": "https://picsum.photos/seed/egyptContact/1200/800",
+    "src": "/images/contact.jpg",
     "alt": "Ancient Egyptian hieroglyphics carved in stone."
   },
-  "tours": [
-    {
-      "id": 1,
-      "slug": "the-grand-pyramids-discovery",
-      "src": "https://picsum.photos/seed/pyramids/600/400"
-    },
-    {
-      "id": 2,
-      "slug": "nile-cruise-red-sea",
-      "src": "https://picsum.photos/seed/nileRedSea/600/400"
-    },
-    {
-      "id": 3,
-      "slug": "highlights-of-egypt",
-      "src": "https://picsum.photos/seed/egyptHighlights/600/400"
-    },
-    {
-      "id": 4,
-      "slug": "western-desert-oases",
-      "src": "https://picsum.photos/seed/desertOasis/600/400"
-    }
-  ],
+  "tours": {
+    "grand-pyramids-discovery": "/images/tour-pyramids.jpg",
+    "nile-cruise-red-sea": "/images/tour-nile-cruise.jpg",
+    "highlights-of-egypt": "/images/tour-highlights.jpg",
+    "western-desert-oases": "/images/tour-desert.jpg"
+  },
   "gallery": {
     "the-grand-pyramids-discovery": [
-      "https://picsum.photos/seed/pyramid1/1200/800",
-      "https://picsum.photos/seed/pyramid2/1200/800",
-      "https://picsum.photos/seed/pyramid3/1200/800"
+      "/images/gallery-pyramids-1.jpg",
+      "/images/gallery-pyramids-2.jpg",
+      "/images/gallery-pyramids-3.jpg"
     ],
     "nile-cruise-red-sea": [
-      "https://picsum.photos/seed/nileCruise1/1200/800",
-      "https://picsum.photos/seed/redSea2/1200/800",
-      "https://picsum.photos/seed/nileCruise3/1200/800"
+      "/images/gallery-nile-1.jpg",
+      "/images/gallery-nile-2.jpg",
+      "/images/gallery-nile-3.jpg"
     ],
     "highlights-of-egypt": [
-      "https://picsum.photos/seed/highlights1/1200/800",
-      "https://picsum.photos/seed/highlights2/1200/800",
-      "https://picsum.photos/seed/highlights3/1200/800"
+      "/images/gallery-highlights-1.jpg",
+      "/images/gallery-highlights-2.jpg",
+      "/images/gallery-highlights-3.jpg"
     ],
     "western-desert-oases": [
-      "https://picsum.photos/seed/desert1/1200/800",
-      "https://picsum.photos/seed/desert2/1200/800",
-      "https://picsum.photos/seed/desert3/1200/800"
+      "/images/gallery-desert-1.jpg",
+      "/images/gallery-desert-2.jpg",
+      "/images/gallery-desert-3.jpg"
     ]
+  },
+  "logo": {
+    "src": "/images/logo.png"
   }
 }

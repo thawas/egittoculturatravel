@@ -247,7 +247,7 @@ export async function seedDefaultContent(db: Firestore) {
         const settingsDocRef = doc(db, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
-            logoUrl: 'https://egittoculturatravel.com/wp-content/uploads/2024/01/logo-1.png',
+            logoUrl: '/images/logo.png',
             logoAltText: 'EgittoCultura Logo',
             displaySiteName: true,
             contactEmail: 'contact@egittocultura.com',
@@ -294,7 +294,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     const defaultSettings: SiteSettings = {
         id: 'site',
         siteName: 'EgittoCultura',
-        logoUrl: '',
+        logoUrl: '/images/logo.png',
         logoAltText: 'EgittoCultura Logo',
         displaySiteName: true,
         contactEmail: 'contact@example.com',

@@ -69,7 +69,7 @@ export default function AdminSidebar() {
     <SidebarContent>
       <div className="flex flex-col gap-2 p-4">
         <Link href="/admin" className="flex items-center justify-center gap-2 font-bold text-lg">
-          <Image src="https://egittoculturatravel.com/wp-content/uploads/2024/01/logo-1.png" alt="Admin Logo" width={150} height={40} className="object-contain" />
+          <Image src="/images/logo.png" alt="Admin Logo" width={150} height={40} className="object-contain" />
         </Link>
       </div>
       <SidebarMenu>
