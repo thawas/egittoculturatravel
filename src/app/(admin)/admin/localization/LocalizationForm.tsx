@@ -62,7 +62,7 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
       languages: settings?.languages?.join(', ') || 'en, ar, it',
       defaultLanguage: settings?.defaultLanguage || 'en',
       defaultCurrency: settings?.defaultCurrency || 'USD',
-      currencies: JSON.stringify(settings?.currencies || [{ code: 'USD', symbol: '$', rate: 1 }], null, 2),
+      currencies: settings?.currencies ? JSON.stringify(settings.currencies, null, 2) : '[]',
     },
   });
 
@@ -205,5 +205,3 @@ export default function LocalizationForm({ settings }: LocalizationFormProps) {
     </Form>
   );
 }
-
-    

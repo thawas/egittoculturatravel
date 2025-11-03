@@ -347,7 +347,8 @@ export async function getLocalizationSettings(): Promise<LocalizationSettings> {
         const locDoc = doc(firestore, 'localization', 'site');
         const locSnapshot = await getDoc(locDoc);
         if (locSnapshot.exists()) {
-            return { ...defaultLocalization, ...localizationSettingsFromDoc(locSnapshot) };
+             const data = localizationSettingsFromDoc(locSnapshot);
+             return { ...defaultLocalization, ...data };
         }
         return defaultLocalization;
     } catch (error) {
