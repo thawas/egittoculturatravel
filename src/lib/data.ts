@@ -191,7 +191,7 @@ export async function getContent(): Promise<Content[]> {
 
 const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: string} } = {
     'about-hero-image': placeholderImages.aboutHero.src,
-    'about-hero-title': {en: 'Our Passion for Egypt', ar: 'شغفنا بمصر', it: 'La Nostra Passione per l''Egitto'},
+    'about-hero-title': {en: 'Our Passion for Egypt', ar: 'شغفنا بمصر', it: 'La Nostra Passione per l\'Egitto'},
     'about-hero-subtitle': {en: 'Sharing the magic of our homeland, one journey at a time.', ar: 'نشارك سحر وطننا، رحلة تلو الأخرى.', it: 'Condividiamo la magia della nostra patria, un viaggio alla volta.'},
     'about-mission-image': placeholderImages.aboutMission.src,
     'about-mission-title': {en: 'Our Mission', ar: 'مهمتنا', it: 'La Nostra Missione'},
@@ -200,13 +200,13 @@ const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: 
     'about-why-us-title': {en: 'Why Journey With Us?', ar: 'لماذا تسافر معنا؟', it: 'Perché Viaggiare con Noi?'},
     'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعها مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.'},
     'about-expertise-title': {en: 'Local Expertise', ar: 'خبرة محلية', it: 'Competenza Locale'},
-    'about-expertise-text': {en: 'Our guides aren''t just licensed Egyptologists...', ar: 'مرشدونا ليسوا مجرد علماء مصريات مرخصين...', it: 'Le nostre guide non sono solo egittologi autorizzati...'},
+    'about-expertise-text': {en: 'Our guides aren\'t just licensed Egyptologists...', ar: 'مرشدونا ليسوا مجرد علماء مصريات مرخصين...', it: 'Le nostre guide non sono solo egittologi autorizzati...'},
     'about-authentic-title': {en: 'Personalized & Authentic', ar: 'شخصية وأصيلة', it: 'Personalizzato e Autentico'},
     'about-authentic-text': {en: 'We curate small-group tours that prioritize genuine interactions...', ar: 'نحن ننظم جولات لمجموعات صغيرة تعطي الأولوية للتفاعلات الحقيقية...', it: 'Curiamo tour per piccoli gruppi che danno priorità alle interazioni genuine...'},
     'about-sustainable-title': {en: 'Sustainable Travel', ar: 'سفر مستدام', it: 'Viaggio Sostenibile'},
     'about-sustainable-text': {en: 'We are committed to responsible tourism...', ar: 'نحن ملتزمون بالسياحة المسؤولة...', it: 'Siamo impegnati in un turismo responsabile...'},
-    'about-cta-title': {en: 'Let''s Begin Your Egyptian Story', ar: 'لنبدأ قصتك المصرية', it: 'Iniziamo la Tua Storia Egiziana'},
-    'about-cta-subtitle': {en: 'Ready to explore the wonders of ancient and modern Egypt?', ar: 'هل أنت مستعد لاستكشاف عجائب مصر القديمة والحديثة؟', it: 'Pronto a esplorare le meraviglie dell''Egitto antico e moderno?'},
+    'about-cta-title': {en: 'Let\'s Begin Your Egyptian Story', ar: 'لنبدأ قصتك المصرية', it: 'Iniziamo la Tua Storia Egiziana'},
+    'about-cta-subtitle': {en: 'Ready to explore the wonders of ancient and modern Egypt?', ar: 'هل أنت مستعد لاستكشاف عجائب مصر القديمة والحديثة؟', it: 'Pronto a esplorare le meraviglie dell\'Egitto antico e moderno?'},
     'contact-image': placeholderImages.contact.src,
     'plan-title': {en: 'AI-Powered Trip Planner', ar: 'مخطط الرحلات بالذكاء الاصطناعي', it: 'Pianificatore di Viaggio AI'},
     'plan-subtitle': {en: 'Describe your dream vacation in Egypt and let our intelligent travel planner create a customized day-by-day itinerary for you. Just tell us your destination, trip duration, and interests!', ar: 'صف إجازتك التي تحلم بها في مصر ودع مخطط السفر الذكي الخاص بنا ينشئ لك خط سير يومي مخصص. فقط أخبرنا وجهتك ومدة الرحلة واهتماماتك!', it: 'Descrivi la tua vacanza da sogno in Egitto e lascia che il nostro pianificatore di viaggi intelligente crei un itinerario giornaliero personalizzato per te. Dicci solo la tua destinazione, la durata del viaggio e i tuoi interessi!'}
