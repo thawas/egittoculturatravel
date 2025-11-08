@@ -8,7 +8,7 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
 
@@ -91,6 +91,7 @@ export default function Header({ settings, dictionary, lang }: { settings: SiteS
               </Button>
             </SheetTrigger>
             <SheetContent side="left">
+               <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
               <div className="p-4">
                 <Logo />
               </div>
