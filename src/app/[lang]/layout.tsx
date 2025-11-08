@@ -1,5 +1,4 @@
 
-
 import type { Metadata } from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
@@ -87,6 +86,8 @@ export default async function RootLayout({
   `;
 
   return (
+    <html lang={params.lang} dir={params.lang === 'ar' ? 'rtl' : 'ltr'}>
+      <body>
         <FirebaseClientProvider>
           <CurrencyProvider currencies={localization.currencies} defaultCurrencyCode={localization.defaultCurrency}>
             <div className="flex min-h-screen flex-col">
@@ -100,5 +101,7 @@ export default async function RootLayout({
             <ScrollToTop />
           </CurrencyProvider>
         </FirebaseClientProvider>
+      </body>
+    </html>
   );
 }
