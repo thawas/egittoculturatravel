@@ -8,7 +8,7 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
 
@@ -29,8 +29,8 @@ export default function Header({ settings, dictionary, lang }: { settings: SiteS
     <Link href={`/${lang}`} className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
       {settings.logoUrl ? (
         <div className={cn(
-            "relative", 
-            settings.displaySiteName ? "h-10 w-10" : "h-14 w-[340px]"
+            "relative h-14", 
+            settings.displaySiteName ? "w-14" : "w-48"
         )}>
              <Image 
                 src={settings.logoUrl} 
