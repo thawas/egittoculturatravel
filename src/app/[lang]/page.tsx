@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { getTranslatedValue } from '@/lib/utils';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(lang);
@@ -47,7 +48,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const testimonialsData = await getTestimonials();
   const slidersData = await getSliders();
   const dictionary = await getDictionary(lang);
-  const aboutUsImage = await getContentItem('about-us-image');
+  const aboutUsImageContent = await getContentItem('about-us-image');
   const t = dictionary.homepage;
 
   const featuredTours = toursData.slice(0, 4).map((tour) => {
@@ -83,6 +84,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
         overlayColor: slide.overlayColor
     }
   });
+
+  const aboutUsImage = aboutUsImageContent.value && typeof aboutUsImageContent.value === 'string' ? aboutUsImageContent.value : placeholderImages.about.src;
 
 
   return (
@@ -233,7 +236,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 </div>
                 <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                     <Image
-                        src={aboutUsImage.value as string}
+                        src={aboutUsImage}
                         alt={t.about_us_title}
                         fill
                         className="object-cover"
