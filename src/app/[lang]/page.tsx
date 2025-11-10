@@ -77,7 +77,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
         description: translatedDescription.length > 100 ? `${translatedDescription.substring(0, 100)}...` : translatedDescription,
         altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
         buttonText: getTranslatedValue(slide.buttonText, lang),
-        buttonUrl: `/${lang}${buttonUrl}`,
+        buttonUrl: buttonUrl ? `/${lang}${buttonUrl}` : '',
         overlayOpacity: slide.overlayOpacity,
         overlayColor: slide.overlayColor
     }
@@ -233,7 +233,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 </div>
                 <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                     <Image
-                        src={aboutUsImageSrc}
+                        src={aboutUsImageSrc || placeholderImages['about-us-image'].src}
                         alt={t.about_us_title}
                         fill
                         className="object-cover"

@@ -20,13 +20,13 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
   const lang = pathname.split('/')[1] || i18n.defaultLocale;
 
   const navLinks = [
-    { href: "/", label: dictionary.home },
-    { href: "/tours", label: dictionary.tours },
-    { href: "/about", label: dictionary.about },
-    { href: "/blog", label: dictionary.blog },
-    { href: "/plan", label: dictionary.plan, icon: Sparkles },
-    { href: "/contact", label: dictionary.contact },
-  ]
+    { href: `/${lang}`, label: dictionary.home },
+    { href: `/${lang}/tours`, label: dictionary.tours },
+    { href: `/${lang}/about`, label: dictionary.about },
+    { href: `/${lang}/blog`, label: dictionary.blog },
+    { href: `/${lang}/plan`, label: dictionary.plan, icon: Sparkles },
+    { href: `/${lang}/contact`, label: dictionary.contact },
+  ];
   
   const Logo = () => (
     <Link href={`/${lang}`} className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
@@ -52,13 +52,12 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
   const NavLinks = ({ className }: { className?: string }) => (
     <nav className={cn("hidden md:flex items-center gap-6 text-sm font-medium", className)}>
         {navLinks.map(({ href, label, icon: Icon }) => {
-            const fullPath = `/${lang}${href === "/" ? "" : href}`;
-            const isActive = href === "/" ? pathname === `/${lang}` : pathname.startsWith(fullPath);
+            const isActive = href === `/${lang}` ? pathname === href : pathname.startsWith(href);
             
             return (
               <Link
                 key={href}
-                href={fullPath}
+                href={href}
                 style={{ color: isActive ? 'var(--accent)' : 'var(--header-foreground)' }}
                 className={cn(
                   "transition-colors hover:text-accent flex items-center gap-1.5 opacity-80 hover:opacity-100",
@@ -101,12 +100,11 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
                 </div>
                 <div className="grid gap-4 py-6 px-4">
                   {navLinks.map(({ href, label, icon: Icon }) => {
-                    const fullPath = `/${lang}${href === "/" ? "" : href}`;
-                    const isActive = href === "/" ? pathname === `/${lang}` : pathname.startsWith(fullPath);
+                    const isActive = href === `/${lang}` ? pathname === href : pathname.startsWith(href);
                     return (
                         <Link
                           key={href}
-                          href={fullPath}
+                          href={href}
                           className={cn(
                             "text-lg font-medium transition-colors hover:text-accent flex items-center gap-2",
                             isActive ? "text-accent" : "text-muted-foreground"
