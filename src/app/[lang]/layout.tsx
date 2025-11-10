@@ -1,6 +1,5 @@
 
 import type { Metadata } from 'next';
-import { Toaster } from "@/components/ui/toaster"
 import ScrollToTop from '@/components/ScrollToTop';
 import '../globals.css';
 import { getSiteSettings, getLocalizationSettings } from '@/lib/data';
@@ -12,6 +11,7 @@ import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { CurrencyProvider } from '@/context/CurrencyContext';
+import { ClientProviders } from './ClientProviders';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
@@ -85,6 +85,7 @@ export default async function RootLayout({
   `;
 
   return (
+    <ClientProviders>
         <div className="flex min-h-screen flex-col">
             <style>{colorStyles}</style>
             <Topbar settings={settings} localization={localization} />
@@ -92,5 +93,6 @@ export default async function RootLayout({
             <main className="flex-grow">{children}</main>
             <Footer settings={settings} dictionary={dictionary.footer}/>
         </div>
+    </ClientProviders>
   );
 }
