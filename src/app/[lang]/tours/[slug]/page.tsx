@@ -2,14 +2,13 @@
 import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
 import { Locale, i18n } from '@/i18n-config';
-import { Tour } from '@/lib/types';
+import type { Tour } from '@/lib/types';
 import { getDictionary } from '@/get-dictionary';
-import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
+import { getTranslatedValue } from '@/lib/utils';
 import TourDetails from './TourDetails';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 
 type TourDetailPageProps = {
@@ -78,6 +77,11 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
   }
 
   const galleryImages = tour.gallery && tour.gallery.length > 0 ? tour.gallery : [tour.imageUrl];
+  const translatedItinerary = itineraryItems.map((item: any) => ({
+    ...item,
+    title: getTranslatedValue(item.title, params.lang),
+    description: getTranslatedValue(item.description, params.lang),
+  }));
 
   return (
     <div className="bg-background">
@@ -115,25 +119,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Main Content */}
           <div className="lg:col-span-2">
-            
-            <TourDetails tour={tour} dictionary={dictionary} />
-
-            <h2 className="mt-12 mb-4 text-3xl font-semibold">{t.itinerary_title}</h2>
-            <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-              {Array.isArray(itineraryItems) && itineraryItems.map((item: any, index) => {
-                const dayTitle = getTranslatedValue(item.title, params.lang);
-                const dayDescriptionHtml = renderMarkdown(getTranslatedValue(item.description, params.lang));
-                
-                return (
-                    <AccordionItem value={`item-${index}`} key={index}>
-                      <AccordionTrigger className="text-xl font-semibold">{t.day} {item.day}: {dayTitle}</AccordionTrigger>
-                      <AccordionContent>
-                         <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: dayDescriptionHtml || ''}} />
-                      </AccordionContent>
-                    </AccordionItem>
-                )
-              })}
-            </Accordion>
+            <TourDetails tour={tour} itinerary={translatedItinerary} dictionary={dictionary} />
           </div>
 
           {/* Sidebar */}
