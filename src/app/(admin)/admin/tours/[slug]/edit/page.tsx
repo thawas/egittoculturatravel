@@ -1,7 +1,5 @@
 
 
-export const dynamic = 'force-dynamic';
-
 import { getTourBySlug, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TourForm from "../../_components/TourForm";

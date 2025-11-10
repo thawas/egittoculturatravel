@@ -1,6 +1,4 @@
 
-export const dynamic = 'force-dynamic';
-
 import { getPostById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import PostForm from "../../_components/PostForm";

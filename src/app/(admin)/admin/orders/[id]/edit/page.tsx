@@ -1,6 +1,4 @@
 
-export const dynamic = 'force-dynamic';
-
 import { getOrderById } from "@/lib/data";
 import { notFound } from "next/navigation";
 import OrderForm from "../../_components/OrderForm";

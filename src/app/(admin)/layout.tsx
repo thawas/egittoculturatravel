@@ -3,6 +3,8 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger } from "@/compon
 import AdminSidebar from "./admin/AdminSidebar";
 import AuthGuard from "./admin/AuthGuard";
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminRootLayout({
   children,
 }: {

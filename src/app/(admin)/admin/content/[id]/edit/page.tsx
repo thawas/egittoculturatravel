@@ -1,6 +1,4 @@
 
-export const dynamic = 'force-dynamic';
-
 import { getContentItem, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import ContentForm from "../../_components/ContentForm";

@@ -1,6 +1,4 @@
 
-export const dynamic = 'force-dynamic';
-
 import { getDoc } from "firebase/firestore";
 import { doc } from "firebase/firestore";
 import { getFirestoreInstance } from "@/firebase/lib";
