@@ -11,6 +11,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { CurrencyProvider } from '@/context/CurrencyContext';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
@@ -84,16 +85,12 @@ export default async function RootLayout({
   `;
 
   return (
-    <>
         <div className="flex min-h-screen flex-col">
             <style>{colorStyles}</style>
-            <Topbar settings={settings} localization={localization} lang={params.lang} />
-            <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
+            <Topbar settings={settings} localization={localization} />
+            <Header settings={settings} dictionary={dictionary.header} />
             <main className="flex-grow">{children}</main>
-            <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang}/>
+            <Footer settings={settings} dictionary={dictionary.footer}/>
         </div>
-        <Toaster />
-        <ScrollToTop />
-    </>
   );
 }

@@ -22,8 +22,9 @@ const SocialLink = ({ href, children }: { href?: string, children: React.ReactNo
     return <Link href={href} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">{children}</Link>;
 };
 
-const LanguageSwitcher = ({ lang, locales }: { lang: string, locales: string[] }) => {
+const LanguageSwitcher = ({ locales }: { locales: string[] }) => {
   const pathName = usePathname();
+  const lang = pathName.split('/')[1] || i18n.defaultLocale;
 
   const redirectedPathName = (locale: string) => {
     if (!pathName) return '/';
@@ -75,7 +76,7 @@ const CurrencySwitcher = ({ currencies }: { currencies: Currency[] }) => {
 }
 
 
-export default function Topbar({ settings, localization, lang }: { settings: SiteSettings, localization: LocalizationSettings, lang: string }) {
+export default function Topbar({ settings, localization }: { settings: SiteSettings, localization: LocalizationSettings }) {
     const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
     return (
@@ -96,7 +97,7 @@ export default function Topbar({ settings, localization, lang }: { settings: Sit
                      )}
                 </div>
                  <div className="flex items-center gap-3">
-                     <LanguageSwitcher lang={lang} locales={localization.languages} />
+                     <LanguageSwitcher locales={localization.languages} />
                      <CurrencySwitcher currencies={localization.currencies} />
                     {cleanPhoneNumber && (
                         <a href={`https://wa.me/${cleanPhoneNumber}`} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors text-lg">
