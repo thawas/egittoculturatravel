@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Clock, Tag } from 'lucide-react';
+import type { Tour } from '@/lib/types';
 import Price from './Price';
 
 interface TourCardProps {

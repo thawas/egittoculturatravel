@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { getTranslatedValue } from '@/lib/utils';
+import type { Tour } from '@/lib/types';
 
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
@@ -48,16 +49,14 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
   const toursData = await getTours();
   const testimonialsData = await getTestimonials();
-  const sliders = await getSliders();
+  const slidersData = await getSliders();
   const dictionary = await getDictionary(lang);
-  const settings = await getSiteSettings();
   const t = dictionary.homepage;
-  
-  const featuredTours = toursData.slice(0, 4).map(tour => ({
+
+  const featuredTours = toursData.slice(0, 4).map((tour: Tour) => ({
     id: tour.id,
     title: getTranslatedValue(tour.title, lang),
-    slug: tour.slug,
-    description: getTranslatedValue(tour.description, lang),
+    description: getTranslatedValue(tour.description, lang, ''),
     price: tour.price,
     duration_days: tour.duration_days,
     duration_nights: tour.duration_nights,
@@ -71,6 +70,18 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     quote: getTranslatedValue(testimonial.quote, lang),
   }));
 
+  const sliders = slidersData.map(slide => ({
+    id: slide.id,
+    imageUrl: slide.imageUrl,
+    title: getTranslatedValue(slide.title, lang),
+    description: getTranslatedValue(slide.description, lang),
+    altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
+    buttonText: getTranslatedValue(slide.buttonText, lang),
+    buttonUrl: slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : '',
+    overlayOpacity: slide.overlayOpacity,
+    overlayColor: slide.overlayColor
+  }));
+
 
   return (
     <div className="flex flex-col">
@@ -79,50 +90,41 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
          {sliders.length > 0 ? (
             <Carousel className="w-full" opts={{ loop: true }}>
                 <CarouselContent>
-                {sliders.map((slide) => {
-                    const title = getTranslatedValue(slide.title, lang);
-                    const description = getTranslatedValue(slide.description, lang);
-                    const buttonText = getTranslatedValue(slide.buttonText, lang);
-                    const altText = getTranslatedValue(slide.altText, lang, title);
-                    const url = `/${lang}${slide.buttonUrl}`;
-
-
-                    return (
-                        <CarouselItem key={slide.id}>
-                        <div className="relative w-full aspect-[16/9]">
-                            <Image
-                                src={slide.imageUrl}
-                                alt={altText}
-                                fill
-                                className="object-cover"
-                                priority
-                            />
-                            <div 
-                              className={cn("absolute inset-0")}
-                              style={{ 
-                                backgroundColor: slide.overlayColor || '#000000',
-                                opacity: (slide.overlayOpacity ?? 20) / 100 
-                              }}
-                            />
-                            <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
-                            <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
-                                {title}
-                            </h1>
-                            <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
-                                {description}
-                            </p>
-                            {buttonText && slide.buttonUrl && (
-                                <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
-                                <Link href={url}>
-                                    {buttonText} <ArrowRight className="ml-2 h-5 w-5" />
-                                </Link>
-                                </Button>
-                            )}
-                            </div>
+                {sliders.map((slide) => (
+                  <CarouselItem key={slide.id}>
+                    <div className="relative w-full aspect-[16/9]">
+                        <Image
+                            src={slide.imageUrl}
+                            alt={slide.altText}
+                            fill
+                            className="object-cover"
+                            priority
+                        />
+                        <div 
+                          className={cn("absolute inset-0")}
+                          style={{ 
+                            backgroundColor: slide.overlayColor || '#000000',
+                            opacity: (slide.overlayOpacity ?? 20) / 100 
+                          }}
+                        />
+                        <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-primary-foreground p-4">
+                        <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-6xl">
+                            {slide.title}
+                        </h1>
+                        <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
+                            {slide.description}
+                        </p>
+                        {slide.buttonText && slide.buttonUrl && (
+                            <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+                            <Link href={slide.buttonUrl}>
+                                {slide.buttonText} <ArrowRight className="ml-2 h-5 w-5" />
+                            </Link>
+                            </Button>
+                        )}
                         </div>
-                        </CarouselItem>
-                    )
-                })}
+                    </div>
+                  </CarouselItem>
+                ))}
                 </CarouselContent>
                 <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-20" />
                 <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-20" />
