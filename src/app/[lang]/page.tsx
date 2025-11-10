@@ -152,14 +152,21 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
             </p>
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {featuredToursData.map((tour) => (
-              <TourCard 
-                key={tour.id} 
-                tour={tour}
-                lang={lang}
-                dictionary={dictionary.tour_card} 
-              />
-            ))}
+            {featuredToursData.map((tour) => {
+               const translatedTour = {
+                ...tour,
+                title: getTranslatedValue(tour.title, lang),
+                description: getTranslatedValue(tour.description, lang),
+              };
+              return (
+                <TourCard 
+                  key={tour.id} 
+                  tour={translatedTour}
+                  url={`/${lang}/tours/${tour.slug}`}
+                  dictionary={dictionary.tour_card} 
+                />
+              )
+            })}
           </div>
           <div className="mt-12 text-center">
             <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">

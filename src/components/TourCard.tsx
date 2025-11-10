@@ -14,8 +14,6 @@ interface TourCardProps {
 }
 
 export default function TourCard({ tour, url, dictionary }: TourCardProps) {
-  // All translation logic is now handled in the parent Server Component.
-  // This component just receives and displays the final strings.
   const { title, description, price, duration_days, duration_nights, imageUrl } = tour;
   
   return (
@@ -24,7 +22,7 @@ export default function TourCard({ tour, url, dictionary }: TourCardProps) {
         <div className="relative h-56 w-full">
           <Image
             src={imageUrl}
-            alt={`Image of ${title}`}
+            alt={`Image of ${title as string}`}
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
