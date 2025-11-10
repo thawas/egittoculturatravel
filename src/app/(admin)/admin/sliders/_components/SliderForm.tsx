@@ -7,9 +7,9 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Slider as SliderType, TranslatableString } from "@/lib/types";
+import type { Slider as SliderType, LocalizationSettings } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,11 +19,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Loader2 } from "lucide-react";
 import { getTranslatableDefault } from "@/lib/utils";
+import { useEffect, useMemo } from "react";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
 const sliderFormSchema = z.object({
-  id: z.string().optional(),
   title: translatableStringSchema,
   altText: translatableStringSchema,
   description: translatableStringSchema,
@@ -38,38 +38,60 @@ const sliderFormSchema = z.object({
 type SliderFormValues = z.infer<typeof sliderFormSchema>;
 
 type SliderFormProps = {
-  slider?: SliderType | null;
-  languages: string[];
-  defaultLanguage: string;
+  sliderId?: string;
 };
 
-export default function SliderForm({ slider: sliderData, languages, defaultLanguage }: SliderFormProps) {
-  const isEditing = !!sliderData;
+export default function SliderForm({ sliderId }: SliderFormProps) {
+  const isEditing = !!sliderId;
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
 
+  const sliderRef = useMemoFirebase(() => sliderId ? doc(firestore, 'sliders', sliderId) : null, [firestore, sliderId]);
+  const { data: sliderData, isLoading: isSliderLoading } = useDoc<SliderType>(sliderRef);
+
+  const settingsRef = useMemoFirebase(() => doc(firestore, 'localization', 'site'), [firestore]);
+  const { data: settings, isLoading: areSettingsLoading } = useDoc<LocalizationSettings>(settingsRef);
+  
+  const languages = useMemo(() => settings?.languages || ['en'], [settings]);
+  const defaultLanguage = useMemo(() => settings?.defaultLanguage || 'en', [settings]);
+
   const form = useForm<SliderFormValues>({
     resolver: zodResolver(sliderFormSchema),
     defaultValues: {
-      id: sliderData?.id || undefined,
-      title: getTranslatableDefault(sliderData?.title, languages, defaultLanguage),
-      altText: getTranslatableDefault(sliderData?.altText, languages, defaultLanguage),
-      description: getTranslatableDefault(sliderData?.description, languages, defaultLanguage),
-      imageUrl: sliderData?.imageUrl || "",
-      order: sliderData?.order || 0,
-      buttonText: getTranslatableDefault(sliderData?.buttonText, languages, defaultLanguage),
-      buttonUrl: sliderData?.buttonUrl || "",
-      overlayOpacity: sliderData?.overlayOpacity ?? 20,
-      overlayColor: sliderData?.overlayColor || "#000000",
+      title: getTranslatableDefault(undefined, languages, defaultLanguage),
+      altText: getTranslatableDefault(undefined, languages, defaultLanguage),
+      description: getTranslatableDefault(undefined, languages, defaultLanguage),
+      imageUrl: "",
+      order: 0,
+      buttonText: getTranslatableDefault(undefined, languages, defaultLanguage),
+      buttonUrl: "",
+      overlayOpacity: 20,
+      overlayColor: "#000000",
     },
   });
+
+  useEffect(() => {
+    if (sliderData && languages.length > 0) {
+        form.reset({
+            title: getTranslatableDefault(sliderData.title, languages, defaultLanguage),
+            altText: getTranslatableDefault(sliderData.altText, languages, defaultLanguage),
+            description: getTranslatableDefault(sliderData.description, languages, defaultLanguage),
+            imageUrl: sliderData.imageUrl,
+            order: sliderData.order,
+            buttonText: getTranslatableDefault(sliderData.buttonText, languages, defaultLanguage),
+            buttonUrl: sliderData.buttonUrl,
+            overlayOpacity: sliderData.overlayOpacity ?? 20,
+            overlayColor: sliderData.overlayColor || "#000000",
+        });
+    }
+  }, [sliderData, languages, defaultLanguage, form]);
 
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: SliderFormValues) {
     try {
-      const { id, ...data } = values;
+      const { ...data } = values;
 
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
@@ -85,16 +107,16 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
           }
       });
       
-      if (id) {
-        const sliderRef = doc(firestore, "sliders", id);
-        setDocumentNonBlocking(sliderRef, processedData, { merge: true });
+      if (isEditing && sliderId) {
+        const docRef = doc(firestore, "sliders", sliderId);
+        setDocumentNonBlocking(docRef, processedData, { merge: true });
       } else {
         addDocumentNonBlocking(collection(firestore, "sliders"), processedData);
       }
 
       toast({
         title: "Success!",
-        description: `Slide successfully ${id ? 'updated' : 'created'}!`,
+        description: `Slide successfully ${isEditing ? 'updated' : 'created'}!`,
       });
 
       router.push("/admin/sliders");
@@ -109,11 +131,17 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     }
   }
 
+  if (isSliderLoading || areSettingsLoading) {
+    return <div className="flex items-center justify-center h-48"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
+  }
+
+  if (isEditing && !sliderData) {
+      return <p>Slider not found.</p>
+  }
+
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && sliderData?.id && <input type="hidden" value={sliderData.id} {...form.register("id")} />}
-
         <Card>
             <CardHeader>
                 <CardTitle>Slide Details</CardTitle>

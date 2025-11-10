@@ -7,9 +7,9 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Category } from "@/lib/types";
+import type { Category, LocalizationSettings } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -18,13 +18,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 import { getTranslatableDefault } from "@/lib/utils";
+import { useEffect, useMemo } from "react";
 
 const translatableStringSchema = z.record(z.string()).refine(val => Object.values(val).some(v => v && v.length > 0), {
     message: "At least one language must have a name."
 });
 
 const categoryFormSchema = z.object({
-  id: z.string().optional(),
   type: z.enum(["destination", "activity", "tripType", "difficulty"]),
   name: translatableStringSchema,
 });
@@ -32,31 +32,48 @@ const categoryFormSchema = z.object({
 type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 
 type CategoryFormProps = {
-  category?: Category | null;
-  languages: string[];
-  defaultLanguage: string;
+  categoryId?: string;
 };
 
-export default function CategoryForm({ category, languages, defaultLanguage }: CategoryFormProps) {
-  const isEditing = !!category;
+export default function CategoryForm({ categoryId }: CategoryFormProps) {
+  const isEditing = !!categoryId;
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
 
+  const categoryRef = useMemoFirebase(() => categoryId ? doc(firestore, 'categories', categoryId) : null, [firestore, categoryId]);
+  const { data: category, isLoading: isCategoryLoading } = useDoc<Category>(categoryRef);
+
+  const settingsRef = useMemoFirebase(() => doc(firestore, 'localization', 'site'), [firestore]);
+  const { data: settings, isLoading: areSettingsLoading } = useDoc<LocalizationSettings>(settingsRef);
+  
+  const languages = useMemo(() => settings?.languages || ['en'], [settings]);
+  const defaultLanguage = useMemo(() => settings?.defaultLanguage || 'en', [settings]);
+
+
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
     defaultValues: {
-      id: category?.id || undefined,
-      type: category?.type || "destination",
-      name: getTranslatableDefault(category?.name, languages, defaultLanguage),
+      type: "destination",
+      name: getTranslatableDefault(undefined, languages, defaultLanguage),
     },
   });
+
+  useEffect(() => {
+    if (category && languages.length > 0) {
+      form.reset({
+        type: category.type,
+        name: getTranslatableDefault(category.name, languages, defaultLanguage),
+      });
+    }
+  }, [category, languages, defaultLanguage, form]);
+
 
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: CategoryFormValues) {
     try {
-      const { id, ...data } = values;
+      const { ...data } = values;
 
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
@@ -72,8 +89,8 @@ export default function CategoryForm({ category, languages, defaultLanguage }: C
           }
       });
       
-      if (id) {
-        const categoryRef = doc(firestore, "categories", id);
+      if (isEditing && categoryId) {
+        const categoryRef = doc(firestore, "categories", categoryId);
         setDocumentNonBlocking(categoryRef, processedData, { merge: true });
       } else {
         addDocumentNonBlocking(collection(firestore, "categories"), processedData);
@@ -81,7 +98,7 @@ export default function CategoryForm({ category, languages, defaultLanguage }: C
 
       toast({
         title: "Success!",
-        description: `Category successfully ${id ? 'updated' : 'created'}!`,
+        description: `Category successfully ${isEditing ? 'updated' : 'created'}!`,
       });
 
       router.push("/admin/categorization");
@@ -96,10 +113,17 @@ export default function CategoryForm({ category, languages, defaultLanguage }: C
     }
   }
 
+  if (isCategoryLoading || areSettingsLoading) {
+    return <div className="flex items-center justify-center h-48"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
+  }
+
+  if (isEditing && !category) {
+      return <p>Category not found.</p>
+  }
+
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && category?.id && <input type="hidden" value={category.id} {...form.register("id")} />}
 
         <Card>
             <CardHeader>

@@ -1,8 +1,9 @@
 
-import { getOrderById } from "@/lib/data";
-import { notFound } from "next/navigation";
+'use client';
+
 import OrderForm from "../../_components/OrderForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { useParams } from "next/navigation";
 
 
 type EditOrderPageProps = {
@@ -11,12 +12,8 @@ type EditOrderPageProps = {
   };
 };
 
-export default async function EditOrderPage({ params }: EditOrderPageProps) {
-  const order = await getOrderById(params.id);
-
-  if (!order) {
-    notFound();
-  }
+export default function EditOrderPage({ params }: EditOrderPageProps) {
+  const { id } = useParams<{ id: string }>();
 
   return (
     <div>
@@ -35,8 +32,8 @@ export default async function EditOrderPage({ params }: EditOrderPageProps) {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit Order: {order.id}</h1>
-      <OrderForm order={order} />
+      <h1 className="text-3xl font-bold mb-6">Edit Order: {id}</h1>
+      <OrderForm orderId={id} />
     </div>
   );
 }

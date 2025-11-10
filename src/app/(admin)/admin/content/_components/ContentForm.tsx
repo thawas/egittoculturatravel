@@ -7,9 +7,9 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Content as ContentType, TranslatableString } from "@/lib/types";
+import type { Content as ContentType, TranslatableString, LocalizationSettings } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,11 +18,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 import { getTranslatableDefault } from "@/lib/utils";
+import { useEffect, useMemo } from "react";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
 const contentFormSchema = z.object({
-  id: z.string().optional(),
   type: z.string().min(2, "Content key/type is required.").regex(/^[a-z0-9-]+$/, "Key can only contain lowercase letters, numbers, and hyphens."),
   value: z.union([z.string().min(1, "Content value is required."), translatableStringSchema]),
 });
@@ -34,37 +34,54 @@ function isTranslatable(value: any): value is TranslatableString {
 }
 
 type ContentFormProps = {
-  content?: ContentType | null;
-  languages: string[];
-  defaultLanguage: string;
+  contentId?: string;
 };
 
-export default function ContentForm({ content: contentData, languages, defaultLanguage }: ContentFormProps) {
-  const isEditing = !!contentData;
+export default function ContentForm({ contentId }: ContentFormProps) {
+  const isEditing = !!contentId;
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
 
+  const contentRef = useMemoFirebase(() => contentId ? doc(firestore, 'content', contentId) : null, [firestore, contentId]);
+  const { data: contentData, isLoading: isContentLoading } = useDoc<ContentType>(contentRef);
+
+  const settingsRef = useMemoFirebase(() => doc(firestore, 'localization', 'site'), [firestore]);
+  const { data: settings, isLoading: areSettingsLoading } = useDoc<LocalizationSettings>(settingsRef);
+  
+  const languages = useMemo(() => settings?.languages || ['en'], [settings]);
+  const defaultLanguage = useMemo(() => settings?.defaultLanguage || 'en', [settings]);
+
+
   // Determine if the content *should* be presented as translatable.
   // It's translatable if it's not a URL. New items are always translatable.
-  const isContentTranslatable = !isEditing || typeof contentData.value !== 'string' || (!contentData.value.startsWith('http') && !contentData.value.startsWith('/'));
+  const isContentTranslatable = !isEditing || (contentData && typeof contentData.value !== 'string') || (contentData && !contentData.value.startsWith('http') && !contentData.value.startsWith('/'));
 
   const form = useForm<ContentFormValues>({
     resolver: zodResolver(contentFormSchema),
     defaultValues: {
-      id: contentData?.id || undefined,
-      type: contentData?.type || "",
+      type: "",
       value: isContentTranslatable
-        ? getTranslatableDefault(contentData?.value, languages, defaultLanguage)
-        : (contentData?.value || ""),
+        ? getTranslatableDefault(undefined, languages, defaultLanguage)
+        : "",
     },
   });
+
+  useEffect(() => {
+    if (contentData && languages.length > 0) {
+        form.reset({
+            type: contentData.type,
+            value: isContentTranslatable ? getTranslatableDefault(contentData.value, languages, defaultLanguage) : contentData.value || ""
+        });
+    }
+  }, [contentData, languages, defaultLanguage, form, isContentTranslatable]);
+
 
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: ContentFormValues) {
     try {
-      const { id, ...data } = values;
+      const { ...data } = values;
 
       const processedValue = isTranslatable(data.value) ? { ...data.value } : data.value;
         if (isTranslatable(processedValue)) {
@@ -76,9 +93,9 @@ export default function ContentForm({ content: contentData, languages, defaultLa
             });
         }
       
-      const docId = id || data.type;
-      const contentRef = doc(firestore, "content", docId);
-      setDocumentNonBlocking(contentRef, { ...data, value: processedValue }, { merge: true });
+      const docId = contentId || data.type;
+      const docRef = doc(firestore, "content", docId);
+      setDocumentNonBlocking(docRef, { ...data, value: processedValue }, { merge: true });
 
       toast({
         title: "Success!",
@@ -97,11 +114,19 @@ export default function ContentForm({ content: contentData, languages, defaultLa
     }
   }
 
+  if (isContentLoading || areSettingsLoading) {
+    return <div className="flex items-center justify-center h-48"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
+  }
+
+  if (isEditing && !contentData) {
+      return <p>Content not found.</p>
+  }
+
+
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && contentData?.id && <input type="hidden" value={contentData.id} {...form.register("id")} />}
-
+        
         <Card>
             <CardHeader>
                 <CardTitle>Content Details</CardTitle>

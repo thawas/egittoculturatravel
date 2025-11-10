@@ -1,23 +1,13 @@
 
-import { getContentItem, getSiteSettings } from "@/lib/data";
-import { notFound } from "next/navigation";
+'use client';
+
 import ContentForm from "../../_components/ContentForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { useParams } from "next/navigation";
 
-
-type EditContentPageProps = {
-  params: {
-    id: string;
-  };
-};
-
-export default async function EditContentPage({ params }: EditContentPageProps) {
-  const contentItem = await getContentItem(params.id);
-  const settings = await getSiteSettings();
-
-  if (!contentItem || (typeof contentItem.value === 'string' && contentItem.value.includes('picsum.photos'))) {
-    notFound();
-  }
+export default function EditContentPage() {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   return (
     <div>
@@ -36,8 +26,8 @@ export default async function EditContentPage({ params }: EditContentPageProps) 
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit Content: {contentItem.type}</h1>
-      <ContentForm content={contentItem} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
+      <h1 className="text-3xl font-bold mb-6">Edit Content</h1>
+      {id ? <ContentForm contentId={id} /> : <p>Loading content...</p>}
     </div>
   );
 }

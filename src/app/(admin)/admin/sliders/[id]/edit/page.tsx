@@ -1,23 +1,14 @@
 
-import { getSliderById, getSiteSettings } from "@/lib/data";
-import { notFound } from "next/navigation";
+'use client';
+
 import SliderForm from "../../_components/SliderForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { useParams } from "next/navigation";
 
 
-type EditSliderPageProps = {
-  params: {
-    id: string;
-  };
-};
-
-export default async function EditSliderPage({ params }: EditSliderPageProps) {
-  const slider = await getSliderById(params.id);
-  const settings = await getSiteSettings();
-
-  if (!slider) {
-    notFound();
-  }
+export default function EditSliderPage() {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   return (
     <div>
@@ -36,8 +27,8 @@ export default async function EditSliderPage({ params }: EditSliderPageProps) {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit Slide: {slider.title.en || slider.title}</h1>
-      <SliderForm slider={slider} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
+      <h1 className="text-3xl font-bold mb-6">Edit Slide</h1>
+      {id ? <SliderForm sliderId={id} /> : <p>Loading slide...</p>}
     </div>
   );
 }

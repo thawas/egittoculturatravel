@@ -7,9 +7,9 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Testimonial } from "@/lib/types";
+import type { Testimonial, LocalizationSettings } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,11 +19,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 import { getTranslatableDefault } from "@/lib/utils";
+import { useEffect, useMemo } from "react";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
 const testimonialFormSchema = z.object({
-  id: z.string().optional(),
   authorName: translatableStringSchema,
   quote: translatableStringSchema,
   isVisible: z.boolean().default(true),
@@ -32,32 +32,50 @@ const testimonialFormSchema = z.object({
 type TestimonialFormValues = z.infer<typeof testimonialFormSchema>;
 
 type TestimonialFormProps = {
-  testimonial?: Testimonial | null;
-  languages: string[];
-  defaultLanguage: string;
+  testimonialId?: string;
 };
 
-export default function TestimonialForm({ testimonial, languages, defaultLanguage }: TestimonialFormProps) {
-  const isEditing = !!testimonial;
+export default function TestimonialForm({ testimonialId }: TestimonialFormProps) {
+  const isEditing = !!testimonialId;
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
 
+  const testimonialRef = useMemoFirebase(() => testimonialId ? doc(firestore, 'testimonials', testimonialId) : null, [firestore, testimonialId]);
+  const { data: testimonial, isLoading: isTestimonialLoading } = useDoc<Testimonial>(testimonialRef);
+
+  const settingsRef = useMemoFirebase(() => doc(firestore, 'localization', 'site'), [firestore]);
+  const { data: settings, isLoading: areSettingsLoading } = useDoc<LocalizationSettings>(settingsRef);
+  
+  const languages = useMemo(() => settings?.languages || ['en'], [settings]);
+  const defaultLanguage = useMemo(() => settings?.defaultLanguage || 'en', [settings]);
+
+
   const form = useForm<TestimonialFormValues>({
     resolver: zodResolver(testimonialFormSchema),
     defaultValues: {
-      id: testimonial?.id || undefined,
-      authorName: getTranslatableDefault(testimonial?.authorName, languages, defaultLanguage),
-      quote: getTranslatableDefault(testimonial?.quote, languages, defaultLanguage),
-      isVisible: testimonial?.isVisible ?? true,
+      authorName: getTranslatableDefault(undefined, languages, defaultLanguage),
+      quote: getTranslatableDefault(undefined, languages, defaultLanguage),
+      isVisible: true,
     },
   });
+
+  useEffect(() => {
+    if (testimonial && languages.length > 0) {
+        form.reset({
+            authorName: getTranslatableDefault(testimonial.authorName, languages, defaultLanguage),
+            quote: getTranslatableDefault(testimonial.quote, languages, defaultLanguage),
+            isVisible: testimonial.isVisible ?? true,
+        });
+    }
+  }, [testimonial, languages, defaultLanguage, form]);
+
 
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: TestimonialFormValues) {
     try {
-      const { id, ...data } = values;
+      const { ...data } = values;
 
       const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
@@ -73,16 +91,16 @@ export default function TestimonialForm({ testimonial, languages, defaultLanguag
           }
       });
       
-      if (id) {
-        const testimonialRef = doc(firestore, "testimonials", id);
-        setDocumentNonBlocking(testimonialRef, processedData, { merge: true });
+      if (isEditing && testimonialId) {
+        const docRef = doc(firestore, "testimonials", testimonialId);
+        setDocumentNonBlocking(docRef, processedData, { merge: true });
       } else {
         addDocumentNonBlocking(collection(firestore, "testimonials"), processedData);
       }
 
       toast({
         title: "Success!",
-        description: `Testimonial successfully ${id ? 'updated' : 'created'}!`,
+        description: `Testimonial successfully ${isEditing ? 'updated' : 'created'}!`,
       });
 
       router.push("/admin/testimonials");
@@ -97,11 +115,18 @@ export default function TestimonialForm({ testimonial, languages, defaultLanguag
     }
   }
 
+  if (isTestimonialLoading || areSettingsLoading) {
+    return <div className="flex items-center justify-center h-48"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
+  }
+
+  if (isEditing && !testimonial) {
+      return <p>Testimonial not found.</p>
+  }
+
+
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && testimonial?.id && <input type="hidden" value={testimonial.id} {...form.register("id")} />}
-
         <Card>
             <CardHeader>
                 <CardTitle>Testimonial Details</CardTitle>

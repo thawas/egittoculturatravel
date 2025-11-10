@@ -7,7 +7,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { collection, doc, serverTimestamp } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import type { Order } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -16,9 +16,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
 
 const orderFormSchema = z.object({
-  id: z.string().optional(),
   tourId: z.string().min(1, "Tour ID is required."),
   userId: z.string().min(1, "User ID is required."),
   totalAmount: z.coerce.number().min(0, "Amount must be a positive number."),
@@ -28,46 +28,59 @@ const orderFormSchema = z.object({
 type OrderFormValues = z.infer<typeof orderFormSchema>;
 
 type OrderFormProps = {
-  order?: Order | null;
+  orderId?: string;
 };
 
-export default function OrderForm({ order }: OrderFormProps) {
-  const isEditing = !!order;
+export default function OrderForm({ orderId }: OrderFormProps) {
+  const isEditing = !!orderId;
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
 
+  const orderRef = useMemoFirebase(() => orderId ? doc(firestore, 'orders', orderId) : null, [firestore, orderId]);
+  const { data: order, isLoading } = useDoc<Order>(orderRef);
+
   const form = useForm<OrderFormValues>({
     resolver: zodResolver(orderFormSchema),
     defaultValues: {
-      id: order?.id || undefined,
-      tourId: order?.tourId || "",
-      userId: order?.userId || "",
-      totalAmount: order?.totalAmount || 0,
-      status: order?.status || "pending",
+      tourId: "",
+      userId: "",
+      totalAmount: 0,
+      status: "pending",
     },
   });
+
+  useEffect(() => {
+    if (order) {
+        form.reset({
+            tourId: order.tourId,
+            userId: order.userId,
+            totalAmount: order.totalAmount,
+            status: order.status,
+        });
+    }
+  }, [order, form]);
 
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: OrderFormValues) {
     try {
-      const { id, ...data } = values;
+      const { ...data } = values;
       const orderData = {
           ...data,
           orderDate: serverTimestamp(),
       };
 
-      if (id) {
-        const orderRef = doc(firestore, "orders", id);
-        setDocumentNonBlocking(orderRef, orderData, { merge: true });
+      if (isEditing && orderId) {
+        const docRef = doc(firestore, "orders", orderId);
+        setDocumentNonBlocking(docRef, orderData, { merge: true });
       } else {
         addDocumentNonBlocking(collection(firestore, "orders"), orderData);
       }
 
       toast({
         title: "Success!",
-        description: `Order successfully ${id ? 'updated' : 'created'}!`,
+        description: `Order successfully ${isEditing ? 'updated' : 'created'}!`,
       });
 
       router.push("/admin/orders");
@@ -82,11 +95,18 @@ export default function OrderForm({ order }: OrderFormProps) {
     }
   }
 
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-48"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
+  }
+
+  if (isEditing && !order) {
+      return <p>Order not found.</p>
+  }
+
+
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && order?.id && <input type="hidden" value={order.id} {...form.register("id")} />}
-
         <Card>
             <CardHeader>
                 <CardTitle>Order Details</CardTitle>
