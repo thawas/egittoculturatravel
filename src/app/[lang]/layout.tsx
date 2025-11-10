@@ -86,22 +86,18 @@ export default async function RootLayout({
   `;
 
   return (
-    <html lang={params.lang} dir={params.lang === 'ar' ? 'rtl' : 'ltr'}>
-      <body>
-        <FirebaseClientProvider>
-          <CurrencyProvider currencies={localization.currencies} defaultCurrencyCode={localization.defaultCurrency}>
-            <div className="flex min-h-screen flex-col">
-                <style>{colorStyles}</style>
-                <Topbar settings={settings} localization={localization} lang={params.lang} />
-                <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
-                <main className="flex-grow">{children}</main>
-                <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang}/>
-            </div>
-            <Toaster />
-            <ScrollToTop />
-          </CurrencyProvider>
-        </FirebaseClientProvider>
-      </body>
-    </html>
+    <>
+        <CurrencyProvider currencies={localization.currencies} defaultCurrencyCode={localization.defaultCurrency}>
+        <div className="flex min-h-screen flex-col">
+            <style>{colorStyles}</style>
+            <Topbar settings={settings} localization={localization} lang={params.lang} />
+            <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
+            <main className="flex-grow">{children}</main>
+            <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang}/>
+        </div>
+        <Toaster />
+        <ScrollToTop />
+        </CurrencyProvider>
+    </>
   );
 }
