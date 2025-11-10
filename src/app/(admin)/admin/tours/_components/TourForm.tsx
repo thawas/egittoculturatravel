@@ -145,7 +145,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
         })
         setDurationDays(tour?.duration?.split(" ")[0] || "0");
     }
-  }, [tour, form, languages]);
+  }, [tour, languages]);
 
 
   const handleGenerateItinerary = () => {
@@ -479,3 +479,5 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
     </Form>
   );
 }
+
+    
