@@ -83,12 +83,13 @@ export default async function RootLayout({
   `;
 
   return (
-      <>
-        <style>{colorStyles}</style>
-        <ClientProviders 
-          currencies={localization.currencies} 
-          defaultCurrencyCode={localization.defaultCurrency}
-        >
+      <html lang={params.lang} dir={params.lang === 'ar' ? 'rtl' : 'ltr'}>
+        <body>
+          <style>{colorStyles}</style>
+          <ClientProviders 
+            currencies={localization.currencies} 
+            defaultCurrencyCode={localization.defaultCurrency}
+          >
             <div className="flex min-h-screen flex-col">
                 <Topbar settings={settings} localization={localization} />
                 <Header settings={settings} dictionary={dictionary.header} />
@@ -96,7 +97,8 @@ export default async function RootLayout({
                 <Footer settings={settings} dictionary={dictionary.footer} />
             </div>
             <ScrollToTop />
-        </ClientProviders>
-      </>
+          </ClientProviders>
+        </body>
+      </html>
   );
 }
