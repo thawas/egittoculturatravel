@@ -20,11 +20,14 @@ import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { TranslatableString } from '@/lib/types';
 
-function getTranslatedValue(field: string | TranslatableString, lang: Locale, fallback?: string): string {
-    if (typeof field === 'object' && field !== null) {
-        return (field as any)[lang] || (field as any).en || fallback || '';
+function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback: string = ''): string {
+    if (field === null || typeof field === 'undefined') {
+        return fallback;
     }
-    return field as string || fallback || '';
+    if (typeof field === 'object') {
+        return (field as any)[lang] || (field as any).en || fallback;
+    }
+    return field;
 }
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
