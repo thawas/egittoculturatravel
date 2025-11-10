@@ -106,23 +106,18 @@ export default function TourForm({ tourId }: TourFormProps) {
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
-    defaultValues: useMemo(() => ({
+    defaultValues: {
+        title: getTranslatableDefault(undefined, languages, defaultLanguage),
+        slug: "",
+        description: getTranslatableDefault(undefined, languages, defaultLanguage),
+        price: 0,
         duration: "0 Days / 0 Nights",
+        imageUrl: "",
         itinerary: [],
-        ...(tour ? {
-          title: getTranslatableDefault(tour.title, languages, defaultLanguage),
-          slug: tour.slug || "",
-          description: getTranslatableDefault(tour.description, languages, defaultLanguage),
-          price: tour.price || 0,
-          duration: tour.duration || "0 Days / 0 Nights",
-          imageUrl: tour.imageUrl || "",
-          itinerary: getItineraryDefaults(tour),
-          metaTitle: getTranslatableDefault(tour.metaTitle, languages, defaultLanguage),
-          metaDescription: getTranslatableDefault(tour.metaDescription, languages, defaultLanguage),
-          keywords: getTranslatableDefault(tour.keywords, languages, defaultLanguage),
-          createdAt: tour.createdAt,
-        } : {})
-    }), [tour, languages, defaultLanguage])
+        metaTitle: getTranslatableDefault(undefined, languages, defaultLanguage),
+        metaDescription: getTranslatableDefault(undefined, languages, defaultLanguage),
+        keywords: getTranslatableDefault(undefined, languages, defaultLanguage),
+    },
   });
 
   useEffect(() => {
@@ -142,7 +137,7 @@ export default function TourForm({ tourId }: TourFormProps) {
         });
         setDurationDays(tour.duration?.split(" ")[0] || "0");
     }
-  }, [tour, languages, defaultLanguage, form]);
+  }, [tour, languages, defaultLanguage]);
 
 
     const { fields, append, remove, replace } = useFieldArray({
@@ -489,3 +484,5 @@ export default function TourForm({ tourId }: TourFormProps) {
     </Form>
   );
 }
+
+    

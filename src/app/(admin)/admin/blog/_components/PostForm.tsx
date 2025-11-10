@@ -13,7 +13,7 @@ import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-import type { Post, TranslatableString, SiteSettings } from "@/lib/types";
+import type { Post, TranslatableString, LocalizationSettings } from "@/lib/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,21 +82,17 @@ export default function PostForm({ postId }: PostFormProps) {
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
-    defaultValues: useMemo(() => {
-        const defaultAuthor = getTranslatableDefault('Admin', languages, defaultLanguage);
-        if (!post) return { author: defaultAuthor, isPublished: false };
-        return {
-          title: getTranslatableDefault(post.title, languages, defaultLanguage),
-          slug: post.slug || "",
-          content: getTranslatableDefault(post.content, languages, defaultLanguage),
-          author: getTranslatableDefault(post.author, languages, defaultLanguage),
-          imageUrl: post.imageUrl || "",
-          isPublished: post.isPublished ?? false,
-          metaTitle: getTranslatableDefault(post.metaTitle, languages, defaultLanguage),
-          metaDescription: getTranslatableDefault(post.metaDescription, languages, defaultLanguage),
-          keywords: getTranslatableDefault(post.keywords, languages, defaultLanguage),
-        }
-    }, [post, languages, defaultLanguage])
+    defaultValues: {
+        title: getTranslatableDefault(undefined, languages, defaultLanguage),
+        slug: "",
+        content: getTranslatableDefault(undefined, languages, defaultLanguage),
+        author: getTranslatableDefault('Admin', languages, defaultLanguage),
+        imageUrl: "",
+        isPublished: false,
+        metaTitle: getTranslatableDefault(undefined, languages, defaultLanguage),
+        metaDescription: getTranslatableDefault(undefined, languages, defaultLanguage),
+        keywords: getTranslatableDefault(undefined, languages, defaultLanguage),
+    },
   });
 
   useEffect(() => {
@@ -113,7 +109,7 @@ export default function PostForm({ postId }: PostFormProps) {
             keywords: getTranslatableDefault(post.keywords, languages, defaultLanguage),
         });
       }
-  }, [post, form, languages, defaultLanguage]);
+  }, [post, languages, defaultLanguage]);
 
 
   const { isSubmitting } = form.formState;
@@ -304,3 +300,5 @@ export default function PostForm({ postId }: PostFormProps) {
     </Form>
   );
 }
+
+    
