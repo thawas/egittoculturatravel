@@ -61,6 +61,7 @@ export interface SiteSettings {
     siteName: string;
     logoUrl: string;
     logoAltText: string;
+    footerLogoUrl?: string;
     displaySiteName: boolean;
     contactEmail: string;
     contactPhone: string;

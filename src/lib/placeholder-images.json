@@ -19,6 +19,14 @@
     "src": "/images/contact.jpg",
     "alt": "Ancient Egyptian hieroglyphics carved in stone."
   },
+  "about-us-image": {
+    "src": "/images/about-us.jpg",
+    "alt": "A felucca sailing on the Nile river at dusk."
+  },
+  "contact-us-image": {
+    "src": "/images/contact.jpg",
+    "alt": "Ancient Egyptian hieroglyphics carved in stone."
+  },
   "tours": {
     "grand-pyramids-discovery": "/images/tour-pyramids.jpg",
     "nile-cruise-red-sea": "/images/tour-nile-cruise.jpg",

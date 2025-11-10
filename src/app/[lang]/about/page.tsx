@@ -6,7 +6,6 @@ import { getContentItem } from '@/lib/data';
 import { Award, Globe, Heart } from 'lucide-react';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
-import placeholderImages from '@/lib/placeholder-images.json';
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
@@ -20,13 +19,17 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
     const dictionary = await getDictionary(lang);
     const t = dictionary.about;
 
+    // Fetch dynamic content
+    const aboutHeroImage = await getContentItem('about-hero-image');
+    const aboutMissionImage = await getContentItem('about-mission-image');
+
     return (
         <div className="bg-background text-foreground">
             {/* Hero Section */}
             <section className="relative h-[50vh] min-h-[300px] w-full flex items-center justify-center text-center">
                 <Image
-                    src={placeholderImages.aboutHero.src}
-                    alt={placeholderImages.aboutHero.alt}
+                    src={aboutHeroImage.value as string}
+                    alt={t.hero_title}
                     fill
                     className="object-cover"
                     priority
@@ -58,8 +61,8 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
                         </div>
                         <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                              <Image
-                                src={placeholderImages.aboutMission.src}
-                                alt={placeholderImages.aboutMission.alt}
+                                src={aboutMissionImage.value as string}
+                                alt={t.mission_title}
                                 fill
                                 className="object-cover"
                                 data-ai-hint="Egyptian market"
@@ -120,10 +123,10 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
                     </p>
                     <div className="mt-8 flex justify-center gap-4">
                         <Button asChild size="lg">
-                            <Link href="/tours">{t.explore_our_tours}</Link>
+                            <Link href={`/${lang}/tours`}>{t.explore_our_tours}</Link>
                         </Button>
                         <Button asChild size="lg" variant="outline">
-                            <Link href="/contact">{t.contact_us}</Link>
+                            <Link href={`/${lang}/contact`}>{t.contact_us}</Link>
                         </Button>
                     </div>
                 </div>

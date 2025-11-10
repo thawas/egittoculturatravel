@@ -2,11 +2,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getTours, getTestimonials, getSliders, getSiteSettings } from '@/lib/data';
+import { getTours, getTestimonials, getSliders, getSiteSettings, getContentItem } from '@/lib/data';
 import TourCard from '@/components/TourCard';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import placeholderImages from '@/lib/placeholder-images.json';
 import {
   Carousel,
   CarouselContent,
@@ -33,7 +32,7 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
         description: t.hero_subtitle,
         images: [
             {
-                url: settings.logoUrl || placeholderImages.hero.src,
+                url: settings.logoUrl,
                 width: 1200,
                 height: 630,
                 alt: settings.siteName,
@@ -48,6 +47,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const testimonialsData = await getTestimonials();
   const slidersData = await getSliders();
   const dictionary = await getDictionary(lang);
+  const aboutUsImage = await getContentItem('about-us-image');
   const t = dictionary.homepage;
 
   const featuredTours = toursData.slice(0, 4).map((tour) => {
@@ -70,12 +70,13 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   }));
 
   const sliders = slidersData.map(slide => {
-    const buttonUrl = slide.buttonUrl ? `/${lang}${slide.buttonUrl.startsWith('/') ? '' : '/'}${slide.buttonUrl}` : '';
+    const buttonUrl = slide.buttonUrl && slide.buttonText ? `/${lang}${slide.buttonUrl.startsWith('/') ? '' : '/'}${slide.buttonUrl}` : '';
+    const description = getTranslatedValue(slide.description, lang);
     return {
         id: slide.id,
         imageUrl: slide.imageUrl,
         title: getTranslatedValue(slide.title, lang),
-        description: getTranslatedValue(slide.description, lang),
+        description: description.length > 100 ? `${description.substring(0, 100)}...` : description,
         altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
         buttonText: getTranslatedValue(slide.buttonText, lang),
         buttonUrl: buttonUrl,
@@ -134,8 +135,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
          ) : (
             <div className="relative w-full aspect-[16/9]">
                  <Image
-                    src={placeholderImages.hero.src}
-                    alt={placeholderImages.hero.alt}
+                    src={'/images/hero.jpg'}
+                    alt={'Pyramids of Giza'}
                     fill
                     className="object-cover"
                     priority
@@ -233,8 +234,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 </div>
                 <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                     <Image
-                        src={placeholderImages.about.src}
-                        alt={placeholderImages.about.alt}
+                        src={aboutUsImage.value as string}
+                        alt={t.about_us_title}
                         fill
                         className="object-cover"
                         data-ai-hint="nile felucca"

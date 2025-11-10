@@ -22,6 +22,7 @@ const settingsFormSchema = z.object({
   siteName: z.string().min(1, 'Site name is required.'),
   logoUrl: z.string().min(1, 'Logo URL is required.'),
   logoAltText: z.string().min(1, 'Alt text is required.'),
+  footerLogoUrl: z.string().optional(),
   displaySiteName: z.boolean().default(true),
   contactEmail: z.string().email('Invalid email address.'),
   contactPhone: z.string().min(1, 'Phone number is required.'),
@@ -61,6 +62,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
       siteName: settings?.siteName || 'EgittoCulturaTravel',
       logoUrl: settings?.logoUrl || 'https://egittoculturatravel.com/wp-content/uploads/2025/04/Logo-WIDE-02-e1743588245911.png',
       logoAltText: settings?.logoAltText || 'EgittoCulturaTravel Logo',
+      footerLogoUrl: settings?.footerLogoUrl || 'https://egittoculturatravel.com/wp-content/uploads/2025/04/Logo-WIDE-02-e1743588245911.png',
       displaySiteName: settings?.displaySiteName ?? true,
       contactEmail: settings?.contactEmail || '',
       contactPhone: settings?.contactPhone || '',
@@ -133,7 +135,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                 name="logoUrl"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Logo Image URL</FormLabel>
+                    <FormLabel>Header Logo Image URL</FormLabel>
                     <FormControl>
                         <Input {...field} placeholder="/images/logo.png" />
                     </FormControl>
@@ -142,6 +144,21 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                 )}
                 />
                 <FormField
+                control={form.control}
+                name="footerLogoUrl"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Footer Logo Image URL</FormLabel>
+                    <FormControl>
+                        <Input {...field} placeholder="/images/footer-logo.png" />
+                    </FormControl>
+                     <FormDescription>If empty, the header logo will be used.</FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
+             <FormField
                 control={form.control}
                 name="logoAltText"
                 render={({ field }) => (
@@ -154,7 +171,6 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
                     </FormItem>
                 )}
                 />
-            </div>
             <FormField
                 control={form.control}
                 name="displaySiteName"

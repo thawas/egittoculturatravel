@@ -23,10 +23,7 @@ type TourDetailPageProps = {
 export async function generateStaticParams() {
   const tours = await getTours();
   return i18n.locales.flatMap(lang => 
-    tours.map(tour => ({
-      lang,
-      slug: tour.slug,
-    }))
+    posts.map(post => ({ lang, slug: post.slug }))
   );
 }
 

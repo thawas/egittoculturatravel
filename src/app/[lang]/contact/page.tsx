@@ -7,14 +7,7 @@ import { getSiteSettings, getContentItem } from '@/lib/data';
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { TranslatableString } from '@/lib/types';
-import placeholderImages from '@/lib/placeholder-images.json';
-
-function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
-    if (typeof field === 'object' && field !== null && lang in field) {
-        return (field as any)[lang] || (field as any).en;
-    }
-    return field as string;
-}
+import { getTranslatedValue } from '@/lib/utils';
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
@@ -29,6 +22,8 @@ export default async function ContactPage({ params: { lang } }: { params: { lang
   const settings = await getSiteSettings();
   const dictionary = await getDictionary(lang);
   const t = dictionary.contact;
+
+  const contactImage = await getContentItem('contact-image');
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -66,8 +61,8 @@ export default async function ContactPage({ params: { lang } }: { params: { lang
             </div>
             <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-lg">
                 <Image
-                    src={placeholderImages.contact.src}
-                    alt={placeholderImages.contact.alt}
+                    src={contactImage.value as string}
+                    alt={t.info_title}
                     fill
                     className="object-cover"
                     data-ai-hint="egyptian hieroglyphics"

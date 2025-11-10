@@ -74,6 +74,7 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
   const pathname = usePathname();
   const lang = pathname.split('/')[1] || i18n.defaultLocale;
   const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
+  const footerLogo = settings?.footerLogoUrl || settings?.logoUrl;
 
   return (
     <footer style={{ backgroundColor: 'var(--footer-background)', color: 'var(--footer-foreground)' }}>
@@ -81,13 +82,10 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
           <div className="md:col-span-1">
              <Link href={`/${lang}`} className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
-              {settings && settings.logoUrl ? (
-                 <div className={cn(
-                    "relative", 
-                    settings.displaySiteName ? "h-10 w-10" : "h-14 w-48" // Adjusted width for footer
-                )}>
+              {footerLogo ? (
+                 <div className="relative h-14 w-48">
                     <Image 
-                        src={settings.logoUrl} 
+                        src={footerLogo} 
                         alt={settings.logoAltText} 
                         fill
                         className="object-contain"
@@ -96,7 +94,6 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
               ) : (
                 <EgittoCulturaLogo />
               )}
-              {settings.displaySiteName && <span className="font-headline">{settings.siteName}</span>}
             </Link>
             <p className="mt-2 text-sm opacity-70">
               {dictionary.tagline}
@@ -144,12 +141,11 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
             </ul>
           </div>
         </div>
-        <div className="mt-8 border-t border-white/10 pt-4 text-center text-sm opacity-60">
+        <div className="mt-8 border-t border-white/10 pt-4 text-center text-sm opacity-60 flex flex-col md:flex-row justify-between items-center">
           <p>&copy; {new Date().getFullYear()} {settings.siteName}. {dictionary.copyright}</p>
+           <p>Powered, developed & designed by <a href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">hawasdesign.com</a></p>
         </div>
       </div>
     </footer>
   )
 }
-
-    
