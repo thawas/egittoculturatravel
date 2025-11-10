@@ -9,6 +9,7 @@ import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { TranslatableString } from '@/lib/types';
 import { renderMarkdown } from '@/lib/utils';
+import { i18n } from '@/i18n-config';
 
 type PostPageProps = {
   params: {
@@ -17,11 +18,11 @@ type PostPageProps = {
   };
 };
 
-function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
-    if (typeof field === 'object' && field !== null && lang in field) {
-        return (field as any)[lang] || (field as any).en;
+function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
+    if (typeof field === 'object' && field !== null) {
+        return (field as any)[lang] || (field as any).en || fallback || '';
     }
-    return field as string;
+    return (field as string) || fallback || '';
 }
 
 export async function generateStaticParams() {
@@ -41,11 +42,12 @@ export async function generateMetadata({ params }: PostPageProps) {
   }
   
   const title = getTranslatedValue(post.title, params.lang);
-  const description = getTranslatedValue(post.metaDescription || post.content, params.lang).substring(0, 160);
-  const keywords = getTranslatedValue(post.keywords || '', params.lang);
+  const metaTitle = getTranslatedValue(post.metaTitle, params.lang, title);
+  const description = getTranslatedValue(post.metaDescription, params.lang, getTranslatedValue(post.content, params.lang, '').substring(0, 160));
+  const keywords = getTranslatedValue(post.keywords, params.lang);
 
   return {
-    title: getTranslatedValue(post.metaTitle || title, params.lang),
+    title: metaTitle,
     description,
     keywords,
   };
@@ -99,5 +101,3 @@ export default async function PostPage({ params }: PostPageProps) {
   );
 }
 
-// Add i18n import
-import { i18n } from '@/i18n-config';

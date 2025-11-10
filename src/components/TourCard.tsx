@@ -6,7 +6,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { Tour, TranslatableString } from '@/lib/types';
 import { Clock, Tag } from 'lucide-react';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Locale } from '@/i18n-config';
 import Price from './Price';
 
@@ -19,11 +18,11 @@ interface TourCardProps {
   };
 }
 
-function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale) {
-    if (typeof field === 'object' && field !== null && lang in field) {
-        return (field as any)[lang] || (field as any).en || '';
+function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
+    if (typeof field === 'object' && field !== null) {
+        return (field as any)[lang] || (field as any).en || fallback || '';
     }
-    return field as string || '';
+    return field as string || fallback || '';
 }
 
 export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
@@ -63,7 +62,7 @@ export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
                 <span>{dictionary.from} <Price amount={price} /></span>
             </div>
         </div>
-        <p className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">
+        <p className="text-muted-foreground text-sm line-clamp-3 mb-4 flex-grow">
           {description}
         </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">

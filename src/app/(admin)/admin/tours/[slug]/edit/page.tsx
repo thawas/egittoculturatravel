@@ -20,7 +20,7 @@ export default async function EditTourPage({ params }: EditTourPageProps) {
   }
   
   const settings = await getSiteSettings();
-  const title = typeof tour.title === 'string' ? tour.title : (tour.title.en || Object.values(tour.title)[0]);
+  const title = typeof tour.title === 'string' ? tour.title : (tour.title as any)[settings.defaultLanguage] || Object.values(tour.title)[0];
 
   return (
     <div>

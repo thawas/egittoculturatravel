@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card"
@@ -18,12 +17,13 @@ interface TestimonialCarouselProps {
   lang: Locale;
 }
 
-function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
-    if (typeof field === 'object' && field !== null && lang in field) {
-        return (field as any)[lang] || (field as any).en || '';
+function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback: string = ''): string {
+    if (typeof field === 'object' && field !== null) {
+        return (field as any)[lang] || (field as any).en || fallback;
     }
-    return field as string;
+    return (field as string) || fallback;
 }
+
 
 export default function TestimonialCarousel({ testimonials, lang }: TestimonialCarouselProps) {
   return (
@@ -47,7 +47,7 @@ export default function TestimonialCarousel({ testimonials, lang }: TestimonialC
                     <p className="text-muted-foreground italic mb-4 flex-grow">"{quote}"</p>
                     <div className="flex items-center gap-4">
                       <Avatar>
-                          <AvatarFallback>{authorName ? authorName.charAt(0) : 'A'}</AvatarFallback>
+                          <AvatarFallback>{authorName ? authorName.charAt(0).toUpperCase() : 'A'}</AvatarFallback>
                       </Avatar>
                       <div className="font-semibold">{authorName}</div>
                     </div>

@@ -19,7 +19,7 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import DeleteContentButton from "../../../_components/DeleteContentButton";
 
-function getDisplayValue(value: string | TranslatableString): string {
+function getDisplayValue(value: string | TranslatableString | undefined): string {
     if (typeof value === 'object' && value !== null) {
         return (value as any).en || Object.values(value)[0] || '';
     }
@@ -58,8 +58,10 @@ export const columns: ColumnDef<Post>[] = [
 
             if (typeof dateValue === 'object' && dateValue && 'seconds' in dateValue) {
                 date = new Date((dateValue as any).seconds * 1000);
+            } else if (typeof dateValue === 'string') {
+                date = new Date(dateValue);
             } else {
-                date = new Date(dateValue as string);
+                 return <div>Invalid Date</div>;
             }
 
             if (isNaN(date.getTime())) {

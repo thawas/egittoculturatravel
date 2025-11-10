@@ -62,7 +62,9 @@ function getTranslatableDefault(field: string | TranslatableString | undefined, 
         return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
-        return { ...defaultObj, en: field };
+        // Fallback for non-translatable strings during migration
+        const lang = languages.includes('en') ? 'en' : languages[0];
+        return { ...defaultObj, [lang as string]: field };
     }
     return defaultObj;
 }
@@ -84,7 +86,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
   const getItineraryDefaults = () => {
     if (!tour || !tour.itinerary) return [];
     try {
-        const parsed = JSON.parse(tour.itinerary);
+        const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
         if (Array.isArray(parsed)) {
              return parsed.map(item => ({
                 day: item.day,

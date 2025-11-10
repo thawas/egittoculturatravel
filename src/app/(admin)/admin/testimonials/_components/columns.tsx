@@ -18,7 +18,7 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import DeleteContentButton from "../../../_components/DeleteContentButton"
 
-function getDisplayValue(value: string | TranslatableString): string {
+function getDisplayValue(value: string | TranslatableString | undefined): string {
     if (typeof value === 'object' && value !== null) {
         return (value as any).en || Object.values(value)[0] || '';
     }

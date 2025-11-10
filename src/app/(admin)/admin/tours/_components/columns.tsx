@@ -17,10 +17,9 @@ import {
 import Link from "next/link"
 import DeleteContentButton from "../../../_components/DeleteContentButton"
 
-function getDisplayValue(value: string | TranslatableString | undefined): string {
+function getDisplayValue(value: string | TranslatableString | undefined, defaultLang: string = 'en'): string {
     if (typeof value === 'object' && value !== null) {
-        // Use the default 'en' or the first available language as a fallback.
-        return (value as any).en || Object.values(value)[0] || '';
+        return (value as any)[defaultLang] || Object.values(value)[0] || '';
     }
     return value || '';
 }
@@ -39,7 +38,7 @@ export const columns = (settings: SiteSettings): ColumnDef<Tour>[] => [
         </Button>
       )
     },
-    cell: ({ row }) => <div className="font-medium">{getDisplayValue(row.getValue("title"))}</div>,
+    cell: ({ row }) => <div className="font-medium">{getDisplayValue(row.getValue("title"), settings.defaultLanguage)}</div>,
   },
   {
     accessorKey: "price",
@@ -96,6 +95,9 @@ export const columns = (settings: SiteSettings): ColumnDef<Tour>[] => [
                 <DropdownMenuItem asChild>
                     <Link href={`/admin/tours/${tour.slug}/edit`}>Edit</Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href={`/tours/${tour.slug}`} target="_blank">View</Link>
+                </DropdownMenuItem>
                  <DeleteContentButton contentId={tour.id} collectionName="tours" />
             </DropdownMenuContent>
             </DropdownMenu>
@@ -104,5 +106,3 @@ export const columns = (settings: SiteSettings): ColumnDef<Tour>[] => [
     },
   },
 ]
-
-    
