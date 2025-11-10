@@ -6,6 +6,7 @@ import { getContentItem } from '@/lib/data';
 import { Award, Globe, Heart } from 'lucide-react';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
@@ -22,13 +23,16 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
     // Fetch dynamic content
     const aboutHeroImage = await getContentItem('about-hero-image');
     const aboutMissionImage = await getContentItem('about-mission-image');
+    
+    const heroImageSrc = aboutHeroImage.value as string || placeholderImages.aboutHero.src;
+    const missionImageSrc = aboutMissionImage.value as string || placeholderImages.aboutMission.src;
 
     return (
         <div className="bg-background text-foreground">
             {/* Hero Section */}
             <section className="relative h-[50vh] min-h-[300px] w-full flex items-center justify-center text-center">
                 <Image
-                    src={aboutHeroImage.value as string}
+                    src={heroImageSrc}
                     alt={t.hero_title}
                     fill
                     className="object-cover"
@@ -61,7 +65,7 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
                         </div>
                         <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                              <Image
-                                src={aboutMissionImage.value as string}
+                                src={missionImageSrc}
                                 alt={t.mission_title}
                                 fill
                                 className="object-cover"
