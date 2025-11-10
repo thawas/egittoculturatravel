@@ -1,12 +1,13 @@
+
 import { getTours, getCategories, getLocalizationSettings } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
 import { Locale } from "@/i18n-config";
-import { getDictionary } from "@/get-dictionary";
 import { getTranslatedValue } from "@/lib/utils";
 import { ClientProviders } from "../ClientProviders";
+import { getDictionary } from '@/get-dictionary';
 
 
-export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
   const t = dictionary.tours_page;
   return {
@@ -15,10 +16,10 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
   };
 }
 
-export default async function ToursPage({ params: { lang } }: { params: { lang: Locale } }) {
+export default async function ToursPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const dictionary = await getDictionary(lang);
   const toursData = await getTours();
   const categoriesData = await getCategories();
-  const dictionary = await getDictionary(lang);
   const localization = await getLocalizationSettings();
   const t = dictionary.tours_page;
 

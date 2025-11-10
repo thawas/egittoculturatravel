@@ -114,9 +114,9 @@ export function getTranslatableDefault(field: string | TranslatableString | unde
     return defaultObj;
 }
 
-export function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallbackLang: string = 'en'): string {
+export function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallbackLang: Locale = 'en', fallbackText = ''): string {
     if (typeof field === 'object' && field !== null) {
-        return (field as any)[lang] || (field as any)[fallbackLang] || '';
+        return (field as any)[lang] || (field as any)[fallbackLang] || fallbackText;
     }
-    return (field as string) || '';
+    return (field as string) || fallbackText;
 }

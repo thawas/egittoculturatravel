@@ -7,13 +7,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, User } from "lucide-react";
 import { Locale } from "@/i18n-config";
 import { getTranslatedValue } from "@/lib/utils";
+import { getDictionary } from '@/get-dictionary';
 
-export const metadata = {
-  title: "Blog | EgittoCultura",
-  description: "Explore articles, stories, and tips about traveling in Egypt.",
-};
 
-export default async function BlogPage({ params: { lang } }: { params: { lang: Locale } }) {
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale }}) {
+  const dictionary = await getDictionary(lang);
+  return {
+    title: `${dictionary.header.blog} | EgittoCultura`,
+    description: "Explore articles, stories, and tips about traveling in Egypt.",
+  };
+}
+
+export default async function BlogPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const dictionary = await getDictionary(lang);
   const posts = await getPosts();
 
   return (

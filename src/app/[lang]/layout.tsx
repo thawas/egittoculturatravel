@@ -10,6 +10,7 @@ import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ClientProviders } from './ClientProviders';
+import React from 'react';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
@@ -18,17 +19,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }): Promise<Metadata> {
     const settings = await getSiteSettings();
+    const dictionary = await getDictionary(lang);
     
     return {
         title: {
             default: settings.siteName || 'EgittoCultura',
             template: `%s | ${settings.siteName}`,
         },
-        description: 'Custom tour and travel website for unforgettable journeys in Egypt.',
+        description: dictionary.homepage.hero_subtitle,
         keywords: 'Egypt tours, travel Egypt, Pyramids, Nile cruise, Cairo, Luxor, Aswan',
         openGraph: {
             title: settings.siteName || 'EgittoCultura',
-            description: 'Custom tour and travel website for unforgettable journeys in Egypt.',
+            description: dictionary.homepage.hero_subtitle,
             images: [
                 {
                     url: settings.logoUrl,
@@ -38,19 +40,25 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
                 },
             ],
         },
+         twitter: {
+            card: 'summary_large_image',
+            title: settings.siteName || 'EgittoCultura',
+            description: dictionary.homepage.hero_subtitle,
+            images: [settings.logoUrl],
+        },
     };
 }
 
 export default async function RootLayout({
   children,
-  params: { lang },
+  params,
 }: Readonly<{
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
   const settings = await getSiteSettings();
   const localization = await getLocalizationSettings();
-  const dictionary = await getDictionary(lang);
+  const dictionary = await getDictionary(params.lang);
 
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
@@ -91,13 +99,14 @@ export default async function RootLayout({
       >
         <div className="flex min-h-screen flex-col">
           <Topbar settings={settings} localization={localization} />
-          <Header settings={settings} dictionary={dictionary.header} />
-          <main className="flex-grow">{children}</main>
-          <Footer settings={settings} dictionary={dictionary.footer} />
+          <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
+           <main className="flex-grow">
+              {children}
+          </main>
+          <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang} />
         </div>
         <ScrollToTop />
       </ClientProviders>
     </>
   );
 }
-

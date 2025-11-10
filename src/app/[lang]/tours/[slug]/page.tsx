@@ -5,10 +5,10 @@ import Image from 'next/image';
 import BookingForm from '@/components/BookingForm';
 import { Locale, i18n } from '@/i18n-config';
 import type { Tour } from '@/lib/types';
-import { getDictionary } from '@/get-dictionary';
 import { getTranslatedValue } from '@/lib/utils';
 import TourDetails from './TourDetails';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { getDictionary } from '@/get-dictionary';
 
 
 type TourDetailPageProps = {
@@ -22,9 +22,9 @@ type TourDetailPageProps = {
 export async function generateStaticParams() {
   const tours = await getTours();
   return i18n.locales.flatMap(lang => 
-    tours.map(tour => ({
+    posts.map(post => ({
       lang: lang,
-      slug: tour.slug,
+      slug: post.slug,
     }))
   );
 }
@@ -50,8 +50,8 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 }
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
-  const tourData: Tour | undefined = await getTourBySlug(params.slug);
   const dictionary = await getDictionary(params.lang);
+  const tourData: Tour | undefined = await getTourBySlug(params.slug);
   const t = dictionary.tour_page;
 
   if (!tourData) {

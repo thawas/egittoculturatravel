@@ -14,40 +14,18 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { cn } from '@/lib/utils';
-import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { getTranslatedValue } from '@/lib/utils';
 import placeholderImages from '@/lib/placeholder-images.json';
+import React from 'react';
+import { getDictionary } from '@/get-dictionary';
 
-export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
+
+export default async function Home({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
-  const settings = await getSiteSettings();
-  const t = dictionary.homepage;
-
-  return {
-    title: `${settings.siteName} | ${t.hero_title}`,
-    description: t.hero_subtitle,
-    keywords: 'Egypt tours, travel Egypt, Pyramids, Nile cruise, Cairo, Luxor, Aswan',
-    openGraph: {
-        title: `${settings.siteName} | ${t.hero_title}`,
-        description: t.hero_subtitle,
-        images: [
-            {
-                url: settings.logoUrl,
-                width: 1200,
-                height: 630,
-                alt: settings.siteName,
-            },
-        ],
-    },
-  };
-}
-
-export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
   const toursData = await getTours();
   const testimonialsData = await getTestimonials();
   const slidersData = await getSliders();
-  const dictionary = await getDictionary(lang);
   const aboutUsImageContent = await getContentItem('about-us-image');
   const t = dictionary.homepage;
 
@@ -83,7 +61,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     }
   });
 
-  const aboutUsImageSrc = (aboutUsImageContent.value && typeof aboutUsImageContent.value === 'string') ? aboutUsImageContent.value : placeholderImages.about.src;
+  const aboutUsImageSrc = (aboutUsImageContent.value && typeof aboutUsImageContent.value === 'string' && aboutUsImageContent.value.length > 0) ? aboutUsImageContent.value : placeholderImages['about-us-image'].src;
 
   return (
     <div className="flex flex-col">

@@ -1,15 +1,15 @@
 
-
 import Image from 'next/image';
 import ContactForm from './ContactForm';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { getSiteSettings, getContentItem } from '@/lib/data';
 import { Locale } from '@/i18n-config';
-import { getDictionary } from '@/get-dictionary';
-import { TranslatableString } from '@/lib/types';
 import { getTranslatedValue } from '@/lib/utils';
+import placeholderImages from '@/lib/placeholder-images.json';
+import { getDictionary } from '@/get-dictionary';
 
-export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
+
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale }}) {
     const dictionary = await getDictionary(lang);
     const t = dictionary.contact;
     return {
@@ -18,12 +18,14 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
     };
 }
 
-export default async function ContactPage({ params: { lang } }: { params: { lang: Locale } }) {
-  const settings = await getSiteSettings();
+export default async function ContactPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
+  const settings = await getSiteSettings();
   const t = dictionary.contact;
 
   const contactImage = await getContentItem('contact-image');
+  const contactImageSrc = getTranslatedValue(contactImage.value, lang) || placeholderImages.contact.src;
+
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -61,7 +63,7 @@ export default async function ContactPage({ params: { lang } }: { params: { lang
             </div>
             <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-lg">
                 <Image
-                    src={contactImage.value as string}
+                    src={contactImageSrc}
                     alt={t.info_title}
                     fill
                     className="object-cover"

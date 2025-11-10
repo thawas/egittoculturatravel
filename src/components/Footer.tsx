@@ -14,8 +14,7 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { handleMailingListSubscription } from "@/app/actions";
-import { usePathname } from 'next/navigation';
-import { i18n } from "@/i18n-config";
+import { type Locale } from "@/i18n-config";
 
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
@@ -70,9 +69,7 @@ function SubscribeForm({ dictionary }: { dictionary: any }) {
     )
 }
 
-export default function Footer({ settings, dictionary }: { settings: SiteSettings, dictionary: any }) {
-  const pathname = usePathname();
-  const lang = pathname.split('/')[1] || i18n.defaultLocale;
+export default function Footer({ settings, dictionary, lang }: { settings: SiteSettings, dictionary: any, lang: Locale }) {
   const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
   const footerLogo = settings?.footerLogoUrl || settings?.logoUrl;
 
