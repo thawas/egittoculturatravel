@@ -13,7 +13,7 @@ import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-import type { Tour, TranslatableString, SiteSettings } from "@/lib/types";
+import type { Tour, TranslatableString, SiteSettings, LocalizationSettings } from "@/lib/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,7 +53,7 @@ function isTranslatable(value: any): value is TranslatableString {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
+function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
     const defaultObj: Record<string, string> = {};
     languages.forEach(lang => {
         defaultObj[lang] = '';
@@ -63,10 +63,9 @@ function getTranslatableDefault(field: string | TranslatableString | undefined, 
         return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
-        // If it's just a string, assign it to the default language, and ensure others are at least empty strings
-        return { ...defaultObj, [defaultLanguage]: field };
+        const defaultLang = languages[0] || 'en';
+        return { ...defaultObj, [defaultLang]: field };
     }
-    // Return the object with all language keys initialized to empty strings
     return defaultObj;
 }
 
@@ -81,8 +80,8 @@ export default function TourForm({ tourId }: TourFormProps) {
   const tourRef = useMemoFirebase(() => tourId ? doc(firestore, 'tours', tourId) : null, [firestore, tourId]);
   const { data: tour, isLoading: isTourLoading } = useDoc<Tour>(tourRef);
 
-  const settingsRef = useMemoFirebase(() => doc(firestore, 'settings', 'site'), [firestore]);
-  const { data: settings, isLoading: areSettingsLoading } = useDoc<SiteSettings>(settingsRef);
+  const settingsRef = useMemoFirebase(() => doc(firestore, 'localization', 'site'), [firestore]);
+  const { data: settings, isLoading: areSettingsLoading } = useDoc<LocalizationSettings>(settingsRef);
   
   const languages = useMemo(() => settings?.languages || ['en'], [settings]);
   const defaultLanguage = useMemo(() => settings?.defaultLanguage || 'en', [settings]);
@@ -98,8 +97,8 @@ export default function TourForm({ tourId }: TourFormProps) {
         if (Array.isArray(parsed)) {
              return parsed.map(item => ({
                 day: item.day,
-                title: getTranslatableDefault(item.title, langs, defaultLang),
-                description: getTranslatableDefault(item.description, langs, defaultLang),
+                title: getTranslatableDefault(item.title, langs),
+                description: getTranslatableDefault(item.description, langs),
              }));
         }
     } catch(e) {
@@ -111,32 +110,32 @@ export default function TourForm({ tourId }: TourFormProps) {
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
     defaultValues: {
-        title: getTranslatableDefault(undefined, languages, defaultLanguage),
+        title: getTranslatableDefault(undefined, languages),
         slug: "",
-        description: getTranslatableDefault(undefined, languages, defaultLanguage),
+        description: getTranslatableDefault(undefined, languages),
         price: 0,
         duration: "0 Days / 0 Nights",
         imageUrl: "",
         itinerary: [],
-        metaTitle: getTranslatableDefault(undefined, languages, defaultLanguage),
-        metaDescription: getTranslatableDefault(undefined, languages, defaultLanguage),
-        keywords: getTranslatableDefault(undefined, languages, defaultLanguage),
+        metaTitle: getTranslatableDefault(undefined, languages),
+        metaDescription: getTranslatableDefault(undefined, languages),
+        keywords: getTranslatableDefault(undefined, languages),
     },
   });
 
   useEffect(() => {
     if (tour && languages.length > 0) {
         form.reset({
-            title: getTranslatableDefault(tour.title, languages, defaultLanguage),
+            title: getTranslatableDefault(tour.title, languages),
             slug: tour.slug || "",
-            description: getTranslatableDefault(tour.description, languages, defaultLanguage),
+            description: getTranslatableDefault(tour.description, languages),
             price: tour.price || 0,
             duration: tour.duration || "0 Days / 0 Nights",
             imageUrl: tour.imageUrl || "",
             itinerary: getItineraryDefaults(tour, languages, defaultLanguage),
-            metaTitle: getTranslatableDefault(tour.metaTitle, languages, defaultLanguage),
-            metaDescription: getTranslatableDefault(tour.metaDescription, languages, defaultLanguage),
-            keywords: getTranslatableDefault(tour.keywords, languages, defaultLanguage),
+            metaTitle: getTranslatableDefault(tour.metaTitle, languages),
+            metaDescription: getTranslatableDefault(tour.metaDescription, languages),
+            keywords: getTranslatableDefault(tour.keywords, languages),
             createdAt: tour.createdAt,
         });
         setDurationDays(tour.duration?.split(" ")[0] || "0");
@@ -157,8 +156,8 @@ export default function TourForm({ tourId }: TourFormProps) {
     if (duration > 0) {
         const newItinerary = Array.from({ length: duration }, (_, i) => ({
             day: i + 1,
-            title: getTranslatableDefault(undefined, languages, defaultLanguage),
-            description: getTranslatableDefault(undefined, languages, defaultLanguage),
+            title: getTranslatableDefault(undefined, languages),
+            description: getTranslatableDefault(undefined, languages),
         }));
         replace(newItinerary);
     } else {
@@ -434,7 +433,7 @@ export default function TourForm({ tourId }: TourFormProps) {
                  <Button
                     type="button"
                     variant="outline"
-                    onClick={() => append({ day: fields.length + 1, title: getTranslatableDefault(undefined, languages, defaultLanguage), description: getTranslatableDefault(undefined, languages, defaultLanguage) })}
+                    onClick={() => append({ day: fields.length + 1, title: getTranslatableDefault(undefined, languages), description: getTranslatableDefault(undefined, languages) })}
                 >
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Add Day Manually
