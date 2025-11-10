@@ -70,16 +70,15 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   }));
 
   const sliders = slidersData.map(slide => {
-    const buttonUrl = slide.buttonUrl && slide.buttonText ? `/${lang}${slide.buttonUrl.startsWith('/') ? '' : '/'}${slide.buttonUrl}` : '';
-    const description = getTranslatedValue(slide.description, lang);
+    const translatedDescription = getTranslatedValue(slide.description, lang);
     return {
         id: slide.id,
         imageUrl: slide.imageUrl,
         title: getTranslatedValue(slide.title, lang),
-        description: description.length > 100 ? `${description.substring(0, 100)}...` : description,
+        description: translatedDescription.length > 100 ? `${translatedDescription.substring(0, 100)}...` : translatedDescription,
         altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
         buttonText: getTranslatedValue(slide.buttonText, lang),
-        buttonUrl: buttonUrl,
+        buttonUrl: slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : '',
         overlayOpacity: slide.overlayOpacity,
         overlayColor: slide.overlayColor
     }

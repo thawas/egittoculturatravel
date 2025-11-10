@@ -23,7 +23,10 @@ type TourDetailPageProps = {
 export async function generateStaticParams() {
   const tours = await getTours();
   return i18n.locales.flatMap(lang => 
-    posts.map(post => ({ lang, slug: post.slug }))
+    tours.map(tour => ({
+      lang: lang,
+      slug: tour.slug,
+    }))
   );
 }
 
@@ -67,6 +70,8 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
   try {
       if (tour.itinerary && typeof tour.itinerary === 'string') {
           itineraryItems = JSON.parse(tour.itinerary);
+      } else if (Array.isArray(tour.itinerary)) {
+          itineraryItems = tour.itinerary;
       }
   } catch (error) {
       console.error("Failed to parse itinerary JSON:", error);

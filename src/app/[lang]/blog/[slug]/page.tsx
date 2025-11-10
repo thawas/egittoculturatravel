@@ -1,5 +1,4 @@
 
-
 import { getPostBySlug, getPosts } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -19,7 +18,10 @@ type PostPageProps = {
 export async function generateStaticParams() {
   const posts = await getPosts();
   return i18n.locales.flatMap(lang => 
-    posts.map(post => ({ lang, slug: post.slug }))
+    posts.map(post => ({
+      lang: lang,
+      slug: post.slug,
+    }))
   );
 }
 
