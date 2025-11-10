@@ -24,8 +24,8 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
     const aboutHeroImage = await getContentItem('about-hero-image');
     const aboutMissionImage = await getContentItem('about-mission-image');
     
-    const heroImageSrc = aboutHeroImage.value && typeof aboutHeroImage.value === 'string' ? aboutHeroImage.value : placeholderImages.aboutHero.src;
-    const missionImageSrc = aboutMissionImage.value && typeof aboutMissionImage.value === 'string' ? aboutMissionImage.value : placeholderImages.aboutMission.src;
+    const heroImageSrc = (aboutHeroImage.value && typeof aboutHeroImage.value === 'string') ? aboutHeroImage.value : placeholderImages.aboutHero.src;
+    const missionImageSrc = (aboutMissionImage.value && typeof aboutMissionImage.value === 'string') ? aboutMissionImage.value : placeholderImages.aboutMission.src;
 
     return (
         <div className="bg-background text-foreground">
