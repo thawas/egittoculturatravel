@@ -7,18 +7,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
 import { Locale, i18n } from '@/i18n-config';
-import { TranslatableString, Tour } from '@/lib/types';
+import { Tour } from '@/lib/types';
 import Price from '@/components/Price';
 import { getDictionary } from '@/get-dictionary';
-import { renderMarkdown } from '@/lib/utils';
-
-
-function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
-    if (typeof field === 'object' && field !== null) {
-        return (field as any)[lang] || (field as any).en || fallback || '';
-    }
-    return (field as string) || fallback || '';
-}
+import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
 
 
 type TourDetailPageProps = {

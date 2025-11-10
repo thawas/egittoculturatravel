@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card"
@@ -9,21 +10,14 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import type { Testimonial, TranslatableString } from "@/lib/types"
+import type { Testimonial } from "@/lib/types"
 import { Locale } from "@/i18n-config";
+import { getTranslatedValue } from "@/lib/utils";
 
 interface TestimonialCarouselProps {
   testimonials: Testimonial[];
   lang: Locale;
 }
-
-function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback: string = ''): string {
-    if (typeof field === 'object' && field !== null) {
-        return (field as any)[lang] || (field as any).en || fallback;
-    }
-    return (field as string) || fallback;
-}
-
 
 export default function TestimonialCarousel({ testimonials, lang }: TestimonialCarouselProps) {
   return (

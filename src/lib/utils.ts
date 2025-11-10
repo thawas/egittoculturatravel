@@ -2,6 +2,8 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import type { TranslatableString } from "./types"
+import { Locale } from "@/i18n-config";
+
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -110,4 +112,11 @@ export function getTranslatableDefault(field: string | TranslatableString | unde
     }
 
     return defaultObj;
+}
+
+export function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallbackLang: string = 'en'): string {
+    if (typeof field === 'object' && field !== null) {
+        return (field as any)[lang] || (field as any)[fallbackLang] || '';
+    }
+    return (field as string) || '';
 }

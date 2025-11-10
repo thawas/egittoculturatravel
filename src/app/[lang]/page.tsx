@@ -18,17 +18,8 @@ import {
 import { cn } from '@/lib/utils';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
-import { TranslatableString } from '@/lib/types';
+import { getTranslatedValue } from '@/lib/utils';
 
-function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback: string = ''): string {
-    if (field === null || typeof field === 'undefined') {
-        return fallback;
-    }
-    if (typeof field === 'object') {
-        return (field as any)[lang] || (field as any).en || fallback;
-    }
-    return field;
-}
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(lang);
@@ -56,12 +47,18 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 
 export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
-  const featuredTours = (await getTours()).slice(0, 4);
+  const featuredToursData = (await getTours()).slice(0, 4);
   const testimonials = await getTestimonials();
   const sliders = await getSliders();
   const dictionary = await getDictionary(lang);
   const settings = await getSiteSettings();
   const t = dictionary.homepage;
+
+  const featuredTours = featuredToursData.map(tour => ({
+      ...tour,
+      title: getTranslatedValue(tour.title, lang),
+      description: getTranslatedValue(tour.description, lang)
+  }));
 
 
   return (
@@ -74,8 +71,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 {sliders.map((slide) => {
                     const title = getTranslatedValue(slide.title, lang);
                     const description = getTranslatedValue(slide.description, lang);
-                    const buttonText = getTranslatedValue(slide.buttonText || '', lang);
-                    const altText = getTranslatedValue(slide.altText || '', lang, title);
+                    const buttonText = getTranslatedValue(slide.buttonText, lang);
+                    const altText = getTranslatedValue(slide.altText, lang, title);
 
                     return (
                         <CarouselItem key={slide.id}>
@@ -157,7 +154,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
             {featuredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} lang={lang} dictionary={dictionary.tour_filters} />
+              <TourCard key={tour.id} tour={tour} lang={lang} dictionary={dictionary.tour_card} />
             ))}
           </div>
           <div className="mt-12 text-center">

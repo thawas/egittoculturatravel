@@ -24,6 +24,10 @@
         "about_us_subtitle": "At EgittoCultura, we are more than just a travel company; we are storytellers, historians, and passionate explorers dedicated to revealing the true essence of Egypt. Our local experts craft immersive journeys that connect you with the culture, history, and people of this timeless land. We handle every detail, ensuring your adventure is seamless, safe, and unforgettable.",
         "begin_your_journey": "Begin Your Journey"
     },
+    "tour_card": {
+        "from": "From",
+        "view_details": "View Details"
+    },
     "about": {
         "hero_title": "Our Passion for Egypt",
         "hero_subtitle": "Sharing the magic of our homeland, one journey at a time.",

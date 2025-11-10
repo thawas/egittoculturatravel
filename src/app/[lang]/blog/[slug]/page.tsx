@@ -6,9 +6,7 @@ import Image from 'next/image';
 import { Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { Locale } from '@/i18n-config';
-import { getDictionary } from '@/get-dictionary';
-import { TranslatableString } from '@/lib/types';
-import { renderMarkdown } from '@/lib/utils';
+import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
 import { i18n } from '@/i18n-config';
 
 type PostPageProps = {
@@ -17,13 +15,6 @@ type PostPageProps = {
     lang: Locale;
   };
 };
-
-function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
-    if (typeof field === 'object' && field !== null) {
-        return (field as any)[lang] || (field as any).en || fallback || '';
-    }
-    return (field as string) || fallback || '';
-}
 
 export async function generateStaticParams() {
   const posts = await getPosts();

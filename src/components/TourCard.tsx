@@ -1,11 +1,9 @@
 
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { Tour, TranslatableString } from '@/lib/types';
+import type { Tour } from '@/lib/types';
 import { Clock, Tag } from 'lucide-react';
 import { Locale } from '@/i18n-config';
 import Price from './Price';
@@ -13,23 +11,14 @@ import Price from './Price';
 interface TourCardProps {
   tour: Tour;
   lang: Locale;
-  dictionary: {
-    from: string;
-    view_details: string;
-  };
-}
-
-function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale, fallback?: string): string {
-    if (typeof field === 'object' && field !== null) {
-        return (field as any)[lang] || (field as any).en || fallback || '';
-    }
-    return field as string || fallback || '';
+  dictionary: any;
 }
 
 export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
   const tourUrl = `/${lang}/tours/${tour.slug}`;
-  const title = getTranslatedValue(tour.title, lang);
-  const description = getTranslatedValue(tour.description, lang);
+  // The translation logic is now handled in the parent Server Component
+  const title = typeof tour.title === 'string' ? tour.title : (tour.title as any)[lang] || (tour.title as any)['en'];
+  const description = typeof tour.description === 'string' ? tour.description : (tour.description as any)[lang] || (tour.description as any)['en'];
   const price = tour.price;
   
   return (

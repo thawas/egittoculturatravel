@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Tour, Category, TranslatableString } from '@/lib/types';
+import type { Tour, Category } from '@/lib/types';
 import TourCard from './TourCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -10,19 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Locale } from '@/i18n-config';
 import { useCurrency } from '@/context/CurrencyContext';
 import { Checkbox } from './ui/checkbox';
+import { getTranslatedValue } from '@/lib/utils';
+
 
 interface TourFiltersProps {
   tours: Tour[];
   lang: Locale;
   categories: Category[];
   dictionary: any;
-}
-
-function getTranslatedValue(value: string | TranslatableString, lang: string) {
-    if (typeof value === 'object' && value !== null) {
-        return (value as any)[lang] || (value as any).en || '';
-    }
-    return value;
 }
 
 export default function TourFilters({ tours, lang, categories, dictionary }: TourFiltersProps) {

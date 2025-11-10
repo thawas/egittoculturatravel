@@ -24,6 +24,10 @@
         "about_us_subtitle": "A EgittoCultura, siamo più di una semplice compagnia di viaggi; siamo narratori, storici ed esploratori appassionati dedicati a rivelare la vera essenza dell'Egitto. I nostri esperti locali creano viaggi immersivi che ti connettono con la cultura, la storia e le persone di questa terra senza tempo. Ci occupiamo di ogni dettaglio, assicurando che la tua avventura sia perfetta, sicura e indimenticabile.",
         "begin_your_journey": "Inizia il Tuo Viaggio"
     },
+    "tour_card": {
+        "from": "Da",
+        "view_details": "Vedi Dettagli"
+    },
     "about": {
         "hero_title": "La Nostra Passione per l'Egitto",
         "hero_subtitle": "Condividiamo la magia della nostra patria, un viaggio alla volta.",

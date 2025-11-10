@@ -6,20 +6,12 @@ import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, User } from "lucide-react";
 import { Locale } from "@/i18n-config";
-import { TranslatableString } from "@/lib/types";
+import { getTranslatedValue } from "@/lib/utils";
 
 export const metadata = {
   title: "Blog | EgittoCultura",
   description: "Explore articles, stories, and tips about traveling in Egypt.",
 };
-
-function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
-    if (typeof field === 'object' && field !== null && lang in field) {
-        return (field as any)[lang] || (field as any).en;
-    }
-    return field as string;
-}
-
 
 export default async function BlogPage({ params: { lang } }: { params: { lang: Locale } }) {
   const posts = await getPosts();
