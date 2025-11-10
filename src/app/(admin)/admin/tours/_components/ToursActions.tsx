@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { Tour } from "@/lib/types"
@@ -44,6 +45,7 @@ export default function ToursActions({ tour }: { tour: Tour }) {
           <DropdownMenuItem asChild>
             <Link href={`/${lang}/tours/${tour.slug}`} target="_blank">View</Link>
           </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DeleteContentButton contentId={tour.id} collectionName="tours" />
         </DropdownMenuContent>
       </DropdownMenu>
