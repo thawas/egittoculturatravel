@@ -110,7 +110,7 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
         
          <Card>
           <CardHeader>
-            <CardTitle>Branding &amp; Logo</CardTitle>
+            <CardTitle>Branding & Logo</CardTitle>
             <CardDescription>Manage your website's logo and branding.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6">

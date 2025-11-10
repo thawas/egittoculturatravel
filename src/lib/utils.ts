@@ -1,6 +1,7 @@
 
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import type { TranslatableString } from "./types"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -88,4 +89,25 @@ export function renderMarkdown(text: string) {
         }
         return part.replace(/\n/g, '<br />');
     }).join('');
+}
+
+
+export function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
+    const defaultObj: Record<string, string> = {};
+    languages.forEach(lang => {
+        defaultObj[lang] = '';
+    });
+
+    if (typeof field === 'object' && field !== null && !Array.isArray(field)) {
+        Object.keys(defaultObj).forEach(lang => {
+            defaultObj[lang] = (field as any)[lang] || '';
+        });
+        return defaultObj;
+    }
+
+    if (typeof field === 'string') {
+        defaultObj[defaultLanguage] = field;
+    }
+
+    return defaultObj;
 }

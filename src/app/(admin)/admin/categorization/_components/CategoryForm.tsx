@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Category, TranslatableString } from "@/lib/types";
+import type { Category } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,6 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
+import { getTranslatableDefault } from "@/lib/utils";
 
 const translatableStringSchema = z.record(z.string()).refine(val => Object.values(val).some(v => v && v.length > 0), {
     message: "At least one language must have a name."
@@ -29,26 +30,6 @@ const categoryFormSchema = z.object({
 });
 
 type CategoryFormValues = z.infer<typeof categoryFormSchema>;
-
-function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
-    const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => {
-        defaultObj[lang] = '';
-    });
-
-    if (isTranslatable(field)) {
-        return { ...defaultObj, ...field };
-    }
-    if (typeof field === 'string') {
-        const defaultLang = languages[0] || 'en';
-        return { ...defaultObj, [defaultLang]: field };
-    }
-    return defaultObj;
-}
 
 type CategoryFormProps = {
   category?: Category | null;
@@ -67,7 +48,7 @@ export default function CategoryForm({ category, languages, defaultLanguage }: C
     defaultValues: {
       id: category?.id || undefined,
       type: category?.type || "destination",
-      name: getTranslatableDefault(category?.name, languages),
+      name: getTranslatableDefault(category?.name, languages, defaultLanguage),
     },
   });
 
@@ -77,11 +58,11 @@ export default function CategoryForm({ category, languages, defaultLanguage }: C
     try {
       const { id, ...data } = values;
 
-      const processedData = { ...data };
+      const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
           const key = keyStr as keyof typeof processedData;
           const value = processedData[key];
-          if (isTranslatable(value)) {
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
               const translatableValue = value as Record<string, string>;
               for (const lang in translatableValue) {
                   if (translatableValue[lang] === '' && lang !== defaultLanguage) {
@@ -182,5 +163,3 @@ export default function CategoryForm({ category, languages, defaultLanguage }: C
     </Form>
   );
 }
-
-    

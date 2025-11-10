@@ -18,6 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Loader2 } from "lucide-react";
+import { getTranslatableDefault } from "@/lib/utils";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
@@ -36,26 +37,6 @@ const sliderFormSchema = z.object({
 
 type SliderFormValues = z.infer<typeof sliderFormSchema>;
 
-function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
-    const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => {
-        defaultObj[lang] = '';
-    });
-
-    if (isTranslatable(field)) {
-        return { ...defaultObj, ...field };
-    }
-    if (typeof field === 'string') {
-        const defaultLang = languages[0] || 'en';
-        return { ...defaultObj, [defaultLang]: field };
-    }
-    return defaultObj;
-}
-
 type SliderFormProps = {
   slider?: SliderType | null;
   languages: string[];
@@ -72,12 +53,12 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     resolver: zodResolver(sliderFormSchema),
     defaultValues: {
       id: sliderData?.id || undefined,
-      title: getTranslatableDefault(sliderData?.title, languages),
-      altText: getTranslatableDefault(sliderData?.altText, languages),
-      description: getTranslatableDefault(sliderData?.description, languages),
+      title: getTranslatableDefault(sliderData?.title, languages, defaultLanguage),
+      altText: getTranslatableDefault(sliderData?.altText, languages, defaultLanguage),
+      description: getTranslatableDefault(sliderData?.description, languages, defaultLanguage),
       imageUrl: sliderData?.imageUrl || "",
       order: sliderData?.order || 0,
-      buttonText: getTranslatableDefault(sliderData?.buttonText, languages),
+      buttonText: getTranslatableDefault(sliderData?.buttonText, languages, defaultLanguage),
       buttonUrl: sliderData?.buttonUrl || "",
       overlayOpacity: sliderData?.overlayOpacity ?? 20,
       overlayColor: sliderData?.overlayColor || "#000000",
@@ -90,11 +71,11 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     try {
       const { id, ...data } = values;
 
-      const processedData = { ...data };
+      const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
           const key = keyStr as keyof typeof processedData;
           const value = processedData[key];
-          if (isTranslatable(value)) {
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
               const translatableValue = value as Record<string, string>;
               for (const lang in translatableValue) {
                   if (translatableValue[lang] === '' && lang !== defaultLanguage) {
@@ -257,5 +238,3 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     </Form>
   );
 }
-
-    

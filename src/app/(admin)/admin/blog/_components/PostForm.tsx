@@ -13,7 +13,7 @@ import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-import type { Post, TranslatableString, LocalizationSettings } from "@/lib/types";
+import type { Post, LocalizationSettings } from "@/lib/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
+import { getTranslatableDefault } from "@/lib/utils";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
@@ -40,27 +41,6 @@ const postFormSchema = z.object({
 
 
 type PostFormValues = z.infer<typeof postFormSchema>;
-
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
-    const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => {
-        defaultObj[lang] = '';
-    });
-
-    if (typeof field === 'object' && field !== null && !Array.isArray(field)) {
-        Object.keys(defaultObj).forEach(lang => {
-            defaultObj[lang] = (field as any)[lang] || '';
-        });
-        return defaultObj;
-    }
-
-    if (typeof field === 'string') {
-        defaultObj[defaultLanguage] = field;
-    }
-
-    return defaultObj;
-}
-
 
 type PostFormProps = {
   postId?: string;
@@ -124,46 +104,57 @@ export default function PostForm({ postId }: PostFormProps) {
     if (!isEditing && titleEnValue) {
       const slug = slugify(titleEnValue, { lower: true, strict: true });
       form.setValue("slug", slug);
-      form.setValue("imageUrl", `/images/blog-${slug}.jpg`);
+      if (!form.getValues('imageUrl')) {
+        form.setValue("imageUrl", `/images/blog-${slug}.jpg`);
+      }
     }
   }, [titleEnValue, isEditing, form, defaultLanguage]);
   
   async function onSubmit(values: PostFormValues) {
-    const { ...data } = values;
+    try {
+      const { ...data } = values;
 
-     const processedData: any = { ...data };
-    Object.keys(processedData).forEach(keyStr => {
-        const key = keyStr as keyof typeof processedData;
-        const value = processedData[key];
-        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-            const translatableValue = value as Record<string, string>;
-            for (const lang in translatableValue) {
-                if (translatableValue[lang] === '' && lang !== defaultLanguage) {
-                   translatableValue[lang] = translatableValue[defaultLanguage];
-                }
-            }
-        }
-    });
+      const processedData: any = { ...data };
+      Object.keys(processedData).forEach(keyStr => {
+          const key = keyStr as keyof typeof processedData;
+          const value = processedData[key];
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+              const translatableValue = value as Record<string, string>;
+              for (const lang in translatableValue) {
+                  if (translatableValue[lang] === '' && lang !== defaultLanguage) {
+                    translatableValue[lang] = translatableValue[defaultLanguage];
+                  }
+              }
+          }
+      });
 
-    const postData = {
-        ...processedData,
-        publishedAt: serverTimestamp(),
-    };
+      const postData = {
+          ...processedData,
+          publishedAt: serverTimestamp(),
+      };
 
-    if (isEditing && postId) {
-      const postRef = doc(firestore, "posts", postId);
-      setDocumentNonBlocking(postRef, postData, { merge: true });
-    } else {
-      addDocumentNonBlocking(collection(firestore, "posts"), postData);
+      if (isEditing && postId) {
+        const postRef = doc(firestore, "posts", postId);
+        setDocumentNonBlocking(postRef, postData, { merge: true });
+      } else {
+        addDocumentNonBlocking(collection(firestore, "posts"), postData);
+      }
+
+      toast({
+        title: "Success!",
+        description: `Post successfully ${isEditing ? 'updated' : 'created'}!`,
+      });
+
+      router.push("/admin/blog");
+      router.refresh();
+
+    } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: e.message || "An unexpected error occurred."
+        });
     }
-
-    toast({
-      title: "Success!",
-      description: `Post successfully ${isEditing ? 'updated' : 'created'}!`,
-    });
-
-    router.push("/admin/blog");
-    router.refresh();
   }
 
   if (isPostLoading || areSettingsLoading) {

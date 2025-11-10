@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
+import { getTranslatableDefault } from "@/lib/utils";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
@@ -30,21 +31,6 @@ type ContentFormValues = z.infer<typeof contentFormSchema>;
 
 function isTranslatable(value: any): value is TranslatableString {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
-    const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => {
-        defaultObj[lang] = '';
-    });
-
-    if (isTranslatable(field)) {
-        return { ...defaultObj, ...field };
-    }
-    if (typeof field === 'string') {
-        return { ...defaultObj, [defaultLanguage]: field };
-    }
-    return defaultObj;
 }
 
 type ContentFormProps = {
@@ -201,5 +187,3 @@ export default function ContentForm({ content: contentData, languages, defaultLa
     </Form>
   );
 }
-
-    

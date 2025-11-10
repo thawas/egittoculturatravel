@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { collection, doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import type { Testimonial, TranslatableString } from "@/lib/types";
+import type { Testimonial } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
+import { getTranslatableDefault } from "@/lib/utils";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
@@ -29,27 +30,6 @@ const testimonialFormSchema = z.object({
 });
 
 type TestimonialFormValues = z.infer<typeof testimonialFormSchema>;
-
-function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
-    const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => {
-        defaultObj[lang] = '';
-    });
-
-    if (isTranslatable(field)) {
-        return { ...defaultObj, ...field };
-    }
-    if (typeof field === 'string') {
-        // Use the first language as default if defaultLanguage is not passed
-        const defaultLang = languages[0] || 'en';
-        return { ...defaultObj, [defaultLang]: field };
-    }
-    return defaultObj;
-}
 
 type TestimonialFormProps = {
   testimonial?: Testimonial | null;
@@ -67,8 +47,8 @@ export default function TestimonialForm({ testimonial, languages, defaultLanguag
     resolver: zodResolver(testimonialFormSchema),
     defaultValues: {
       id: testimonial?.id || undefined,
-      authorName: getTranslatableDefault(testimonial?.authorName, languages),
-      quote: getTranslatableDefault(testimonial?.quote, languages),
+      authorName: getTranslatableDefault(testimonial?.authorName, languages, defaultLanguage),
+      quote: getTranslatableDefault(testimonial?.quote, languages, defaultLanguage),
       isVisible: testimonial?.isVisible ?? true,
     },
   });
@@ -79,11 +59,11 @@ export default function TestimonialForm({ testimonial, languages, defaultLanguag
     try {
       const { id, ...data } = values;
 
-      const processedData = { ...data };
+      const processedData: any = { ...data };
       Object.keys(processedData).forEach(keyStr => {
           const key = keyStr as keyof typeof processedData;
           const value = processedData[key];
-          if (isTranslatable(value)) {
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
               const translatableValue = value as Record<string, string>;
               for (const lang in translatableValue) {
                   if (translatableValue[lang] === '' && lang !== defaultLanguage) {
@@ -186,5 +166,3 @@ export default function TestimonialForm({ testimonial, languages, defaultLanguag
     </Form>
   );
 }
-
-    
