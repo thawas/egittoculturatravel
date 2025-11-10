@@ -1,4 +1,5 @@
 
+export const dynamic = 'force-dynamic';
 
 import { getTestimonialById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";

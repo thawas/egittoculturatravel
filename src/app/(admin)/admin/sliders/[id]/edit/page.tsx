@@ -1,4 +1,6 @@
 
+export const dynamic = 'force-dynamic';
+
 import { getSliderById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import SliderForm from "../../_components/SliderForm";
