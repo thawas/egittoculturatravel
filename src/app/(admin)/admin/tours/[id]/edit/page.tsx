@@ -6,8 +6,6 @@ import TourForm from "../../_components/TourForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import type { Tour } from "@/lib/types";
 
-export const dynamic = 'force-dynamic';
-
 export default async function EditTourPage({ params }: { params: { id: string } }) {
   const tour = await getTourById(params.id);
   const settings = await getSiteSettings();
