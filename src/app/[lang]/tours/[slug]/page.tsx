@@ -65,7 +65,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
   
   let itineraryItems = [];
   try {
-      if (tour.itinerary) {
+      if (tour.itinerary && typeof tour.itinerary === 'string') {
           itineraryItems = JSON.parse(tour.itinerary);
       }
   } catch (error) {
@@ -155,3 +155,5 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     </div>
   );
 }
+
+    
