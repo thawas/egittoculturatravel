@@ -7,6 +7,7 @@ import { format } from 'date-fns';
 import { Locale } from '@/i18n-config';
 import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
 import { i18n } from '@/i18n-config';
+import { getDictionary } from '@/get-dictionary';
 
 type PostPageProps = {
   params: {
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: PostPageProps) {
 
 export default async function PostPage({ params }: PostPageProps) {
   const post = await getPostBySlug(params.slug);
-
+  
   if (!post) {
     notFound();
   }
@@ -95,4 +96,3 @@ export default async function PostPage({ params }: PostPageProps) {
     </article>
   );
 }
-

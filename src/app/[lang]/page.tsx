@@ -13,9 +13,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
-import { cn } from '@/lib/utils';
+import { cn, getTranslatedValue } from '@/lib/utils';
 import { Locale } from '@/i18n-config';
-import { getTranslatedValue } from '@/lib/utils';
 import placeholderImages from '@/lib/placeholder-images.json';
 import React from 'react';
 import { getDictionary } from '@/get-dictionary';
@@ -29,14 +28,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const aboutUsImageContent = await getContentItem('about-us-image');
   const t = dictionary.homepage;
 
-  const featuredTours = toursData.slice(0, 4).map((tour) => {
-    return {
-      ...tour,
-      title: getTranslatedValue(tour.title, lang),
-      description: getTranslatedValue(tour.description, lang, ''),
-      url: `/${lang}/tours/${tour.slug}`
-    }
-  });
+  const featuredTours = toursData.slice(0, 4);
 
   const testimonials = testimonialsData.map(testimonial => ({
     id: testimonial.id,
@@ -52,7 +44,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
         id: slide.id,
         imageUrl: slide.imageUrl,
         title: getTranslatedValue(slide.title, lang),
-        description: translatedDescription.length > 100 ? `${translatedDescription.substring(0, 100)}...` : translatedDescription,
+        description: translatedDescription,
         altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
         buttonText: getTranslatedValue(slide.buttonText, lang),
         buttonUrl: buttonUrl ? `/${lang}${buttonUrl}` : '',
@@ -60,8 +52,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
         overlayColor: slide.overlayColor
     }
   });
-
-  const aboutUsImageValue = getTranslatedValue(aboutUsImageContent.value, lang) || placeholderImages['about-us-image']?.src;
+  
+  const aboutUsImageValue = getTranslatedValue(aboutUsImageContent?.value, lang);
   const aboutUsImageSrc = aboutUsImageValue || placeholderImages['about-us-image']?.src;
 
   return (
@@ -113,8 +105,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
          ) : (
             <div className="relative w-full aspect-[16/9]">
                  <Image
-                    src={'/images/hero.jpg'}
-                    alt={'Pyramids of Giza'}
+                    src={placeholderImages.hero.src}
+                    alt={placeholderImages.hero.alt}
                     fill
                     className="object-cover"
                     priority

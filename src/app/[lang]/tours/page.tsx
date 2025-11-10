@@ -3,7 +3,6 @@ import { getTours, getCategories, getLocalizationSettings } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
 import { Locale } from "@/i18n-config";
 import { getTranslatedValue } from "@/lib/utils";
-import { ClientProviders } from "../ClientProviders";
 import { getDictionary } from '@/get-dictionary';
 
 
@@ -20,15 +19,7 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
   const dictionary = await getDictionary(lang);
   const toursData = await getTours();
   const categoriesData = await getCategories();
-  const localization = await getLocalizationSettings();
   const t = dictionary.tours_page;
-
-  const tours = toursData.map(tour => ({
-      ...tour,
-      title: getTranslatedValue(tour.title, lang),
-      description: getTranslatedValue(tour.description, lang),
-      url: `/${lang}/tours/${tour.slug}`
-  }));
   
   const categories = categoriesData.map(category => ({
       ...category,
@@ -43,16 +34,12 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
           {t.subtitle}
         </p>
       </div>
-      <ClientProviders
-        currencies={localization.currencies}
-        defaultCurrencyCode={localization.defaultCurrency}
-      >
-        <TourFilters 
-          tours={tours} 
-          categories={categories} 
-          dictionary={dictionary}
-        />
-      </ClientProviders>
+      <TourFilters 
+        tours={toursData} 
+        categories={categories} 
+        dictionary={dictionary}
+        lang={lang}
+      />
     </div>
   );
 }
