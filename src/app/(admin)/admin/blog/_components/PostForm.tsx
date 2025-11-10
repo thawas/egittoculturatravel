@@ -41,24 +41,26 @@ const postFormSchema = z.object({
 
 type PostFormValues = z.infer<typeof postFormSchema>;
 
-function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
     const defaultObj: Record<string, string> = {};
     languages.forEach(lang => {
         defaultObj[lang] = '';
     });
 
-    if (isTranslatable(field)) {
-        return { ...defaultObj, ...field };
+    if (typeof field === 'object' && field !== null && !Array.isArray(field)) {
+        Object.keys(defaultObj).forEach(lang => {
+            defaultObj[lang] = (field as any)[lang] || '';
+        });
+        return defaultObj;
     }
+
     if (typeof field === 'string') {
-        return { ...defaultObj, [defaultLanguage]: field };
+        defaultObj[defaultLanguage] = field;
     }
+
     return defaultObj;
 }
+
 
 type PostFormProps = {
   postId?: string;
@@ -129,11 +131,11 @@ export default function PostForm({ postId }: PostFormProps) {
   async function onSubmit(values: PostFormValues) {
     const { ...data } = values;
 
-     const processedData = { ...data };
+     const processedData: any = { ...data };
     Object.keys(processedData).forEach(keyStr => {
         const key = keyStr as keyof typeof processedData;
         const value = processedData[key];
-        if (isTranslatable(value)) {
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
             const translatableValue = value as Record<string, string>;
             for (const lang in translatableValue) {
                 if (translatableValue[lang] === '' && lang !== defaultLanguage) {
@@ -302,5 +304,3 @@ export default function PostForm({ postId }: PostFormProps) {
     </Form>
   );
 }
-
-    

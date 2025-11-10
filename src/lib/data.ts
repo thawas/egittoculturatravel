@@ -226,6 +226,36 @@ const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: 
     'plan-subtitle': {en: 'Describe your dream vacation in Egypt and let our intelligent travel planner create a customized day-by-day itinerary for you. Just tell us your destination, trip duration, and interests!', ar: 'صف إجازتك التي تحلم بها في مصر ودع مخطط السفر الذكي الخاص بنا ينشئ لك خط سير يومي مخصص. فقط أخبرنا وجهتك ومدة الرحلة واهتماماتك!', it: 'Descrivi la tua vacanza da sogno in Egitto e lascia che il nostro pianificatore di viaggi intelligente crei un itinerario giornaliero personalizzato per te. Dicci solo la tua destinazione, la durata del viaggio e i tuoi interessi!'}
 };
 
+const defaultCategories = {
+    destination: [
+        { en: 'Cairo', ar: 'القاهرة', it: 'Il Cairo' },
+        { en: 'Luxor', ar: 'الأقصر', it: 'Luxor' },
+        { en: 'Aswan', ar: 'أسوان', it: 'Aswan' },
+        { en: 'Red Sea', ar: 'البحر الأحمر', it: 'Mar Rosso' },
+        { en: 'Western Desert', ar: 'الصحراء الغربية', it: 'Deserto Occidentale' }
+    ],
+    activity: [
+        { en: 'History & Culture', ar: 'تاريخ وثقافة', it: 'Storia e Cultura' },
+        { en: 'Nile Cruise', ar: 'رحلة نيلية', it: 'Crociera sul Nilo' },
+        { en: 'Diving & Snorkeling', ar: 'غوص وسنوركلينج', it: 'Immersioni e Snorkeling' },
+        { en: 'Desert Safari', ar: 'سفاري في الصحراء', it: 'Safari nel Deserto' },
+        { en: 'Culinary', ar: 'فن الطهو', it: 'Culinaria' }
+    ],
+    tripType: [
+        { en: 'Family', ar: 'عائلي', it: 'Famiglia' },
+        { en: 'Honeymoon', ar: 'شهر عسل', it: 'Luna di Miele' },
+        { en: 'Solo Traveler', ar: 'مسافر منفرد', it: 'Viaggiatore Singolo' },
+        { en: 'Luxury', ar: 'فاخر', it: 'Lusso' },
+        { en: 'Adventure', ar: 'مغامرة', it: 'Avventura' }
+    ],
+    difficulty: [
+        { en: 'Easy', ar: 'سهل', it: 'Facile' },
+        { en: 'Moderate', ar: 'متوسط', it: 'Moderato' },
+        { en: 'Challenging', ar: 'صعب', it: 'Impegnativo' }
+    ]
+};
+
+
 export async function getContentItem(type: string): Promise<Content> {
     const firestore = getFirestoreInstance();
     const defaultValue = defaultContentMap[type] || `Default value for ${type}`;
@@ -255,10 +285,20 @@ export async function seedDefaultContent(db: Firestore) {
             batch.set(docRef, { type: key, value: value }, { merge: true });
         }
 
+        for (const [type, names] of Object.entries(defaultCategories)) {
+            for (const name of names) {
+                // Using a simplified version of the name for the ID
+                const id = `${type}-${name.en.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`;
+                const categoryRef = doc(db, 'categories', id);
+                batch.set(categoryRef, { type, name }, { merge: true });
+            }
+        }
+
+
         const settingsDocRef = doc(db, 'settings', 'site');
         const defaultSettings: Omit<SiteSettings, 'id'> = {
             siteName: 'EgittoCultura',
-            logoUrl: '/images/logo.png',
+            logoUrl: 'https://egittoculturatravel.com/wp-content/uploads/2025/04/Logo-WIDE-02-e1743588245911.png',
             logoAltText: 'EgittoCultura Logo',
             displaySiteName: true,
             contactEmail: 'contact@egittocultura.com',

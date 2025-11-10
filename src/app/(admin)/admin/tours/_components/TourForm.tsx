@@ -4,7 +4,7 @@
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import slugify from "slugify";
@@ -52,27 +52,26 @@ const tourFormSchema = z.object({
 
 type TourFormValues = z.infer<typeof tourFormSchema>;
 
-function isTranslatable(value: any): value is TranslatableString {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
     const defaultObj: Record<string, string> = {};
     languages.forEach(lang => {
         defaultObj[lang] = '';
     });
 
-    if (isTranslatable(field)) {
-        languages.forEach(lang => {
+    if (typeof field === 'object' && field !== null && !Array.isArray(field)) {
+        Object.keys(defaultObj).forEach(lang => {
             defaultObj[lang] = (field as any)[lang] || '';
         });
         return defaultObj;
     }
+
     if (typeof field === 'string') {
         defaultObj[defaultLanguage] = field;
     }
+
     return defaultObj;
 }
+
 
 type TourFormProps = {
   tourId?: string;
@@ -200,7 +199,7 @@ export default function TourForm({ tourId }: TourFormProps) {
           const key = keyStr as keyof typeof processedData;
           if (['itinerary', 'createdAt', 'categoryIds'].includes(key)) return;
           const value = processedData[key];
-          if (isTranslatable(value)) {
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
               const translatableValue = value as Record<string, string>;
               languages.forEach(lang => {
                   if (!translatableValue[lang] && lang !== defaultLanguage) {
@@ -216,7 +215,7 @@ export default function TourForm({ tourId }: TourFormProps) {
             const newItem = {...item};
             Object.keys(newItem).forEach(key => {
                 const value = newItem[key];
-                 if (isTranslatable(value)) {
+                 if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
                     const translatableValue = value as Record<string, string>;
                     languages.forEach(lang => {
                         if (!translatableValue[lang] && lang !== defaultLanguage) {
@@ -268,10 +267,12 @@ export default function TourForm({ tourId }: TourFormProps) {
     const relevantCategories = categories?.filter(c => c.type === type) || [];
     if (relevantCategories.length === 0) return null;
 
+    const typeTitle = type.charAt(0).toUpperCase() + type.slice(1).replace('Type', ' Type');
+
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="capitalize">{type.replace('Type', ' Type')}</CardTitle>
+                <CardTitle className="capitalize">{typeTitle}</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                  <FormField
