@@ -1,4 +1,5 @@
 
+
 import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -11,6 +12,7 @@ import { Tour } from '@/lib/types';
 import Price from '@/components/Price';
 import { getDictionary } from '@/get-dictionary';
 import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
+import NoSsr from '@/components/NoSsr';
 
 
 type TourDetailPageProps = {
@@ -121,7 +123,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                 </div>
                  <div className="flex items-center gap-3">
                     <Tag className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{t.from} <Price amount={tour.price} /></span>
+                    <span className="text-lg">{t.from} <NoSsr><Price amount={tour.price} /></NoSsr></span>
                 </div>
             </div>
             
