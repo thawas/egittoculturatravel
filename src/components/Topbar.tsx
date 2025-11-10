@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "./ui/button";
 import { useCurrency } from "@/context/CurrencyContext";
+import NoSsr from "./NoSsr";
 
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
@@ -97,8 +98,10 @@ export default function Topbar({ settings, localization }: { settings: SiteSetti
                      )}
                 </div>
                  <div className="flex items-center gap-3">
-                     <LanguageSwitcher locales={localization.languages} />
-                     <CurrencySwitcher currencies={localization.currencies} />
+                     <NoSsr>
+                        <LanguageSwitcher locales={localization.languages} />
+                        <CurrencySwitcher currencies={localization.currencies} />
+                     </NoSsr>
                     {cleanPhoneNumber && (
                         <a href={`https://wa.me/${cleanPhoneNumber}`} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors text-lg">
                            <FaWhatsapp />
