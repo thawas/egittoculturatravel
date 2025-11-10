@@ -102,7 +102,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourFormSchema),
-    defaultValues: {
+    defaultValues: tour ? {
       title: getTranslatableDefault(tour?.title, languages),
       slug: tour?.slug || "",
       description: getTranslatableDefault(tour?.description, languages),
@@ -114,6 +114,9 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
       metaDescription: getTranslatableDefault(tour?.metaDescription, languages),
       keywords: getTranslatableDefault(tour?.keywords, languages),
       createdAt: tour?.createdAt,
+    } : {
+        duration: "0 Days / 0 Nights",
+        itinerary: []
     },
   });
 
@@ -124,6 +127,26 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
 
   const { isSubmitting } = form.formState;
   const [durationDays, setDurationDays] = useState(() => tour?.duration?.split(" ")[0] || "0");
+
+  useEffect(() => {
+    if (tour) {
+        form.reset({
+            title: getTranslatableDefault(tour?.title, languages),
+            slug: tour?.slug || "",
+            description: getTranslatableDefault(tour?.description, languages),
+            price: tour?.price || 0,
+            duration: tour?.duration || "0 Days / 0 Nights",
+            imageUrl: tour?.imageUrl || "",
+            itinerary: getItineraryDefaults(),
+            metaTitle: getTranslatableDefault(tour?.metaTitle, languages),
+            metaDescription: getTranslatableDefault(tour?.metaDescription, languages),
+            keywords: getTranslatableDefault(tour?.keywords, languages),
+            createdAt: tour?.createdAt,
+        })
+        setDurationDays(tour?.duration?.split(" ")[0] || "0");
+    }
+  }, [tour, form, languages]);
+
 
   const handleGenerateItinerary = () => {
     const duration = parseInt(durationDays, 10);
@@ -226,6 +249,10 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
         title: "Validation Error",
         description: "Please check the form for errors.",
     });
+  }
+
+  if (isEditing && !tour) {
+    return <div className="flex items-center justify-center h-48"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
   }
 
   return (
