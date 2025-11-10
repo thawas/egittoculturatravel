@@ -120,10 +120,10 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
                     </p>
                     <div className="mt-8 flex justify-center gap-4">
                         <Button asChild size="lg">
-                            <Link href={`/${lang}/tours`}>{t.explore_our_tours}</Link>
+                            <Link href="/tours">{t.explore_our_tours}</Link>
                         </Button>
                         <Button asChild size="lg" variant="outline">
-                            <Link href={`/${lang}/contact`}>{t.contact_us}</Link>
+                            <Link href="/contact">{t.contact_us}</Link>
                         </Button>
                     </div>
                 </div>

@@ -28,7 +28,7 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
   ]
   
   const Logo = () => (
-    <Link href={`/${lang}`} className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
+    <Link href="/" className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
       {settings.logoUrl ? (
         <div className={cn(
             "relative h-14", 
@@ -57,7 +57,7 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
             return (
               <Link
                 key={href}
-                href={localizedHref}
+                href={href}
                 style={{ color: isActive ? 'var(--accent)' : 'var(--header-foreground)' }}
                 className={cn(
                   "transition-colors hover:text-accent flex items-center gap-1.5 opacity-80 hover:opacity-100",
@@ -104,7 +104,7 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
                    return (
                       <Link
                         key={href}
-                        href={localizedHref}
+                        href={href}
                         className={cn(
                           "text-lg font-medium transition-colors hover:text-accent flex items-center gap-2",
                            isActive ? "text-accent" : "text-muted-foreground"
