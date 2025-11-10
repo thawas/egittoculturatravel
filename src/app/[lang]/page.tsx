@@ -56,12 +56,12 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const featuredTours = toursData.slice(0, 4).map(tour => ({
     id: tour.id,
     title: getTranslatedValue(tour.title, lang),
+    slug: tour.slug,
     description: getTranslatedValue(tour.description, lang),
     price: tour.price,
     duration_days: tour.duration_days,
     duration_nights: tour.duration_nights,
     imageUrl: tour.imageUrl,
-    slug: tour.slug,
     url: `/${lang}/tours/${tour.slug}`
   }));
 
