@@ -1,18 +1,15 @@
 
-
 import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { Clock, Tag } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
 import { Locale, i18n } from '@/i18n-config';
 import { Tour } from '@/lib/types';
-import Price from '@/components/Price';
 import { getDictionary } from '@/get-dictionary';
 import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
-import NoSsr from '@/components/NoSsr';
+import TourDetails from './TourDetails';
 
 
 type TourDetailPageProps = {
@@ -54,18 +51,20 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 }
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
-  const tour: Tour | undefined = await getTourBySlug(params.slug);
+  const tourData: Tour | undefined = await getTourBySlug(params.slug);
   const dictionary = await getDictionary(params.lang);
   const t = dictionary.tour_page;
 
-  if (!tour) {
+  if (!tourData) {
     notFound();
   }
   
-  const title = getTranslatedValue(tour.title, params.lang);
-  const description = getTranslatedValue(tour.description, params.lang);
-  
-  const descriptionHtml = renderMarkdown(description);
+  // Prepare all data on the server
+  const tour = {
+    ...tourData,
+    title: getTranslatedValue(tourData.title, params.lang),
+    description: getTranslatedValue(tourData.description, params.lang),
+  };
   
   let itineraryItems = [];
   try {
@@ -78,7 +77,6 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
 
   const galleryImages = tour.gallery && tour.gallery.length > 0 ? tour.gallery : [tour.imageUrl];
 
-
   return (
     <div className="bg-background">
       {/* Gallery Carousel */}
@@ -90,7 +88,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         <div className="relative w-full overflow-hidden rounded-lg shadow-lg aspect-[16/9]">
                         <Image
                             src={src}
-                            alt={`${title} gallery image ${index + 1}`}
+                            alt={`${tour.title} gallery image ${index + 1}`}
                             fill
                             className="object-cover"
                             sizes="100vw"
@@ -115,19 +113,8 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Main Content */}
           <div className="lg:col-span-2">
-            <h1 className="mb-4 text-4xl font-bold tracking-tight">{title}</h1>
-            <div className="flex items-center gap-8 mb-8 text-muted-foreground">
-                <div className="flex items-center gap-3">
-                    <Clock className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{tour.duration_days} {t.days} / {tour.duration_nights} {t.nights}</span>
-                </div>
-                 <div className="flex items-center gap-3">
-                    <Tag className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{t.from} <NoSsr><Price amount={tour.price} /></NoSsr></span>
-                </div>
-            </div>
             
-            <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: descriptionHtml || '' }} />
+            <TourDetails tour={tour} dictionary={dictionary} />
 
             <h2 className="mt-12 mb-4 text-3xl font-semibold">{t.itinerary_title}</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
@@ -151,7 +138,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
           <aside className="lg:col-span-1">
             <div className="sticky top-24 rounded-lg border bg-card text-card-foreground shadow-sm p-6">
                 <h2 className="text-2xl font-semibold mb-6">{t.booking_title}</h2>
-                <BookingForm tourName={title} dictionary={dictionary.booking_form} />
+                <BookingForm tourName={tour.title} dictionary={dictionary.booking_form} />
             </div>
           </aside>
         </div>
