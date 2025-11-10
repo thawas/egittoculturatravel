@@ -1,4 +1,3 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -38,7 +37,10 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
 
   const sliders = slidersData.map(slide => {
     const translatedDescription = getTranslatedValue(slide.description, lang);
-    const buttonUrl = slide.buttonUrl ? (slide.buttonUrl.startsWith('/') ? slide.buttonUrl : `/${slide.buttonUrl}`) : '';
+    let buttonUrl = slide.buttonUrl || '';
+    if (buttonUrl && !buttonUrl.startsWith('/')) {
+        buttonUrl = `/${buttonUrl}`;
+    }
     
     return {
         id: slide.id,

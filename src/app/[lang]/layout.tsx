@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import React from 'react';
 import { i18n, type Locale } from '@/i18n-config';
