@@ -164,5 +164,3 @@ export default function TourFilters({ tours, lang, categories, dictionary }: Tou
     </div>
   );
 }
-
-    
