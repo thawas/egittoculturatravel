@@ -11,15 +11,12 @@ import {
 } from "@/components/ui/carousel"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import type { Testimonial } from "@/lib/types"
-import { Locale } from "@/i18n-config";
-import { getTranslatedValue } from "@/lib/utils";
 
 interface TestimonialCarouselProps {
   testimonials: Testimonial[];
-  lang: Locale;
 }
 
-export default function TestimonialCarousel({ testimonials, lang }: TestimonialCarouselProps) {
+export default function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) {
   return (
     <Carousel
       opts={{
@@ -30,8 +27,8 @@ export default function TestimonialCarousel({ testimonials, lang }: TestimonialC
     >
       <CarouselContent>
         {testimonials.map((testimonial) => {
-          const authorName = getTranslatedValue(testimonial.authorName, lang);
-          const quote = getTranslatedValue(testimonial.quote, lang);
+          const authorName = testimonial.authorName as string;
+          const quote = testimonial.quote as string;
 
           return (
             <CarouselItem key={testimonial.id} className="md:basis-1/2 lg:basis-1/3">

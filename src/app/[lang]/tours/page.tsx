@@ -18,7 +18,6 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 export default async function ToursPage({ params: { lang } }: { params: { lang: Locale } }) {
   const toursData = await getTours();
-  const localization = await getLocalizationSettings();
   const categories = await getCategories();
   const dictionary = await getDictionary(lang);
   const t = dictionary.tours_page;
@@ -27,6 +26,11 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
       ...tour,
       title: getTranslatedValue(tour.title, lang),
       description: getTranslatedValue(tour.description, lang)
+  }));
+  
+  const translatedCategories = categories.map(category => ({
+      ...category,
+      name: getTranslatedValue(category.name, lang)
   }));
 
   return (
@@ -37,7 +41,12 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
           {t.subtitle}
         </p>
       </div>
-      <TourFilters tours={tours} lang={lang} categories={categories} dictionary={dictionary.tour_filters} />
+      <TourFilters 
+        tours={tours} 
+        lang={lang} 
+        categories={translatedCategories} 
+        dictionary={dictionary} 
+      />
     </div>
   );
 }

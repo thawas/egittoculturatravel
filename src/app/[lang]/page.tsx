@@ -1,5 +1,4 @@
 
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -48,16 +47,16 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
   const featuredToursData = (await getTours()).slice(0, 4);
-  const testimonials = await getTestimonials();
+  const testimonialsData = await getTestimonials();
   const sliders = await getSliders();
   const dictionary = await getDictionary(lang);
   const settings = await getSiteSettings();
   const t = dictionary.homepage;
 
-  const featuredTours = featuredToursData.map(tour => ({
-      ...tour,
-      title: getTranslatedValue(tour.title, lang),
-      description: getTranslatedValue(tour.description, lang)
+  const testimonials = testimonialsData.map(testimonial => ({
+    ...testimonial,
+    authorName: getTranslatedValue(testimonial.authorName, lang),
+    quote: getTranslatedValue(testimonial.quote, lang)
   }));
 
 
@@ -153,8 +152,13 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
             </p>
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {featuredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} lang={lang} dictionary={dictionary.tour_card} />
+            {featuredToursData.map((tour) => (
+              <TourCard 
+                key={tour.id} 
+                tour={tour}
+                lang={lang}
+                dictionary={dictionary.tour_card} 
+              />
             ))}
           </div>
           <div className="mt-12 text-center">
@@ -192,7 +196,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
             </p>
           </div>
           <div className="mt-12">
-            <TestimonialCarousel testimonials={testimonials} lang={lang} />
+            <TestimonialCarousel testimonials={testimonials} />
           </div>
         </div>
       </section>
