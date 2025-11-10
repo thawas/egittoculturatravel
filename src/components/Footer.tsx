@@ -81,7 +81,7 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
           <div className="md:col-span-1">
              <Link href={`/${lang}`} className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
-              {settings.logoUrl ? (
+              {settings && settings.logoUrl ? (
                  <div className={cn(
                     "relative", 
                     settings.displaySiteName ? "h-10 w-10" : "h-14 w-48" // Adjusted width for footer
@@ -151,3 +151,5 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
     </footer>
   )
 }
+
+    

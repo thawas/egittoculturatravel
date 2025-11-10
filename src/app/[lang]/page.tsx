@@ -111,7 +111,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                             <p className="max-w-3xl text-lg text-primary-foreground/80 md:text-xl">
                                 {description}
                             </p>
-                            {slide.buttonText && slide.buttonUrl && (
+                            {buttonText && slide.buttonUrl && (
                                 <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
                                 <Link href={url}>
                                     {buttonText} <ArrowRight className="ml-2 h-5 w-5" />
