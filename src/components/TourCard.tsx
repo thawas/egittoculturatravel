@@ -7,24 +7,24 @@ import { Clock, Tag } from 'lucide-react';
 import Price from './Price';
 
 interface TourCardProps {
+  url: string;
   title: string;
   description: string;
   price: number;
   duration_days: number;
   duration_nights: number;
   imageUrl: string;
-  url: string;
   dictionary: any;
 }
 
 export default function TourCard({ 
+    url,
     title,
     description,
     price,
     duration_days,
     duration_nights,
     imageUrl,
-    url,
     dictionary 
 }: TourCardProps) {
   

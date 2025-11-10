@@ -54,16 +54,21 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const t = dictionary.homepage;
   
   const featuredTours = toursData.slice(0, 4).map(tour => ({
-    ...tour,
+    id: tour.id,
     title: getTranslatedValue(tour.title, lang),
     description: getTranslatedValue(tour.description, lang),
+    price: tour.price,
+    duration_days: tour.duration_days,
+    duration_nights: tour.duration_nights,
+    imageUrl: tour.imageUrl,
     url: `/${lang}/tours/${tour.slug}`
   }));
 
   const testimonials = testimonialsData.map(testimonial => ({
-    ...testimonial,
+    id: testimonial.id,
     authorName: getTranslatedValue(testimonial.authorName, lang),
-    quote: getTranslatedValue(testimonial.quote, lang)
+    quote: getTranslatedValue(testimonial.quote, lang),
+    isVisible: testimonial.isVisible,
   }));
 
 
@@ -164,8 +169,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
             {featuredTours.map((tour) => (
                 <TourCard
                   key={tour.id}
-                  title={tour.title as string}
-                  description={tour.description as string}
+                  title={tour.title}
+                  description={tour.description}
                   price={tour.price}
                   duration_days={tour.duration_days}
                   duration_nights={tour.duration_nights}
