@@ -1,5 +1,6 @@
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export default function RootLayout({
   children,
@@ -7,11 +8,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html>
-      <body>
-        {children}
-        <Toaster />
-      </body>
-    </html>
+    <FirebaseClientProvider>
+      {children}
+      <Toaster />
+    </FirebaseClientProvider>
   );
 }
