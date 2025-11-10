@@ -1,5 +1,4 @@
 
-
 {
     "header": {
         "home": "Home",
@@ -82,6 +81,11 @@
     "footer": {
         "tagline": "Crafting unforgettable travel experiences in Egypt.",
         "quick_links": "Quick Links",
+        "tours_link": "Tours",
+        "about_link": "About Us",
+        "blog_link": "Blog",
+        "plan_link": "Plan a Trip",
+        "contact_link": "Contact",
         "join_newsletter": "Join Our Newsletter",
         "newsletter_subtitle": "Receive travel tips, tour promotions, and stories from Egypt directly in your inbox.",
         "contact": "Contact",

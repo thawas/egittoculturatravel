@@ -30,6 +30,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { i18n } from "@/i18n-config";
 
 // Menu items for the admin sidebar
 const menuItems = [
@@ -87,7 +88,7 @@ export default function AdminSidebar() {
           </SidebarMenuItem>
         ))}
          <SidebarMenuItem>
-            <Link href="/" passHref>
+            <Link href={`/${i18n.defaultLocale}`} passHref>
               <SidebarMenuButton
                 tooltip={{ children: "Live Site" }}
               >

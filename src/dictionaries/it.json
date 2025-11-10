@@ -1,5 +1,4 @@
 
-
 {
     "header": {
         "home": "Home",
@@ -82,6 +81,11 @@
     "footer": {
         "tagline": "Creiamo esperienze di viaggio indimenticabili in Egitto.",
         "quick_links": "Link Veloci",
+        "tours_link": "Tour",
+        "about_link": "Chi Siamo",
+        "blog_link": "Blog",
+        "plan_link": "Pianifica un Viaggio",
+        "contact_link": "Contatti",
         "join_newsletter": "Iscriviti alla Nostra Newsletter",
         "newsletter_subtitle": "Ricevi consigli di viaggio, promozioni sui tour e storie dall'Egitto direttamente nella tua casella di posta.",
         "contact": "Contatti",

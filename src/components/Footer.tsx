@@ -20,7 +20,7 @@ import { i18n } from "@/i18n-config";
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
   if (!href) return null;
-  return <Link href={href} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{children}</Link>;
+  return <Link href={href} target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{children}</Link>;
 };
 
 const subscribeSchema = z.object({
@@ -70,9 +70,9 @@ function SubscribeForm({ dictionary }: { dictionary: any }) {
     )
 }
 
-export default function Footer({ settings, dictionary, lang: langProp }: { settings: SiteSettings, dictionary: any, lang: string }) {
+export default function Footer({ settings, dictionary }: { settings: SiteSettings, dictionary: any }) {
   const pathname = usePathname();
-  const lang = pathname.split('/')[1] || langProp || i18n.defaultLocale;
+  const lang = pathname.split('/')[1] || i18n.defaultLocale;
   const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
   return (
@@ -111,11 +111,11 @@ export default function Footer({ settings, dictionary, lang: langProp }: { setti
           <div>
             <h3 className="font-semibold tracking-wider uppercase text-accent">{dictionary.quick_links}</h3>
             <ul className="mt-2 space-y-1">
-              <li><Link href={`/${lang}/tours`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Tours</Link></li>
-               <li><Link href={`/${lang}/about`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">About Us</Link></li>
-               <li><Link href={`/${lang}/blog`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Blog</Link></li>
-              <li><Link href={`/${lang}/plan`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Sparkles className="h-4 w-4"/>Plan a Trip</Link></li>
-              <li><Link href={`/${lang}/contact`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">Contact</Link></li>
+              <li><Link href={`/${lang}/tours`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.tours_link || 'Tours'}</Link></li>
+               <li><Link href={`/${lang}/about`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.about_link || 'About Us'}</Link></li>
+               <li><Link href={`/${lang}/blog`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.blog_link || 'Blog'}</Link></li>
+              <li><Link href={`/${lang}/plan`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Sparkles className="h-4 w-4"/>{dictionary.plan_link || 'Plan a Trip'}</Link></li>
+              <li><Link href={`/${lang}/contact`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.contact_link || 'Contact'}</Link></li>
             </ul>
           </div>
            <div>
