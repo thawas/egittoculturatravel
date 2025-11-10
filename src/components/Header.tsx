@@ -29,7 +29,7 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
   ]
   
   const Logo = () => (
-    <Link href="/" className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
+    <Link href={`/${lang}`} className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
       {settings.logoUrl ? (
         <div className={cn(
             "relative h-14", 
@@ -52,12 +52,13 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
   const NavLinks = ({ className }: { className?: string }) => (
     <nav className={cn("hidden md:flex items-center gap-6 text-sm font-medium", className)}>
         {navLinks.map(({ href, label, icon: Icon }) => {
-            const isActive = href === "/" ? pathname === `/${lang}` : pathname.startsWith(`/${lang}${href}`);
+            const fullPath = `/${lang}${href === "/" ? "" : href}`;
+            const isActive = href === "/" ? pathname === `/${lang}` : pathname.startsWith(fullPath);
             
             return (
               <Link
                 key={href}
-                href={href}
+                href={fullPath}
                 style={{ color: isActive ? 'var(--accent)' : 'var(--header-foreground)' }}
                 className={cn(
                   "transition-colors hover:text-accent flex items-center gap-1.5 opacity-80 hover:opacity-100",
@@ -100,11 +101,12 @@ export default function Header({ settings, dictionary }: { settings: SiteSetting
                 </div>
                 <div className="grid gap-4 py-6 px-4">
                   {navLinks.map(({ href, label, icon: Icon }) => {
-                    const isActive = href === "/" ? pathname === `/${lang}` : pathname.startsWith(`/${lang}${href}`);
+                    const fullPath = `/${lang}${href === "/" ? "" : href}`;
+                    const isActive = href === "/" ? pathname === `/${lang}` : pathname.startsWith(fullPath);
                     return (
                         <Link
                           key={href}
-                          href={href}
+                          href={fullPath}
                           className={cn(
                             "text-lg font-medium transition-colors hover:text-accent flex items-center gap-2",
                             isActive ? "text-accent" : "text-muted-foreground"

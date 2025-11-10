@@ -18,7 +18,6 @@ import { cn } from '@/lib/utils';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { getTranslatedValue } from '@/lib/utils';
-import type { Testimonial, Tour } from '@/lib/types';
 
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
@@ -55,14 +54,10 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const t = dictionary.homepage;
   
   const featuredTours = toursData.slice(0, 4).map(tour => ({
-    id: tour.id,
+    ...tour,
     title: getTranslatedValue(tour.title, lang),
     description: getTranslatedValue(tour.description, lang),
-    price: tour.price,
-    duration_days: tour.duration_days,
-    duration_nights: tour.duration_nights,
-    imageUrl: tour.imageUrl,
-    url: `/tours/${tour.slug}`
+    url: `/${lang}/tours/${tour.slug}`
   }));
 
   const testimonials = testimonialsData.map(testimonial => ({
@@ -85,7 +80,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     const description = getTranslatedValue(slide.description, lang);
                     const buttonText = getTranslatedValue(slide.buttonText, lang);
                     const altText = getTranslatedValue(slide.altText, lang, title);
-                    const url = slide.buttonUrl ? slide.buttonUrl : `/`;
+                    const url = slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : `/${lang}`;
 
 
                     return (
@@ -148,8 +143,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     {t.hero_subtitle}
                 </p>
                 <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
-                    <Link href="/tours">
-                    {t.explore_tours} <ArrowRight className="ml-2 h-5 w-5" />
+                    <Link href={`/${lang}/tours`}>
+                        {t.explore_tours} <ArrowRight className="ml-2 h-5 w-5" />
                     </Link>
                 </Button>
                 </div>
@@ -183,7 +178,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
           </div>
           <div className="mt-12 text-center">
             <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
-              <Link href="/tours">{t.view_all_tours}</Link>
+              <Link href={`/${lang}/tours`}>{t.view_all_tours}</Link>
             </Button>
           </div>
         </div>
@@ -198,7 +193,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     {t.ai_planner_subtitle}
                 </p>
                 <Button asChild size="lg" className="mt-8">
-                    <Link href="/plan">
+                    <Link href={`/${lang}/plan`}>
                         {t.plan_my_trip}
                         <Sparkles className="ml-2 h-5 w-5" />
                     </Link>
@@ -231,7 +226,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                         {t.about_us_subtitle}
                     </p>
                     <Button asChild size="lg" className="mt-8">
-                        <Link href="/contact">{t.begin_your_journey}</Link>
+                        <Link href={`/${lang}/contact`}>{t.begin_your_journey}</Link>
                     </Button>
                 </div>
                 <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
@@ -250,3 +245,5 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     </div>
   );
 }
+
+    
