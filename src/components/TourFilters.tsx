@@ -165,11 +165,7 @@ export default function TourFilters({ tours, lang, categories, dictionary }: Tou
                     filteredAndSortedTours.map((tour) => (
                         <TourCard
                             key={tour.id}
-                            title={tour.title as string}
-                            price={tour.price}
-                            duration_days={tour.duration_days}
-                            duration_nights={tour.duration_nights}
-                            imageUrl={tour.imageUrl}
+                            tour={tour}
                             url={`/${lang}/tours/${tour.slug}`}
                             dictionary={dictionary.tour_card}
                         />
@@ -182,3 +178,5 @@ export default function TourFilters({ tours, lang, categories, dictionary }: Tou
     </div>
   );
 }
+
+    

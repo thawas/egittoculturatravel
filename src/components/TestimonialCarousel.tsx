@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card"
@@ -10,7 +9,13 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import type { Testimonial } from "@/lib/types"
+
+interface Testimonial {
+  id: string;
+  authorName: string;
+  quote: string;
+  isVisible: boolean;
+}
 
 interface TestimonialCarouselProps {
   testimonials: Testimonial[];
@@ -27,8 +32,8 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
     >
       <CarouselContent>
         {testimonials.map((testimonial) => {
-          const authorName = testimonial.authorName as string;
-          const quote = testimonial.quote as string;
+          const authorName = testimonial.authorName;
+          const quote = testimonial.quote;
 
           return (
             <CarouselItem key={testimonial.id} className="md:basis-1/2 lg:basis-1/3">

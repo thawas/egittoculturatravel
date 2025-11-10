@@ -1,6 +1,5 @@
 
-
-import { getTours, getLocalizationSettings, getCategories } from "@/lib/data";
+import { getTours, getCategories } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/get-dictionary";
@@ -25,7 +24,8 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
   const tours = toursData.map(tour => ({
       ...tour,
       title: getTranslatedValue(tour.title, lang),
-      description: getTranslatedValue(tour.description, lang)
+      description: getTranslatedValue(tour.description, lang),
+      url: `/${lang}/tours/${tour.slug}`
   }));
   
   const translatedCategories = categories.map(category => ({
@@ -43,7 +43,6 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
       </div>
       <TourFilters 
         tours={tours} 
-        lang={lang} 
         categories={translatedCategories} 
         dictionary={dictionary} 
       />

@@ -1,4 +1,3 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -52,7 +51,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const dictionary = await getDictionary(lang);
   const settings = await getSiteSettings();
   const t = dictionary.homepage;
-
+  
   const testimonials = testimonialsData.map(testimonial => ({
     ...testimonial,
     authorName: getTranslatedValue(testimonial.authorName, lang),
@@ -72,7 +71,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     const description = getTranslatedValue(slide.description, lang);
                     const buttonText = getTranslatedValue(slide.buttonText, lang);
                     const altText = getTranslatedValue(slide.altText, lang, title);
-                    const url = slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : `/${lang}`;
+                    const url = slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : `/${lang}/`;
 
 
                     return (
@@ -158,6 +157,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 <TourCard
                   key={tour.id}
                   title={getTranslatedValue(tour.title, lang)}
+                  description={getTranslatedValue(tour.description, lang)}
                   price={tour.price}
                   duration_days={tour.duration_days}
                   duration_nights={tour.duration_nights}
@@ -165,8 +165,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                   url={`/${lang}/tours/${tour.slug}`}
                   dictionary={dictionary.tour_card}
                 />
-              )
-            )}
+            ))}
           </div>
           <div className="mt-12 text-center">
             <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
