@@ -8,8 +8,13 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <FirebaseClientProvider>
-      {children}
-    </FirebaseClientProvider>
+    <html>
+      <body>
+        <FirebaseClientProvider>
+          {children}
+        </FirebaseClientProvider>
+      </body>
+    </html>
   )
 }
+
