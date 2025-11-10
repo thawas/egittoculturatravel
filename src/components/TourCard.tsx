@@ -3,18 +3,30 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { Tour } from '@/lib/types';
 import { Clock, Tag } from 'lucide-react';
 import Price from './Price';
 
 interface TourCardProps {
-  tour: Tour;
+  title: string;
+  description: string;
+  price: number;
+  duration_days: number;
+  duration_nights: number;
+  imageUrl: string;
   url: string;
   dictionary: any;
 }
 
-export default function TourCard({ tour, url, dictionary }: TourCardProps) {
-  const { title, description, price, duration_days, duration_nights, imageUrl } = tour;
+export default function TourCard({ 
+    title,
+    description,
+    price,
+    duration_days,
+    duration_nights,
+    imageUrl,
+    url,
+    dictionary 
+}: TourCardProps) {
   
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
@@ -22,7 +34,7 @@ export default function TourCard({ tour, url, dictionary }: TourCardProps) {
         <div className="relative h-56 w-full">
           <Image
             src={imageUrl}
-            alt={`Image of ${title as string}`}
+            alt={`Image of ${title}`}
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -34,7 +46,7 @@ export default function TourCard({ tour, url, dictionary }: TourCardProps) {
       <CardContent className="p-6 flex-grow flex flex-col">
         <h3 className="text-xl font-semibold mb-2 flex-grow">
           <Link href={url} className="hover:text-accent transition-colors">
-            {title as string}
+            {title}
           </Link>
         </h3>
         <div className="flex items-center text-muted-foreground text-sm mb-4 space-x-4">
@@ -48,7 +60,7 @@ export default function TourCard({ tour, url, dictionary }: TourCardProps) {
             </div>
         </div>
         <p className="text-muted-foreground text-sm line-clamp-3 mb-4 flex-grow">
-          {description as string}
+          {description}
         </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
           <Link href={url}>{dictionary.view_details}</Link>
