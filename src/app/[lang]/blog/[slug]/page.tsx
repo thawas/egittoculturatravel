@@ -75,10 +75,12 @@ export default async function PostPage({ params }: PostPageProps) {
                 <User className="h-4 w-4" />
                 <span>By {author}</span>
             </div>
-            <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                {post.publishedAt && <time dateTime={post.publishedAt}>{format(new Date(post.publishedAt), 'MMMM d, yyyy')}</time>}
-            </div>
+            {post.publishedAt && (
+                <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4" />
+                    <time dateTime={post.publishedAt}>{format(new Date(post.publishedAt), 'MMMM d, yyyy')}</time>
+                </div>
+            )}
         </div>
       </header>
 
@@ -100,4 +102,3 @@ export default async function PostPage({ params }: PostPageProps) {
     </article>
   );
 }
-
