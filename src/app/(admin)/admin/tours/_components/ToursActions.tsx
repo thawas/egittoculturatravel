@@ -14,8 +14,13 @@ import {
 import { MoreHorizontal } from "lucide-react"
 import Link from "next/link"
 import DeleteContentButton from "../../../_components/DeleteContentButton"
+import { usePathname } from "next/navigation"
+import { i18n } from "@/i18n-config"
 
 export default function ToursActions({ tour }: { tour: Tour }) {
+  const pathname = usePathname();
+  const lang = pathname.split('/')[1] || i18n.defaultLocale;
+
   return (
     <div className="text-right">
       <DropdownMenu>
@@ -34,10 +39,10 @@ export default function ToursActions({ tour }: { tour: Tour }) {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href={`/admin/tours/${tour.slug}/edit`}>Edit</Link>
+            <Link href={`/admin/tours/${tour.id}/edit`}>Edit</Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href={`/tours/${tour.slug}`} target="_blank">View</Link>
+            <Link href={`/${lang}/tours/${tour.slug}`} target="_blank">View</Link>
           </DropdownMenuItem>
           <DeleteContentButton contentId={tour.id} collectionName="tours" />
         </DropdownMenuContent>

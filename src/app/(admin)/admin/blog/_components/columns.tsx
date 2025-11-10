@@ -18,6 +18,8 @@ import {
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import DeleteContentButton from "../../../_components/DeleteContentButton";
+import { usePathname } from "next/navigation";
+import { i18n } from "@/i18n-config";
 
 function getDisplayValue(value: string | TranslatableString | undefined): string {
     if (typeof value === 'object' && value !== null) {
@@ -85,6 +87,9 @@ export const columns: ColumnDef<Post>[] = [
         id: "actions",
         cell: ({ row }) => {
             const post = row.original
+            const pathname = usePathname();
+            const lang = pathname.split('/')[1] || i18n.defaultLocale;
+
 
             return (
                 <div className="text-right">
@@ -101,7 +106,7 @@ export const columns: ColumnDef<Post>[] = [
                             <Link href={`/admin/blog/${post.id}/edit`}>Edit</Link>
                         </DropdownMenuItem>
                          <DropdownMenuItem asChild>
-                            <Link href={`/blog/${post.slug}`} target="_blank">View Post</Link>
+                            <Link href={`/${lang}/blog/${post.slug}`} target="_blank">View Post</Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DeleteContentButton contentId={post.id} collectionName="posts" />
