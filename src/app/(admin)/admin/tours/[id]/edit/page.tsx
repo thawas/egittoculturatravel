@@ -1,20 +1,13 @@
 
+'use client';
 
-import { getTourById, getSiteSettings } from "@/lib/data";
-import { notFound } from "next/navigation";
 import TourForm from "../../_components/TourForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import type { Tour } from "@/lib/types";
+import { useParams } from "next/navigation";
 
-export default async function EditTourPage({ params }: { params: { id: string } }) {
-  const tour = await getTourById(params.id);
-  const settings = await getSiteSettings();
-
-  if (!tour) {
-    notFound();
-  }
-
-  const title = typeof tour.title === 'string' ? tour.title : (tour.title as any)[settings.defaultLanguage] || Object.values(tour.title)[0]
+export default function EditTourPage() {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   return (
     <div>
@@ -33,8 +26,8 @@ export default async function EditTourPage({ params }: { params: { id: string } 
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit: {title}</h1>
-      <TourForm tour={tour} settings={settings} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
+      <h1 className="text-3xl font-bold mb-6">Edit Tour</h1>
+      {id ? <TourForm tourId={id} /> : <p>Loading tour...</p>}
     </div>
   );
 }

@@ -1,33 +1,14 @@
 
+'use client';
 
-import { getPostById, getSiteSettings } from "@/lib/data";
-import { notFound } from "next/navigation";
 import PostForm from "../../_components/PostForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { TranslatableString } from "@/lib/types";
+import { useParams } from "next/navigation";
 
 
-type EditPostPageProps = {
-  params: {
-    id: string;
-  };
-};
-
-export default async function EditPostPage({ params }: EditPostPageProps) {
-  const post = await getPostById(params.id);
-  const settings = await getSiteSettings();
-
-  if (!post) {
-    notFound();
-  }
-  
-  const getTitle = (title: string | TranslatableString) => {
-    if (typeof title === 'string') {
-      return title;
-    }
-    return title[settings.defaultLanguage] || Object.values(title)[0] || 'Untitled Post';
-  }
-
+export default function EditPostPage() {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   return (
     <div>
@@ -46,8 +27,8 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit: {getTitle(post.title)}</h1>
-      <PostForm post={post} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
+      <h1 className="text-3xl font-bold mb-6">Edit Post</h1>
+      {id ? <PostForm postId={id} /> : <p>Loading post...</p>}
     </div>
   );
 }

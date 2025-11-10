@@ -4,16 +4,16 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import slugify from "slugify";
 
 import { collection, doc, serverTimestamp } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-import type { Post, TranslatableString } from "@/lib/types";
+import type { Post, TranslatableString, SiteSettings } from "@/lib/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,6 @@ import { Loader2 } from "lucide-react";
 const translatableStringSchema = z.record(z.string()).optional();
 
 const postFormSchema = z.object({
-  id: z.string().optional(),
   title: translatableStringSchema,
   slug: z.string().min(5, "Slug must be at least 5 characters.").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens."),
   content: translatableStringSchema,
@@ -46,7 +45,7 @@ function isTranslatable(value: any): value is TranslatableString {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
+function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
     const defaultObj: Record<string, string> = {};
     languages.forEach(lang => defaultObj[lang] = '');
 
@@ -54,38 +53,68 @@ function getTranslatableDefault(field: string | TranslatableString | undefined, 
         return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
-        return { ...defaultObj, en: field };
+        return { ...defaultObj, [defaultLanguage]: field };
     }
     return defaultObj;
 }
 
 type PostFormProps = {
-  post?: Post | null;
-  languages: string[];
-  defaultLanguage: string;
+  postId?: string;
 };
 
-export default function PostForm({ post, languages, defaultLanguage }: PostFormProps) {
-  const isEditing = !!post;
+export default function PostForm({ postId }: PostFormProps) {
+  const firestore = useFirestore();
+  const isEditing = !!postId;
+
+  const postRef = useMemoFirebase(() => postId ? doc(firestore, 'posts', postId) : null, [firestore, postId]);
+  const { data: post, isLoading: isPostLoading } = useDoc<Post>(postRef);
+
+  const settingsRef = useMemoFirebase(() => doc(firestore, 'localization', 'site'), [firestore]);
+  const { data: settings, isLoading: areSettingsLoading } = useDoc<LocalizationSettings>(settingsRef);
+  
+  const languages = settings?.languages || ['en'];
+  const defaultLanguage = settings?.defaultLanguage || 'en';
+
+
   const { toast } = useToast();
   const router = useRouter();
-  const firestore = useFirestore();
+
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
-    defaultValues: {
-      id: post?.id || undefined,
-      title: getTranslatableDefault(post?.title, languages),
-      slug: post?.slug || "",
-      content: getTranslatableDefault(post?.content, languages),
-      author: getTranslatableDefault(post?.author || 'Admin', languages),
-      imageUrl: post?.imageUrl || "",
-      isPublished: post?.isPublished ?? false,
-      metaTitle: getTranslatableDefault(post?.metaTitle, languages),
-      metaDescription: getTranslatableDefault(post?.metaDescription, languages),
-      keywords: getTranslatableDefault(post?.keywords, languages),
-    },
+    defaultValues: useMemo(() => {
+        const defaultAuthor = getTranslatableDefault('Admin', languages, defaultLanguage);
+        if (!post) return { author: defaultAuthor, isPublished: false };
+        return {
+          title: getTranslatableDefault(post.title, languages, defaultLanguage),
+          slug: post.slug || "",
+          content: getTranslatableDefault(post.content, languages, defaultLanguage),
+          author: getTranslatableDefault(post.author, languages, defaultLanguage),
+          imageUrl: post.imageUrl || "",
+          isPublished: post.isPublished ?? false,
+          metaTitle: getTranslatableDefault(post.metaTitle, languages, defaultLanguage),
+          metaDescription: getTranslatableDefault(post.metaDescription, languages, defaultLanguage),
+          keywords: getTranslatableDefault(post.keywords, languages, defaultLanguage),
+        }
+    }, [post, languages, defaultLanguage])
   });
+
+  useEffect(() => {
+      if(post) {
+        form.reset({
+            title: getTranslatableDefault(post.title, languages, defaultLanguage),
+            slug: post.slug || "",
+            content: getTranslatableDefault(post.content, languages, defaultLanguage),
+            author: getTranslatableDefault(post.author, languages, defaultLanguage),
+            imageUrl: post.imageUrl || "",
+            isPublished: post.isPublished ?? false,
+            metaTitle: getTranslatableDefault(post.metaTitle, languages, defaultLanguage),
+            metaDescription: getTranslatableDefault(post.metaDescription, languages, defaultLanguage),
+            keywords: getTranslatableDefault(post.keywords, languages, defaultLanguage),
+        });
+      }
+  }, [post, form, languages, defaultLanguage]);
+
 
   const { isSubmitting } = form.formState;
 
@@ -100,7 +129,7 @@ export default function PostForm({ post, languages, defaultLanguage }: PostFormP
   }, [titleEnValue, isEditing, form, defaultLanguage]);
   
   async function onSubmit(values: PostFormValues) {
-    const { id, ...data } = values;
+    const { ...data } = values;
 
      const processedData = { ...data };
     Object.keys(processedData).forEach(keyStr => {
@@ -121,8 +150,8 @@ export default function PostForm({ post, languages, defaultLanguage }: PostFormP
         publishedAt: serverTimestamp(),
     };
 
-    if (id) {
-      const postRef = doc(firestore, "posts", id);
+    if (isEditing && postId) {
+      const postRef = doc(firestore, "posts", postId);
       setDocumentNonBlocking(postRef, postData, { merge: true });
     } else {
       addDocumentNonBlocking(collection(firestore, "posts"), postData);
@@ -130,18 +159,25 @@ export default function PostForm({ post, languages, defaultLanguage }: PostFormP
 
     toast({
       title: "Success!",
-      description: `Post successfully ${id ? 'updated' : 'created'}!`,
+      description: `Post successfully ${isEditing ? 'updated' : 'created'}!`,
     });
 
     router.push("/admin/blog");
     router.refresh();
   }
 
+  if (isPostLoading || areSettingsLoading) {
+    return <div className="flex items-center justify-center h-48"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
+  }
+
+  if (isEditing && !post) {
+      return <p>Post not found.</p>
+  }
+
 
   return (
     <Form {...form}>
        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {isEditing && post?.id && <input type="hidden" value={post.id} {...form.register("id")} />}
 
         <Card>
             <CardHeader>
