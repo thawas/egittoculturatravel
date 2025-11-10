@@ -24,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
+import { getTranslatableDefault } from "@/lib/utils";
 
 const translatableStringSchema = z.record(z.string()).optional();
 
@@ -51,26 +52,6 @@ const tourFormSchema = z.object({
 
 
 type TourFormValues = z.infer<typeof tourFormSchema>;
-
-function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
-    const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => {
-        defaultObj[lang] = '';
-    });
-
-    if (typeof field === 'object' && field !== null && !Array.isArray(field)) {
-        Object.keys(defaultObj).forEach(lang => {
-            defaultObj[lang] = (field as any)[lang] || '';
-        });
-        return defaultObj;
-    }
-
-    if (typeof field === 'string') {
-        defaultObj[defaultLanguage] = field;
-    }
-
-    return defaultObj;
-}
 
 
 type TourFormProps = {
