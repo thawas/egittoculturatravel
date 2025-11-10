@@ -40,3 +40,4 @@ export default async function EditTourPage({ params }: { params: { id: string } 
     </div>
   );
 }
+
