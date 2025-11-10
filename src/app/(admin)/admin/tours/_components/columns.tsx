@@ -17,8 +17,9 @@ import {
 import Link from "next/link"
 import DeleteContentButton from "../../../_components/DeleteContentButton"
 
-function getDisplayValue(value: string | TranslatableString): string {
+function getDisplayValue(value: string | TranslatableString | undefined): string {
     if (typeof value === 'object' && value !== null) {
+        // Use the default 'en' or the first available language as a fallback.
         return (value as any).en || Object.values(value)[0] || '';
     }
     return value || '';

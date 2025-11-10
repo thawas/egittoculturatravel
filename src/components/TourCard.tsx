@@ -19,11 +19,11 @@ interface TourCardProps {
   };
 }
 
-function getTranslatedValue(field: string | TranslatableString, lang: Locale) {
+function getTranslatedValue(field: string | TranslatableString | undefined, lang: Locale) {
     if (typeof field === 'object' && field !== null && lang in field) {
         return (field as any)[lang] || (field as any).en || '';
     }
-    return field as string;
+    return field as string || '';
 }
 
 export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
