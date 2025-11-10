@@ -10,7 +10,6 @@ import TourDetails from './TourDetails';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { getDictionary } from '@/get-dictionary';
 
-
 type TourDetailPageProps = {
   params: {
     slug: string;
@@ -22,9 +21,9 @@ type TourDetailPageProps = {
 export async function generateStaticParams() {
   const tours = await getTours();
   return i18n.locales.flatMap(lang => 
-    posts.map(post => ({
+    tours.map(tour => ({
       lang: lang,
-      slug: post.slug,
+      slug: tour.slug,
     }))
   );
 }
@@ -50,15 +49,14 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 }
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
-  const dictionary = await getDictionary(params.lang);
   const tourData: Tour | undefined = await getTourBySlug(params.slug);
+  const dictionary = await getDictionary(params.lang);
   const t = dictionary.tour_page;
 
   if (!tourData) {
     notFound();
   }
   
-  // Prepare all data on the server
   const tour = {
     ...tourData,
     title: getTranslatedValue(tourData.title, params.lang),

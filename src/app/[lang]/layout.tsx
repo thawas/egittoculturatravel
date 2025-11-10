@@ -1,16 +1,17 @@
 
 import type { Metadata } from 'next';
-import ScrollToTop from '@/components/ScrollToTop';
-import '../globals.css';
+import React from 'react';
+import { i18n, type Locale } from '@/i18n-config';
+import { getDictionary } from '@/get-dictionary';
 import { getSiteSettings, getLocalizationSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
-import { i18n, type Locale } from '@/i18n-config'
-import { getDictionary } from '@/get-dictionary';
+import { ClientProviders } from './ClientProviders';
 import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { ClientProviders } from './ClientProviders';
-import React from 'react';
+import ScrollToTop from '@/components/ScrollToTop';
+import '../globals.css';
+
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
@@ -51,14 +52,14 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 export default async function RootLayout({
   children,
-  params,
+  params: { lang },
 }: Readonly<{
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
   const settings = await getSiteSettings();
   const localization = await getLocalizationSettings();
-  const dictionary = await getDictionary(params.lang);
+  const dictionary = await getDictionary(lang);
 
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
@@ -98,12 +99,12 @@ export default async function RootLayout({
         defaultCurrencyCode={localization.defaultCurrency}
       >
         <div className="flex min-h-screen flex-col">
-          <Topbar settings={settings} localization={localization} />
-          <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
+          <Topbar settings={settings} localization={localization} lang={lang} />
+          <Header settings={settings} dictionary={dictionary.header} lang={lang} />
            <main className="flex-grow">
               {children}
           </main>
-          <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang} />
+          <Footer settings={settings} dictionary={dictionary.footer} lang={lang} />
         </div>
         <ScrollToTop />
       </ClientProviders>

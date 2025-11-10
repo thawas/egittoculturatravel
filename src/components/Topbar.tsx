@@ -6,7 +6,7 @@ import { Mail, Phone, Twitter, Facebook, Instagram, Youtube, Globe } from "lucid
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 import { usePathname } from 'next/navigation';
-import { i18n } from '@/i18n-config';
+import { i18n, type Locale } from '@/i18n-config';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,9 +23,8 @@ const SocialLink = ({ href, children }: { href?: string, children: React.ReactNo
     return <Link href={href} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">{children}</Link>;
 };
 
-const LanguageSwitcher = ({ locales }: { locales: string[] }) => {
+const LanguageSwitcher = ({ locales, lang }: { locales: string[], lang: Locale }) => {
   const pathName = usePathname();
-  const lang = pathName.split('/')[1] || i18n.defaultLocale;
 
   const redirectedPathName = (locale: string) => {
     if (!pathName) return '/';
@@ -77,7 +76,7 @@ const CurrencySwitcher = ({ currencies }: { currencies: Currency[] }) => {
 }
 
 
-export default function Topbar({ settings, localization }: { settings: SiteSettings, localization: LocalizationSettings }) {
+export default function Topbar({ settings, localization, lang }: { settings: SiteSettings, localization: LocalizationSettings, lang: Locale }) {
     const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
     return (
@@ -99,7 +98,7 @@ export default function Topbar({ settings, localization }: { settings: SiteSetti
                 </div>
                  <div className="flex items-center gap-3">
                      <NoSsr>
-                        <LanguageSwitcher locales={localization.languages} />
+                        <LanguageSwitcher locales={localization.languages} lang={lang} />
                         <CurrencySwitcher currencies={localization.currencies} />
                      </NoSsr>
                     {cleanPhoneNumber && (

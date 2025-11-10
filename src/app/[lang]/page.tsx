@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getTours, getTestimonials, getSliders, getSiteSettings, getContentItem } from '@/lib/data';
+import { getTours, getTestimonials, getSliders, getContentItem } from '@/lib/data';
 import TourCard from '@/components/TourCard';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import { ArrowRight, Sparkles } from 'lucide-react';
@@ -61,7 +61,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     }
   });
 
-  const aboutUsImageSrc = (aboutUsImageContent.value && typeof aboutUsImageContent.value === 'string' && aboutUsImageContent.value.length > 0) ? aboutUsImageContent.value : placeholderImages['about-us-image'].src;
+  const aboutUsImageValue = getTranslatedValue(aboutUsImageContent.value, lang) || placeholderImages['about-us-image']?.src;
+  const aboutUsImageSrc = aboutUsImageValue || placeholderImages['about-us-image']?.src;
 
   return (
     <div className="flex flex-col">
@@ -153,6 +154,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                   key={tour.id}
                   tour={tour}
                   dictionary={dictionary}
+                  lang={lang}
                 />
             ))}
           </div>
@@ -210,14 +212,16 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     </Button>
                 </div>
                 <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
-                    <Image
-                        src={aboutUsImageSrc || placeholderImages['about-us-image'].src}
-                        alt={t.about_us_title}
-                        fill
-                        className="object-cover"
-                        data-ai-hint="nile felucca"
-                        loading="lazy"
-                    />
+                    {aboutUsImageSrc && 
+                        <Image
+                            src={aboutUsImageSrc}
+                            alt={t.about_us_title}
+                            fill
+                            className="object-cover"
+                            data-ai-hint="nile felucca"
+                            loading="lazy"
+                        />
+                    }
                 </div>
             </div>
         </div>
