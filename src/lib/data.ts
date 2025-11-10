@@ -1,5 +1,4 @@
 
-
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber, LocalizationSettings, Category } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
@@ -15,7 +14,11 @@ function serializeFirestoreDate(timestamp: any): string | null {
         return timestamp.toDate().toISOString();
     }
     if (typeof timestamp === 'string') {
-        return new Date(timestamp).toISOString();
+        try {
+            return new Date(timestamp).toISOString();
+        } catch (e) {
+            return null; // Invalid date string
+        }
     }
     // Handle Firestore's object representation on the client before it's converted
     if (typeof timestamp === 'object' && timestamp.seconds !== undefined && timestamp.nanoseconds !== undefined) {
@@ -52,21 +55,6 @@ function contentFromDoc(docSnap: any): Content {
     return { id: docSnap.id, ...data } as Content;
 }
 
-function siteSettingsFromDoc(docSnap: any): SiteSettings {
-    const data = docSnap.data();
-    return { id: docSnap.id, ...data } as SiteSettings;
-}
-
-function localizationSettingsFromDoc(docSnap: any): LocalizationSettings {
-    const data = docSnap.data();
-    return { id: docSnap.id, ...data } as LocalizationSettings;
-}
-
-function categoryFromDoc(docSnap: any): Category {
-    const data = docSnap.data();
-    return { id: docSnap.id, ...data } as Category;
-}
-
 function sliderFromDoc(docSnap: any): Slider {
     const data = docSnap.data();
     return { id: docSnap.id, ...data } as Slider;
@@ -82,9 +70,15 @@ function postFromDoc(docSnap: any): Post {
 function subscriberFromDoc(docSnap: any): Subscriber {
     const data = docSnap.data();
     const subscriber = { id: docSnap.id, ...data } as Subscriber;
-    subscriber.subscribedAt = serializeFirestoreDate(subscriber.subscribedAt);
+    subscriber.subscribedAt = serializeFirestoreDate(subscriber.subscribedAt) || new Date().toISOString();
     return subscriber;
 }
+
+function categoryFromDoc(docSnap: any): Category {
+    const data = docSnap.data();
+    return { id: docSnap.id, ...data } as Category;
+}
+
 
 // --- DATA FETCHING FUNCTIONS ---
 
@@ -121,6 +115,10 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
 }
 
 export async function getTourById(id: string): Promise<Tour | undefined> {
+    if (!id) {
+        console.error("getTourById called with invalid id");
+        return undefined;
+    }
     try {
         const firestore = getFirestoreInstance();
         const tourDoc = doc(firestore, 'tours', id);
@@ -230,6 +228,9 @@ const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: 
 
 export async function getContentItem(type: string): Promise<Content> {
     const firestore = getFirestoreInstance();
+    const defaultValue = defaultContentMap[type] || `Default value for ${type}`;
+    const defaultContent = { id: type, type, value: defaultValue };
+
     try {
         const contentDocRef = doc(firestore, 'content', type);
         const docSnap = await getDoc(contentDocRef);
@@ -237,17 +238,11 @@ export async function getContentItem(type: string): Promise<Content> {
         if (docSnap.exists()) {
             return contentFromDoc(docSnap);
         } else {
-             const defaultValue = defaultContentMap[type] || `Default value for ${type}`;
-             return { id: type, type, value: defaultValue };
+             return defaultContent;
         }
     } catch (error) {
         console.error(`Error fetching content by type ${type}:`, error);
-        const defaultValueOnError = defaultContentMap[type] || `Error loading value for ${type}`;
-         return {
-            id: type,
-            type: type,
-            value: defaultValueOnError
-        };
+        return defaultContent;
     }
 }
 
@@ -337,11 +332,14 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         const settingsDoc = doc(firestore, 'settings', 'site');
         const settingsSnapshot = await getDoc(settingsDoc);
         if (settingsSnapshot.exists()) {
-            return { ...defaultSettings, ...siteSettingsFromDoc(settingsSnapshot) };
+            // Safely merge fetched data with defaults
+            const fetchedData = settingsSnapshot.data() as Partial<SiteSettings>;
+            return { ...defaultSettings, ...fetchedData, id: 'site' };
         }
+        // If doc doesn't exist, return defaults
         return defaultSettings;
     } catch (error) {
-        console.error("Error fetching site settings:", error);
+        console.error("Error fetching site settings, returning default values:", error);
         return defaultSettings;
     }
 }
@@ -363,12 +361,12 @@ export async function getLocalizationSettings(): Promise<LocalizationSettings> {
         const locDoc = doc(firestore, 'localization', 'site');
         const locSnapshot = await getDoc(locDoc);
         if (locSnapshot.exists()) {
-             const data = localizationSettingsFromDoc(locSnapshot);
-             return { ...defaultLocalization, ...data };
+             const data = locSnapshot.data() as Partial<LocalizationSettings>;
+             return { ...defaultLocalization, ...data, id: 'site' };
         }
         return defaultLocalization;
     } catch (error) {
-        console.error("Error fetching localization settings:", error);
+        console.error("Error fetching localization settings, returning default values:", error);
         return defaultLocalization;
     }
 }
@@ -422,7 +420,7 @@ export async function getPosts(): Promise<Post[]> {
     const postSnapshot = await getDocs(q);
     return postSnapshot.docs.map(postFromDoc);
   } catch (error) {
-    console.error("Error fetching posts:", error);
+    console.error("Error fetching published posts:", error);
     return [];
   }
 }
@@ -462,6 +460,10 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
 }
 
 export async function getPostById(id: string): Promise<Post | undefined> {
+    if (!id) {
+        console.error("getPostById called with invalid id");
+        return undefined;
+    }
     try {
         const firestore = getFirestoreInstance();
         const postDoc = doc(firestore, 'posts', id);
