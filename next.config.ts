@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
         hostname: 'egittoculturatravel.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'Hawasdesign.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
