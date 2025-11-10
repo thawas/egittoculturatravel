@@ -53,15 +53,15 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const dictionary = await getDictionary(lang);
   const t = dictionary.homepage;
 
-  const featuredTours = toursData.slice(0, 4).map((tour: Tour) => ({
-    id: tour.id,
-    title: getTranslatedValue(tour.title, lang),
-    description: getTranslatedValue(tour.description, lang, ''),
-    price: tour.price,
-    duration_days: tour.duration_days,
-    duration_nights: tour.duration_nights,
-    imageUrl: tour.imageUrl,
-    url: `/${lang}/tours/${tour.slug}`
+  const featuredTours = toursData.slice(0, 4).map((tour) => ({
+      id: tour.id,
+      title: getTranslatedValue(tour.title, lang),
+      description: getTranslatedValue(tour.description, lang, ''),
+      price: tour.price,
+      duration_days: tour.duration_days,
+      duration_nights: tour.duration_nights,
+      imageUrl: tour.imageUrl,
+      url: `/${lang}/tours/${tour.slug}`
   }));
 
   const testimonials = testimonialsData.map(testimonial => ({
@@ -70,17 +70,20 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
     quote: getTranslatedValue(testimonial.quote, lang),
   }));
 
-  const sliders = slidersData.map(slide => ({
-    id: slide.id,
-    imageUrl: slide.imageUrl,
-    title: getTranslatedValue(slide.title, lang),
-    description: getTranslatedValue(slide.description, lang),
-    altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
-    buttonText: getTranslatedValue(slide.buttonText, lang),
-    buttonUrl: slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : '',
-    overlayOpacity: slide.overlayOpacity,
-    overlayColor: slide.overlayColor
-  }));
+  const sliders = slidersData.map(slide => {
+    const buttonUrl = slide.buttonUrl ? `/${lang}${slide.buttonUrl.startsWith('/') ? '' : '/'}${slide.buttonUrl}` : '';
+    return {
+        id: slide.id,
+        imageUrl: slide.imageUrl,
+        title: getTranslatedValue(slide.title, lang),
+        description: getTranslatedValue(slide.description, lang),
+        altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
+        buttonText: getTranslatedValue(slide.buttonText, lang),
+        buttonUrl: buttonUrl,
+        overlayOpacity: slide.overlayOpacity,
+        overlayColor: slide.overlayColor
+    }
+  });
 
 
   return (
@@ -172,7 +175,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 <TourCard
                   key={tour.id}
                   tour={tour}
-                  dictionary={dictionary.tour_card}
+                  dictionary={dictionary}
                 />
             ))}
           </div>
