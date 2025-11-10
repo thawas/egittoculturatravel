@@ -31,18 +31,27 @@
           "type": "number",
           "description": "The price of the tour."
         },
-        "duration": {
-          "type": "string",
-          "description": "The duration of the tour (e.g., '7 Days / 6 Nights')."
+        "duration_days": {
+          "type": "number",
+          "description": "The duration of the tour in days."
+        },
+        "duration_nights": {
+          "type": "number",
+          "description": "The duration of the tour in nights."
         },
         "imageUrl": {
           "type": "string",
           "description": "The URL of the image representing the tour."
         },
         "gallery": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "An array of image URLs for the tour gallery."
+        },
+        "categoryIds": {
             "type": "array",
             "items": { "type": "string" },
-            "description": "An array of image URLs for the tour gallery."
+            "description": "An array of category IDs associated with the tour."
         },
         "createdAt": {
           "type": "string",
@@ -69,7 +78,8 @@
         "description",
         "itinerary",
         "price",
-        "duration",
+        "duration_days",
+        "duration_nights",
         "imageUrl"
       ]
     },
@@ -383,5 +393,3 @@
     }
   }
 }
-
-    

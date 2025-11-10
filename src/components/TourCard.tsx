@@ -56,7 +56,7 @@ export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
         <div className="flex items-center text-muted-foreground text-sm mb-4 space-x-4">
             <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4"/>
-                <span>{tour.duration}</span>
+                <span>{tour.duration_days} Days / {tour.duration_nights} Nights</span>
             </div>
              <div className="flex items-center gap-2">
                 <Tag className="h-4 w-4"/>

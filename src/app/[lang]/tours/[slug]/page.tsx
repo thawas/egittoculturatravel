@@ -1,9 +1,8 @@
 
-
 import { getTourBySlug, getTours } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { Clock, Tag, Check, X } from 'lucide-react';
+import { Clock, Tag } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
@@ -126,7 +125,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <div className="flex items-center gap-8 mb-8 text-muted-foreground">
                 <div className="flex items-center gap-3">
                     <Clock className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{tour.duration}</span>
+                    <span className="text-lg">{tour.duration_days} {t.days} / {tour.duration_nights} {t.nights}</span>
                 </div>
                  <div className="flex items-center gap-3">
                     <Tag className="h-6 w-6 text-accent"/>
@@ -166,4 +165,3 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     </div>
   );
 }
-

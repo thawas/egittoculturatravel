@@ -1,5 +1,4 @@
 
-
 export type TranslatableString = {
   [key: string]: string;
 };
@@ -11,13 +10,15 @@ export interface Tour {
   description: string | TranslatableString;
   itinerary: string; // JSON string
   price: number;
-  duration: string;
+  duration_days: number;
+  duration_nights: number;
   imageUrl: string; 
   metaTitle?: string | TranslatableString;
   metaDescription?: string | TranslatableString;
   keywords?: string | TranslatableString;
   createdAt?: string | null;
   gallery?: string[];
+  categoryIds?: string[];
 }
 
 export interface Testimonial {
@@ -123,5 +124,3 @@ export interface Subscriber {
   email: string;
   subscribedAt: string;
 }
-
-    
