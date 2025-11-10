@@ -58,9 +58,9 @@ export default function SettingsForm({ settings }: SettingsFormProps) {
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
-      siteName: settings?.siteName || 'EgittoCultura',
-      logoUrl: settings?.logoUrl || '/images/logo.png',
-      logoAltText: settings?.logoAltText || 'EgittoCultura Logo',
+      siteName: settings?.siteName || 'EgittoCulturaTravel',
+      logoUrl: settings?.logoUrl || 'https://egittoculturatravel.com/wp-content/uploads/2025/04/Logo-WIDE-02-e1743588245911.png',
+      logoAltText: settings?.logoAltText || 'EgittoCulturaTravel Logo',
       displaySiteName: settings?.displaySiteName ?? true,
       contactEmail: settings?.contactEmail || '',
       contactPhone: settings?.contactPhone || '',
