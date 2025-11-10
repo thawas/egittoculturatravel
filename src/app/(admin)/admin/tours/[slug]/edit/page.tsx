@@ -1,5 +1,6 @@
 
-import { getTourBySlug, getSiteSettings } from "@/lib/data";
+
+import { getTourById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TourForm from "../../_components/TourForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -7,18 +8,8 @@ import type { Tour } from "@/lib/types";
 
 export const dynamic = 'force-dynamic';
 
-async function getTour(slug: string): Promise<Tour | null> {
-    const tour = await getTourBySlug(slug);
-    if (!tour) {
-        // Fallback for when slug is not the ID
-        const tours = await getTourBySlug(slug);
-        return tours || null;
-    }
-    return tour;
-}
-
-export default async function EditTourPage({ params }: { params: { slug: string } }) {
-  const tour = await getTour(params.slug);
+export default async function EditTourPage({ params }: { params: { id: string } }) {
+  const tour = await getTourById(params.id);
   const settings = await getSiteSettings();
 
   if (!tour) {
