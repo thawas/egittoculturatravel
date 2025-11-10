@@ -18,8 +18,6 @@ import { cn } from '@/lib/utils';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { getTranslatedValue } from '@/lib/utils';
-import type { Tour } from '@/lib/types';
-
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(lang);
@@ -45,7 +43,6 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
   };
 }
 
-
 export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
   const toursData = await getTours();
   const testimonialsData = await getTestimonials();
@@ -53,7 +50,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
   const dictionary = await getDictionary(lang);
   const t = dictionary.homepage;
 
-  const featuredTours = toursData.slice(0, 4).map((tour) => ({
+  const featuredTours = toursData.slice(0, 4).map((tour) => {
+    return {
       id: tour.id,
       title: getTranslatedValue(tour.title, lang),
       description: getTranslatedValue(tour.description, lang, ''),
@@ -62,7 +60,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
       duration_nights: tour.duration_nights,
       imageUrl: tour.imageUrl,
       url: `/${lang}/tours/${tour.slug}`
-  }));
+    }
+  });
 
   const testimonials = testimonialsData.map(testimonial => ({
     id: testimonial.id,

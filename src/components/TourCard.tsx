@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,6 +24,7 @@ interface TourCardProps {
 }
 
 export default function TourCard({ tour, dictionary }: TourCardProps) {
+  const t = dictionary.tour_card;
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">
       <Link href={tour.url} className="block">
@@ -46,18 +49,18 @@ export default function TourCard({ tour, dictionary }: TourCardProps) {
         <div className="flex items-center text-muted-foreground text-sm mb-4 space-x-4">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
-            <span>{tour.duration_days} Days / {tour.duration_nights} Nights</span>
+            <span>{tour.duration_days} {dictionary.tour_page.days} / {tour.duration_nights} {dictionary.tour_page.nights}</span>
           </div>
           <div className="flex items-center gap-2">
             <Tag className="h-4 w-4" />
-            <span>{dictionary.from} <Price amount={tour.price} /></span>
+            <Price amount={tour.price} />
           </div>
         </div>
         <p className="text-muted-foreground text-sm line-clamp-3 mb-4 flex-grow">
           {tour.description}
         </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-          <Link href={tour.url}>{dictionary.view_details}</Link>
+          <Link href={tour.url}>{t.view_details}</Link>
         </Button>
       </CardContent>
     </Card>
