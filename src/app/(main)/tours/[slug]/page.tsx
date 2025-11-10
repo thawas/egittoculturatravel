@@ -9,6 +9,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import BookingForm from '@/components/BookingForm';
 import { Tour } from '@/lib/types';
 import { renderMarkdown } from '@/lib/utils';
+import { i18n } from '@/i18n-config';
 
 type TourDetailPageProps = {
   params: {
@@ -19,9 +20,13 @@ type TourDetailPageProps = {
 // This function generates static paths for all tours at build time.
 export async function generateStaticParams() {
   const tours = await getTours();
-  return tours.map((tour) => ({
-    slug: tour.slug,
-  }));
+  // We need to generate params for each language and each tour slug.
+  return i18n.locales.flatMap(lang => 
+    tours.map(tour => ({
+      lang,
+      slug: tour.slug,
+    }))
+  );
 }
 
 // This function generates metadata for the page.
@@ -35,7 +40,7 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
   }
 
   // Use the tour's meta title if available, otherwise use the main title.
-  const title = typeof tour.metaTitle === 'string' && tour.metaTitle ? tour.metaTitle : tour.title;
+  const title = typeof tour.metaTitle === 'string' && tour.metaTitle ? tour.metaTitle : (typeof tour.title === 'string' ? tour.title : tour.title.en);
   // Use the tour's meta description if available, otherwise use a substring of the main description.
   const description = typeof tour.metaDescription === 'string' && tour.metaDescription ? tour.metaDescription : (typeof tour.description === 'string' ? tour.description.substring(0, 160) : '');
 
@@ -55,7 +60,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
   // Safely parse the itinerary
   let itineraryItems = [];
   try {
-      if (tour.itinerary && typeof tour.itinerary === 'string') {
+      if (tour.itinerary && typeof tour.itinerary === 'string' && tour.itinerary.trim().startsWith('[')) {
           itineraryItems = JSON.parse(tour.itinerary);
       }
   } catch (error) {
@@ -80,7 +85,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
                         <Image
                             src={src}
-                            alt={`${tour.title} gallery image ${index + 1}`}
+                            alt={`${typeof tour.title === 'string' ? tour.title : tour.title.en} gallery image ${index + 1}`}
                             fill
                             className="object-cover"
                             sizes="100vw"
@@ -150,5 +155,3 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     </div>
   );
 }
-
-    

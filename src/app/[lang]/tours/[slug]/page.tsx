@@ -7,7 +7,7 @@ import { Clock, Tag, Check, X } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
-import { Locale } from '@/i18n-config';
+import { Locale, i18n } from '@/i18n-config';
 import { TranslatableString, Tour } from '@/lib/types';
 import Price from '@/components/Price';
 import { getDictionary } from '@/get-dictionary';
@@ -28,6 +28,17 @@ type TourDetailPageProps = {
     lang: Locale;
   };
 };
+
+// This function generates static paths for all tours at build time.
+export async function generateStaticParams() {
+  const tours = await getTours();
+  return i18n.locales.flatMap(lang => 
+    tours.map(tour => ({
+      lang,
+      slug: tour.slug,
+    }))
+  );
+}
 
 export async function generateMetadata({ params }: TourDetailPageProps) {
   const tour = await getTourBySlug(params.slug);
@@ -155,5 +166,3 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
     </div>
   );
 }
-
-    
