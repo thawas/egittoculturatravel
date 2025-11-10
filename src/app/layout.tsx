@@ -1,9 +1,9 @@
 
-import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { getLocalizationSettings } from "@/lib/data";
 import { CurrencyProvider } from "@/context/CurrencyContext";
+import { Toaster } from '@/components/ui/toaster';
 
 export default async function RootLayout({
   children,
@@ -19,6 +19,7 @@ export default async function RootLayout({
         <FirebaseClientProvider>
           <CurrencyProvider currencies={localization.currencies} defaultCurrencyCode={localization.defaultCurrency}>
             {children}
+            <Toaster />
           </CurrencyProvider>
         </FirebaseClientProvider>
       </body>

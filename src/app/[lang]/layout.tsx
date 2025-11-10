@@ -6,11 +6,9 @@ import { getSiteSettings, getLocalizationSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
 import { i18n, type Locale } from '@/i18n-config'
 import { getDictionary } from '@/get-dictionary';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
 import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { CurrencyProvider } from '@/context/CurrencyContext';
 import { ClientProviders } from './ClientProviders';
 
 export async function generateStaticParams() {
@@ -89,10 +87,11 @@ export default async function RootLayout({
         <div className="flex min-h-screen flex-col">
             <style>{colorStyles}</style>
             <Topbar settings={settings} localization={localization} />
-            <Header settings={settings} dictionary={dictionary.header} />
+            <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
             <main className="flex-grow">{children}</main>
-            <Footer settings={settings} dictionary={dictionary.footer}/>
+            <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang}/>
         </div>
+        <ScrollToTop />
     </ClientProviders>
   );
 }

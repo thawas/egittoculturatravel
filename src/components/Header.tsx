@@ -11,11 +11,12 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
+import { i18n } from "@/i18n-config";
 
 
 export default function Header({ settings, dictionary, lang: langProp }: { settings: SiteSettings, dictionary: any, lang: string }) {
   const pathname = usePathname();
-  const lang = pathname.split('/')[1] || langProp;
+  const lang = pathname.split('/')[1] || langProp || i18n.defaultLocale;
 
   const navLinks = [
     { href: "/", label: dictionary.home },

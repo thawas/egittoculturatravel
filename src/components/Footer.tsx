@@ -15,6 +15,7 @@ import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { handleMailingListSubscription } from "@/app/actions";
 import { usePathname } from 'next/navigation';
+import { i18n } from "@/i18n-config";
 
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
@@ -38,14 +39,14 @@ function SubscribeForm({ dictionary }: { dictionary: any }) {
         if (result.success) {
             toast({
                 title: "Success!",
-                description: dictionary.subscribe_success,
+                description: result.message || dictionary.subscribe_success,
             });
             reset();
         } else {
             toast({
                 variant: "destructive",
                 title: "Uh oh!",
-                description: dictionary.subscribe_error,
+                description: result.message || dictionary.subscribe_error,
             });
         }
     };
@@ -71,7 +72,7 @@ function SubscribeForm({ dictionary }: { dictionary: any }) {
 
 export default function Footer({ settings, dictionary, lang: langProp }: { settings: SiteSettings, dictionary: any, lang: string }) {
   const pathname = usePathname();
-  const lang = pathname.split('/')[1] || langProp;
+  const lang = pathname.split('/')[1] || langProp || i18n.defaultLocale;
   const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
 
   return (
