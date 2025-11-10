@@ -10,6 +10,7 @@ import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ClientProviders } from './ClientProviders';
+import { CurrencyProvider } from '@/context/CurrencyContext';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
@@ -83,15 +84,21 @@ export default async function RootLayout({
   `;
 
   return (
-    <ClientProviders>
-        <div className="flex min-h-screen flex-col">
-            <style>{colorStyles}</style>
-            <Topbar settings={settings} localization={localization} />
-            <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
-            <main className="flex-grow">{children}</main>
-            <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang}/>
-        </div>
-        <ScrollToTop />
-    </ClientProviders>
+      <html lang={params.lang} dir={params.lang === 'ar' ? 'rtl' : 'ltr'}>
+        <body>
+            <ClientProviders>
+                <CurrencyProvider currencies={localization.currencies} defaultCurrencyCode={localization.defaultCurrency}>
+                    <div className="flex min-h-screen flex-col">
+                        <style>{colorStyles}</style>
+                        <Topbar settings={settings} localization={localization} />
+                        <Header settings={settings} dictionary={dictionary.header} />
+                        <main className="flex-grow">{children}</main>
+                        <Footer settings={settings} dictionary={dictionary.footer} />
+                    </div>
+                    <ScrollToTop />
+                </CurrencyProvider>
+            </ClientProviders>
+        </body>
+      </html>
   );
 }

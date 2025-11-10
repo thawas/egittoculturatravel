@@ -13,7 +13,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { EgittoCulturaLogo } from '@/components/Logo';
 import { useAuth } from '@/firebase';
-import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { Loader2 } from 'lucide-react';
@@ -26,7 +25,7 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-function LoginComponent() {
+export default function LoginComponent() {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
@@ -113,12 +112,4 @@ function LoginComponent() {
       </Card>
     </div>
   );
-}
-
-export default function LoginPage() {
-    return (
-        <FirebaseClientProvider>
-            <LoginComponent />
-        </FirebaseClientProvider>
-    )
 }
