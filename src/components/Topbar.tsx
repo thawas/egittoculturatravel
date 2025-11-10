@@ -112,5 +112,3 @@ export default function Topbar({ settings, localization, lang }: { settings: Sit
         </div>
     )
 }
-
-    
