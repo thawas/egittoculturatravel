@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -45,13 +46,20 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 
 export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
-  const featuredToursData = (await getTours()).slice(0, 4);
+  const toursData = await getTours();
   const testimonialsData = await getTestimonials();
   const sliders = await getSliders();
   const dictionary = await getDictionary(lang);
   const settings = await getSiteSettings();
   const t = dictionary.homepage;
   
+  const featuredTours = toursData.slice(0, 4).map(tour => ({
+    ...tour,
+    title: getTranslatedValue(tour.title, lang),
+    description: getTranslatedValue(tour.description, lang),
+    url: `/${lang}/tours/${tour.slug}`
+  }));
+
   const testimonials = testimonialsData.map(testimonial => ({
     ...testimonial,
     authorName: getTranslatedValue(testimonial.authorName, lang),
@@ -153,16 +161,16 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
             </p>
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {featuredToursData.map((tour) => (
+            {featuredTours.map((tour) => (
                 <TourCard
                   key={tour.id}
-                  title={getTranslatedValue(tour.title, lang)}
-                  description={getTranslatedValue(tour.description, lang)}
+                  title={tour.title as string}
+                  description={tour.description as string}
                   price={tour.price}
                   duration_days={tour.duration_days}
                   duration_nights={tour.duration_nights}
                   imageUrl={tour.imageUrl}
-                  url={`/${lang}/tours/${tour.slug}`}
+                  url={tour.url}
                   dictionary={dictionary.tour_card}
                 />
             ))}

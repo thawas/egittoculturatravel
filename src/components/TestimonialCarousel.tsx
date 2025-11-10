@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card"
@@ -31,28 +32,24 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
       className="w-full"
     >
       <CarouselContent>
-        {testimonials.map((testimonial) => {
-          const authorName = testimonial.authorName;
-          const quote = testimonial.quote;
-
-          return (
+        {testimonials.map((testimonial) => (
             <CarouselItem key={testimonial.id} className="md:basis-1/2 lg:basis-1/3">
               <div className="p-1">
                 <Card className="h-full flex flex-col">
                   <CardContent className="flex flex-col items-center justify-center p-6 text-center flex-grow">
-                    <p className="text-muted-foreground italic mb-4 flex-grow">"{quote}"</p>
+                    <p className="text-muted-foreground italic mb-4 flex-grow">"{testimonial.quote}"</p>
                     <div className="flex items-center gap-4">
                       <Avatar>
-                          <AvatarFallback>{authorName ? authorName.charAt(0).toUpperCase() : 'A'}</AvatarFallback>
+                          <AvatarFallback>{testimonial.authorName ? testimonial.authorName.charAt(0).toUpperCase() : 'A'}</AvatarFallback>
                       </Avatar>
-                      <div className="font-semibold">{authorName}</div>
+                      <div className="font-semibold">{testimonial.authorName}</div>
                     </div>
                   </CardContent>
                 </Card>
               </div>
             </CarouselItem>
           )
-        })}
+        )}
       </CarouselContent>
       <CarouselPrevious className="hidden sm:flex" />
       <CarouselNext className="hidden sm:flex" />

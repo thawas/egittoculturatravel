@@ -1,4 +1,3 @@
-'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -6,7 +5,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Clock, Tag } from 'lucide-react';
 import Price from './Price';
-import type { Tour } from '@/lib/types';
 
 interface TourCardProps {
   title: string;

@@ -7,19 +7,17 @@ import TourCard from './TourCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
-import { Locale } from '@/i18n-config';
 import { useCurrency } from '@/context/CurrencyContext';
 import { Checkbox } from './ui/checkbox';
 
 
 interface TourFiltersProps {
-  tours: Tour[];
-  lang: Locale;
+  tours: (Tour & { url: string })[];
   categories: Category[];
   dictionary: any;
 }
 
-export default function TourFilters({ tours, lang, categories, dictionary }: TourFiltersProps) {
+export default function TourFilters({ tours, categories, dictionary }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
   const [destinations, setDestinations] = useState<string[]>([]);
   const [activities, setActivities] = useState<string[]>([]);
@@ -29,6 +27,7 @@ export default function TourFilters({ tours, lang, categories, dictionary }: Tou
   const t = dictionary.tour_filters;
   
   const maxPriceInitial = useMemo(() => {
+    if (!tours || tours.length === 0) return 0;
     const prices = tours.map(t => t.price || 0);
     return Math.ceil(Math.max(...prices, 0) / 100) * 100;
   }, [tours]);
@@ -165,8 +164,13 @@ export default function TourFilters({ tours, lang, categories, dictionary }: Tou
                     filteredAndSortedTours.map((tour) => (
                         <TourCard
                             key={tour.id}
-                            tour={tour}
-                            url={`/${lang}/tours/${tour.slug}`}
+                            title={tour.title as string}
+                            description={tour.description as string}
+                            price={tour.price}
+                            duration_days={tour.duration_days}
+                            duration_nights={tour.duration_nights}
+                            imageUrl={tour.imageUrl}
+                            url={tour.url}
                             dictionary={dictionary.tour_card}
                         />
                     ))
@@ -178,5 +182,3 @@ export default function TourFilters({ tours, lang, categories, dictionary }: Tou
     </div>
   );
 }
-
-    
