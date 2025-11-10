@@ -55,16 +55,18 @@ function isTranslatable(value: any): value is TranslatableString {
 
 function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
     const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => defaultObj[lang] = '');
+    languages.forEach(lang => {
+        defaultObj[lang] = '';
+    });
 
     if (isTranslatable(field)) {
-        // Ensure all languages have a value, even if it's an empty string
-        const merged = { ...defaultObj, ...field };
-        return merged;
+        return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
+        // If it's just a string, assign it to the default language, and ensure others are at least empty strings
         return { ...defaultObj, [defaultLanguage]: field };
     }
+    // Return the object with all language keys initialized to empty strings
     return defaultObj;
 }
 
@@ -82,8 +84,8 @@ export default function TourForm({ tourId }: TourFormProps) {
   const settingsRef = useMemoFirebase(() => doc(firestore, 'settings', 'site'), [firestore]);
   const { data: settings, isLoading: areSettingsLoading } = useDoc<SiteSettings>(settingsRef);
   
-  const languages = settings?.languages || ['en'];
-  const defaultLanguage = settings?.defaultLanguage || 'en';
+  const languages = useMemo(() => settings?.languages || ['en'], [settings]);
+  const defaultLanguage = useMemo(() => settings?.defaultLanguage || 'en', [settings]);
 
 
   const { toast } = useToast();
@@ -123,7 +125,7 @@ export default function TourForm({ tourId }: TourFormProps) {
   });
 
   useEffect(() => {
-    if (tour) {
+    if (tour && languages.length > 0) {
         form.reset({
             title: getTranslatableDefault(tour.title, languages, defaultLanguage),
             slug: tour.slug || "",

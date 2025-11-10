@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 
-const translatableStringSchema = z.record(z.string()).refine(val => Object.values(val).some(v => v.length > 0), {
+const translatableStringSchema = z.record(z.string()).refine(val => Object.values(val).some(v => v && v.length > 0), {
     message: "At least one language must have a name."
 });
 
@@ -36,13 +36,16 @@ function isTranslatable(value: any): value is TranslatableString {
 
 function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
     const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => defaultObj[lang] = '');
+    languages.forEach(lang => {
+        defaultObj[lang] = '';
+    });
 
     if (isTranslatable(field)) {
         return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
-        return { ...defaultObj, en: field };
+        const defaultLang = languages[0] || 'en';
+        return { ...defaultObj, [defaultLang]: field };
     }
     return defaultObj;
 }

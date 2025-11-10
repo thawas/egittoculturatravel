@@ -47,11 +47,12 @@ function isTranslatable(value: any): value is TranslatableString {
 
 function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
     const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => defaultObj[lang] = '');
+    languages.forEach(lang => {
+        defaultObj[lang] = '';
+    });
 
     if (isTranslatable(field)) {
-        const merged = { ...defaultObj, ...field };
-        return merged;
+        return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
         return { ...defaultObj, [defaultLanguage]: field };
@@ -73,8 +74,8 @@ export default function PostForm({ postId }: PostFormProps) {
   const settingsRef = useMemoFirebase(() => doc(firestore, 'localization', 'site'), [firestore]);
   const { data: settings, isLoading: areSettingsLoading } = useDoc<LocalizationSettings>(settingsRef);
   
-  const languages = settings?.languages || ['en'];
-  const defaultLanguage = settings?.defaultLanguage || 'en';
+  const languages = useMemo(() => settings?.languages || ['en'], [settings]);
+  const defaultLanguage = useMemo(() => settings?.defaultLanguage || 'en', [settings]);
 
 
   const { toast } = useToast();
@@ -97,7 +98,7 @@ export default function PostForm({ postId }: PostFormProps) {
   });
 
   useEffect(() => {
-      if(post) {
+      if(post && languages.length > 0) {
         form.reset({
             title: getTranslatableDefault(post.title, languages, defaultLanguage),
             slug: post.slug || "",

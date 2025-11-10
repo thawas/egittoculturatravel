@@ -42,13 +42,16 @@ function isTranslatable(value: any): value is TranslatableString {
 
 function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[]): Record<string, string> {
     const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => defaultObj[lang] = '');
+    languages.forEach(lang => {
+        defaultObj[lang] = '';
+    });
 
     if (isTranslatable(field)) {
         return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
-        return { ...defaultObj, en: field };
+        const defaultLang = languages[0] || 'en';
+        return { ...defaultObj, [defaultLang]: field };
     }
     return defaultObj;
 }
@@ -254,3 +257,5 @@ export default function SliderForm({ slider: sliderData, languages, defaultLangu
     </Form>
   );
 }
+
+    

@@ -34,13 +34,14 @@ function isTranslatable(value: any): value is TranslatableString {
 
 function getTranslatableDefault(field: string | TranslatableString | undefined, languages: string[], defaultLanguage: string): Record<string, string> {
     const defaultObj: Record<string, string> = {};
-    languages.forEach(lang => defaultObj[lang] = '');
+    languages.forEach(lang => {
+        defaultObj[lang] = '';
+    });
 
     if (isTranslatable(field)) {
         return { ...defaultObj, ...field };
     }
     if (typeof field === 'string') {
-        // If it's just a string, assign it to the default language
         return { ...defaultObj, [defaultLanguage]: field };
     }
     return defaultObj;
@@ -200,3 +201,5 @@ export default function ContentForm({ content: contentData, languages, defaultLa
     </Form>
   );
 }
+
+    
