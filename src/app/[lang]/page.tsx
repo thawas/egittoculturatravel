@@ -53,13 +53,9 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
 
   const featuredTours = toursData.slice(0, 4).map((tour) => {
     return {
-      id: tour.id,
+      ...tour,
       title: getTranslatedValue(tour.title, lang),
       description: getTranslatedValue(tour.description, lang, ''),
-      price: tour.price,
-      duration_days: tour.duration_days,
-      duration_nights: tour.duration_nights,
-      imageUrl: tour.imageUrl,
       url: `/${lang}/tours/${tour.slug}`
     }
   });
@@ -72,6 +68,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
 
   const sliders = slidersData.map(slide => {
     const translatedDescription = getTranslatedValue(slide.description, lang);
+    const buttonUrl = slide.buttonUrl ? (slide.buttonUrl.startsWith('/') ? slide.buttonUrl : `/${slide.buttonUrl}`) : '';
+    
     return {
         id: slide.id,
         imageUrl: slide.imageUrl,
@@ -79,14 +77,13 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
         description: translatedDescription.length > 100 ? `${translatedDescription.substring(0, 100)}...` : translatedDescription,
         altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
         buttonText: getTranslatedValue(slide.buttonText, lang),
-        buttonUrl: slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : '',
+        buttonUrl: `/${lang}${buttonUrl}`,
         overlayOpacity: slide.overlayOpacity,
         overlayColor: slide.overlayColor
     }
   });
 
-  const aboutUsImage = aboutUsImageContent.value && typeof aboutUsImageContent.value === 'string' ? aboutUsImageContent.value : placeholderImages.about.src;
-
+  const aboutUsImageSrc = (aboutUsImageContent.value && typeof aboutUsImageContent.value === 'string') ? aboutUsImageContent.value : placeholderImages.about.src;
 
   return (
     <div className="flex flex-col">
@@ -236,7 +233,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                 </div>
                 <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
                     <Image
-                        src={aboutUsImage}
+                        src={aboutUsImageSrc}
                         alt={t.about_us_title}
                         fill
                         className="object-cover"

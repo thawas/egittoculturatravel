@@ -10,15 +10,10 @@ import type { Tour } from '@/lib/types';
 import Price from './Price';
 
 interface TourCardProps {
-  tour: {
-    id: string;
+  tour: Tour & {
+    url: string;
     title: string;
     description: string;
-    price: number;
-    duration_days: number;
-    duration_nights: number;
-    imageUrl: string;
-    url: string;
   };
   dictionary: any;
 }
