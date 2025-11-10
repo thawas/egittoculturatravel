@@ -3,7 +3,6 @@
 
 import Link from "next/link"
 import { Twitter, Facebook, Instagram, Youtube, Sparkles, Phone, Mail, ArrowRight } from "lucide-react"
-import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -86,10 +85,11 @@ export default function Footer({ settings, dictionary, lang }: { settings: SiteS
                         alt={settings.logoAltText} 
                         fill
                         className="object-contain"
+                        sizes="(max-width: 768px) 100vw, 33vw"
                     />
                 </div>
               ) : (
-                <EgittoCulturaLogo />
+                <div className="w-10 h-10"></div>
               )}
             </Link>
             <p className="mt-2 text-sm opacity-70">

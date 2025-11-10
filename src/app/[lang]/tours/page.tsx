@@ -1,9 +1,9 @@
-
 import { getTours, getCategories, getLocalizationSettings } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
 import { Locale } from "@/i18n-config";
 import { getTranslatedValue } from "@/lib/utils";
 import { getDictionary } from '@/get-dictionary';
+import NoSsr from "@/components/NoSsr";
 
 
 export async function generateMetadata({ params: { lang } }: { params: { lang: Locale }}) {
@@ -34,12 +34,14 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
           {t.subtitle}
         </p>
       </div>
-      <TourFilters 
-        tours={toursData} 
-        categories={categories} 
-        dictionary={dictionary}
-        lang={lang}
-      />
+      <NoSsr>
+        <TourFilters 
+          tours={toursData} 
+          categories={categories} 
+          dictionary={dictionary}
+          lang={lang}
+        />
+      </NoSsr>
     </div>
   );
 }
