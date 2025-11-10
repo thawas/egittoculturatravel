@@ -8,7 +8,6 @@ import Price from './Price';
 
 interface TourCardProps {
   title: string;
-  description: string;
   price: number;
   duration_days: number;
   duration_nights: number;
@@ -19,7 +18,6 @@ interface TourCardProps {
 
 export default function TourCard({ 
     title,
-    description,
     price,
     duration_days,
     duration_nights,
@@ -59,9 +57,6 @@ export default function TourCard({
                 <span>{dictionary.from} <Price amount={price} /></span>
             </div>
         </div>
-        <p className="text-muted-foreground text-sm line-clamp-3 mb-4 flex-grow">
-          {description}
-        </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
           <Link href={url}>{dictionary.view_details}</Link>
         </Button>

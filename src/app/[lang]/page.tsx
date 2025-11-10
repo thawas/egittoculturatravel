@@ -72,6 +72,8 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     const description = getTranslatedValue(slide.description, lang);
                     const buttonText = getTranslatedValue(slide.buttonText, lang);
                     const altText = getTranslatedValue(slide.altText, lang, title);
+                    const url = slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : `/${lang}`;
+
 
                     return (
                         <CarouselItem key={slide.id}>
@@ -99,7 +101,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                             </p>
                             {slide.buttonText && slide.buttonUrl && (
                                 <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
-                                <Link href={`/${lang}${slide.buttonUrl}`}>
+                                <Link href={url}>
                                     {buttonText} <ArrowRight className="ml-2 h-5 w-5" />
                                 </Link>
                                 </Button>
@@ -153,16 +155,15 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
             {featuredToursData.map((tour) => (
-                <TourCard 
-                  key={tour.id} 
+                <TourCard
+                  key={tour.id}
                   title={getTranslatedValue(tour.title, lang)}
-                  description={getTranslatedValue(tour.description, lang)}
                   price={tour.price}
                   duration_days={tour.duration_days}
                   duration_nights={tour.duration_nights}
                   imageUrl={tour.imageUrl}
                   url={`/${lang}/tours/${tour.slug}`}
-                  dictionary={dictionary.tour_card} 
+                  dictionary={dictionary.tour_card}
                 />
               )
             )}

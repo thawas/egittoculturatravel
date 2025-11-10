@@ -163,12 +163,16 @@ export default function TourFilters({ tours, lang, categories, dictionary }: Tou
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
                 {filteredAndSortedTours.length > 0 ? (
                     filteredAndSortedTours.map((tour) => (
-                    <TourCard 
-                        key={tour.id} 
-                        tour={tour} 
-                        url={`/${lang}/tours/${tour.slug}`}
-                        dictionary={dictionary.tour_card} 
-                    />
+                        <TourCard
+                            key={tour.id}
+                            title={tour.title as string}
+                            price={tour.price}
+                            duration_days={tour.duration_days}
+                            duration_nights={tour.duration_nights}
+                            imageUrl={tour.imageUrl}
+                            url={`/${lang}/tours/${tour.slug}`}
+                            dictionary={dictionary.tour_card}
+                        />
                     ))
                 ) : (
                     <p className="col-span-full text-center text-muted-foreground py-16">{t.no_tours_found}</p>
