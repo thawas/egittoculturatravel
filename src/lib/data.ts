@@ -422,18 +422,6 @@ export async function getPosts(): Promise<Post[]> {
     const postSnapshot = await getDocs(q);
     return postSnapshot.docs.map(postFromDoc);
   } catch (error) {
-    if ((error as any).code === 'permission-denied') {
-        console.error(
-            'Firestore Security Rules are denying access to the posts collection. ' +
-            'Ensure that public, unauthenticated users have permission to read documents ' +
-            'from the "posts" collection where "isPublished" is true.'
-        );
-         throw new Error(
-            'Firestore Security Rules are denying access to the posts collection. ' +
-            'Ensure that public, unauthenticated users have permission to read documents ' +
-            'from the "posts" collection where "isPublished" is true.'
-        );
-    }
     console.error("Error fetching posts:", error);
     return [];
   }
