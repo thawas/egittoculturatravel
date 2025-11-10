@@ -13,8 +13,9 @@ import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
 
 
-export default function Header({ settings, dictionary, lang }: { settings: SiteSettings, dictionary: any, lang: string }) {
-  const pathname = usePathname()
+export default function Header({ settings, dictionary, lang: langProp }: { settings: SiteSettings, dictionary: any, lang: string }) {
+  const pathname = usePathname();
+  const lang = pathname.split('/')[1] || langProp;
 
   const navLinks = [
     { href: "/", label: dictionary.home },
