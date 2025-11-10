@@ -10,7 +10,6 @@ import Topbar from '@/components/Topbar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ClientProviders } from './ClientProviders';
-import { CurrencyProvider } from '@/context/CurrencyContext';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
