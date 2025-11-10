@@ -67,7 +67,7 @@ export default function AdminSidebar() {
 
 
   return (
-    <SidebarContent>
+    <SidebarContent className="bg-white">
       <div className="flex flex-col gap-2 p-4">
         <Link href="/admin" className="flex items-center justify-center gap-2 font-bold text-lg">
           <Image src="https://hawasdesign.com/wp-content/uploads/2019/07/Hawas-websitec-2-e1606216300176.png" alt="Admin Logo" width={150} height={40} className="object-contain" />
