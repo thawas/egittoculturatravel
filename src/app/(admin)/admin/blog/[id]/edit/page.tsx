@@ -3,6 +3,7 @@ import { getPostById, getSiteSettings } from "@/lib/data";
 import { notFound } from "next/navigation";
 import PostForm from "../../_components/PostForm";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { TranslatableString } from "@/lib/types";
 
 
 type EditPostPageProps = {
@@ -18,6 +19,14 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
   if (!post) {
     notFound();
   }
+  
+  const getTitle = (title: string | TranslatableString) => {
+    if (typeof title === 'string') {
+      return title;
+    }
+    return title[settings.defaultLanguage] || Object.values(title)[0] || 'Untitled Post';
+  }
+
 
   return (
     <div>
@@ -36,7 +45,7 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-      <h1 className="text-3xl font-bold mb-6">Edit: {post.title.en || post.title}</h1>
+      <h1 className="text-3xl font-bold mb-6">Edit: {getTitle(post.title)}</h1>
       <PostForm post={post} languages={settings.languages || ['en']} defaultLanguage={settings.defaultLanguage || 'en'} />
     </div>
   );
