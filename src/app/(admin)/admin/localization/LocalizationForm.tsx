@@ -189,7 +189,7 @@ export default function LocalizationForm({ settings: initialSettings }: Localiza
                   </FormControl>
                    <FormDescription>
                         JSON array of currency objects. The exchange rate is relative to the default currency (e.g., 1 USD = X rate).
-                        Example: `[{"code": "USD", "symbol": "$", "rate": 1}, {"code": "EUR", "symbol": "€", "rate": 0.92}]`
+                        Example: {'`[{"code": "USD", "symbol": "$", "rate": 1}, {"code": "EUR", "symbol": "€", "rate": 0.92}]`'}
                     </FormDescription>
                   <FormMessage />
                   </FormItem>
