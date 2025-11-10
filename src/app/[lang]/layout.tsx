@@ -43,14 +43,14 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 export default async function RootLayout({
   children,
-  params,
+  params: { lang },
 }: Readonly<{
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
   const settings = await getSiteSettings();
   const localization = await getLocalizationSettings();
-  const dictionary = await getDictionary(params.lang)
+  const dictionary = await getDictionary(lang);
 
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
@@ -100,3 +100,4 @@ export default async function RootLayout({
     </>
   );
 }
+
