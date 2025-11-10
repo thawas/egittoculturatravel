@@ -13,20 +13,24 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   return (
-        <FirebaseClientProvider>
-            <AuthGuard>
-                <SidebarProvider>
-                    <Sidebar>
-                    <AdminSidebar />
-                    </Sidebar>
-                    <SidebarInset>
-                    <div className="p-4 sm:p-6 lg:p-8">
-                        {children}
-                    </div>
-                    </SidebarInset>
-                </SidebarProvider>
-            </AuthGuard>
-            <Toaster />
-        </FirebaseClientProvider>
+    <html lang="en">
+        <body>
+            <FirebaseClientProvider>
+                <AuthGuard>
+                    <SidebarProvider>
+                        <Sidebar>
+                        <AdminSidebar />
+                        </Sidebar>
+                        <SidebarInset>
+                        <div className="p-4 sm:p-6 lg:p-8">
+                            {children}
+                        </div>
+                        </SidebarInset>
+                    </SidebarProvider>
+                </AuthGuard>
+                <Toaster />
+            </FirebaseClientProvider>
+        </body>
+    </html>
   );
 }
