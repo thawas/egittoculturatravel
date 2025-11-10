@@ -86,7 +86,7 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
   const getItineraryDefaults = () => {
     if (!tour || !tour.itinerary) return [];
     try {
-        const parsed = (typeof tour.itinerary === 'string' && tour.itinerary) ? JSON.parse(tour.itinerary) : tour.itinerary;
+        const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
         if (Array.isArray(parsed)) {
              return parsed.map(item => ({
                 day: item.day,
@@ -452,5 +452,3 @@ export default function TourForm({ tour, settings, languages, defaultLanguage }:
     </Form>
   );
 }
-
-    
