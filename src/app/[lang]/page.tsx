@@ -84,7 +84,7 @@ export default async function Home({ params: { lang } }: { params: { lang: Local
                     const description = getTranslatedValue(slide.description, lang);
                     const buttonText = getTranslatedValue(slide.buttonText, lang);
                     const altText = getTranslatedValue(slide.altText, lang, title);
-                    const url = slide.buttonUrl ? `/${lang}${slide.buttonUrl}` : `/${lang}`;
+                    const url = `/${lang}${slide.buttonUrl}`;
 
 
                     return (
