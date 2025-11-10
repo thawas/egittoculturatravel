@@ -58,7 +58,9 @@ function getTranslatableDefault(field: string | TranslatableString | undefined, 
     languages.forEach(lang => defaultObj[lang] = '');
 
     if (isTranslatable(field)) {
-        return { ...defaultObj, ...field };
+        // Ensure all languages have a value, even if it's an empty string
+        const merged = { ...defaultObj, ...field };
+        return merged;
     }
     if (typeof field === 'string') {
         return { ...defaultObj, [defaultLanguage]: field };
@@ -87,15 +89,15 @@ export default function TourForm({ tourId }: TourFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   
-  const getItineraryDefaults = (tourData: Tour | null) => {
+  const getItineraryDefaults = (tourData: Tour | null, langs: string[], defaultLang: string) => {
     if (!tourData || !tourData.itinerary) return [];
     try {
         const parsed = typeof tourData.itinerary === 'string' ? JSON.parse(tourData.itinerary) : tourData.itinerary;
         if (Array.isArray(parsed)) {
              return parsed.map(item => ({
                 day: item.day,
-                title: getTranslatableDefault(item.title, languages, defaultLanguage),
-                description: getTranslatableDefault(item.description, languages, defaultLanguage),
+                title: getTranslatableDefault(item.title, langs, defaultLang),
+                description: getTranslatableDefault(item.description, langs, defaultLang),
              }));
         }
     } catch(e) {
@@ -129,7 +131,7 @@ export default function TourForm({ tourId }: TourFormProps) {
             price: tour.price || 0,
             duration: tour.duration || "0 Days / 0 Nights",
             imageUrl: tour.imageUrl || "",
-            itinerary: getItineraryDefaults(tour),
+            itinerary: getItineraryDefaults(tour, languages, defaultLanguage),
             metaTitle: getTranslatableDefault(tour.metaTitle, languages, defaultLanguage),
             metaDescription: getTranslatableDefault(tour.metaDescription, languages, defaultLanguage),
             keywords: getTranslatableDefault(tour.keywords, languages, defaultLanguage),
@@ -137,7 +139,7 @@ export default function TourForm({ tourId }: TourFormProps) {
         });
         setDurationDays(tour.duration?.split(" ")[0] || "0");
     }
-  }, [tour, languages, defaultLanguage]);
+  }, [tour, languages, defaultLanguage, form]);
 
 
     const { fields, append, remove, replace } = useFieldArray({
@@ -146,7 +148,7 @@ export default function TourForm({ tourId }: TourFormProps) {
     });
 
   const { isSubmitting } = form.formState;
-  const [durationDays, setDurationDays] = useState(() => tour?.duration?.split(" ")[0] || "0");
+  const [durationDays, setDurationDays] = useState("0");
 
   const handleGenerateItinerary = () => {
     const duration = parseInt(durationDays, 10);

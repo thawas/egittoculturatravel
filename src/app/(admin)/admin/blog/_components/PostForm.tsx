@@ -50,7 +50,8 @@ function getTranslatableDefault(field: string | TranslatableString | undefined, 
     languages.forEach(lang => defaultObj[lang] = '');
 
     if (isTranslatable(field)) {
-        return { ...defaultObj, ...field };
+        const merged = { ...defaultObj, ...field };
+        return merged;
     }
     if (typeof field === 'string') {
         return { ...defaultObj, [defaultLanguage]: field };
@@ -109,7 +110,7 @@ export default function PostForm({ postId }: PostFormProps) {
             keywords: getTranslatableDefault(post.keywords, languages, defaultLanguage),
         });
       }
-  }, [post, languages, defaultLanguage]);
+  }, [post, languages, defaultLanguage, form]);
 
 
   const { isSubmitting } = form.formState;
