@@ -40,7 +40,8 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow read: if resource.data.isPublished == true;
+      allow get: if resource.data.isPublished == true || isAdmin();
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
 
@@ -78,5 +79,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
