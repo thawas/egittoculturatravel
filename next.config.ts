@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'Hawasdesign.com',
+        hostname: 'hawasdesign.com',
         port: '',
         pathname: '/**',
       },
