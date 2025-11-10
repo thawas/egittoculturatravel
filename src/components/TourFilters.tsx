@@ -11,15 +11,15 @@ import { useCurrency } from '@/context/CurrencyContext';
 import { Checkbox } from './ui/checkbox';
 
 
-interface TourCardData extends Omit<Tour, 'title' | 'description'> {
+interface TourCardData extends Tour {
+  url: string;
   title: string;
   description: string;
-  url: string;
 }
 
 interface TourFiltersProps {
   tours: TourCardData[];
-  categories: Category[];
+  categories: (Omit<Category, 'name'> & {name: string})[];
   dictionary: any;
 }
 
@@ -117,7 +117,7 @@ export default function TourFilters({ tours, categories, dictionary }: TourFilte
                             htmlFor={`${type}-${item.id}`}
                             className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                         >
-                            {item.name as string}
+                            {item.name}
                         </label>
                     </div>
                 ))}
@@ -170,13 +170,7 @@ export default function TourFilters({ tours, categories, dictionary }: TourFilte
                     filteredAndSortedTours.map((tour) => (
                         <TourCard
                             key={tour.id}
-                            title={tour.title}
-                            description={tour.description}
-                            price={tour.price}
-                            duration_days={tour.duration_days}
-                            duration_nights={tour.duration_nights}
-                            imageUrl={tour.imageUrl}
-                            url={tour.url}
+                            tour={tour}
                             dictionary={dictionary.tour_card}
                         />
                     ))

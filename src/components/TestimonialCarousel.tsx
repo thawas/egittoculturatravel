@@ -15,7 +15,6 @@ interface Testimonial {
   id: string;
   authorName: string;
   quote: string;
-  isVisible: boolean;
 }
 
 interface TestimonialCarouselProps {

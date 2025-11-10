@@ -30,7 +30,7 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
   
   const categories = categoriesData.map(category => ({
       ...category,
-      name: getTranslatedValue(category.name, lang)
+      name: getTranslatedValue(category.name, lang) as string
   }));
 
   return (
