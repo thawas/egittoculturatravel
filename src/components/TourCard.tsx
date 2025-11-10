@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,8 +19,8 @@ interface TourCardProps {
 export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
   const tourUrl = `/${lang}/tours/${tour.slug}`;
   // The translation logic is now handled in the parent Server Component
-  const title = typeof tour.title === 'string' ? tour.title : (tour.title as any)[lang] || (tour.title as any)['en'];
-  const description = typeof tour.description === 'string' ? tour.description : (tour.description as any)[lang] || (tour.description as any)['en'];
+  const title = tour.title;
+  const description = tour.description;
   const price = tour.price;
   
   return (
@@ -39,7 +41,7 @@ export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
       <CardContent className="p-6 flex-grow flex flex-col">
         <h3 className="text-xl font-semibold mb-2 flex-grow">
           <Link href={tourUrl} className="hover:text-accent transition-colors">
-            {title}
+            {title as string}
           </Link>
         </h3>
         <div className="flex items-center text-muted-foreground text-sm mb-4 space-x-4">
@@ -53,7 +55,7 @@ export default function TourCard({ tour, lang, dictionary }: TourCardProps) {
             </div>
         </div>
         <p className="text-muted-foreground text-sm line-clamp-3 mb-4 flex-grow">
-          {description}
+          {description as string}
         </p>
         <Button asChild className="mt-auto w-full bg-primary text-primary-foreground hover:bg-primary/90 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
           <Link href={tourUrl}>{dictionary.view_details}</Link>
