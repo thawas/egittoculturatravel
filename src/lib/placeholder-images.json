@@ -1,6 +1,6 @@
 {
   "hero": {
-    "src": "/images/hero.jpg",
+    "src": "https://picsum.photos/seed/hero/1200/800",
     "alt": "The Great Sphinx and Pyramids of Giza at sunset."
   },
   "about": {
