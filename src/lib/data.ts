@@ -203,56 +203,56 @@ export async function getContent(): Promise<Content[]> {
     }
 }
 
-const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: string} } = {
+const defaultContentMap: { [key: string]: string | {en: string, ar: string, it: string, fr: string} } = {
     'about-hero-image': placeholderImages.aboutHero.src,
     'about-mission-image': placeholderImages.aboutMission.src,
     'about-us-image': placeholderImages.about.src,
     'contact-image': placeholderImages.contact.src,
-    'about-hero-title': {en: 'Our Passion for Egypt', ar: 'شغفنا بمصر', it: 'La Nostra Passione per l\\\'Egitto'},
-    'about-hero-subtitle': {en: 'Sharing the magic of our homeland, one journey at a time.', ar: 'نشارك سحر وطننا، رحلة تلو الأخرى.', it: 'Condividiamo la magia della nostra patria, un viaggio alla volta.'},
-    'about-mission-title': {en: 'Our Mission', ar: 'مهمتنا', it: 'La Nostra Missione'},
-    'about-mission-text-1': {en: 'At EgittoCultura, we are more than just a travel company...', ar: 'في EgittoCultura، نحن أكثر من مجرد شركة سفر...', it: 'A EgittoCultura, siamo più di una semplice compagnia di viaggi...'},
-    'about-mission-text-2': {en: 'We believe in responsible, sustainable tourism...', ar: 'نحن نؤمن بالسياحة المسؤولة والمستدامة...', it: 'Crediamo in un turismo responsabile e sostenibile...'},
-    'about-why-us-title': {en: 'Why Journey With Us?', ar: 'لماذا تسافر معنا؟', it: 'Perché Viaggiare con Noi?'},
-    'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعها مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.'},
-    'about-expertise-title': {en: 'Local Expertise', ar: 'خبرة محلية', it: 'Competenza Locale'},
-    'about-expertise-text': {en: 'Our guides aren\\\'t just licensed Egyptologists...', ar: 'مرشدونا ليسوا مجرد علماء مصريات مرخصين...', it: 'Le nostre guide non sono solo egittologi autorizzati...'},
-    'about-authentic-title': {en: 'Personalized & Authentic', ar: 'شخصية وأصيلة', it: 'Personalizzato e Autentico'},
-    'about-authentic-text': {en: 'We curate small-group tours that prioritize genuine interactions...', ar: 'نحن ننظم جولات لمجموعات صغيرة تعطي الأولوية للتفاعلات الحقيقية...', it: 'Curiamo tour per piccoli gruppi che danno priorità alle interazioni genuine...'},
-    'about-sustainable-title': {en: 'Sustainable Travel', ar: 'سفر مستدام', it: 'Viaggio Sostenibile'},
-    'about-sustainable-text': {en: 'We are committed to responsible tourism...', ar: 'نحن ملتزمون بالسياحة المسؤولة...', it: 'Siamo impegnati in un turismo responsabile...'},
-    'about-cta-title': {en: 'Let\\\'s Begin Your Egyptian Story', ar: 'لنبدأ قصتك المصرية', it: 'Iniziamo la Tua Storia Egiziana'},
-    'about-cta-subtitle': {en: 'Ready to explore the wonders of ancient and modern Egypt?', ar: 'هل أنت مستعد لاستكشاف عجائب مصر القديمة والحديثة؟', it: 'Pronto a esplorare le meraviglie dell\\\'Egitto antico e moderno?'},
-    'plan-title': {en: 'AI-Powered Trip Planner', ar: 'مخطط الرحلات بالذكاء الاصطناعي', it: 'Pianificatore di Viaggio AI'},
-    'plan-subtitle': {en: 'Describe your dream vacation in Egypt and let our intelligent travel planner create a customized day-by-day itinerary for you. Just tell us your destination, trip duration, and interests!', ar: 'صف إجازتك التي تحلم بها في مصر ودع مخطط السفر الذكي الخاص بنا ينشئ لك خط سير يومي مخصص. فقط أخبرنا وجهتك ومدة الرحلة واهتماماتك!', it: 'Descrivi la tua vacanza da sogno in Egitto e lascia che il nostro pianificatore di viaggi intelligente crei un itinerario giornaliero personalizzato per te. Dicci solo la tua destinazione, la durata del viaggio e i tuoi interessi!'}
+    'about-hero-title': {en: 'Our Passion for Egypt', ar: 'شغفنا بمصر', it: 'La Nostra Passione per l\'Egitto', fr: 'Notre Passion pour l\'Égypte'},
+    'about-hero-subtitle': {en: 'Sharing the magic of our homeland, one journey at a time.', ar: 'نشارك سحر وطننا، رحلة تلو الأخرى.', it: 'Condividiamo la magia della nostra patria, un viaggio alla volta.', fr: 'Partager la magie de notre patrie, un voyage à la fois.'},
+    'about-mission-title': {en: 'Our Mission', ar: 'مهمتنا', it: 'La Nostra Missione', fr: 'Notre Mission'},
+    'about-mission-text-1': {en: 'At EgittoCultura, we are more than just a travel company...', ar: 'في EgittoCultura، نحن أكثر من مجرد شركة سفر...', it: 'A EgittoCultura, siamo più di una semplice compagnia di viaggi...', fr: 'Chez EgittoCultura, nous sommes plus qu\'une simple agence de voyage...'},
+    'about-mission-text-2': {en: 'We believe in responsible, sustainable tourism...', ar: 'نحن نؤمن بالسياحة المسؤولة والمستدامة...', it: 'Crediamo in un turismo responsabile e sostenibile...', fr: 'Nous croyons en un tourisme responsable et durable...'},
+    'about-why-us-title': {en: 'Why Journey With Us?', ar: 'لماذا تسافر معنا؟', it: 'Perché Viaggiare con Noi?', fr: 'Pourquoi Voyager Avec Nous ?'},
+    'about-why-us-subtitle': {en: 'We pour our hearts into crafting experiences that are as unique as our travelers.', ar: 'نحن نصب قلوبنا في صياغة تجارب فريدة من نوعها مثل مسافرينا.', it: 'Mettiamo il cuore nel creare esperienze uniche come i nostri viaggiatori.', fr: 'Nous mettons tout notre cœur à créer des expériences aussi uniques que nos voyageurs.'},
+    'about-expertise-title': {en: 'Local Expertise', ar: 'خبرة محلية', it: 'Competenza Locale', fr: 'Expertise Locale'},
+    'about-expertise-text': {en: 'Our guides aren\'t just licensed Egyptologists...', ar: 'مرشدونا ليسوا مجرد علماء مصريات مرخصين...', it: 'Le nostre guide non sono solo egittologi autorizzati...', fr: 'Nos guides ne sont pas seulement des égyptologues agréés...'},
+    'about-authentic-title': {en: 'Personalized & Authentic', ar: 'شخصية وأصيلة', it: 'Personalizzato e Autentico', fr: 'Personnalisé et Authentique'},
+    'about-authentic-text': {en: 'We curate small-group tours that prioritize genuine interactions...', ar: 'نحن ننظم جولات لمجموعات صغيرة تعطي الأولوية للتفاعلات الحقيقية...', it: 'Curiamo tour per piccoli gruppi che danno priorità alle interazioni genuine...', fr: 'Nous organisons des visites en petits groupes qui privilégient les interactions authentiques...'},
+    'about-sustainable-title': {en: 'Sustainable Travel', ar: 'سفر مستدام', it: 'Viaggio Sostenibile', fr: 'Voyage Durable'},
+    'about-sustainable-text': {en: 'We are committed to responsible tourism...', ar: 'نحن ملتزمون بالسياحة المسؤولة...', it: 'Siamo impegnati in un turismo responsabile...', fr: 'Nous nous engageons pour un tourisme responsable...'},
+    'about-cta-title': {en: 'Let\'s Begin Your Egyptian Story', ar: 'لنبدأ قصتك المصرية', it: 'Iniziamo la Tua Storia Egiziana', fr: 'Commençons Votre Histoire Égyptienne'},
+    'about-cta-subtitle': {en: 'Ready to explore the wonders of ancient and modern Egypt?', ar: 'هل أنت مستعد لاستكشاف عجائب مصر القديمة والحديثة؟', it: 'Pronto a esplorare le meraviglie dell\'Egitto antico e moderno?', fr: 'Prêt à explorer les merveilles de l\'Égypte ancienne et moderne ?'},
+    'plan-title': {en: 'AI-Powered Trip Planner', ar: 'مخطط الرحلات بالذكاء الاصطناعي', it: 'Pianificatore di Viaggio AI', fr: 'Planificateur de Voyage IA'},
+    'plan-subtitle': {en: 'Describe your dream vacation in Egypt and let our intelligent travel planner create a customized day-by-day itinerary for you. Just tell us your destination, trip duration, and interests!', ar: 'صف إجازتك التي تحلم بها في مصر ودع مخطط السفر الذكي الخاص بنا ينشئ لك خط سير يومي مخصص. فقط أخبرنا وجهتك ومدة الرحلة واهتماماتك!', it: 'Descrivi la tua vacanza da sogno in Egitto e lascia che il nostro pianificatore di viaggi intelligente crei un itinerario giornaliero personalizzato per te. Dicci solo la tua destinazione, la durata del viaggio e i tuoi interessi!', fr: 'Décrivez vos vacances de rêve en Égypte et laissez notre planificateur de voyage intelligent créer un itinéraire personnalisé pour vous. Dites-nous simplement votre destination, la durée du voyage et vos intérêts!'}
 };
 
 const defaultCategories = {
     destination: [
-        { en: 'Cairo', ar: 'القاهرة', it: 'Il Cairo' },
-        { en: 'Luxor', ar: 'الأقصر', it: 'Luxor' },
-        { en: 'Aswan', ar: 'أسوان', it: 'Aswan' },
-        { en: 'Red Sea', ar: 'البحر الأحمر', it: 'Mar Rosso' },
-        { en: 'Western Desert', ar: 'الصحراء الغربية', it: 'Deserto Occidentale' }
+        { en: 'Cairo', ar: 'القاهرة', it: 'Il Cairo', fr: 'Le Caire' },
+        { en: 'Luxor', ar: 'الأقصر', it: 'Luxor', fr: 'Louxor' },
+        { en: 'Aswan', ar: 'أسوان', it: 'Aswan', fr: 'Assouan' },
+        { en: 'Red Sea', ar: 'البحر الأحمر', it: 'Mar Rosso', fr: 'Mer Rouge' },
+        { en: 'Western Desert', ar: 'الصحراء الغربية', it: 'Deserto Occidentale', fr: 'Désert Occidental' }
     ],
     activity: [
-        { en: 'History & Culture', ar: 'تاريخ وثقافة', it: 'Storia e Cultura' },
-        { en: 'Nile Cruise', ar: 'رحلة نيلية', it: 'Crociera sul Nilo' },
-        { en: 'Diving & Snorkeling', ar: 'غوص وسنوركلينج', it: 'Immersioni e Snorkeling' },
-        { en: 'Desert Safari', ar: 'سفاري في الصحراء', it: 'Safari nel Deserto' },
-        { en: 'Culinary', ar: 'فن الطهو', it: 'Culinaria' }
+        { en: 'History & Culture', ar: 'تاريخ وثقافة', it: 'Storia e Cultura', fr: 'Histoire et Culture' },
+        { en: 'Nile Cruise', ar: 'رحلة نيلية', it: 'Crociera sul Nilo', fr: 'Croisière sur le Nil' },
+        { en: 'Diving & Snorkeling', ar: 'غوص وسنوركلينج', it: 'Immersioni e Snorkeling', fr: 'Plongée et Snorkeling' },
+        { en: 'Desert Safari', ar: 'سفاري في الصحراء', it: 'Safari nel Deserto', fr: 'Safari dans le Désert' },
+        { en: 'Culinary', ar: 'فن الطهو', it: 'Culinaria', fr: 'Culinaire' }
     ],
     tripType: [
-        { en: 'Family', ar: 'عائلي', it: 'Famiglia' },
-        { en: 'Honeymoon', ar: 'شهر عسل', it: 'Luna di Miele' },
-        { en: 'Solo Traveler', ar: 'مسافر منفرد', it: 'Viaggiatore Singolo' },
-        { en: 'Luxury', ar: 'فاخر', it: 'Lusso' },
-        { en: 'Adventure', ar: 'مغامرة', it: 'Avventura' }
+        { en: 'Family', ar: 'عائلي', it: 'Famiglia', fr: 'Famille' },
+        { en: 'Honeymoon', ar: 'شهر عسل', it: 'Luna di Miele', fr: 'Lune de Miel' },
+        { en: 'Solo Traveler', ar: 'مسافر منفرد', it: 'Viaggiatore Singolo', fr: 'Voyageur Solo' },
+        { en: 'Luxury', ar: 'فاخر', it: 'Lusso', fr: 'Luxe' },
+        { en: 'Adventure', ar: 'مغامرة', it: 'Avventura', fr: 'Aventure' }
     ],
     difficulty: [
-        { en: 'Easy', ar: 'سهل', it: 'Facile' },
-        { en: 'Moderate', ar: 'متوسط', it: 'Moderato' },
-        { en: 'Challenging', ar: 'صعب', it: 'Impegnativo' }
+        { en: 'Easy', ar: 'سهل', it: 'Facile', fr: 'Facile' },
+        { en: 'Moderate', ar: 'متوسط', it: 'Moderato', fr: 'Modéré' },
+        { en: 'Challenging', ar: 'صعب', it: 'Impegnativo', fr: 'Difficile' }
     ]
 };
 
@@ -325,7 +325,7 @@ export async function seedDefaultContent(db: Firestore) {
         
         const localizationDocRef = doc(db, 'localization', 'site');
         const defaultLocalization: Omit<LocalizationSettings, 'id'> = {
-            languages: ['en', 'ar', 'it'],
+            languages: ['en', 'ar', 'it', 'fr'],
             defaultLanguage: 'en',
             defaultCurrency: 'USD',
             currencies: [
@@ -389,7 +389,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 export async function getLocalizationSettings(): Promise<LocalizationSettings> {
     const defaultLocalization: LocalizationSettings = {
         id: 'site',
-        languages: ['en', 'ar', 'it'],
+        languages: ['en', 'ar', 'it', 'fr'],
         defaultLanguage: 'en',
         defaultCurrency: 'USD',
         currencies: [
@@ -532,5 +532,3 @@ export async function getSubscribers(): Promise<Subscriber[]> {
         return [];
     }
 }
-
-    

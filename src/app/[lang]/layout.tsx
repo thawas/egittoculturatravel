@@ -56,9 +56,14 @@ export default async function RootLayout({
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
+  const { lang } = params;
   const settings = await getSiteSettings();
   const localization = await getLocalizationSettings();
-  const dictionary = await getDictionary(params.lang);
+  const dictionary = await getDictionary(lang);
+
+  // Debugging logs
+  console.log(`[layout.tsx] Current language: ${lang}`);
+  console.log(`[layout.tsx] Loaded dictionary keys:`, Object.keys(dictionary));
 
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
@@ -98,12 +103,12 @@ export default async function RootLayout({
         defaultCurrencyCode={localization.defaultCurrency}
       >
         <div className="flex min-h-screen flex-col">
-          <Topbar settings={settings} localization={localization} lang={params.lang} />
-          <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
+          <Topbar settings={settings} localization={localization} lang={lang} />
+          <Header settings={settings} dictionary={dictionary.header} lang={lang} />
            <main className="flex-grow">
               {children}
           </main>
-          <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang} />
+          <Footer settings={settings} dictionary={dictionary.footer} lang={lang} />
         </div>
         <ScrollToTop />
       </ClientProviders>
