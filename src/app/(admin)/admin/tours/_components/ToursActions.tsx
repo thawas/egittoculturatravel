@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { Tour } from "@/lib/types"
@@ -20,7 +19,8 @@ import { i18n } from "@/i18n-config"
 
 export default function ToursActions({ tour }: { tour: Tour }) {
   const pathname = usePathname();
-  const lang = pathname.split('/')[1] || i18n.defaultLocale;
+  // This component lives in /admin, so we'll use the default locale for "View" links
+  const lang = i18n.defaultLocale;
 
   return (
     <div className="text-right">

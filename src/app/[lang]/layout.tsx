@@ -17,9 +17,9 @@ export async function generateStaticParams() {
 }
 
 
-export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: { lang: Locale } }): Promise<Metadata> {
+    const dictionary = await getDictionary(params.lang);
     const settings = await getSiteSettings();
-    const dictionary = await getDictionary(lang);
     
     return {
         title: {
@@ -51,14 +51,14 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 export default async function RootLayout({
   children,
-  params: { lang },
+  params,
 }: Readonly<{
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
   const settings = await getSiteSettings();
   const localization = await getLocalizationSettings();
-  const dictionary = await getDictionary(lang);
+  const dictionary = await getDictionary(params.lang);
 
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
@@ -98,12 +98,12 @@ export default async function RootLayout({
         defaultCurrencyCode={localization.defaultCurrency}
       >
         <div className="flex min-h-screen flex-col">
-          <Topbar settings={settings} localization={localization} lang={lang} />
-          <Header settings={settings} dictionary={dictionary.header} lang={lang} />
+          <Topbar settings={settings} localization={localization} lang={params.lang} />
+          <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
            <main className="flex-grow">
               {children}
           </main>
-          <Footer settings={settings} dictionary={dictionary.footer} lang={lang} />
+          <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang} />
         </div>
         <ScrollToTop />
       </ClientProviders>

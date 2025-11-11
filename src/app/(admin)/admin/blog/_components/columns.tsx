@@ -87,8 +87,8 @@ export const columns: ColumnDef<Post>[] = [
         id: "actions",
         cell: ({ row }) => {
             const post = row.original
-            const pathname = usePathname();
-            const lang = pathname.split('/')[1] || i18n.defaultLocale;
+            // This component lives in /admin, so we'll use the default locale for "View" links
+            const lang = i18n.defaultLocale;
 
 
             return (
