@@ -124,7 +124,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
           <aside className="lg:col-span-1">
             <div className="sticky top-24 rounded-lg border bg-card text-card-foreground shadow-sm p-6">
                 <h2 className="text-2xl font-semibold mb-6">{t.booking_title}</h2>
-                <BookingForm tourName={tour.title} dictionary={dictionary.booking_form} />
+                <BookingForm tourName={tour.title} dictionary={dictionary.booking_form} lang={params.lang} />
             </div>
           </aside>
         </div>
