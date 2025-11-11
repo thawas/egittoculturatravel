@@ -17,8 +17,8 @@ export async function generateStaticParams() {
 }
 
 
-export async function generateMetadata({ params }: { params: { lang: Locale } }): Promise<Metadata> {
-    const dictionary = await getDictionary(params.lang);
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }): Promise<Metadata> {
+    const dictionary = await getDictionary(lang);
     const settings = await getSiteSettings();
     
     return {
