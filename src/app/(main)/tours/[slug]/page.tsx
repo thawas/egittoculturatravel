@@ -10,7 +10,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import BookingForm from '@/components/BookingForm';
 import { Tour } from '@/lib/types';
 import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
-import { i18n, Locale } from '@/i18n-config';
+import { i18n } from '@/i18n-config';
 
 type TourDetailPageProps = {
   params: {
@@ -20,6 +20,7 @@ type TourDetailPageProps = {
 
 export async function generateStaticParams() {
     const tours = await getTours();
+    // Since we removed language from the URL, we just need to return the slugs.
     return tours.map(tour => ({
         slug: tour.slug,
     }));
