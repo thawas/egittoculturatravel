@@ -1,5 +1,6 @@
 
-import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber, LocalizationSettings, Category } from './types';
+
+import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber, LocalizationSettings, Category, TranslatableString } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
 import placeholderImages from '@/lib/placeholder-images.json';
@@ -98,15 +99,21 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
   try {
     const firestore = getFirestoreInstance();
     const toursCollection = collection(firestore, 'tours');
-    const q = query(toursCollection, where("slug", "==", slug));
-    const querySnapshot = await getDocs(q);
+    const tourSnapshot = await getDocs(toursCollection);
+    
+    const allTours = tourSnapshot.docs.map(tourFromDoc);
 
-    if (querySnapshot.empty) {
-      return undefined;
-    }
+    const foundTour = allTours.find(tour => {
+        if (typeof tour.slug === 'string') {
+            return tour.slug === slug;
+        }
+        if (typeof tour.slug === 'object' && tour.slug !== null) {
+            return Object.values(tour.slug).includes(slug);
+        }
+        return false;
+    });
 
-    const tourDoc = querySnapshot.docs[0];
-    return tourFromDoc(tourDoc);
+    return foundTour;
 
   } catch (error) {
     console.error(`Error fetching tour by slug ${slug}:`, error);
@@ -485,15 +492,21 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
   try {
     const firestore = getFirestoreInstance();
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, where("slug", "==", slug));
-    const querySnapshot = await getDocs(q);
+    const postSnapshot = await getDocs(postsCollection);
+    
+    const allPosts = postSnapshot.docs.map(postFromDoc);
 
-    if (querySnapshot.empty) {
-      return undefined;
-    }
+    const foundPost = allPosts.find(post => {
+        if (typeof post.slug === 'string') {
+            return post.slug === slug;
+        }
+        if (typeof post.slug === 'object' && post.slug !== null) {
+            return Object.values(post.slug).includes(slug);
+        }
+        return false;
+    });
 
-    const postDoc = querySnapshot.docs[0];
-    return postFromDoc(postDoc);
+    return foundPost;
 
   } catch (error) {
     console.error(`Error fetching post by slug ${slug}:`, error);

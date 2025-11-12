@@ -19,11 +19,17 @@ type TourDetailPageProps = {
 };
 
 export async function generateStaticParams() {
-    const tours = await getTours();
-    // Since we removed language from the URL, we just need to return the slugs.
-    return tours.map(tour => ({
-        slug: tour.slug,
-    }));
+  const tours = await getTours();
+  const allSlugs = tours.flatMap(tour => {
+    if (typeof tour.slug === 'object' && tour.slug !== null) {
+      return Object.values(tour.slug).map(slug => ({ slug }));
+    }
+    if (typeof tour.slug === 'string') {
+      return [{ slug: tour.slug }];
+    }
+    return [];
+  });
+  return allSlugs;
 }
 
 export async function generateMetadata({ params }: TourDetailPageProps) {

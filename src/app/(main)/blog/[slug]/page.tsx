@@ -17,9 +17,16 @@ type PostPageProps = {
 
 export async function generateStaticParams() {
     const posts = await getPosts();
-    return posts.map(post => ({
-        slug: post.slug,
-    }));
+    const allSlugs = posts.flatMap(post => {
+        if (typeof post.slug === 'object' && post.slug !== null) {
+            return Object.values(post.slug).map(slug => ({ slug }));
+        }
+        if (typeof post.slug === 'string') {
+            return [{ slug: post.slug }];
+        }
+        return [];
+    });
+    return allSlugs;
 }
 
 export async function generateMetadata({ params }: PostPageProps) {
