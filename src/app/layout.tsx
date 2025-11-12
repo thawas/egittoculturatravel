@@ -1,4 +1,3 @@
-
 import { ReactNode } from 'react';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
