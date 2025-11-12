@@ -40,6 +40,13 @@ export function middleware(request: NextRequest) {
     ].includes(pathname)
   )
     return
+  
+  // Remove the default locale prefix if it exists
+  if (pathname.startsWith(`/${i18n.defaultLocale}/`)) {
+    const newPath = pathname.replace(`/${i18n.defaultLocale}`, '')
+    return NextResponse.redirect(new URL(newPath, request.url))
+  }
+
 
   // Check if there is any supported locale in the pathname
   const pathnameIsMissingLocale = i18n.locales.every(
@@ -49,6 +56,12 @@ export function middleware(request: NextRequest) {
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
     const locale = getLocale(request)
+
+    if (locale === i18n.defaultLocale) {
+      return NextResponse.rewrite(
+        new URL(`/${locale}${pathname.startsWith('/') ? '' : '/'}${pathname}`, request.url)
+      )
+    }
 
     // e.g. incoming request is /products
     // The new URL is now /en-US/products
