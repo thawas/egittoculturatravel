@@ -3,6 +3,7 @@ import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Sub
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
 import placeholderImages from '@/lib/placeholder-images.json';
+import { i18n } from '@/i18n-config';
 
 // Helper to safely serialize Firestore Timestamps, whether they are from the server or client
 function serializeFirestoreDate(timestamp: any): string | null {
@@ -96,21 +97,19 @@ export async function getTours(): Promise<Tour[]> {
 
 export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
   try {
-    const firestore = getFirestoreInstance();
-    const toursCollection = collection(firestore, 'tours');
-    const tourSnapshot = await getDocs(toursCollection);
-    
-    const allTours = tourSnapshot.docs.map(tourFromDoc);
-
-    const foundTour = allTours.find(tour => {
-        if (tour && tour.slug) {
-          return tour.slug === slug;
+    const tours = await getTours();
+    const foundTour = tours.find(tour => {
+        if (!tour.slug) return false;
+        if (typeof tour.slug === 'string') {
+            return tour.slug === slug;
+        }
+        // If slug is a TranslatableString object
+        if (typeof tour.slug === 'object') {
+            return Object.values(tour.slug).includes(slug);
         }
         return false;
     });
-
     return foundTour;
-
   } catch (error) {
     console.error(`Error fetching tour by slug ${slug}:`, error);
     return undefined;
@@ -486,21 +485,19 @@ export async function getAllPostsForAdmin(): Promise<Post[]> {
 
 export async function getPostBySlug(slug: string): Promise<Post | undefined> {
   try {
-    const firestore = getFirestoreInstance();
-    const postsCollection = collection(firestore, 'posts');
-    const postSnapshot = await getDocs(postsCollection);
-    
-    const allPosts = postSnapshot.docs.map(postFromDoc);
-
-    const foundPost = allPosts.find(post => {
-        if (post && post.slug) {
+    const posts = await getAllPostsForAdmin(); // Fetch all posts, even unpublished
+    const foundPost = posts.find(post => {
+        if (!post.slug) return false;
+        if (typeof post.slug === 'string') {
             return post.slug === slug;
+        }
+        // If slug is a TranslatableString object
+        if (typeof post.slug === 'object') {
+            return Object.values(post.slug).includes(slug);
         }
         return false;
     });
-
     return foundPost;
-
   } catch (error) {
     console.error(`Error fetching post by slug ${slug}:`, error);
     return undefined;
