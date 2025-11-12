@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { i18n, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
-import { getSiteSettings, getLocalizationSettings } from '@/lib/data';
+import { getLocalizationSettings, getSiteSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
 import { ClientProviders } from './ClientProviders';
 import Topbar from '@/components/Topbar';
@@ -17,8 +17,8 @@ export async function generateStaticParams() {
 }
 
 
-export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }): Promise<Metadata> {
-    const dictionary = await getDictionary(lang);
+export async function generateMetadata({ params }: { params: { lang: Locale } }): Promise<Metadata> {
+    const dictionary = await getDictionary(params.lang);
     const settings = await getSiteSettings();
     
     return {
@@ -51,20 +51,14 @@ export async function generateMetadata({ params: { lang } }: { params: { lang: L
 
 export default async function RootLayout({
   children,
-  params,
+  params: { lang },
 }: Readonly<{
   children: React.ReactNode;
   params: { lang: Locale }
 }>) {
-  const { lang } = params;
   const settings = await getSiteSettings();
   const localization = await getLocalizationSettings();
   const dictionary = await getDictionary(lang);
-
-  // Debugging logs
-  console.log(`[layout.tsx] Current language: ${lang}`);
-  console.log(`[layout.tsx] Loaded dictionary keys:`, Object.keys(dictionary));
-
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
   const accentHsl = settings.accentColor ? hexToHsl(settings.accentColor) : null;

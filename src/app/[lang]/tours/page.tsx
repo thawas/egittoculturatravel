@@ -1,4 +1,4 @@
-import { getTours, getCategories, getLocalizationSettings } from "@/lib/data";
+import { getTours, getCategories } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
 import { Locale } from "@/i18n-config";
 import { getTranslatedValue } from "@/lib/utils";
