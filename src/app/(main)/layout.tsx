@@ -85,21 +85,17 @@ export default async function MainLayout({
   `;
 
   return (
-    <html lang={i18n.defaultLocale} dir={i18n.defaultLocale === 'ar' ? 'rtl' : 'ltr'}>
-      <body>
-         <style>{colorStyles}</style>
-          <FirebaseClientProvider>
-            <ClientProviders
-              currencies={localization.currencies}
-              defaultCurrencyCode={localization.defaultCurrency}
-            >
-              <Topbar settings={settings} />
-              <Header settings={settings} dictionary={dictionary.header} />
-              <main className="flex-grow">{children}</main>
-              <Footer settings={settings} dictionary={dictionary.footer} />
-            </ClientProviders>
-        </FirebaseClientProvider>
-      </body>
-    </html>
+    <>
+      <style>{colorStyles}</style>
+      <ClientProviders
+        currencies={localization.currencies}
+        defaultCurrencyCode={localization.defaultCurrency}
+      >
+        <Topbar settings={settings} />
+        <Header settings={settings} dictionary={dictionary.header} />
+        <main className="flex-grow">{children}</main>
+        <Footer settings={settings} dictionary={dictionary.footer} />
+      </ClientProviders>
+    </>
   );
 }
