@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
@@ -27,9 +28,7 @@ function getLocale(request: NextRequest): string | undefined {
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
-  // // `/_next/` and `/api/` are ignored by the watcher, but we need to ignore files in `public` manually.
-  // // If you have some static files in the `public` folder,
-  // // you must add them to this list.
+  // Ignore static files and internal Next.js paths
   if (
     [
       '/images/logo.png',
@@ -40,12 +39,6 @@ export function middleware(request: NextRequest) {
     ].includes(pathname)
   )
     return
-  
-  // Remove the default locale prefix if it exists
-  if (pathname.startsWith(`/${i18n.defaultLocale}/`)) {
-    const newPath = pathname.replace(`/${i18n.defaultLocale}`, '')
-    return NextResponse.redirect(new URL(newPath, request.url))
-  }
 
 
   // Check if there is any supported locale in the pathname
@@ -57,14 +50,8 @@ export function middleware(request: NextRequest) {
   if (pathnameIsMissingLocale) {
     const locale = getLocale(request)
 
-    if (locale === i18n.defaultLocale) {
-      return NextResponse.rewrite(
-        new URL(`/${locale}${pathname.startsWith('/') ? '' : '/'}${pathname}`, request.url)
-      )
-    }
-
     // e.g. incoming request is /products
-    // The new URL is now /en-US/products
+    // The new URL is now /en/products
     return NextResponse.redirect(
       new URL(
         `/${locale}${pathname.startsWith('/') ? '' : '/'}${pathname}`,
