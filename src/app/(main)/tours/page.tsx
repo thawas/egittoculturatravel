@@ -1,6 +1,9 @@
 
-import { getTours } from "@/lib/data";
+
+import { getTours, getCategories, getDictionary } from "@/lib/data";
 import TourFilters from "@/components/TourFilters";
+import { i18n } from "@/i18n-config";
+import { getTranslatedValue } from "@/lib/utils";
 
 export const metadata = {
   title: "Explore Our Egypt Tours | EgittoCultura",
@@ -8,17 +11,29 @@ export const metadata = {
 };
 
 export default async function ToursPage() {
+  const lang = i18n.defaultLocale;
   const tours = await getTours();
+  const categoriesData = await getCategories();
+  const dictionary = await getDictionary(lang);
+  const t = dictionary.tours_page;
+
+  const categories = categoriesData.map(c => ({
+    ...c,
+    name: getTranslatedValue(c.name, lang)
+  }));
+
 
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Find Your Perfect Egyptian Adventure</h1>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{t.title}</h1>
         <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-          We offer a wide range of tours to suit every traveler. Explore our curated experiences below.
+          {t.subtitle}
         </p>
       </div>
-      <TourFilters tours={tours} />
+      <NoSsr>
+        <TourFilters tours={tours} categories={categories} dictionary={dictionary} />
+      </NoSsr>
     </div>
   );
 }

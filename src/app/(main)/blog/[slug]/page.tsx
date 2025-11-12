@@ -6,21 +6,25 @@ import Image from 'next/image';
 import { Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { i18n } from '@/i18n-config';
+import { getTranslatedValue } from '@/lib/utils';
+import { Locale } from '@/i18n-config';
 
 type PostPageProps = {
   params: {
     slug: string;
+    lang: Locale;
   };
 };
 
 export async function generateStaticParams() {
   const posts = await getPosts();
-  return i18n.locales.flatMap(lang => 
+  const params = i18n.locales.flatMap(lang => 
     posts.map(post => ({
       lang,
       slug: post.slug,
     }))
   );
+  return params;
 }
 
 export async function generateMetadata({ params }: PostPageProps) {
@@ -32,10 +36,10 @@ export async function generateMetadata({ params }: PostPageProps) {
     };
   }
   
-  const title = typeof post.title === 'string' ? post.title : post.title.en;
-  const metaTitle = typeof post.metaTitle === 'string' ? post.metaTitle : (post.metaTitle as any)?.en || title;
-  const description = typeof post.metaDescription === 'string' ? post.metaDescription : (post.metaDescription as any)?.en || (typeof post.content === 'string' ? post.content : post.content.en).substring(0, 160);
-  const keywords = typeof post.keywords === 'string' ? post.keywords : (post.keywords as any)?.en;
+  const title = getTranslatedValue(post.title, params.lang);
+  const metaTitle = getTranslatedValue(post.metaTitle, params.lang) || title;
+  const description = getTranslatedValue(post.metaDescription, params.lang) || getTranslatedValue(post.content, params.lang).substring(0, 160);
+  const keywords = getTranslatedValue(post.keywords, params.lang);
 
 
   return {
@@ -52,9 +56,9 @@ export default async function PostPage({ params }: PostPageProps) {
     notFound();
   }
 
-  const title = typeof post.title === 'string' ? post.title : post.title.en;
-  const author = typeof post.author === 'string' ? post.author : post.author.en;
-  const content = typeof post.content === 'string' ? post.content : post.content.en;
+  const title = getTranslatedValue(post.title, params.lang);
+  const author = getTranslatedValue(post.author, params.lang);
+  const content = getTranslatedValue(post.content, params.lang);
 
   return (
     <article className="container mx-auto px-4 py-12 max-w-4xl">

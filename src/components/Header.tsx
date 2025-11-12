@@ -11,24 +11,23 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { EgittoCulturaLogo } from "./Logo"
 import type { SiteSettings } from "@/lib/types";
-import { Locale } from "@/i18n-config";
 import NoSsr from "./NoSsr";
 
 
-export default function Header({ settings, dictionary, lang }: { settings: SiteSettings, dictionary: any, lang: Locale }) {
+export default function Header({ settings, dictionary }: { settings: SiteSettings, dictionary: any }) {
   const pathname = usePathname();
 
   const navLinks = [
-    { href: `/${lang}`, label: dictionary.home },
-    { href: `/${lang}/tours`, label: dictionary.tours },
-    { href: `/${lang}/about`, label: dictionary.about },
-    { href: `/${lang}/blog`, label: dictionary.blog },
-    { href: `/${lang}/plan`, label: dictionary.plan, icon: Sparkles },
-    { href: `/${lang}/contact`, label: dictionary.contact },
+    { href: `/`, label: dictionary.home },
+    { href: `/tours`, label: dictionary.tours },
+    { href: `/about`, label: dictionary.about },
+    { href: `/blog`, label: dictionary.blog },
+    { href: `/plan`, label: dictionary.plan, icon: Sparkles },
+    { href: `/contact`, label: dictionary.contact },
   ];
   
   const Logo = () => (
-    <Link href={`/${lang}`} className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
+    <Link href={`/`} className="flex items-center gap-2 font-bold text-lg" style={{ color: 'var(--header-foreground)' }}>
       {settings.logoUrl ? (
         <div className={cn(
             "relative h-14", 
@@ -39,6 +38,7 @@ export default function Header({ settings, dictionary, lang }: { settings: SiteS
                 alt={settings.logoAltText} 
                 fill
                 className="object-contain"
+                sizes="200px"
              />
         </div>
       ) : (
@@ -51,7 +51,7 @@ export default function Header({ settings, dictionary, lang }: { settings: SiteS
   const NavLinks = ({ className }: { className?: string }) => (
     <nav className={cn("hidden md:flex items-center gap-6 text-sm font-medium", className)}>
         {navLinks.map(({ href, label, icon: Icon }) => {
-            const isActive = href === `/${lang}` ? pathname === href : pathname.startsWith(href);
+            const isActive = href === `/` ? pathname === href : pathname.startsWith(href);
             
             return (
               <Link
@@ -99,7 +99,7 @@ export default function Header({ settings, dictionary, lang }: { settings: SiteS
                 </div>
                 <div className="grid gap-4 py-6 px-4">
                   {navLinks.map(({ href, label, icon: Icon }) => {
-                    const isActive = href === `/${lang}` ? pathname === href : pathname.startsWith(href);
+                    const isActive = href === `/` ? pathname === href : pathname.startsWith(href);
                     return (
                         <Link
                           key={href}

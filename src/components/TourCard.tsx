@@ -8,20 +8,20 @@ import { Button } from '@/components/ui/button';
 import { Clock, Tag } from 'lucide-react';
 import type { Tour } from '@/lib/types';
 import Price from './Price';
-import { Locale } from '@/i18n-config';
+import { i18n } from '@/i18n-config';
 import { getTranslatedValue } from '@/lib/utils';
 
 interface TourCardProps {
   tour: Tour;
   dictionary: any;
-  lang: Locale;
 }
 
-export default function TourCard({ tour, dictionary, lang }: TourCardProps) {
+export default function TourCard({ tour, dictionary }: TourCardProps) {
+  const lang = i18n.defaultLocale;
   const t = dictionary.tour_card;
   const tourTitle = getTranslatedValue(tour.title, lang);
   const tourDescription = getTranslatedValue(tour.description, lang);
-  const tourUrl = `/${lang}/tours/${tour.slug}`;
+  const tourUrl = `/tours/${tour.slug}`;
 
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col group">

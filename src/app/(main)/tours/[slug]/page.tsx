@@ -1,35 +1,30 @@
 
 
-import { getTourBySlug, getTours } from '@/lib/data';
+import { getTourBySlug, getTours, getDictionary } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { Clock, Tag, Check, X } from 'lucide-react';
+import { Clock, Tag } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import BookingForm from '@/components/BookingForm';
 import { Tour } from '@/lib/types';
-import { renderMarkdown } from '@/lib/utils';
-import { i18n } from '@/i18n-config';
+import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
+import { i18n, Locale } from '@/i18n-config';
 
 type TourDetailPageProps = {
   params: {
     slug: string;
+    lang: Locale;
   };
 };
 
-// This function generates static paths for all tours at build time.
 export async function generateStaticParams() {
   const tours = await getTours();
-  // We need to generate params for each language and each tour slug.
-  return i18n.locales.flatMap(lang => 
-    tours.map(tour => ({
-      lang,
-      slug: tour.slug,
-    }))
-  );
+  return tours.map(tour => ({
+    slug: tour.slug,
+  }));
 }
 
-// This function generates metadata for the page.
 export async function generateMetadata({ params }: TourDetailPageProps) {
   const tour = await getTourBySlug(params.slug);
 
@@ -39,25 +34,25 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
     };
   }
 
-  // Use the tour's meta title if available, otherwise use the main title.
-  const title = typeof tour.metaTitle === 'string' && tour.metaTitle ? tour.metaTitle : (typeof tour.title === 'string' ? tour.title : tour.title.en);
-  // Use the tour's meta description if available, otherwise use a substring of the main description.
-  const description = typeof tour.metaDescription === 'string' && tour.metaDescription ? tour.metaDescription : (typeof tour.description === 'string' ? tour.description.substring(0, 160) : '');
+  const title = getTranslatedValue(tour.title, i18n.defaultLocale);
+  const metaTitle = getTranslatedValue(tour.metaTitle, i18n.defaultLocale) || title;
+  const description = getTranslatedValue(tour.metaDescription, i18n.defaultLocale) || getTranslatedValue(tour.description, i18n.defaultLocale).substring(0, 160);
 
   return {
-    title: `${title} | EgittoCultura`,
+    title: `${metaTitle} | EgittoCultura`,
     description,
   };
 }
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
+  const lang = i18n.defaultLocale;
   const tour: Tour | undefined = await getTourBySlug(params.slug);
+  const dictionary = await getDictionary(lang);
 
   if (!tour) {
     notFound();
   }
   
-  // Safely parse the itinerary
   let itineraryItems = [];
   try {
       if (tour.itinerary && typeof tour.itinerary === 'string' && tour.itinerary.trim().startsWith('[')) {
@@ -67,16 +62,14 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
       console.error("Failed to parse itinerary JSON:", error);
   }
 
-  const descriptionHtml = renderMarkdown(typeof tour.description === 'string' ? tour.description : tour.description.en);
+  const title = getTranslatedValue(tour.title, lang);
+  const descriptionHtml = renderMarkdown(getTranslatedValue(tour.description, lang));
 
-
-  // Use a simple check for gallery images, defaulting to imageUrl
   const galleryImages = tour.gallery && tour.gallery.length > 0 ? tour.gallery : [tour.imageUrl];
 
 
   return (
     <div className="bg-background">
-      {/* Gallery Carousel */}
       <div className="container mx-auto px-4 py-8">
         <Carousel className="w-full">
             <CarouselContent>
@@ -85,7 +78,7 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
                         <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden rounded-lg shadow-lg">
                         <Image
                             src={src}
-                            alt={`${typeof tour.title === 'string' ? tour.title : tour.title.en} gallery image ${index + 1}`}
+                            alt={`${title} gallery image ${index + 1}`}
                             fill
                             className="object-cover"
                             sizes="100vw"
@@ -110,11 +103,11 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Main Content */}
           <div className="lg:col-span-2">
-            <h1 className="mb-4 text-4xl font-bold tracking-tight">{typeof tour.title === 'string' ? tour.title : tour.title.en}</h1>
+            <h1 className="mb-4 text-4xl font-bold tracking-tight">{title}</h1>
             <div className="flex items-center gap-8 mb-8 text-muted-foreground">
                 <div className="flex items-center gap-3">
                     <Clock className="h-6 w-6 text-accent"/>
-                    <span className="text-lg">{tour.duration}</span>
+                    <span className="text-lg">{tour.duration_days} {dictionary.tour_page.days} / {tour.duration_nights} {dictionary.tour_page.nights}</span>
                 </div>
                  <div className="flex items-center gap-3">
                     <Tag className="h-6 w-6 text-accent"/>
@@ -124,11 +117,11 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
             <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: descriptionHtml || '' }} />
 
 
-            <h2 className="mt-12 mb-4 text-3xl font-semibold">Daily Itinerary</h2>
+            <h2 className="mt-12 mb-4 text-3xl font-semibold">{dictionary.tour_page.itinerary_title}</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
               {Array.isArray(itineraryItems) && itineraryItems.map((item, index) => {
-                const dayTitle = typeof item.title === 'string' ? item.title : item.title.en;
-                const dayDescriptionHtml = renderMarkdown(typeof item.description === 'string' ? item.description : item.description.en);
+                const dayTitle = getTranslatedValue(item.title, lang);
+                const dayDescriptionHtml = renderMarkdown(getTranslatedValue(item.description, lang));
 
                 return (
                     <AccordionItem value={`item-${index}`} key={item.day}>
@@ -145,9 +138,8 @@ export default async function TourDetailPage({ params }: TourDetailPageProps) {
           {/* Sidebar */}
           <aside className="lg:col-span-1">
             <div className="sticky top-24 rounded-lg border bg-card text-card-foreground shadow-sm p-6">
-                <h2 className="text-2xl font-semibold mb-6">Book This Adventure</h2>
-                 {/* Included/Not Included sections are removed as they are not in the backend.json schema */}
-                <BookingForm tourName={typeof tour.title === 'string' ? tour.title : tour.title.en} />
+                <h2 className="text-2xl font-semibold mb-6">{dictionary.tour_page.booking_title}</h2>
+                <BookingForm tourName={title} dictionary={dictionary.booking_form} />
             </div>
           </aside>
         </div>

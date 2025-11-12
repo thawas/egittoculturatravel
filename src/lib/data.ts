@@ -389,7 +389,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 export async function getLocalizationSettings(): Promise<LocalizationSettings> {
     const defaultLocalization: LocalizationSettings = {
         id: 'site',
-        languages: ['en', 'ar', 'it', 'fr'],
+        languages: ['en'],
         defaultLanguage: 'en',
         defaultCurrency: 'USD',
         currencies: [
