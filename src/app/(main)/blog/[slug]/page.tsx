@@ -1,5 +1,4 @@
 
-
 import { getPostBySlug, getPosts } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -17,16 +16,14 @@ type PostPageProps = {
 
 export async function generateStaticParams() {
     const posts = await getPosts();
-    const allSlugs = posts.flatMap(post => {
-        if (typeof post.slug === 'object' && post.slug !== null) {
-            return Object.values(post.slug).map(slug => ({ slug }));
-        }
-        if (typeof post.slug === 'string') {
+    // Safely map over slugs, only including a slug if the post object and slug field exist.
+    const params = posts.flatMap(post => {
+        if (post && post.slug) {
             return [{ slug: post.slug }];
         }
         return [];
     });
-    return allSlugs;
+    return params;
 }
 
 export async function generateMetadata({ params }: PostPageProps) {

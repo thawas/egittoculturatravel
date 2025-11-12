@@ -24,6 +24,7 @@ import {
   Mails,
   Languages,
   Tags,
+  Link as LinkIcon,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -45,6 +46,7 @@ const menuItems = [
   { href: "/admin/categorization", label: "Categorization", icon: Tags },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/localization", label: "Localization", icon: Languages },
+  { href: "/admin/routes", label: "Generated Routes", icon: LinkIcon },
   { href: "/admin/seed", label: "Seed Data", icon: DatabaseZap },
 ];
 

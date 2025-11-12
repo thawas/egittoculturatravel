@@ -1,5 +1,4 @@
 
-
 import { getTourBySlug, getTours } from '@/lib/data';
 import { getDictionary } from '@/get-dictionary';
 import { notFound } from 'next/navigation';
@@ -20,16 +19,14 @@ type TourDetailPageProps = {
 
 export async function generateStaticParams() {
   const tours = await getTours();
-  const allSlugs = tours.flatMap(tour => {
-    if (typeof tour.slug === 'object' && tour.slug !== null) {
+  // Safely map over slugs, only including a slug if the tour object and slug field exist.
+  const params = tours.flatMap(tour => {
+    if (tour && typeof tour.slug === 'object' && tour.slug !== null) {
       return Object.values(tour.slug).map(slug => ({ slug }));
     }
-    if (typeof tour.slug === 'string') {
-      return [{ slug: tour.slug }];
-    }
-    return [];
+    return []; // Return an empty array for tours that don't have a valid slug object
   });
-  return allSlugs;
+  return params;
 }
 
 export async function generateMetadata({ params }: TourDetailPageProps) {
