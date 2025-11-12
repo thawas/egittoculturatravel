@@ -1,6 +1,7 @@
 
-const nextConfig = {
-  /* config options here */
+import { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -8,28 +9,8 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
+        hostname: 'picsum.photos',
       },
-      {
-        protocol: 'https',
-        hostname: 'egittoculturatravel.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'hawasdesign.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'Hawas-p.com',
-        port: '',
-        pathname: '/**',
-      }
     ],
   },
 };

@@ -1,81 +1,9 @@
-
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper functions
-    function isSignedIn() {
-      return request.auth != null;
-    }
-    
-    function isAdmin() {
-      // In a real app, you would check a custom claim or a separate 'admins' collection
-      // For this project, we'll assume any logged-in user can be an admin for simplicity
-      return isSignedIn();
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    // Public content, readable by all
-    match /tours/{tourId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /testimonials/{testimonialId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /content/{contentId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /sliders/{sliderId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /posts/{postId} {
-      allow get: if resource.data.isPublished == true || isAdmin();
-      allow list: if isAdmin();
-      allow write: if isAdmin();
-    }
-
-    // Settings, Localization, and Categories are public readable but admin-only writable
-    match /settings/{docId} {
-        allow read: if true;
-        allow write: if isAdmin();
-    }
-
-    match /localization/{docId} {
-        allow read: if true;
-        allow write: if isAdmin();
-    }
-    
-    match /categories/{categoryId} {
-        allow read: if true;
-        allow write: if isAdmin();
-    }
-    
-    // User profiles, only accessible by the owner or an admin
-    match /users/{userId} {
-      allow read, write: if isOwner(userId) || isAdmin();
-    }
-
-    // Orders, only accessible by the owner or an admin
-    match /orders/{orderId} {
-      allow read, write: if isOwner(resource.data.userId) || isAdmin();
-      allow create: if isOwner(request.resource.data.userId);
-    }
-    
-    // Subscribers can be created by anyone, but only managed by admins
-    match /subscribers/{subscriberId} {
-        allow create: if true;
-        allow list, read, delete: if isAdmin();
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
