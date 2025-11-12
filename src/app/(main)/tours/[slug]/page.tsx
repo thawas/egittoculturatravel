@@ -21,10 +21,10 @@ export async function generateStaticParams() {
   const tours = await getTours();
   // Safely map over slugs, only including a slug if the tour object and slug field exist.
   const params = tours.flatMap(tour => {
-    if (tour && typeof tour.slug === 'object' && tour.slug !== null) {
-      return Object.values(tour.slug).map(slug => ({ slug }));
+    if (tour && tour.slug) {
+        return [{ slug: tour.slug }];
     }
-    return []; // Return an empty array for tours that don't have a valid slug object
+    return [];
   });
   return params;
 }

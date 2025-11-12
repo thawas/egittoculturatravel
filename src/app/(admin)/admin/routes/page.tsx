@@ -9,19 +9,21 @@ async function RouteListPage() {
     const posts = await getPosts();
 
     const tourRoutes = tours.flatMap(tour => {
-        if (tour && typeof tour.slug === 'object' && tour.slug !== null) {
-            return Object.values(tour.slug).map(slug => ({
-                label: `Tour: ${tour.title.en || Object.values(tour.title)[0]}`,
-                url: `/tours/${slug}`
-            }));
+        if (tour && tour.slug) {
+             const title = typeof tour.title === 'string' ? tour.title : (tour.title.en || Object.values(tour.title)[0]);
+             return [{
+                label: `Tour: ${title}`,
+                url: `/tours/${tour.slug}`
+            }];
         }
         return [];
     });
 
      const postRoutes = posts.flatMap(post => {
         if (post && post.slug) {
+             const title = typeof post.title === 'string' ? post.title : (post.title.en || Object.values(post.title)[0]);
              return [{
-                label: `Blog: ${post.title.en || Object.values(post.title)[0]}`,
+                label: `Blog: ${title}`,
                 url: `/blog/${post.slug}`
             }];
         }

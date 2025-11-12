@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getDictionary } from "@/get-dictionary";
 import { ClientProviders } from "@/components/ClientProviders";
+import Topbar from "@/components/Topbar";
 
 export default async function MainLayout({
   children,
@@ -21,9 +22,10 @@ export default async function MainLayout({
       currencies={localization.currencies}
       defaultCurrencyCode={localization.defaultCurrency}
     >
-      <Header settings={settings} dictionary={dictionary.header} lang={lang} />
+      <Topbar settings={settings} />
+      <Header settings={settings} dictionary={dictionary.header} />
       <main className="flex-grow">{children}</main>
-      <Footer settings={settings} dictionary={dictionary.footer} lang={lang} />
+      <Footer settings={settings} dictionary={dictionary.footer} />
     </ClientProviders>
   );
 }

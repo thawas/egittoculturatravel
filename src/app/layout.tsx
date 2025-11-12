@@ -7,7 +7,6 @@ import React from 'react';
 import { getDictionary } from '@/get-dictionary';
 import { getSiteSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
-import Topbar from '@/components/Topbar';
 import { i18n } from '@/i18n-config';
 
 
@@ -86,7 +85,6 @@ export default async function RootLayout({
       <body>
          <style>{colorStyles}</style>
          <FirebaseClientProvider>
-            <Topbar settings={settings} />
             {children}
         </FirebaseClientProvider>
       </body>

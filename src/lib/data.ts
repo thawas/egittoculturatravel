@@ -1,5 +1,4 @@
 
-
 import type { Tour, Testimonial, Order, Content, SiteSettings, Slider, Post, Subscriber, LocalizationSettings, Category, TranslatableString } from './types';
 import { collection, getDocs, doc, getDoc, query, where, Timestamp, orderBy, setDoc, writeBatch, Firestore, limit } from 'firebase/firestore';
 import { getFirestoreInstance } from '@/firebase/lib';
@@ -104,11 +103,8 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
     const allTours = tourSnapshot.docs.map(tourFromDoc);
 
     const foundTour = allTours.find(tour => {
-        if (typeof tour.slug === 'string') {
-            return tour.slug === slug;
-        }
-        if (typeof tour.slug === 'object' && tour.slug !== null) {
-            return Object.values(tour.slug).includes(slug);
+        if (tour && tour.slug) {
+          return tour.slug === slug;
         }
         return false;
     });
@@ -497,11 +493,8 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
     const allPosts = postSnapshot.docs.map(postFromDoc);
 
     const foundPost = allPosts.find(post => {
-        if (typeof post.slug === 'string') {
+        if (post && post.slug) {
             return post.slug === slug;
-        }
-        if (typeof post.slug === 'object' && post.slug !== null) {
-            return Object.values(post.slug).includes(slug);
         }
         return false;
     });
