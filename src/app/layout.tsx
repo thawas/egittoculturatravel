@@ -93,10 +93,8 @@ export default async function RootLayout({
                 currencies={localization.currencies} 
                 defaultCurrencyCode={localization.defaultCurrency}
               >
-              <div className="flex min-h-screen flex-col">
                   <Topbar settings={settings} />
                   {children}
-              </div>
             </ClientProviders>
         </FirebaseClientProvider>
       </body>

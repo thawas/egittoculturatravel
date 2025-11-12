@@ -20,10 +20,14 @@ type TourDetailPageProps = {
 };
 
 export async function generateStaticParams() {
-  const tours = await getTours();
-  return tours.map(tour => ({
-    slug: tour.slug,
-  }));
+    const tours = await getTours();
+    // Generate params for all locales and all slugs
+    return i18n.locales.flatMap(lang =>
+        tours.map(tour => ({
+            lang,
+            slug: tour.slug,
+        }))
+    );
 }
 
 export async function generateMetadata({ params }: TourDetailPageProps) {
@@ -35,9 +39,9 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
     };
   }
 
-  const title = getTranslatedValue(tour.title, i18n.defaultLocale);
-  const metaTitle = getTranslatedValue(tour.metaTitle, i18n.defaultLocale) || title;
-  const description = getTranslatedValue(tour.metaDescription, i18n.defaultLocale) || getTranslatedValue(tour.description, i18n.defaultLocale).substring(0, 160);
+  const title = getTranslatedValue(tour.title, params.lang);
+  const metaTitle = getTranslatedValue(tour.metaTitle, params.lang) || title;
+  const description = getTranslatedValue(tour.metaDescription, params.lang) || getTranslatedValue(tour.description, params.lang).substring(0, 160);
 
   return {
     title: `${metaTitle} | EgittoCultura`,
@@ -46,8 +50,8 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 }
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
-  const lang = i18n.defaultLocale;
-  const tour: Tour | undefined = await getTourBySlug(params.slug);
+  const { lang, slug } = params;
+  const tour: Tour | undefined = await getTourBySlug(slug);
   const dictionary = await getDictionary(lang);
 
   if (!tour) {

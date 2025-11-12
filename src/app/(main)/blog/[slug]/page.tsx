@@ -17,14 +17,14 @@ type PostPageProps = {
 };
 
 export async function generateStaticParams() {
-  const posts = await getPosts();
-  const params = i18n.locales.flatMap(lang => 
-    posts.map(post => ({
-      lang,
-      slug: post.slug,
-    }))
-  );
-  return params;
+    const posts = await getPosts();
+    // Generate params for all locales and all slugs
+    return i18n.locales.flatMap(lang =>
+        posts.map(post => ({
+            lang,
+            slug: post.slug,
+        }))
+    );
 }
 
 export async function generateMetadata({ params }: PostPageProps) {

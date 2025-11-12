@@ -1,5 +1,4 @@
 
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -21,8 +20,7 @@ import React from 'react';
 import { getDictionary } from '@/get-dictionary';
 
 
-export default async function Home() {
-  const lang = i18n.defaultLocale;
+export default async function Home({ params: { lang } }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(lang);
   const toursData = await getTours();
   const testimonialsData = await getTestimonials();
@@ -52,7 +50,7 @@ export default async function Home() {
         description: translatedDescription,
         altText: getTranslatedValue(slide.altText, lang, getTranslatedValue(slide.title, lang)),
         buttonText: getTranslatedValue(slide.buttonText, lang),
-        buttonUrl: buttonUrl,
+        buttonUrl: `/${lang}${buttonUrl}`,
         overlayOpacity: slide.overlayOpacity,
         overlayColor: slide.overlayColor
     }
@@ -127,7 +125,7 @@ export default async function Home() {
                     {t.hero_subtitle}
                 </p>
                 <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
-                    <Link href={`/tours`}>
+                    <Link href={`/${lang}/tours`}>
                         {t.explore_tours} <ArrowRight className="ml-2 h-5 w-5" />
                     </Link>
                 </Button>
@@ -150,13 +148,14 @@ export default async function Home() {
                 <TourCard
                   key={tour.id}
                   tour={tour}
+                  lang={lang}
                   dictionary={dictionary}
                 />
             ))}
           </div>
           <div className="mt-12 text-center">
             <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
-              <Link href={`/tours`}>{t.view_all_tours}</Link>
+              <Link href={`/${lang}/tours`}>{t.view_all_tours}</Link>
             </Button>
           </div>
         </div>
@@ -171,7 +170,7 @@ export default async function Home() {
                     {t.ai_planner_subtitle}
                 </p>
                 <Button asChild size="lg" className="mt-8">
-                    <Link href={`/plan`}>
+                    <Link href={`/${lang}/plan`}>
                         {t.plan_my_trip}
                         <Sparkles className="ml-2 h-5 w-5" />
                     </Link>
@@ -204,7 +203,7 @@ export default async function Home() {
                         {t.about_us_subtitle}
                     </p>
                     <Button asChild size="lg" className="mt-8">
-                        <Link href={`/contact`}>{t.begin_your_journey}</Link>
+                        <Link href={`/${lang}/contact`}>{t.begin_your_journey}</Link>
                     </Button>
                 </div>
                 <div className="relative h-96 w-full rounded-lg overflow-hidden shadow-lg">
