@@ -19,13 +19,10 @@ export async function generateStaticParams() {
     const posts = await getPosts();
     const params = posts.flatMap(post => {
         if (!post || !post.slug) return [];
-        if (typeof post.slug === 'string') {
-            return i18n.locales.map(lang => ({ slug: post.slug as string, lang }));
-        }
-        if (typeof post.slug === 'object') {
-            return Object.entries(post.slug).map(([lang, slug]) => ({ slug, lang: lang as Locale }));
-        }
-        return [];
+        return i18n.locales.map(lang => ({
+            slug: post.slug,
+            lang: lang,
+        }));
     });
     return params;
 }

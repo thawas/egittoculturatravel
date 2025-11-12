@@ -22,13 +22,10 @@ export async function generateStaticParams() {
     const tours = await getTours();
     const params = tours.flatMap(tour => {
         if (!tour || !tour.slug) return [];
-        if (typeof tour.slug === 'string') {
-            return i18n.locales.map(lang => ({ slug: tour.slug as string, lang }));
-        }
-        if (typeof tour.slug === 'object') {
-            return Object.entries(tour.slug).map(([lang, slug]) => ({ slug, lang: lang as Locale }));
-        }
-        return [];
+        return i18n.locales.map(lang => ({
+            slug: tour.slug,
+            lang: lang,
+        }));
     });
     return params;
 }

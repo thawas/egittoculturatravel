@@ -28,7 +28,7 @@ function getLocale(request: NextRequest): string | undefined {
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
-  // Ignore static files and internal Next.js paths
+  // `/_next/` and `/api/` are ignored by the watcher, but we need to ignore static files
   if (
     [
       '/images/logo.png',
@@ -36,6 +36,22 @@ export function middleware(request: NextRequest) {
       '/images/about-hero.jpg',
       '/images/about-mission.jpg',
       '/images/contact.jpg',
+      '/images/tour-pyramids.jpg',
+      '/images/tour-nile-cruise.jpg',
+      '/images/tour-highlights.jpg',
+      '/images/tour-desert.jpg',
+      '/images/gallery-pyramids-1.jpg',
+      '/images/gallery-pyramids-2.jpg',
+      '/images/gallery-pyramids-3.jpg',
+      '/images/gallery-nile-1.jpg',
+      '/images/gallery-nile-2.jpg',
+      '/images/gallery-nile-3.jpg',
+      '/images/gallery-highlights-1.jpg',
+      '/images/gallery-highlights-2.jpg',
+      '/images/gallery-highlights-3.jpg',
+      '/images/gallery-desert-1.jpg',
+      '/images/gallery-desert-2.jpg',
+      '/images/gallery-desert-3.jpg',
     ].includes(pathname)
   )
     return
