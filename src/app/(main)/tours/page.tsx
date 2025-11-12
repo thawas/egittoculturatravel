@@ -1,9 +1,12 @@
 
 
-import { getTours, getCategories, getDictionary } from "@/lib/data";
+import { getTours, getCategories } from "@/lib/data";
+import { getDictionary } from "@/get-dictionary";
 import TourFilters from "@/components/TourFilters";
 import { i18n } from "@/i18n-config";
 import { getTranslatedValue } from "@/lib/utils";
+import NoSsr from "@/components/NoSsr";
+
 
 export const metadata = {
   title: "Explore Our Egypt Tours | EgittoCultura",

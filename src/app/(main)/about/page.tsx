@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { getContentItem, getDictionary } from '@/lib/data';
+import { getContentItem } from '@/lib/data';
+import { getDictionary } from '@/get-dictionary';
 import { Award, Globe, Heart } from 'lucide-react';
 import placeholderImages from '@/lib/placeholder-images.json';
 import { getTranslatedValue } from '@/lib/utils';

@@ -1,6 +1,7 @@
 
 
-import { getTourBySlug, getTours, getDictionary } from '@/lib/data';
+import { getTourBySlug, getTours } from '@/lib/data';
+import { getDictionary } from '@/get-dictionary';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Clock, Tag } from 'lucide-react';

@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { cn, getTranslatedValue } from '@/lib/utils';
-import { i18n } from '@/i18n-config';
+import { i18n, Locale } from '@/i18n-config';
 import placeholderImages from '@/lib/placeholder-images.json';
 import React from 'react';
 import { getDictionary } from '@/get-dictionary';
