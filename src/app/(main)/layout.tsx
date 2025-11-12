@@ -4,6 +4,7 @@ import { i18n } from "@/i18n-config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getDictionary } from "@/get-dictionary";
+import { ClientProviders } from "@/components/ClientProviders";
 
 export default async function MainLayout({
   children,
@@ -13,12 +14,16 @@ export default async function MainLayout({
   const lang = i18n.defaultLocale;
   const dictionary = await getDictionary(lang);
   const settings = await getSiteSettings();
+  const localization = await getLocalizationSettings();
 
   return (
-    <>
+    <ClientProviders
+      currencies={localization.currencies}
+      defaultCurrencyCode={localization.defaultCurrency}
+    >
       <Header settings={settings} dictionary={dictionary.header} lang={lang} />
       <main className="flex-grow">{children}</main>
       <Footer settings={settings} dictionary={dictionary.footer} lang={lang} />
-    </>
+    </ClientProviders>
   );
 }

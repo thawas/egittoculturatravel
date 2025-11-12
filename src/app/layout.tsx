@@ -5,9 +5,8 @@ import { FirebaseClientProvider } from "@/firebase/client-provider";
 import type { Metadata } from 'next';
 import React from 'react';
 import { getDictionary } from '@/get-dictionary';
-import { getLocalizationSettings, getSiteSettings } from '@/lib/data';
+import { getSiteSettings } from '@/lib/data';
 import { hexToHsl } from '@/lib/utils';
-import { ClientProviders } from '@/components/ClientProviders';
 import Topbar from '@/components/Topbar';
 import { i18n } from '@/i18n-config';
 
@@ -51,9 +50,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const lang = i18n.defaultLocale;
   const settings = await getSiteSettings();
-  const localization = await getLocalizationSettings();
 
   const primaryHsl = settings.primaryColor ? hexToHsl(settings.primaryColor) : null;
   const accentHsl = settings.accentColor ? hexToHsl(settings.accentColor) : null;
@@ -85,17 +82,12 @@ export default async function RootLayout({
   `;
   
   return (
-    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <html lang={i18n.defaultLocale} dir={i18n.defaultLocale === 'ar' ? 'rtl' : 'ltr'}>
       <body>
          <style>{colorStyles}</style>
          <FirebaseClientProvider>
-            <ClientProviders 
-                currencies={localization.currencies} 
-                defaultCurrencyCode={localization.defaultCurrency}
-              >
-                  <Topbar settings={settings} />
-                  {children}
-            </ClientProviders>
+            <Topbar settings={settings} />
+            {children}
         </FirebaseClientProvider>
       </body>
     </html>
