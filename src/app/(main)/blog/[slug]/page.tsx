@@ -4,22 +4,26 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
-import { i18n } from '@/i18n-config';
+import { i18n, Locale } from '@/i18n-config';
 import { getTranslatedValue } from '@/lib/utils';
-import { Locale } from '@/i18n-config';
+
 
 type PostPageProps = {
   params: {
     slug: string;
+    lang: Locale;
   };
 };
 
 export async function generateStaticParams() {
     const posts = await getPosts();
-    // Safely map over slugs, only including a slug if the post object and slug field exist.
     const params = posts.flatMap(post => {
-        if (post && post.slug) {
-            return [{ slug: post.slug }];
+        if (!post || !post.slug) return [];
+        if (typeof post.slug === 'string') {
+            return i18n.locales.map(lang => ({ slug: post.slug as string, lang }));
+        }
+        if (typeof post.slug === 'object') {
+            return Object.entries(post.slug).map(([lang, slug]) => ({ slug, lang: lang as Locale }));
         }
         return [];
     });
@@ -27,7 +31,6 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PostPageProps) {
-  const lang = i18n.defaultLocale;
   const post = await getPostBySlug(params.slug);
 
   if (!post) {
@@ -36,10 +39,10 @@ export async function generateMetadata({ params }: PostPageProps) {
     };
   }
   
-  const title = getTranslatedValue(post.title, lang);
-  const metaTitle = getTranslatedValue(post.metaTitle, lang) || title;
-  const description = getTranslatedValue(post.metaDescription, lang) || getTranslatedValue(post.content, lang).substring(0, 160);
-  const keywords = getTranslatedValue(post.keywords, lang);
+  const title = getTranslatedValue(post.title, params.lang);
+  const metaTitle = getTranslatedValue(post.metaTitle, params.lang) || title;
+  const description = getTranslatedValue(post.metaDescription, params.lang) || getTranslatedValue(post.content, params.lang).substring(0, 160);
+  const keywords = getTranslatedValue(post.keywords, params.lang);
 
 
   return {
@@ -50,8 +53,8 @@ export async function generateMetadata({ params }: PostPageProps) {
 }
 
 export default async function PostPage({ params }: PostPageProps) {
-  const lang = i18n.defaultLocale;
-  const post = await getPostBySlug(params.slug);
+  const { lang, slug } = params;
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     notFound();

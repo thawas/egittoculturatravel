@@ -9,20 +9,26 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import BookingForm from '@/components/BookingForm';
 import { Tour } from '@/lib/types';
 import { renderMarkdown, getTranslatedValue } from '@/lib/utils';
-import { i18n } from '@/i18n-config';
+import { Locale, i18n } from '@/i18n-config';
 
 type TourDetailPageProps = {
   params: {
     slug: string;
+    lang: Locale;
   };
 };
 
 export async function generateStaticParams() {
   const tours = await getTours();
-  // Safely map over slugs, only including a slug if the tour object and slug field exist.
   const params = tours.flatMap(tour => {
-    if (tour && tour.slug) {
-        return [{ slug: tour.slug }];
+    if (!tour || !tour.slug) return [];
+    if (typeof tour.slug === 'string') {
+        // If slug is a simple string, generate for all locales
+        return i18n.locales.map(lang => ({ slug: tour.slug as string, lang }));
+    }
+    if (typeof tour.slug === 'object') {
+        // If slug is an object, generate for each defined language
+        return Object.entries(tour.slug).map(([lang, slug]) => ({ slug, lang: lang as Locale }));
     }
     return [];
   });
@@ -30,7 +36,6 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: TourDetailPageProps) {
-  const lang = i18n.defaultLocale;
   const tour = await getTourBySlug(params.slug);
 
   if (!tour) {
@@ -39,9 +44,9 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
     };
   }
 
-  const title = getTranslatedValue(tour.title, lang);
-  const metaTitle = getTranslatedValue(tour.metaTitle, lang) || title;
-  const description = getTranslatedValue(tour.metaDescription, lang) || getTranslatedValue(tour.description, lang).substring(0, 160);
+  const title = getTranslatedValue(tour.title, params.lang);
+  const metaTitle = getTranslatedValue(tour.metaTitle, params.lang) || title;
+  const description = getTranslatedValue(tour.metaDescription, params.lang) || getTranslatedValue(tour.description, params.lang).substring(0, 160);
 
   return {
     title: `${metaTitle} | EgittoCultura`,
@@ -50,8 +55,7 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
 }
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
-  const lang = i18n.defaultLocale;
-  const { slug } = params;
+  const { lang, slug } = params;
   const tour: Tour | undefined = await getTourBySlug(slug);
   const dictionary = await getDictionary(lang);
 

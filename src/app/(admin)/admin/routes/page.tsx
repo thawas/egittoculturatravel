@@ -9,23 +9,37 @@ async function RouteListPage() {
     const posts = await getPosts();
 
     const tourRoutes = tours.flatMap(tour => {
-        if (tour && tour.slug) {
-             const title = typeof tour.title === 'string' ? tour.title : (tour.title.en || Object.values(tour.title)[0]);
-             return [{
-                label: `Tour: ${title}`,
-                url: `/tours/${tour.slug}`
-            }];
+        if (!tour || !tour.slug) return [];
+        const title = typeof tour.title === 'string' ? tour.title : (tour.title.en || Object.values(tour.title)[0]);
+        if (typeof tour.slug === 'string') {
+             return i18n.locales.map(lang => ({
+                label: `Tour: ${title} (${lang})`,
+                url: `/${lang}/tours/${tour.slug}`
+            }));
+        }
+        if (typeof tour.slug === 'object') {
+            return Object.entries(tour.slug).map(([lang, slug]) => ({
+                label: `Tour: ${title} (${lang})`,
+                url: `/${lang}/tours/${slug}`
+            }));
         }
         return [];
     });
 
-     const postRoutes = posts.flatMap(post => {
-        if (post && post.slug) {
-             const title = typeof post.title === 'string' ? post.title : (post.title.en || Object.values(post.title)[0]);
-             return [{
-                label: `Blog: ${title}`,
-                url: `/blog/${post.slug}`
-            }];
+    const postRoutes = posts.flatMap(post => {
+        if (!post || !post.slug) return [];
+        const title = typeof post.title === 'string' ? post.title : (post.title.en || Object.values(post.title)[0]);
+        if (typeof post.slug === 'string') {
+             return i18n.locales.map(lang => ({
+                label: `Blog: ${title} (${lang})`,
+                url: `/${lang}/blog/${post.slug}`
+            }));
+        }
+        if (typeof post.slug === 'object') {
+            return Object.entries(post.slug).map(([lang, slug]) => ({
+                label: `Blog: ${title} (${lang})`,
+                url: `/${lang}/blog/${slug}`
+            }));
         }
         return [];
     });
@@ -34,7 +48,7 @@ async function RouteListPage() {
         <div className="container mx-auto py-8">
             <h1 className="text-3xl font-bold mb-2">Generated Static Routes</h1>
             <p className="text-muted-foreground mb-6">
-                This page lists all the dynamic tour and blog pages that Next.js has successfully built. If a link is not here, it was not generated.
+                This page lists all the dynamic tour and blog pages that Next.js should build. If a link is not here, it was not generated.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
