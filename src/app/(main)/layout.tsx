@@ -1,6 +1,6 @@
 
 import { getLocalizationSettings, getSiteSettings } from "@/lib/data";
-import { i18n } from "@/i18n-config";
+import { i18n, type Locale } from "@/i18n-config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ClientProviders } from "@/components/ClientProviders";
@@ -11,8 +11,11 @@ import "../globals.css";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import type { Metadata } from 'next';
 
-export async function generateMetadata(): Promise<Metadata> {
-    const lang = i18n.defaultLocale;
+export async function generateStaticParams() {
+  return i18n.locales.map((locale) => ({ lang: locale }))
+}
+
+export async function generateMetadata({ params: { lang } }: { params: { lang: Locale } }): Promise<Metadata> {
     const dictionary = await getDictionary(lang);
     const settings = await getSiteSettings();
     
@@ -47,11 +50,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MainLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: { lang: Locale };
 }) {
-  const lang = i18n.defaultLocale;
-  const dictionary = await getDictionary(lang);
+  const dictionary = await getDictionary(params.lang);
   const settings = await getSiteSettings();
   const localization = await getLocalizationSettings();
 
@@ -92,9 +96,9 @@ export default async function MainLayout({
         defaultCurrencyCode={localization.defaultCurrency}
       >
         <Topbar settings={settings} />
-        <Header settings={settings} dictionary={dictionary.header} />
+        <Header settings={settings} dictionary={dictionary.header} lang={params.lang} />
         <main className="flex-grow">{children}</main>
-        <Footer settings={settings} dictionary={dictionary.footer} />
+        <Footer settings={settings} dictionary={dictionary.footer} lang={params.lang} />
       </ClientProviders>
     </>
   );

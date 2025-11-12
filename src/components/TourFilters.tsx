@@ -9,16 +9,17 @@ import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { useCurrency } from '@/context/CurrencyContext';
 import { Checkbox } from './ui/checkbox';
-import { i18n } from '@/i18n-config';
+import { Locale } from '@/i18n-config';
 
 
 interface TourFiltersProps {
   tours: Tour[];
   categories: (Omit<Category, 'name'> & {name: string})[];
   dictionary: any;
+  lang: Locale;
 }
 
-export default function TourFilters({ tours, categories, dictionary }: TourFiltersProps) {
+export default function TourFilters({ tours, categories, dictionary, lang }: TourFiltersProps) {
   const [sortOption, setSortOption] = useState('price-asc');
   const [destinations, setDestinations] = useState<string[]>([]);
   const [activities, setActivities] = useState<string[]>([]);
@@ -166,6 +167,7 @@ export default function TourFilters({ tours, categories, dictionary }: TourFilte
                         <TourCard
                             key={tour.id}
                             tour={tour}
+                            lang={lang}
                             dictionary={dictionary}
                         />
                     ))

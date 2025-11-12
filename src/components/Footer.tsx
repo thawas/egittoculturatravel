@@ -13,6 +13,7 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { handleMailingListSubscription } from "@/app/actions";
+import { Locale } from "@/i18n-config";
 
 // A simple component for social links to avoid repetition
 const SocialLink = ({ href, children }: { href?: string, children: React.ReactNode }) => {
@@ -67,7 +68,7 @@ function SubscribeForm({ dictionary }: { dictionary: any }) {
     )
 }
 
-export default function Footer({ settings, dictionary }: { settings: SiteSettings, dictionary: any }) {
+export default function Footer({ settings, dictionary, lang }: { settings: SiteSettings, dictionary: any, lang: Locale }) {
   const cleanPhoneNumber = settings?.contactPhone?.replace(/\D/g, '');
   const footerLogo = settings?.footerLogoUrl || settings?.logoUrl;
 
@@ -76,7 +77,7 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
           <div className="md:col-span-1">
-             <Link href={`/`} className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
+             <Link href={`/${lang}/`} className="flex items-center justify-center md:justify-start gap-2 text-xl font-bold">
               {footerLogo ? (
                  <div className="relative h-14 w-48">
                     <Image 
@@ -104,11 +105,11 @@ export default function Footer({ settings, dictionary }: { settings: SiteSetting
           <div>
             <h3 className="font-semibold tracking-wider uppercase text-accent">{dictionary.quick_links}</h3>
             <ul className="mt-2 space-y-1">
-              <li><Link href={`/tours`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.tours_link || 'Tours'}</Link></li>
-               <li><Link href={`/about`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.about_link || 'About Us'}</Link></li>
-               <li><Link href={`/blog`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.blog_link || 'Blog'}</Link></li>
-              <li><Link href={`/plan`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Sparkles className="h-4 w-4"/>{dictionary.plan_link || 'Plan a Trip'}</Link></li>
-              <li><Link href={`/contact`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.contact_link || 'Contact'}</Link></li>
+              <li><Link href={`/${lang}/tours`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.tours_link || 'Tours'}</Link></li>
+               <li><Link href={`/${lang}/about`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.about_link || 'About Us'}</Link></li>
+               <li><Link href={`/${lang}/blog`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.blog_link || 'Blog'}</Link></li>
+              <li><Link href={`/${lang}/plan`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors flex items-center gap-1.5 justify-center md:justify-start"><Sparkles className="h-4 w-4"/>{dictionary.plan_link || 'Plan a Trip'}</Link></li>
+              <li><Link href={`/${lang}/contact`} className="opacity-70 hover:opacity-100 hover:text-accent transition-colors">{dictionary.contact_link || 'Contact'}</Link></li>
             </ul>
           </div>
            <div>

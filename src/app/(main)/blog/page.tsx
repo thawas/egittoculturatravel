@@ -17,6 +17,8 @@ export const metadata = {
 export default async function BlogPage({ params }: { params: { lang: Locale } }) {
   const lang = params.lang || i18n.defaultLocale;
   const posts = await getPosts();
+  const slug = (post: any) => typeof post.slug === 'string' ? post.slug : (post.slug[lang] || post.slug['en']);
+
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -38,7 +40,7 @@ export default async function BlogPage({ params }: { params: { lang: Locale } })
             const author = getTranslatedValue(post.author, lang);
             const content = getTranslatedValue(post.content, lang);
             return (
-              <Link key={post.id} href={`/blog/${post.slug}`} className="group">
+              <Link key={post.id} href={`/${lang}/blog/${slug(post)}`} className="group">
                 <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col">
                   <div className="relative h-56 w-full">
                      <Image

@@ -3,7 +3,7 @@
 import { getTours, getCategories } from "@/lib/data";
 import { getDictionary } from "@/get-dictionary";
 import TourFilters from "@/components/TourFilters";
-import { i18n } from "@/i18n-config";
+import { i18n, Locale } from "@/i18n-config";
 import { getTranslatedValue } from "@/lib/utils";
 import NoSsr from "@/components/NoSsr";
 
@@ -13,8 +13,7 @@ export const metadata = {
   description: "Browse our collection of curated tours and find your next adventure in Egypt.",
 };
 
-export default async function ToursPage() {
-  const lang = i18n.defaultLocale;
+export default async function ToursPage({ params: { lang } }: { params: { lang: Locale }}) {
   const tours = await getTours();
   const categoriesData = await getCategories();
   const dictionary = await getDictionary(lang);
@@ -35,7 +34,7 @@ export default async function ToursPage() {
         </p>
       </div>
       <NoSsr>
-        <TourFilters tours={tours} categories={categories} dictionary={dictionary} />
+        <TourFilters tours={tours} categories={categories} dictionary={dictionary} lang={lang} />
       </NoSsr>
     </div>
   );

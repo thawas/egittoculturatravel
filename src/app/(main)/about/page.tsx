@@ -8,11 +8,10 @@ import { getDictionary } from '@/get-dictionary';
 import { Award, Globe, Heart } from 'lucide-react';
 import placeholderImages from '@/lib/placeholder-images.json';
 import { getTranslatedValue } from '@/lib/utils';
-import { i18n } from '@/i18n-config';
+import { Locale } from '@/i18n-config';
 
 
-export default async function AboutPage() {
-    const lang = i18n.defaultLocale;
+export default async function AboutPage({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
     const t = dictionary.about;
 
@@ -132,10 +131,10 @@ export default async function AboutPage() {
                     </p>
                     <div className="mt-8 flex justify-center gap-4">
                         <Button asChild size="lg">
-                            <Link href="/tours">Explore Our Tours</Link>
+                            <Link href={`/${lang}/tours`}>Explore Our Tours</Link>
                         </Button>
                         <Button asChild size="lg" variant="outline">
-                            <Link href="/contact">Contact Us</Link>
+                            <Link href={`/${lang}/contact`}>Contact Us</Link>
                         </Button>
                     </div>
                 </div>
