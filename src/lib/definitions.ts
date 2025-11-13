@@ -1,0 +1,45 @@
+export interface Tour {
+    id: string;
+    title: { [key: string]: string };
+    slug: { [key: string]: string };
+    description: { [key: string]: string };
+    price: number;
+    duration: string;
+    featuredImage: string;
+    gallery: string[];
+    itinerary: {
+        day: number;
+        title: { [key: string]: string };
+        description: { [key: string]: string };
+    }[];
+    categoryId: string;
+}
+
+export interface Post {
+    id: string;
+    title: { [key: string]: string };
+    slug: { [key: string]: string };
+    content: { [key: string]: string };
+    featuredImage: string;
+    createdAt: any;
+}
+
+export interface Category {
+    id: string;
+    name: { [key: string]: string };
+    slug: { [key: string]: string };
+}
+
+export interface Settings {
+    id: string;
+    siteName: string;
+    logoUrl: string;
+    contactEmail: string;
+    phoneNumber: string;
+}
+
+export interface Localization {
+    id: string;
+    key: string;
+    translations: { [key: string]: string };
+}
