@@ -5,8 +5,8 @@ import Image from "next/image";
 import { Locale } from "@/i18n-config";
 
 export default async function Home({ params }: { params: { lang: Locale } }) {
-  const tours = await getTours();
   const lang = params.lang || "en";
+  const tours = await getTours();
 
   return (
     <div className="container mx-auto py-8">
