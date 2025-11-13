@@ -6,7 +6,7 @@ import { Locale } from "@/i18n-config";
 
 export default async function Home({ params }: { params: { lang: Locale } }) {
   const lang = params.lang || "en";
-  const tours = await getTours();
+  const tours = await getTours(lang);
 
   return (
     <div className="container mx-auto py-8">

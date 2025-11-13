@@ -1,42 +1,83 @@
+
 import { initializeFirebase } from "@/firebase";
-import { getFirestore, collection, getDocs, doc, getDoc } from "firebase/firestore";
+import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData } from "firebase/firestore";
 import { Tour, Post, Category, Settings, Localization } from "./definitions";
+import { FirestorePermissionError, errorEmitter } from "./errors";
+import { Locale } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
-async function fetchData<T>(collectionName: string): Promise<T[]> {
-  const db = getFirestore();
-  const querySnapshot = await getDocs(collection(db, collectionName));
-  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
+async function handleFirestoreError<T>(
+  operation: Promise<T>,
+  context: {
+    operation: 'read' | 'write' | 'delete';
+    path: string;
+    resource?: DocumentData;
+  }
+): Promise<T> {
+  try {
+    return await operation;
+  } catch (e) {
+    if (e instanceof FirestoreError && e.code === 'permission-denied') {
+      const permissionError = new FirestorePermissionError(
+        `Firestore permission denied for ${context.operation} on ${context.path}`,
+        {
+          cause: e,
+          context: {
+            ...context,
+            securityRules: "The security rules for this path are not yet defined. Please check your firestore.rules file.",
+          },
+        }
+      );
+      errorEmitter.emit('permission-error', permissionError);
+    }
+    // Re-throw other errors
+    throw e;
+  }
 }
 
-export async function getTours(): Promise<Tour[]> {
-  return fetchData<Tour>('tours');
-}
+export async function getTours(lang: Locale = 'en'): Promise<Tour[]> {
+  const toursCollection = collection(firestore, "tours");
+  const operation = getDocs(toursCollection);
+  const snapshot = await handleFirestoreError(operation, {
+    operation: 'read',
+    path: `tours`,
+  });
 
-export async function getPosts(): Promise<Post[]> {
-    return fetchData<Post>('posts');
-}
-
-export async function getCategories(): Promise<Category[]> {
-    return fetchData<Category>('categories');
-}
-
-export async function getSettings(): Promise<Settings | null> {
-    const data = await fetchData<Settings>('settings');
-    return data.length > 0 ? data[0] : null;
-}
-
-export async function getLocalizations(): Promise<Localization[]> {
-    return fetchData<Localization>('localization');
+  if (!snapshot) return [];
+  
+  return snapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  } as Tour));
 }
 
 export async function getTourBySlug(slug: string): Promise<Tour | null> {
-    const tours = await getTours();
-    return tours.find(tour => Object.values(tour.slug).includes(slug)) || null;
-}
+    const toursCollection = collection(firestore, "tours");
+    const q = query(toursCollection, where(`slug.en`, '==', slug)); // Assuming slug is unique across languages for now
+    
+    const operation = getDocs(q);
+    const snapshot = await handleFirestoreError(operation, {
+        operation: 'read',
+        path: `tours`,
+    });
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-    const posts = await getPosts();
-    return posts.find(post => Object.values(post.slug).includes(slug)) || null;
+    if (!snapshot || snapshot.empty) {
+        // Try other languages
+        for (const lang of ['it', 'es', 'fr']) {
+            const qLang = query(toursCollection, where(`slug.${lang}`, '==', slug));
+            const snapshotLang = await handleFirestoreError(getDocs(qLang), {
+                operation: 'read',
+                path: `tours`,
+            });
+            if (snapshotLang && !snapshotLang.empty) {
+                const doc = snapshotLang.docs[0];
+                return { id: doc.id, ...doc.data() } as Tour;
+            }
+        }
+        return null;
+    }
+
+    const doc = snapshot.docs[0];
+    return { id: doc.id, ...doc.data() } as Tour;
 }
