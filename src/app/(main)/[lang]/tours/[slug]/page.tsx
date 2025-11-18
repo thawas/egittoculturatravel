@@ -1,6 +1,6 @@
 'use client';
 import { getTourBySlug } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
 import {
   Accordion,
@@ -13,11 +13,8 @@ import { useEffect, useState } from "react";
 import { Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 
-export default function TourPage({
-  params,
-}: {
-  params: { slug: string; lang: Locale };
-}) {
+export default function TourPage() {
+  const params = useParams();
   const { currency } = useCurrency();
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,11 +22,15 @@ export default function TourPage({
   const [slug, setSlug] = useState<string>('');
 
   useEffect(() => {
-    setLang(params.lang);
-    setSlug(params.slug);
+    const currentLang = (params.lang || 'en') as Locale;
+    const currentSlug = (params.slug || '') as string;
+    setLang(currentLang);
+    setSlug(currentSlug);
+
     const fetchTour = async () => {
+      if (!currentSlug) return;
       setLoading(true);
-      const foundTour = await getTourBySlug(params.slug);
+      const foundTour = await getTourBySlug(currentSlug);
       if (!foundTour) {
         notFound();
       }

@@ -7,15 +7,18 @@ import { Locale } from "@/i18n-config";
 import { Tour } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useParams } from "next/navigation";
 
-export default function Home({ params }: { params: { lang: Locale } }) {
+export default function Home() {
+  const params = useParams();
   const { currency } = useCurrency();
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<Locale>('en');
 
   useEffect(() => {
-    setLang(params.lang);
+    const currentLang = (params.lang || 'en') as Locale;
+    setLang(currentLang);
     const fetchTours = async () => {
       setLoading(true);
       const allTours = await getTours();
