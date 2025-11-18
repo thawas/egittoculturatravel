@@ -38,8 +38,12 @@ export async function saveTour(formData: FormData, tourId?: string) {
         gallery: [], // Handle gallery separately if needed
         itinerary: [], // Handle itinerary separately if needed
     };
+    
+    const cleanTourData = Object.fromEntries(
+        Object.entries(tourData).filter(([_, v]) => v !== null && v !== '')
+    );
 
-    await dbSaveTour(tourData, tourId);
+    await dbSaveTour(cleanTourData, tourId);
 
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');

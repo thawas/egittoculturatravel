@@ -35,7 +35,7 @@ const createLocalizedPriceSchema = () => z.object(
     ...acc,
     [curr]: z.preprocess(
       (a) => a ? parseFloat(z.string().parse(a)) : undefined,
-      z.number().positive('Price must be a positive number').optional()
+      z.number().positive('Price must be a positive number').optional().nullable()
     )
   }), {})
 );
@@ -64,14 +64,14 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     title: tour.title,
     slug: tour.slug,
     description: tour.description,
-    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr]?.toString()}), {}),
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr]?.toString() || ''}), {} as {[key in Currency]: string}),
     duration: tour.duration,
     featuredImage: tour.featuredImage || '',
   } : {
     title: { en: '', ar: '', fr: '', it: '' },
     slug: { en: '', ar: '', fr: '', it: '' },
     description: { en: '', ar: '', fr: '', it: '' },
-    price: { usd: undefined, eur: undefined },
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: ''}), {} as {[key in Currency]: string}),
     duration: '',
     featuredImage: '',
   };
@@ -87,12 +87,12 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
         Object.entries(values).forEach(([key, value]) => {
             if (typeof value === 'object' && value !== null) {
                 Object.entries(value).forEach(([subKey, subValue]) => {
-                    if (subValue !== undefined && subValue !== null) {
+                    if (subValue !== undefined && subValue !== null && subValue !== '') {
                          formData.append(`${key}.${subKey}`, String(subValue));
                     }
                 });
             } else {
-                 if (value !== undefined && value !== null) {
+                 if (value !== undefined && value !== null && value !== '') {
                     formData.append(key, String(value));
                  }
             }
