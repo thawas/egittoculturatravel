@@ -4,7 +4,7 @@ import { getFirestore, collection, getDocs, doc, getDoc, query, where, Firestore
 import { Tour, Post, Category, Settings, Localization } from "./definitions";
 import { FirestorePermissionError, SecurityRuleContext } from "./errors";
 import { errorEmitter } from "./errors";
-import { Locale } from "@/i18n-config";
+import { Locale, i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
@@ -21,8 +21,7 @@ async function handleFirestoreError<T>(
         {
           cause: e,
           context: {
-            ...context,
-            securityRules: "The security rules for this path are not yet defined. Please check your firestore.rules file.",
+            ...context
           },
         }
       );
@@ -52,9 +51,14 @@ export async function getTours(lang: Locale = 'en'): Promise<Tour[]> {
     .filter(tour => tour.title && tour.slug);
 }
 
-export async function getTourBySlug(slug: string): Promise<Tour | null> {
+export async function getTourBySlug(slug: string, lang: Locale = 'en'): Promise<Tour | null> {
     const toursCollection = collection(firestore, "tours");
-    const q = query(toursCollection, where(`slug.en`, '==', slug)); // Assuming slug is unique across languages for now
+    
+    // Create a query to find the tour with the matching slug in any language
+    const allLangs = i18n.locales;
+    const queries = allLangs.map(l => where(`slug.${l}`, '==', slug));
+
+    const q = query(toursCollection, ...queries);
     
     const operation = getDocs(q);
     const snapshot = await handleFirestoreError(operation, {
@@ -63,9 +67,9 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
     });
 
     if (!snapshot || snapshot.empty) {
-        // Try other languages
-        for (const lang of ['it', 'es', 'fr']) {
-            const qLang = query(toursCollection, where(`slug.${lang}`, '==', slug));
+        // Fallback to checking one by one if compound query fails or is not supported in all cases
+        for (const l of allLangs) {
+            const qLang = query(toursCollection, where(`slug.${l}`, '==', slug));
             const snapshotLang = await handleFirestoreError(getDocs(qLang), {
                 operation: 'list',
                 path: `tours`,

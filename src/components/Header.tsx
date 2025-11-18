@@ -23,18 +23,25 @@ const navLinks = [
 export const Header = ({ dictionary, params }: { dictionary: any, params: { lang: Locale } }) => {
   const pathname = usePathname();
   const router = useRouter();
+  const lang = params.lang;
 
   const handleLanguageChange = (newLocale: Locale) => {
-    const newPath = pathname.replace(`/${params.lang}`, `/${newLocale}`);
+    if (!pathname) return;
+    const newPath = pathname.replace(`/${lang}`, `/${newLocale}`);
     router.push(newPath);
   };
+
+  const getLinkPath = (href: string) => {
+    if (href === '/') return `/${lang}`;
+    return `/${lang}${href}`;
+  }
 
   return (
     <header className="bg-white dark:bg-gray-900 shadow-md sticky top-0 z-50">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex-shrink-0">
-            <Link href={`/${params.lang}`}>
+            <Link href={getLinkPath('/')}>
               <Image
                 src="https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE.png"
                 alt="Egitto Cultura Travel Logo"
@@ -49,7 +56,7 @@ export const Header = ({ dictionary, params }: { dictionary: any, params: { lang
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
-                  href={`/${params.lang}${link.href === "/" ? "" : link.href}`}
+                  href={getLinkPath(link.href)}
                   className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors"
                 >
                   {dictionary.navigation[link.label]}
@@ -69,7 +76,7 @@ export const Header = ({ dictionary, params }: { dictionary: any, params: { lang
                     <DropdownMenuItem
                       key={locale}
                       onSelect={() => handleLanguageChange(locale)}
-                      disabled={params.lang === locale}
+                      disabled={lang === locale}
                     >
                       {locale.toUpperCase()}
                     </DropdownMenuItem>
@@ -90,7 +97,7 @@ export const Header = ({ dictionary, params }: { dictionary: any, params: { lang
                     {navLinks.map((link) => (
                       <Link
                         key={link.href}
-                        href={`/${params.lang}${link.href === "/" ? "" : link.href}`}
+                        href={getLinkPath(link.href)}
                         className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors"
                       >
                         {dictionary.navigation[link.label]}
