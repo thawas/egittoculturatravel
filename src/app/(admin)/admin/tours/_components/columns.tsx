@@ -49,6 +49,7 @@ const handleDelete = async (tourId: string) => {
 export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
   {
     accessorKey: 'title.en',
+    id: 'title.en', // Explicitly set the ID for filtering
     header: 'Title (EN)',
     cell: ({ row }) => {
       const tour = row.original;
@@ -61,9 +62,12 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
   },
   {
     accessorKey: 'price.usd',
+    id: 'price.usd',
     header: () => <div className="text-right">Price (USD)</div>,
     cell: ({ row }) => {
-      const price = parseFloat(row.getValue('price_usd'));
+      const price = parseFloat(row.getValue('price.usd'));
+      if (isNaN(price)) return <div className="text-right text-muted-foreground">N/A</div>;
+      
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
@@ -93,7 +97,9 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
               <DropdownMenuSeparator />
                <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="ghost" className="w-full justify-start text-sm text-red-500 hover:text-red-600 p-2">Delete</Button>
+                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                    <span className="w-full text-red-600">Delete</span>
+                    </DropdownMenuItem>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
@@ -104,7 +110,7 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => handleDelete(tour.id)}>Delete</AlertDialogAction>
+                    <AlertDialogAction onClick={() => handleDelete(tour.id)} className='bg-red-600 hover:bg-red-700'>Delete</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
