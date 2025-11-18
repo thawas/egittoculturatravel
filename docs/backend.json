@@ -186,6 +186,26 @@
             }
         }
     },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "A customer testimonial.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "location": { "type": "string" },
+        "avatarUrl": { "type": "string", "format": "uri" },
+        "comment": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "es": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        }
+      },
+      "required": ["name", "comment"]
+    },
     "Localization": {
         "title": "Localization",
         "description": "UI translations.",
@@ -234,6 +254,10 @@
     "/categories/{categoryId}": {
       "schema": { "$ref": "#/entities/Category" },
       "description": "Stores tour and post categories."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Stores customer testimonials."
     },
     "/settings/{settingsId}": {
         "schema": { "$ref": "#/entities/Settings" },

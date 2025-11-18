@@ -34,6 +34,14 @@ export interface Category {
     slug: { [key: string]: string };
 }
 
+export interface Testimonial {
+    id: string;
+    name: string;
+    location: string;
+    avatarUrl?: string;
+    comment: { [key: string]: string };
+}
+
 export interface Settings {
     id: string;
     siteName: string;

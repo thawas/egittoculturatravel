@@ -1,6 +1,6 @@
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
-import { Tour } from "./definitions";
+import { Tour, Testimonial } from "./definitions";
 import { errorEmitter } from "./errors";
 import { Locale, i18n } from "@/i18n-config";
 
@@ -97,4 +97,32 @@ export async function saveTour(tour: Omit<Tour, 'id'>, id?: string) {
 export async function deleteTour(id: string) {
     const tourDocRef = doc(firestore, "tours", id);
     await deleteDoc(tourDocRef);
+}
+
+
+export async function getTestimonials(): Promise<Testimonial[]> {
+  const testimonialsCollection = collection(firestore, "testimonials");
+  try {
+    const snapshot = await getDocs(testimonialsCollection);
+    
+    if (snapshot.empty) {
+      return [];
+    }
+    
+    return snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+    } as Testimonial));
+
+  } catch (e) {
+    if (e instanceof FirestoreError && e.code === 'permission-denied') {
+      errorEmitter.emit('permission-error', {
+          operation: 'list',
+          path: `testimonials`,
+          error: e,
+        });
+        return [];
+    }
+    throw e;
+  }
 }

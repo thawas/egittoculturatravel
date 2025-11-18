@@ -2,7 +2,8 @@
     "navigation": {
         "home": "Home",
         "tours": "Tours",
-        "blog": "Blog",
+        "about": "About Us",
+        "testimonials": "Testimonials",
         "contact": "Contact"
     }
 }

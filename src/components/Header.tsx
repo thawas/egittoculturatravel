@@ -18,7 +18,8 @@ import { currencies, Currency } from "@/lib/definitions";
 const navLinks = [
   { href: "/", label: "home" },
   { href: "/tours", label: "tours" },
-  { href: "/blog", label: "blog" },
+  { href: "/about", label: "about" },
+  { href: "/testimonials", label: "testimonials" },
   { href: "/contact", label: "contact" },
 ];
 
@@ -38,6 +39,7 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
     if (href === '/') return `/${currentLang}`;
+    if (href === '/tours') return `/${currentLang}`;
     return `/${currentLang}${href}`;
   }
 
@@ -57,7 +59,7 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
             </Link>
           </div>
           <div className="flex items-center">
-            <nav className="hidden md:flex md:items-center md:space-x-8">
+            <nav className="hidden md:flex md:items-center md:space-x-6">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
