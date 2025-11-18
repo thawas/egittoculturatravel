@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Tour": {
@@ -237,6 +238,39 @@
           "format": "email"
         }
       }
+    },
+    "Slider": {
+        "title": "Slider",
+        "description": "An item for the homepage slider.",
+        "type": "object",
+        "properties": {
+            "title": {
+                "type": "object",
+                "properties": {
+                    "en": { "type": "string" },
+                    "it": { "type": "string" },
+                    "es": { "type": "string" },
+                    "fr": { "type": "string" }
+                }
+            },
+            "subtitle": {
+                "type": "object",
+                "properties": {
+                    "en": { "type": "string" },
+                    "it": { "type": "string" },
+                    "es": { "type": "string" },
+                    "fr": { "type": "string" }
+                }
+            },
+            "imageUrl": {
+                "type": "string",
+                "format": "uri"
+            },
+            "link": {
+                "type": "string"
+            }
+        },
+        "required": ["title", "imageUrl"]
     }
   },
   "auth": {
@@ -270,6 +304,10 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Stores public user profile information."
+    },
+    "/sliders/{sliderId}": {
+      "schema": { "$ref": "#/entities/Slider" },
+      "description": "Stores slides for the homepage carousel."
     }
   }
 }

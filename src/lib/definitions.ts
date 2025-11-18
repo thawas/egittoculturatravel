@@ -1,3 +1,4 @@
+
 export type Currency = 'usd' | 'eur' | 'egp';
 
 export const currencies: Currency[] = ['usd', 'eur', 'egp'];
@@ -54,4 +55,12 @@ export interface Localization {
     id: string;
     key: string;
     translations: { [key: string]: string };
+}
+
+export interface Slider {
+    id: string;
+    title: { [key: string]: string };
+    subtitle: { [key: string]: string };
+    imageUrl: string;
+    link: string;
 }
