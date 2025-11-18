@@ -60,7 +60,7 @@ export default function Home() {
     <div className="container mx-auto py-8">
       <h1 className="text-3xl font-bold mb-8 text-center">Our Tours</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {tours.map((tour) => {
+        {tours.map((tour, index) => {
           const tourSlug = tour.slug?.[lang] || tour.slug?.[i18n.defaultLocale] || '#';
           const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
           const linkHref = tourSlug === '#' ? '#' : `/${lang}/tours/${tourSlug}`;
@@ -75,6 +75,7 @@ export default function Home() {
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover"
+                    priority={index === 0}
                   />
                 </div>
                 <CardContent className="p-4 flex-grow flex flex-col">

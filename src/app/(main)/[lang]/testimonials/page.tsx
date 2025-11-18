@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect, useState } from 'react';
 import { getTestimonials } from '@/lib/data';
@@ -24,6 +25,11 @@ export default function TestimonialsPage() {
     };
     fetchTestimonials();
   }, [params]);
+
+  const getInitials = (name: string | undefined) => {
+    if (!name) return '';
+    return name.charAt(0).toUpperCase();
+  }
 
   return (
     <div className="container mx-auto py-12 px-4">
@@ -57,7 +63,7 @@ export default function TestimonialsPage() {
                 <div className="flex items-center mt-6">
                   <Avatar className="h-12 w-12 mr-4">
                     <AvatarImage src={testimonial.avatarUrl} alt={testimonial.name} />
-                    <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
+                    <AvatarFallback>{getInitials(testimonial.name)}</AvatarFallback>
                   </Avatar>
                   <div>
                     <p className="font-semibold">{testimonial.name}</p>

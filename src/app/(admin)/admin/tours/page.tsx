@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -10,6 +11,7 @@ import { PlusCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -66,6 +68,9 @@ export default function AdminToursPage() {
           <DialogContent className="sm:max-w-[800px]">
             <DialogHeader>
               <DialogTitle>{selectedTour ? 'Edit Tour' : 'Add New Tour'}</DialogTitle>
+              <DialogDescription>
+                {selectedTour ? 'Update the details of this tour.' : 'Create a new tour to offer to your customers.'}
+              </DialogDescription>
             </DialogHeader>
             <TourForm tour={selectedTour} onFormSubmit={handleFormClose} />
           </DialogContent>

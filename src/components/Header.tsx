@@ -1,3 +1,4 @@
+
 'use client';
 import Link from "next/link";
 import Image from "next/image";
@@ -55,6 +56,7 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
                 width={150}
                 height={50}
                 className="h-10 w-auto"
+                priority
               />
             </Link>
           </div>
