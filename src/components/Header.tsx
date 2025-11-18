@@ -29,14 +29,16 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
 
   const handleLanguageChange = (newLocale: Locale) => {
     if (!pathname) return;
-    const currentPath = pathname.startsWith(`/${lang}`) ? pathname.substring(`/${lang}`.length) : pathname;
+    const currentLang = i18n.locales.find(locale => pathname.startsWith(`/${locale}`));
+    const currentPath = currentLang ? pathname.substring(`/${currentLang}`.length) : pathname;
     const newPath = `/${newLocale}${currentPath || '/'}`;
     router.push(newPath);
   };
 
   const getLinkPath = (href: string) => {
-    if (href === '/') return `/${lang}`;
-    return `/${lang}${href}`;
+    const currentLang = lang || i18n.defaultLocale;
+    if (href === '/') return `/${currentLang}`;
+    return `/${currentLang}${href}`;
   }
 
   return (
