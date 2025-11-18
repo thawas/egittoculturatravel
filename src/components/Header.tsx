@@ -40,7 +40,8 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
     if (href === '/') return `/${currentLang}`;
-    if (href === '/tours') return `/${currentLang}`;
+    // For /tours, we want to go to the tours list page, not just the lang root
+    if (href === '/tours') return `/${currentLang}/tours`;
     return `/${currentLang}${href}`;
   }
 

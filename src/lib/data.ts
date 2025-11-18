@@ -13,6 +13,7 @@ export async function getTours(): Promise<Tour[]> {
     const snapshot = await getDocs(toursCollection);
     
     if (snapshot.empty) {
+      console.log("No tours found.");
       return [];
     }
     
@@ -21,46 +22,48 @@ export async function getTours(): Promise<Tour[]> {
         id: doc.id,
         ...doc.data(),
       } as Tour))
-      .filter(tour => tour.title && tour.slug);
+      .filter(tour => tour.title && tour.slug); // Ensure basic data exists
 
   } catch (e) {
+    console.error("Firestore error getting tours:", e);
     if (e instanceof FirestoreError && e.code === 'permission-denied') {
       errorEmitter.emit('permission-error', {
           operation: 'list',
           path: `tours`,
           error: e,
         });
-        return [];
     }
-    throw e;
+    // For other errors, you might want to rethrow or handle differently
+    return []; // Return empty array on error
   }
 }
 
 export async function getTourBySlug(slug: string): Promise<Tour | null> {
+    if (!slug) return null;
     const toursCollection = collection(firestore, "tours");
     
-    const allLangs = i18n.locales;
-
-    for (const l of allLangs) {
-        const qLang = query(toursCollection, where(`slug.${l}`, '==', slug));
+    // Check slug against all configured languages
+    for (const lang of i18n.locales) {
+        const q = query(toursCollection, where(`slug.${lang}`, '==', slug));
         try {
-            const snapshotLang = await getDocs(qLang);
-            if (snapshotLang && !snapshotLang.empty) {
-                const doc = snapshotLang.docs[0];
+            const snapshot = await getDocs(q);
+            if (!snapshot.empty) {
+                const doc = snapshot.docs[0];
                 return { id: doc.id, ...doc.data() } as Tour;
             }
         } catch (e) {
+            console.error(`Firestore error getting tour by slug for lang ${lang}:`, e);
             if (e instanceof FirestoreError && e.code === 'permission-denied') {
                 errorEmitter.emit('permission-error', {
-                    operation: 'list',
+                    operation: 'list', // query is a list operation
                     path: `tours`,
                     error: e,
                 });
-            } else {
-                throw e;
             }
         }
     }
+
+    console.log(`Tour with slug "${slug}" not found in any language.`);
     return null;
 }
 

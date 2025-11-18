@@ -68,10 +68,10 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     duration: tour.duration,
     featuredImage: tour.featuredImage || '',
   } : {
-    title: { en: '', it: '', es: '', fr: '' },
-    slug: { en: '', it: '', es: '', fr: '' },
-    description: { en: '', it: '', es: '', fr: '' },
-    price: { usd: undefined, eur: undefined, egp: undefined },
+    title: { en: '', ar: '', fr: '', it: '' },
+    slug: { en: '', ar: '', fr: '', it: '' },
+    description: { en: '', ar: '', fr: '', it: '' },
+    price: { usd: undefined, eur: undefined },
     duration: '',
     featuredImage: '',
   };
@@ -170,7 +170,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             ))}
         </Tabs>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {currencies.map(currency => (
             <FormField
             key={currency}

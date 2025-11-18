@@ -12,6 +12,7 @@ import { Locale } from "@/i18n-config";
 import { useEffect, useState } from "react";
 import { Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
+import { Button } from "@/components/ui/button";
 
 export default function TourPage() {
   const params = useParams();
@@ -19,13 +20,11 @@ export default function TourPage() {
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<Locale>('en');
-  const [slug, setSlug] = useState<string>('');
 
   useEffect(() => {
     const currentLang = (params.lang || 'en') as Locale;
     const currentSlug = (params.slug || '') as string;
     setLang(currentLang);
-    setSlug(currentSlug);
 
     const fetchTour = async () => {
       if (!currentSlug) return;
@@ -41,39 +40,66 @@ export default function TourPage() {
   }, [params]);
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(lang, {
       style: 'currency',
       currency: currency.toUpperCase(),
     }).format(price);
   };
 
   if (loading) {
-    return <div className="container mx-auto py-12">Loading...</div>;
+    return (
+        <div className="container mx-auto py-12 px-4 animate-pulse">
+            <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
+                <div>
+                    <div className="bg-muted h-[500px] rounded-lg mb-4"></div>
+                    <div className="grid grid-cols-3 gap-2">
+                        <div className="bg-muted h-24 rounded-md"></div>
+                        <div className="bg-muted h-24 rounded-md"></div>
+                        <div className="bg-muted h-24 rounded-md"></div>
+                    </div>
+                </div>
+                <div className="space-y-6">
+                    <div className="bg-muted h-10 w-3/4 rounded"></div>
+                    <div className="bg-muted h-8 w-1/4 rounded"></div>
+                    <div className="bg-muted h-6 w-full rounded"></div>
+                    <div className="bg-muted h-6 w-5/6 rounded"></div>
+                    <div className="bg-muted h-6 w-full rounded"></div>
+                    <div className="pt-8">
+                        <div className="bg-muted h-12 w-full rounded"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
   }
   
   if (!tour) {
     return notFound();
   }
+  
+  const tourTitle = tour.title?.[lang] || tour.title?.['en'];
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto py-12 px-4">
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
         <div>
-          <div className="relative h-[400px] md:h-[500px] rounded-lg overflow-hidden mb-4">
+          <div className="relative h-[400px] md:h-[500px] rounded-lg overflow-hidden mb-4 shadow-lg">
             <Image
-              src={tour.featuredImage || 'https://picsum.photos/seed/1/800/600'}
-              alt={tour.title?.[lang] || 'Tour Image'}
+              src={tour.featuredImage || `https://picsum.photos/seed/${tour.id}/800/600`}
+              alt={tourTitle || 'Tour Image'}
               fill
               className="object-cover"
+              priority
             />
           </div>
           <div className="grid grid-cols-3 gap-2">
             {tour.gallery?.slice(0, 3).map((img, index) => (
-              <div key={index} className="relative h-24 rounded-md overflow-hidden">
+              <div key={index} className="relative h-24 rounded-md overflow-hidden shadow-md">
                 <Image
                   src={img}
-                  alt={`${tour.title?.[lang] || 'Tour'} - gallery image ${index + 1}`}
+                  alt={`${tourTitle} - gallery image ${index + 1}`}
                   fill
+                  sizes="(max-width: 768px) 30vw, 15vw"
                   className="object-cover"
                 />
               </div>
@@ -81,7 +107,7 @@ export default function TourPage() {
           </div>
         </div>
         <div className="space-y-6">
-          <h1 className="text-3xl lg:text-4xl font-bold">{tour.title?.[lang]}</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           <p className="text-2xl font-semibold text-primary">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
           <p className="text-lg text-muted-foreground">{tour.duration}</p>
           <div
@@ -90,21 +116,26 @@ export default function TourPage() {
           />
 
           {tour.itinerary && tour.itinerary.length > 0 && (
-            <Accordion type="single" collapsible className="w-full">
+            <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
               <AccordionItem value="item-1">
-                <AccordionTrigger className="text-lg font-medium">
-                  Itinerary
+                <AccordionTrigger className="text-xl font-medium">
+                  Daily Itinerary
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="space-y-4">
-                    {tour.itinerary.map((day) => (
-                      <div key={day.day}>
-                        <h4 className="font-semibold">
-                          Day {day.day}: {day.title?.[lang]}
-                        </h4>
-                        <p className="text-muted-foreground">
-                          {day.description?.[lang]}
-                        </p>
+                  <div className="space-y-6 pl-2 border-l-2 border-primary/20 ml-1">
+                    {tour.itinerary.sort((a,b) => a.day - b.day).map((day) => (
+                      <div key={day.day} className="relative">
+                         <div className="absolute -left-[1.2rem] top-1 h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
+                            {day.day}
+                        </div>
+                        <div className="ml-4">
+                            <h4 className="font-semibold text-lg">
+                            {day.title?.[lang] || day.title?.['en']}
+                            </h4>
+                            <p className="text-muted-foreground mt-1">
+                            {day.description?.[lang] || day.description?.['en']}
+                            </p>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -112,6 +143,8 @@ export default function TourPage() {
               </AccordionItem>
             </Accordion>
           )}
+
+          <Button size="lg" className="w-full text-lg">Book This Tour</Button>
         </div>
       </div>
     </div>

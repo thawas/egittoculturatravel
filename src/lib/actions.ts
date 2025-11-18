@@ -4,10 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { saveTour as dbSaveTour, deleteTour as dbDeleteTour } from './data';
 import { Tour } from './definitions';
+import { i18n } from '@/i18n-config';
+import { currencies } from './definitions';
 
 export async function saveTour(formData: FormData, tourId?: string) {
-    const locales = ['en', 'it', 'es', 'fr'];
-    const currencies = ['usd', 'eur', 'egp'];
+    const locales = i18n.locales;
 
     const title: { [key: string]: string } = {};
     const slug: { [key: string]: string } = {};
@@ -42,6 +43,7 @@ export async function saveTour(formData: FormData, tourId?: string) {
 
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
+    revalidatePath('/(main)/[lang]/tours', 'layout');
     redirect('/admin/tours');
 }
 
@@ -49,4 +51,5 @@ export async function deleteTour(tourId: string) {
     await dbDeleteTour(tourId);
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
+    revalidatePath('/(main)/[lang]/tours', 'layout');
 }
