@@ -18,7 +18,6 @@ export default function TourPage({
 }: {
   params: { slug: string; lang: Locale };
 }) {
-  const { lang, slug } = params;
   const { currency } = useCurrency();
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,7 +25,7 @@ export default function TourPage({
   useEffect(() => {
     const fetchTour = async () => {
       setLoading(true);
-      const foundTour = await getTourBySlug(slug);
+      const foundTour = await getTourBySlug(params.slug);
       if (!foundTour) {
         notFound();
       }
@@ -34,7 +33,7 @@ export default function TourPage({
       setLoading(false);
     };
     fetchTour();
-  }, [slug]);
+  }, [params.slug]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -58,7 +57,7 @@ export default function TourPage({
           <div className="relative h-[400px] md:h-[500px] rounded-lg overflow-hidden mb-4">
             <Image
               src={tour.featuredImage || 'https://picsum.photos/seed/1/800/600'}
-              alt={tour.title?.[lang] || 'Tour Image'}
+              alt={tour.title?.[params.lang] || 'Tour Image'}
               fill
               className="object-cover"
             />
@@ -68,7 +67,7 @@ export default function TourPage({
               <div key={index} className="relative h-24 rounded-md overflow-hidden">
                 <Image
                   src={img}
-                  alt={`${tour.title?.[lang] || 'Tour'} - gallery image ${index + 1}`}
+                  alt={`${tour.title?.[params.lang] || 'Tour'} - gallery image ${index + 1}`}
                   fill
                   className="object-cover"
                 />
@@ -77,12 +76,12 @@ export default function TourPage({
           </div>
         </div>
         <div className="space-y-6">
-          <h1 className="text-3xl lg:text-4xl font-bold">{tour.title?.[lang]}</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold">{tour.title?.[params.lang]}</h1>
           <p className="text-2xl font-semibold text-primary">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
           <p className="text-lg text-muted-foreground">{tour.duration}</p>
           <div
             className="prose dark:prose-invert max-w-full"
-            dangerouslySetInnerHTML={{ __html: tour.description?.[lang]?.replace(/\n/g, '<br />') || '' }}
+            dangerouslySetInnerHTML={{ __html: tour.description?.[params.lang]?.replace(/\n/g, '<br />') || '' }}
           />
 
           {tour.itinerary && tour.itinerary.length > 0 && (
@@ -96,10 +95,10 @@ export default function TourPage({
                     {tour.itinerary.map((day) => (
                       <div key={day.day}>
                         <h4 className="font-semibold">
-                          Day {day.day}: {day.title?.[lang]}
+                          Day {day.day}: {day.title?.[params.lang]}
                         </h4>
                         <p className="text-muted-foreground">
-                          {day.description?.[lang]}
+                          {day.description?.[params.lang]}
                         </p>
                       </div>
                     ))}
