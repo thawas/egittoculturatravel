@@ -36,8 +36,13 @@
           }
         },
         "price": {
-          "type": "number",
-          "description": "The price of the tour."
+          "type": "object",
+          "description": "The price of the tour in multiple currencies.",
+          "properties": {
+              "usd": { "type": "number" },
+              "eur": { "type": "number" },
+              "egp": { "type": "number" }
+          }
         },
         "duration": {
           "type": "string",

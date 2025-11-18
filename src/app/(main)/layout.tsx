@@ -13,7 +13,7 @@ export default async function MainLayout({
   const dictionary = await getDictionary(params.lang);
   return (
     <div className="flex flex-col min-h-screen">
-      <Header dictionary={dictionary} params={params} />
+      <Header dictionary={dictionary} lang={params.lang} />
       <main className="flex-grow">{children}</main>
       <Footer />
     </div>

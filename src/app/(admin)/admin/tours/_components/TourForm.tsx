@@ -1,12 +1,13 @@
 'use client';
 
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -14,30 +15,42 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tour } from '@/lib/definitions';
+import { Tour, currencies, Currency } from '@/lib/definitions';
 import { i18n } from '@/i18n-config';
+import { saveTour } from '@/lib/actions';
+import { useTransition } from 'react';
+import { toast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-// Define a schema for one language
+// Define a schema for one language string
 const localizedStringSchema = z.string().min(1, 'This field is required');
 
-// Define the main form schema using Zod
+// Create an object schema for a multilingual field
+const createLocalizedStringSchema = () => z.object(
+  i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})
+);
+
+const createLocalizedPriceSchema = () => z.object(
+  currencies.reduce((acc, curr) => ({
+    ...acc,
+    [curr]: z.preprocess(
+      (a) => a ? parseFloat(z.string().parse(a)) : undefined,
+      z.number().positive('Price must be a positive number').optional()
+    )
+  }), {})
+);
+
+
 const formSchema = z.object({
-  title: z.object(
-    i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})
-  ),
-  slug: z.object(
-    i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})
-  ),
-  description: z.object(
-    i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})
-  ),
-  price: z.preprocess(
-    (a) => parseFloat(z.string().parse(a)),
-    z.number().positive('Price must be a positive number')
-  ),
+  title: createLocalizedStringSchema(),
+  slug: createLocalizedStringSchema(),
+  description: createLocalizedStringSchema(),
+  price: createLocalizedPriceSchema(),
   duration: z.string().min(1, 'Duration is required'),
-  featuredImage: z.string().url('Must be a valid URL'),
+  featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
 });
+
+type TourFormValues = z.infer<typeof formSchema>;
 
 type TourFormProps = {
   tour?: Tour | null;
@@ -45,40 +58,81 @@ type TourFormProps = {
 };
 
 export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
+  const [isPending, startTransition] = useTransition();
+
+  const defaultValues: TourFormValues = tour ? {
+    title: tour.title,
+    slug: tour.slug,
+    description: tour.description,
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr]?.toString()}), {}),
+    duration: tour.duration,
+    featuredImage: tour.featuredImage || '',
+  } : {
+    title: { en: '', it: '', es: '', fr: '' },
+    slug: { en: '', it: '', es: '', fr: '' },
+    description: { en: '', it: '', es: '', fr: '' },
+    price: { usd: undefined, eur: undefined, egp: undefined },
+    duration: '',
+    featuredImage: '',
+  };
+
+  const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: tour ? {
-        ...tour,
-        price: tour.price.toString()
-    } : {
-      title: { en: '', it: '', es: '', fr: '' },
-      slug: { en: '', it: '', es: '', fr: '' },
-      description: { en: '', it: '', es: '', fr: '' },
-      price: 0,
-      duration: '',
-      featuredImage: '',
-    },
+    defaultValues,
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // Here you would typically call a server action or API to save the data
-    onFormSubmit();
+  const processSubmit = (values: TourFormValues) => {
+    startTransition(async () => {
+        const formData = new FormData();
+        Object.entries(values).forEach(([key, value]) => {
+            if (typeof value === 'object' && value !== null) {
+                Object.entries(value).forEach(([subKey, subValue]) => {
+                    if (subValue !== undefined && subValue !== null) {
+                         formData.append(`${key}.${subKey}`, String(subValue));
+                    }
+                });
+            } else {
+                 if (value !== undefined && value !== null) {
+                    formData.append(key, String(value));
+                 }
+            }
+        });
+        
+        try {
+            await saveTour(formData, tour?.id);
+            toast({
+                title: "Success",
+                description: `Tour has been ${tour ? 'updated' : 'created'}.`,
+            });
+            onFormSubmit();
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: `Failed to save tour.`,
+            });
+        }
+    });
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <div className="grid grid-cols-2 gap-8">
-            {i18n.locales.map((lang) => (
-                <div key={lang} className="space-y-4">
-                    <h3 className="text-lg font-medium">{lang.toUpperCase()}</h3>
+      <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
+        
+        <Tabs defaultValue="en" className="w-full">
+            <TabsList>
+                {i18n.locales.map(lang => (
+                    <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                ))}
+            </TabsList>
+            {i18n.locales.map(lang => (
+                <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
                     <FormField
                         control={form.control}
                         name={`title.${lang}`}
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Title ({lang})</FormLabel>
+                            <FormLabel>Title ({lang.toUpperCase()})</FormLabel>
                             <FormControl>
                                 <Input placeholder={`Tour title in ${lang}`} {...field} />
                             </FormControl>
@@ -86,24 +140,54 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                             </FormItem>
                         )}
                     />
-                    {/* Add other localized fields here */}
-                </div>
+                     <FormField
+                        control={form.control}
+                        name={`slug.${lang}`}
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Slug ({lang.toUpperCase()})</FormLabel>
+                            <FormControl>
+                                <Input placeholder={`tour-slug-in-${lang}`} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name={`description.${lang}`}
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder={`A brief description in ${lang}`} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </TabsContent>
             ))}
-        </div>
+        </Tabs>
         
-        <FormField
-          control={form.control}
-          name="price"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Price</FormLabel>
-              <FormControl>
-                <Input type="number" placeholder="e.g., 499.99" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {currencies.map(currency => (
+            <FormField
+            key={currency}
+            control={form.control}
+            name={`price.${currency}`}
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Price ({currency.toUpperCase()})</FormLabel>
+                <FormControl>
+                    <Input type="number" step="0.01" placeholder="e.g., 499.99" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        ))}
+        </div>
         
         <FormField
           control={form.control}
@@ -128,12 +212,15 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
               <FormControl>
                 <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
               </FormControl>
+              <FormDescription>
+                Provide a full URL for the main tour image.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button type="submit">Submit</Button>
+        <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Tour'}</Button>
       </form>
     </Form>
   );

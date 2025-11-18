@@ -1,9 +1,9 @@
-"use client";
+'use client';
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
-import { Menu, Globe } from "lucide-react";
+import { Menu, Globe, DollarSign } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { usePathname, useRouter } from "next/navigation";
 import { i18n, Locale } from "@/i18n-config";
+import { useCurrency } from "@/context/CurrencyContext";
+import { currencies, Currency } from "@/lib/definitions";
 
 const navLinks = [
   { href: "/", label: "home" },
@@ -20,14 +22,15 @@ const navLinks = [
   { href: "/contact", label: "contact" },
 ];
 
-export const Header = ({ dictionary, params }: { dictionary: any, params: { lang: Locale } }) => {
+export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const lang = params.lang;
+  const { currency, setCurrency } = useCurrency();
 
   const handleLanguageChange = (newLocale: Locale) => {
     if (!pathname) return;
-    const newPath = pathname.replace(`/${lang}`, `/${newLocale}`);
+    const currentPath = pathname.startsWith(`/${lang}`) ? pathname.substring(`/${lang}`.length) : pathname;
+    const newPath = `/${newLocale}${currentPath || '/'}`;
     router.push(newPath);
   };
 
@@ -62,6 +65,7 @@ export const Header = ({ dictionary, params }: { dictionary: any, params: { lang
                   {dictionary.navigation[link.label]}
                 </Link>
               ))}
+               <Link href="/admin" className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors">Admin</Link>
             </nav>
 
             <div className="ml-4">
@@ -79,6 +83,27 @@ export const Header = ({ dictionary, params }: { dictionary: any, params: { lang
                       disabled={lang === locale}
                     >
                       {locale.toUpperCase()}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            <div className="ml-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <DollarSign />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  {currencies.map((c: Currency) => (
+                    <DropdownMenuItem
+                      key={c}
+                      onSelect={() => setCurrency(c)}
+                      disabled={currency === c}
+                    >
+                      {c.toUpperCase()}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
@@ -103,6 +128,7 @@ export const Header = ({ dictionary, params }: { dictionary: any, params: { lang
                         {dictionary.navigation[link.label]}
                       </Link>
                     ))}
+                    <Link href="/admin" className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors">Admin</Link>
                   </div>
                 </SheetContent>
               </Sheet>

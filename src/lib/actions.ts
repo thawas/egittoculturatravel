@@ -1,0 +1,52 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { saveTour as dbSaveTour, deleteTour as dbDeleteTour } from './data';
+import { Tour } from './definitions';
+
+export async function saveTour(formData: FormData, tourId?: string) {
+    const locales = ['en', 'it', 'es', 'fr'];
+    const currencies = ['usd', 'eur', 'egp'];
+
+    const title: { [key: string]: string } = {};
+    const slug: { [key: string]: string } = {};
+    const description: { [key: string]: string } = {};
+    const price: { [key: string]: number } = {};
+
+    locales.forEach(lang => {
+        title[lang] = formData.get(`title.${lang}`) as string;
+        slug[lang] = formData.get(`slug.${lang}`) as string;
+        description[lang] = formData.get(`description.${lang}`) as string;
+    });
+
+    currencies.forEach(curr => {
+        const priceValue = formData.get(`price.${curr}`) as string;
+        if(priceValue) {
+            price[curr] = parseFloat(priceValue);
+        }
+    });
+
+    const tourData: Omit<Tour, 'id'> = {
+        title,
+        slug,
+        description,
+        price,
+        duration: formData.get('duration') as string,
+        featuredImage: formData.get('featuredImage') as string,
+        gallery: [], // Handle gallery separately if needed
+        itinerary: [], // Handle itinerary separately if needed
+    };
+
+    await dbSaveTour(tourData, tourId);
+
+    revalidatePath('/admin/tours');
+    revalidatePath('/(main)/[lang]', 'layout');
+    redirect('/admin/tours');
+}
+
+export async function deleteTour(tourId: string) {
+    await dbDeleteTour(tourId);
+    revalidatePath('/admin/tours');
+    revalidatePath('/(main)/[lang]', 'layout');
+}

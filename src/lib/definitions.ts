@@ -1,18 +1,22 @@
+export type Currency = 'usd' | 'eur' | 'egp';
+
+export const currencies: Currency[] = ['usd', 'eur', 'egp'];
+
 export interface Tour {
     id: string;
     title: { [key: string]: string };
     slug: { [key: string]: string };
     description: { [key: string]: string };
-    price: number;
+    price: { [key in Currency]?: number };
     duration: string;
-    featuredImage: string;
-    gallery: string[];
-    itinerary: {
+    featuredImage?: string;
+    gallery?: string[];
+    itinerary?: {
         day: number;
         title: { [key: string]: string };
         description: { [key: string]: string };
     }[];
-    categoryId: string;
+    categoryId?: string;
 }
 
 export interface Post {
@@ -20,8 +24,8 @@ export interface Post {
     title: { [key: string]: string };
     slug: { [key: string]: string };
     content: { [key: string]: string };
-    featuredImage: string;
-    createdAt: any;
+    featuredImage?: string;
+    createdAt?: any;
 }
 
 export interface Category {

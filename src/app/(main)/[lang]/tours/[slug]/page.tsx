@@ -1,4 +1,5 @@
-import { getTourBySlug, getTours } from "@/lib/data";
+'use client';
+import { getTourBySlug } from "@/lib/data";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import {
@@ -7,31 +8,47 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Locale, i18n } from "@/i18n-config";
+import { Locale } from "@/i18n-config";
+import { useEffect, useState } from "react";
+import { Tour } from "@/lib/definitions";
+import { useCurrency } from "@/context/CurrencyContext";
 
-export async function generateStaticParams() {
-  const tours = await getTours();
-  
-  const params = tours.flatMap((tour) => 
-    i18n.locales.map(lang => ({
-      lang: lang,
-      slug: tour.slug?.[lang]
-    }))
-  );
-
-  return params.filter(param => param.slug);
-}
-
-export default async function TourPage({
+export default function TourPage({
   params,
 }: {
   params: { slug: string; lang: Locale };
 }) {
-  const lang = params.lang;
-  const tour = await getTourBySlug(params.slug, lang);
+  const { lang, slug } = params;
+  const { currency } = useCurrency();
+  const [tour, setTour] = useState<Tour | null>(null);
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const fetchTour = async () => {
+      setLoading(true);
+      const foundTour = await getTourBySlug(slug);
+      if (!foundTour) {
+        notFound();
+      }
+      setTour(foundTour);
+      setLoading(false);
+    };
+    fetchTour();
+  }, [slug]);
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+    }).format(price);
+  };
+
+  if (loading) {
+    return <div className="container mx-auto py-12">Loading...</div>;
+  }
+  
   if (!tour) {
-    notFound();
+    return notFound();
   }
 
   return (
@@ -61,11 +78,11 @@ export default async function TourPage({
         </div>
         <div className="space-y-6">
           <h1 className="text-3xl lg:text-4xl font-bold">{tour.title?.[lang]}</h1>
-          <p className="text-2xl font-semibold text-primary">${tour.price}</p>
+          <p className="text-2xl font-semibold text-primary">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
           <p className="text-lg text-muted-foreground">{tour.duration}</p>
           <div
-            className="prose dark:prose-invert"
-            dangerouslySetInnerHTML={{ __html: tour.description?.[lang] || '' }}
+            className="prose dark:prose-invert max-w-full"
+            dangerouslySetInnerHTML={{ __html: tour.description?.[lang]?.replace(/\n/g, '<br />') || '' }}
           />
 
           {tour.itinerary && tour.itinerary.length > 0 && (

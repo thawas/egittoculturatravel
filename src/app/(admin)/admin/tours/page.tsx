@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { getTours } from '@/lib/data';
 import { Tour } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
@@ -22,12 +22,18 @@ export default function AdminToursPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
 
-  useEffect(() => {
-    async function fetchTours() {
+  const [isPending, startTransition] = useTransition();
+
+  const fetchTours = () => {
+    startTransition(async () => {
+      setLoading(true);
       const allTours = await getTours();
       setTours(allTours);
       setLoading(false);
-    }
+    });
+  }
+
+  useEffect(() => {
     fetchTours();
   }, []);
 
@@ -44,10 +50,7 @@ export default function AdminToursPage() {
   const handleFormClose = () => {
     setIsFormOpen(false);
     setSelectedTour(null);
-  }
-
-  if (loading) {
-    return <div>Loading...</div>;
+    fetchTours(); // Refetch tours after form submission
   }
 
   return (
@@ -69,10 +72,11 @@ export default function AdminToursPage() {
         </Dialog>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit, onDelete: () => {} })}
+        columns={columns({ onEdit: handleEdit })}
         data={tours}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
+        isLoading={loading || isPending}
       />
     </div>
   );

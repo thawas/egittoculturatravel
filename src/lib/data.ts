@@ -1,87 +1,100 @@
-
 import { initializeFirebase } from "@/firebase";
-import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData } from "firebase/firestore";
-import { Tour, Post, Category, Settings, Localization } from "./definitions";
-import { FirestorePermissionError, SecurityRuleContext } from "./errors";
+import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
+import { Tour } from "./definitions";
 import { errorEmitter } from "./errors";
 import { Locale, i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
-async function handleFirestoreError<T>(
-  operation: Promise<T>,
-  context: SecurityRuleContext
-): Promise<T | undefined> {
+export async function getTours(): Promise<Tour[]> {
+  const toursCollection = collection(firestore, "tours");
   try {
-    return await operation;
+    const snapshot = await getDocs(toursCollection);
+    
+    if (snapshot.empty) {
+      return [];
+    }
+    
+    return snapshot.docs
+      .map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      } as Tour))
+      .filter(tour => tour.title && tour.slug);
+
   } catch (e) {
     if (e instanceof FirestoreError && e.code === 'permission-denied') {
-      const permissionError = new FirestorePermissionError(
-        `Firestore permission denied for ${context.operation} on ${context.path}`,
-        {
-          cause: e,
-          context: {
-            ...context
-          },
-        }
-      );
-      errorEmitter.emit('permission-error', permissionError);
-      return undefined;
+      errorEmitter.emit('permission-error', {
+          operation: 'list',
+          path: `tours`,
+          error: e,
+        });
+        return [];
     }
-    // Re-throw other errors
     throw e;
   }
 }
 
-export async function getTours(lang: Locale = 'en'): Promise<Tour[]> {
-  const toursCollection = collection(firestore, "tours");
-  const operation = getDocs(toursCollection);
-  const snapshot = await handleFirestoreError(operation, {
-    operation: 'list',
-    path: `tours`,
-  });
-
-  if (!snapshot) return [];
-  
-  return snapshot.docs
-    .map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    } as Tour))
-    .filter(tour => tour.title && tour.slug);
-}
-
-export async function getTourBySlug(slug: string, lang: Locale = 'en'): Promise<Tour | null> {
+export async function getTourBySlug(slug: string): Promise<Tour | null> {
     const toursCollection = collection(firestore, "tours");
     
-    // Create a query to find the tour with the matching slug in any language
     const allLangs = i18n.locales;
-    const queries = allLangs.map(l => where(`slug.${l}`, '==', slug));
 
-    const q = query(toursCollection, ...queries);
-    
-    const operation = getDocs(q);
-    const snapshot = await handleFirestoreError(operation, {
-        operation: 'list',
-        path: `tours`,
-    });
-
-    if (!snapshot || snapshot.empty) {
-        // Fallback to checking one by one if compound query fails or is not supported in all cases
-        for (const l of allLangs) {
-            const qLang = query(toursCollection, where(`slug.${l}`, '==', slug));
-            const snapshotLang = await handleFirestoreError(getDocs(qLang), {
-                operation: 'list',
-                path: `tours`,
-            });
+    for (const l of allLangs) {
+        const qLang = query(toursCollection, where(`slug.${l}`, '==', slug));
+        try {
+            const snapshotLang = await getDocs(qLang);
             if (snapshotLang && !snapshotLang.empty) {
                 const doc = snapshotLang.docs[0];
                 return { id: doc.id, ...doc.data() } as Tour;
             }
+        } catch (e) {
+            if (e instanceof FirestoreError && e.code === 'permission-denied') {
+                errorEmitter.emit('permission-error', {
+                    operation: 'list',
+                    path: `tours`,
+                    error: e,
+                });
+            } else {
+                throw e;
+            }
         }
-        return null;
     }
+    return null;
+}
 
-    const doc = snapshot.docs[0];
-    return { id: doc.id, ...doc.data() } as Tour;
+export async function getTourById(id: string): Promise<Tour | null> {
+    const tourDocRef = doc(firestore, "tours", id);
+    try {
+        const docSnap = await getDoc(tourDocRef);
+        if (docSnap.exists()) {
+            return { id: docSnap.id, ...docSnap.data() } as Tour;
+        } else {
+            return null;
+        }
+    } catch (e) {
+        if (e instanceof FirestoreError && e.code === 'permission-denied') {
+            errorEmitter.emit('permission-error', {
+                operation: 'get',
+                path: `tours/${id}`,
+                error: e,
+            });
+            return null;
+        }
+        throw e;
+    }
+}
+
+export async function saveTour(tour: Omit<Tour, 'id'>, id?: string) {
+    if (id) {
+        const tourDocRef = doc(firestore, "tours", id);
+        await updateDoc(tourDocRef, tour);
+    } else {
+        await addDoc(collection(firestore, "tours"), tour);
+    }
+}
+
+export async function deleteTour(id: string) {
+    const tourDocRef = doc(firestore, "tours", id);
+    await deleteDoc(tourDocRef);
 }

@@ -12,14 +12,41 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { deleteTour } from '@/lib/actions';
+import { toast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 type ColumnsProps = {
   onEdit: (tour: Tour) => void;
-  onDelete: (tourId: string) => void;
 };
 
-export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<Tour>[] => [
+const handleDelete = async (tourId: string) => {
+    try {
+        await deleteTour(tourId);
+        toast({
+            title: "Success",
+            description: "Tour deleted successfully.",
+        });
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to delete tour.",
+        });
+    }
+}
+
+export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
   {
     accessorKey: 'title.en',
     header: 'Title (EN)',
@@ -33,10 +60,10 @@ export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<Tour>[] =
     header: 'Duration',
   },
   {
-    accessorKey: 'price',
-    header: 'Price',
+    accessorKey: 'price.usd',
+    header: () => <div className="text-right">Price (USD)</div>,
     cell: ({ row }) => {
-      const price = parseFloat(row.getValue('price'));
+      const price = parseFloat(row.getValue('price_usd'));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
@@ -64,12 +91,23 @@ export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<Tour>[] =
                 Edit
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-red-500"
-                onClick={() => onDelete(tour.id)}
-              >
-                Delete
-              </DropdownMenuItem>
+               <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" className="w-full justify-start text-sm text-red-500 hover:text-red-600 p-2">Delete</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. This will permanently delete this tour.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => handleDelete(tour.id)}>Delete</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
