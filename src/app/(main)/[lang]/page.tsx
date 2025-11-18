@@ -1,11 +1,12 @@
+
 'use client';
 import Link from "next/link";
 import { getTours } from "@/lib/data";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
-import { Locale } from "@/i18n-config";
+import { Locale, i18n } from "@/i18n-config";
 import { Tour } from "@/lib/definitions";
-import { useEffect, useState } from "react";
+import { useEffect, useState }from "react";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useParams } from "next/navigation";
 
@@ -59,26 +60,32 @@ export default function Home() {
     <div className="container mx-auto py-8">
       <h1 className="text-3xl font-bold mb-8 text-center">Our Tours</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {tours.map((tour) => (
-          <Link href={`/${lang}/tours/${tour.slug?.[lang]}`} key={tour.id}>
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-              <div className="relative h-64 w-full">
-                <Image
-                  src={tour.featuredImage || 'https://picsum.photos/seed/1/600/400'}
-                  alt={tour.title?.[lang] || 'Tour image'}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="object-cover"
-                />
-              </div>
-              <CardContent className="p-4 flex-grow flex flex-col">
-                <CardTitle className="text-xl font-semibold mb-2 h-16">{tour.title?.[lang]}</CardTitle>
-                <p className="text-muted-foreground">{tour.duration}</p>
-                <p className="text-lg font-bold mt-auto pt-2">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+        {tours.map((tour) => {
+          const tourSlug = tour.slug?.[lang] || tour.slug?.[i18n.defaultLocale] || '#';
+          const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
+          const linkHref = tourSlug === '#' ? '#' : `/${lang}/tours/${tourSlug}`;
+
+          return (
+            <Link href={linkHref} key={tour.id}>
+              <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                <div className="relative h-64 w-full">
+                  <Image
+                    src={tour.featuredImage || 'https://picsum.photos/seed/1/600/400'}
+                    alt={tourTitle || 'Tour image'}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
+                <CardContent className="p-4 flex-grow flex flex-col">
+                  <CardTitle className="text-xl font-semibold mb-2 h-16">{tourTitle}</CardTitle>
+                  <p className="text-muted-foreground">{tour.duration}</p>
+                  <p className="text-lg font-bold mt-auto pt-2">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
+                </CardContent>
+              </Card>
+            </Link>
+          )
+        })}
       </div>
     </div>
   );
