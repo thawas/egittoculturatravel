@@ -23,7 +23,7 @@ export default function Home({ params }: { params: { lang: Locale } }) {
       setLoading(false);
     };
     fetchTours();
-  }, [params.lang]);
+  }, [params]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {

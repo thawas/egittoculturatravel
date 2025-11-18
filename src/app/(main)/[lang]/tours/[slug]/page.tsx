@@ -37,7 +37,7 @@ export default function TourPage({
       setLoading(false);
     };
     fetchTour();
-  }, [params.slug, params.lang]);
+  }, [params]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
