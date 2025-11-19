@@ -2,8 +2,8 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getLocalizations } from '@/lib/data';
-import { Localization } from '@/lib/definitions';
+import { getLocalizationStrings } from '@/lib/data';
+import { LocalizationString } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
@@ -13,16 +13,16 @@ import LocalizationForm from './_components/LocalizationForm';
 type View = 'list' | 'form';
 
 export default function AdminLocalizationsPage() {
-  const [items, setItems] = useState<Localization[]>([]);
+  const [items, setItems] = useState<LocalizationString[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
-  const [selectedItem, setSelectedItem] = useState<Localization | null>(null);
+  const [selectedItem, setSelectedItem] = useState<LocalizationString | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const allItems = await getLocalizations();
+      const allItems = await getLocalizationStrings();
       setItems(allItems);
       setLoading(false);
     });
@@ -32,7 +32,7 @@ export default function AdminLocalizationsPage() {
     fetchData();
   }, []);
 
-  const handleEdit = (item: Localization) => {
+  const handleEdit = (item: LocalizationString) => {
     setSelectedItem(item);
     setCurrentView('form');
   };

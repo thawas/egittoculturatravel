@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition } from 'react';
+import { useTransition, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -20,12 +20,16 @@ import { i18n } from '@/i18n-config';
 import { saveCategory } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getCategories } from '@/lib/data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const localizedStringSchema = z.string().min(1, 'This field is required');
 
 const formSchema = z.object({
   name: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})),
   slug: z.string().min(1, 'Slug is required.'),
+  parentId: z.string().optional(),
 });
 
 type CategoryFormValues = z.infer<typeof formSchema>;
@@ -37,14 +41,34 @@ type CategoryFormProps = {
 
 export default function CategoryForm({ category, onFormSubmit }: CategoryFormProps) {
   const [isPending, startTransition] = useTransition();
+  const [parentCategories, setParentCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadCategories() {
+      setLoading(true);
+      const allCategories = await getCategories();
+      // Filter out the current category if editing, and any categories that are children
+      const potentialParents = allCategories.filter(
+        c => (!c.parentId) && c.id !== category?.id
+      );
+      setParentCategories(potentialParents);
+      setLoading(false);
+    }
+    loadCategories();
+  }, [category]);
+
+
   const emptyNames = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
-  const defaultValues: CategoryFormValues = category ? {
+  const defaultValues: Partial<CategoryFormValues> = category ? {
     name: category.name || emptyNames,
     slug: category.slug,
+    parentId: category.parentId,
   } : {
     name: emptyNames,
     slug: '',
+    parentId: '',
   };
 
   const form = useForm<CategoryFormValues>({
@@ -54,14 +78,12 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
 
   const processSubmit = (values: CategoryFormValues) => {
     startTransition(async () => {
-        const formData = new FormData();
-        Object.entries(values.name).forEach(([lang, value]) => {
-            formData.append(`name.${lang}`, value);
-        });
-        formData.append('slug', values.slug);
-        
         try {
-            await saveCategory(formData, category?.id);
+            await saveCategory({
+                name: values.name,
+                slug: values.slug,
+                parentId: values.parentId || null,
+            }, category?.id);
             toast({
                 title: "Success",
                 description: `Category has been ${category ? 'updated' : 'created'}.`,
@@ -114,6 +136,33 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
               <FormControl>
                 <Input placeholder='e.g., activity-culinary' {...field} />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="parentId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Parent Category</FormLabel>
+              {loading ? <Skeleton className="h-10 w-full" /> : (
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a parent category (optional)" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="">- None (Root Category) -</SelectItem>
+                  {parentCategories.map(parent => (
+                    <SelectItem key={parent.id} value={parent.id}>
+                      {parent.name?.['en'] || parent.slug}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              )}
               <FormMessage />
             </FormItem>
           )}

@@ -13,13 +13,14 @@ import {
     deleteSlider as dbDeleteSlider,
     saveTestimonial as dbSaveTestimonial,
     deleteTestimonial as dbDeleteTestimonial,
-    saveLocalization as dbSaveLocalization,
-    deleteLocalization as dbDeleteLocalization,
+    saveLocalizationString as dbSaveLocalizationString,
+    deleteLocalizationString as dbDeleteLocalizationString,
     saveSiteSettings as dbSaveSiteSettings,
     saveSubscriber as dbSaveSubscriber,
-    saveOrder as dbSaveOrder
+    saveOrder as dbSaveOrder,
+    saveLocalizationConfig
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, Localization, SiteSettings, Order } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, LocalizationString, SiteSettings, Order, LocalizationConfig } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 
@@ -30,7 +31,9 @@ export async function saveTour(tour: Partial<Tour>, tourId?: string) {
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
-    revalidatePath(`/(main)/[lang]/tours/${tour.slug}`);
+    if (tour.slug) {
+        revalidatePath(`/(main)/[lang]/tours/${tour.slug}`);
+    }
 }
 
 export async function deleteTour(tourId: string) {
@@ -43,17 +46,7 @@ export async function deleteTour(tourId: string) {
 
 // ========== CATEGORY ACTIONS ==========
 
-export async function saveCategory(formData: FormData, categoryId?: string) {
-    const name: { [key: string]: string } = {};
-    i18n.locales.forEach(lang => {
-        name[lang] = formData.get(`name.${lang}`) as string;
-    });
-
-    const categoryData: Partial<Category> = {
-        name,
-        slug: formData.get('slug') as string,
-    };
-
+export async function saveCategory(categoryData: Partial<Category>, categoryId?: string) {
     await dbSaveCategory(categoryData, categoryId);
     revalidatePath('/admin/categories');
 }
@@ -139,21 +132,28 @@ export async function saveLocalization(formData: FormData, localizationId?: stri
         translations[lang] = formData.get(`translations.${lang}`) as string;
     });
 
-    const localizationData: Partial<Localization> = {
+    const localizationData: Partial<LocalizationString> = {
         key: formData.get('key') as string,
         translations,
     };
     
-    await dbSaveLocalization(localizationData, localizationData.key);
+    await dbSaveLocalizationString(localizationData, localizationData.key);
     revalidatePath('/admin/localization');
     revalidatePath('/', 'layout'); // Revalidate all pages
 }
 
 export async function deleteLocalization(localizationId: string) {
-    await dbDeleteLocalization(localizationId);
+    await dbDeleteLocalizationString(localizationId);
     revalidatePath('/admin/localization');
     revalidatePath('/', 'layout'); // Revalidate all pages
 }
+
+export async function saveLocalizationConfiguration(config: LocalizationConfig) {
+    await saveLocalizationConfig(config);
+    revalidatePath('/admin/localization-config');
+    revalidatePath('/', 'layout');
+}
+
 
 // ========== SETTINGS ACTIONS ==========
 

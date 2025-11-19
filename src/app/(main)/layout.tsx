@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { Topbar } from "@/components/Topbar";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
-import { getSiteSettings } from "@/lib/data";
+import { getSiteSettings, getLocalizationConfig } from "@/lib/data";
 
 export default async function MainLayout({
   children,
@@ -16,11 +16,13 @@ export default async function MainLayout({
 }) {
   const dictionary = await getDictionary(params.lang);
   const settings = await getSiteSettings();
+  const localizationConfig = await getLocalizationConfig();
+  const currencies = localizationConfig?.currencies || [];
   
   return (
     <div className="flex flex-col min-h-screen">
       <div className="sticky top-0 z-50">
-        <Topbar lang={params.lang} settings={settings} dictionary={dictionary} />
+        <Topbar lang={params.lang} settings={settings} dictionary={dictionary} currencies={currencies} />
         <Header dictionary={dictionary} lang={params.lang} settings={settings} />
       </div>
       <main className="flex-grow">{children}</main>

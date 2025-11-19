@@ -13,7 +13,8 @@ import {
     Image,
     Languages,
     Users,
-    ShoppingCart
+    ShoppingCart,
+    Globe
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -37,6 +38,17 @@ export function AdminNav() {
 
   return (
     <nav className="grid items-start gap-2 p-4 text-sm font-medium">
+      <Link
+          href="/"
+          target="_blank"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "justify-start mb-4"
+          )}
+        >
+          <Globe className="mr-2 h-4 w-4" />
+          View Website
+        </Link>
       {navItems.map(item => (
         <Link
           key={item.href}

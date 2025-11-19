@@ -61,8 +61,32 @@
           }
         },
         "itinerary": {
-          "type": "string",
-          "description": "The day-by-day itinerary of the tour, stored as a JSON string."
+          "type": "array",
+          "description": "The day-by-day itinerary of the tour.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": { "type": "number" },
+              "title": {
+                "type": "object",
+                "properties": {
+                  "en": { "type": "string" },
+                  "it": { "type": "string" },
+                  "ar": { "type": "string" },
+                  "fr": { "type": "string" }
+                }
+              },
+              "description": {
+                "type": "object",
+                "properties": {
+                  "en": { "type": "string" },
+                  "it": { "type": "string" },
+                  "ar": { "type": "string" },
+                  "fr": { "type": "string" }
+                }
+              }
+            }
+          }
         },
         "categoryIds": {
             "type": "array",
@@ -163,85 +187,114 @@
         },
         "slug": {
           "type": "string"
+        },
+        "parentId": {
+          "type": "string",
+          "description": "The ID of the parent category, if any."
         }
       },
       "required": ["name", "slug"]
     },
-    "Settings": {
-        "title": "Settings",
-        "description": "General website settings.",
-        "type": "object",
-        "properties": {
-            "siteName": {
-                "type": "string"
-            },
-            "logoUrl": {
-                "type": "string",
-                "format": "uri"
-            },
-            "contactEmail": {
-                "type": "string",
-                "format": "email"
-            },
-            "phoneNumber": {
-                "type": "string"
-            },
-            "defaultLanguage": {
-                "type": "string",
-                "enum": ["en", "ar", "fr", "it"]
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "A single document holding all site-wide configuration.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string" },
+        "displaySiteName": { "type": "boolean" },
+        "logoUrl": { "type": "string", "format": "uri" },
+        "logoAltText": { "type": "string" },
+        "contactEmail": { "type": "string", "format": "email" },
+        "contactPhone": { "type": "string" },
+        "address": { "type": "string" },
+        "defaultLanguage": { "type": "string" },
+        "defaultCurrency": { "type": "string" },
+        "headerBackgroundColor": { "type": "string" },
+        "headerFontColor": { "type": "string" },
+        "topbarBackgroundColor": { "type": "string" },
+        "topbarFontColor": { "type": "string" },
+        "footerBackgroundColor": { "type": "string" },
+        "footerFontColor": { "type": "string" },
+        "primaryColor": { "type": "string" },
+        "secondaryColor": { "type": "string" },
+        "accentColor": { "type": "string" },
+        "backgroundColor": { "type": "string" },
+        "foregroundColor": { "type": "string" },
+        "socialFacebook": { "type": "string", "format": "uri" },
+        "socialInstagram": { "type": "string", "format": "uri" },
+        "socialTwitter": { "type": "string", "format": "uri" },
+        "socialYoutube": { "type": "string", "format": "uri" },
+        "facebookPixelId": { "type": "string" },
+        "googleAnalyticsId": { "type": "string" }
+      }
+    },
+    "Localization": {
+      "title": "Localization Config",
+      "description": "A single document for managing available languages and currencies.",
+      "type": "object",
+      "properties": {
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "name": { "type": "string" }
             }
+          }
+        },
+        "currencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "symbol": { "type": "string" }
+            }
+          }
         }
+      }
     },
     "Testimonial": {
       "title": "Testimonial",
       "description": "A customer testimonial.",
       "type": "object",
       "properties": {
-        "name": { "type": "string" },
-        "location": { "type": "string" },
-        "avatarUrl": { "type": "string", "format": "uri" },
-        "comment": {
+        "authorName": {
           "type": "object",
+          "description": "The name of the person giving the testimonial, in multiple languages.",
           "properties": {
             "en": { "type": "string" },
             "it": { "type": "string" },
             "ar": { "type": "string" },
             "fr": { "type": "string" }
           }
+        },
+        "quote": {
+          "type": "object",
+          "description": "The testimonial content/quote, in multiple languages.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
+        "isVisible": {
+          "type": "boolean",
+          "description": "Whether the testimonial is visible on the public website."
         }
       },
-      "required": ["name", "comment"]
-    },
-    "Localization": {
-        "title": "Localization",
-        "description": "UI translations.",
-        "type": "object",
-        "properties": {
-            "key": { "type": "string" },
-            "translations": {
-                "type": "object",
-                "properties": {
-                    "en": { "type": "string" },
-                    "it": { "type": "string" },
-                    "ar": { "type": "string" },
-                    "fr": { "type": "string" }
-                }
-            }
-        },
-        "required": ["key", "translations"]
+      "required": ["authorName", "quote", "isVisible"]
     },
     "UserProfile": {
       "title": "User Profile",
       "description": "A user's profile.",
       "type": "object",
       "properties": {
-        "displayName": {
-          "type": "string"
-        },
-        "email": {
-          "type": "string",
-          "format": "email"
-        }
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "editor", "customer"] }
       }
     },
     "Slider": {
@@ -249,70 +302,69 @@
         "description": "An item for the homepage slider.",
         "type": "object",
         "properties": {
+            "order": { "type": "number" },
             "title": {
                 "type": "object",
-                "properties": {
-                    "en": { "type": "string" },
-                    "it": { "type": "string" },
-                    "ar": { "type": "string" },
-                    "fr": { "type": "string" }
-                }
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
             },
-            "subtitle": {
+            "description": {
                 "type": "object",
-                "properties": {
-                    "en": { "type": "string" },
-                    "it": { "type": "string" },
-                    "ar": { "type": "string" },
-                    "fr": { "type": "string" }
-                }
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
             },
-            "imageUrl": {
-                "type": "string",
-                "format": "uri"
+            "imageUrl": { "type": "string", "format": "uri" },
+            "buttonUrl": { "type": "string", "format": "uri" },
+            "buttonText": {
+                "type": "object",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
             },
-            "link": {
-                "type": "string"
-            }
+            "overlayColor": { "type": "string" },
+            "overlayOpacity": { "type": "number" }
         },
-        "required": ["title", "imageUrl"]
+        "required": ["imageUrl"]
+    },
+    "Subscriber": {
+        "title": "Subscriber",
+        "description": "A user who subscribed to the newsletter.",
+        "type": "object",
+        "properties": {
+            "email": { "type": "string", "format": "email" },
+            "subscribedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["email", "subscribedAt"]
+    },
+    "Order": {
+        "title": "Order",
+        "description": "A tour booking or request.",
+        "type": "object",
+        "properties": {
+            "tourId": { "type": "string" },
+            "tourName": { "type": "string" },
+            "customerName": { "type": "string" },
+            "customerEmail": { "type": "string", "format": "email" },
+            "customerPhone": { "type": "string" },
+            "numAdults": { "type": "number" },
+            "numChildren": { "type": "number" },
+            "travelDate": { "type": "string", "format": "date" },
+            "message": { "type": "string" },
+            "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["tourId", "customerName", "customerEmail", "travelDate", "status", "createdAt"]
     }
   },
   "auth": {
     "providers": ["google.com", "password"]
   },
   "firestore": {
-    "/tours/{tourId}": {
-      "schema": { "$ref": "#/entities/Tour" },
-      "description": "Stores individual tour documents."
-    },
-    "/posts/{postId}": {
-      "schema": { "$ref": "#/entities/Post" },
-      "description": "Stores individual blog post documents."
-    },
-    "/categories/{categoryId}": {
-      "schema": { "$ref": "#/entities/Category" },
-      "description": "Stores tour and post categories."
-    },
-    "/testimonials/{testimonialId}": {
-      "schema": { "$ref": "#/entities/Testimonial" },
-      "description": "Stores customer testimonials."
-    },
-    "/settings/{settingsId}": {
-        "schema": { "$ref": "#/entities/Settings" },
-        "description": "Stores general site settings. Typically a single document."
-    },
-    "/localization/{localizationId}": {
-        "schema": { "$ref": "#/entities/Localization" },
-        "description": "Stores key-value pairs for UI string translations."
-    },
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Stores public user profile information."
-    },
-    "/sliders/{sliderId}": {
-      "schema": { "$ref": "#/entities/Slider" },
-      "description": "Stores slides for the homepage carousel."
-    }
+    "/tours/{tourId}": { "schema": { "$ref": "#/entities/Tour" }, "description": "Stores individual tour documents." },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/Post" }, "description": "Stores individual blog post documents." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Stores tour and post categories." },
+    "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Stores customer testimonials." },
+    "/settings/site": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Stores all site-wide settings in a single document." },
+    "/localization/config": { "schema": { "$ref": "#/entities/Localization" }, "description": "Stores the configuration for languages and currencies." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores public user profile information." },
+    "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
+    "/subscribers/{subscriberId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
   }
 }

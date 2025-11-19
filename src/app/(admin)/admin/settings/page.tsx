@@ -23,10 +23,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { SiteSettings } from '@/lib/definitions';
-import { i18n } from '@/i18n-config';
-import { saveSiteSettings } from '@/lib/actions';
-import { getSiteSettings } from '@/lib/data';
+import { SiteSettings, Language, Currency } from '@/lib/definitions';
+import { saveSiteSettings, getLocalizationConfig } from '@/lib/data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -40,9 +38,8 @@ const formSchema = z.object({
     contactEmail: z.string().email().or(z.literal('')).optional(),
     contactPhone: z.string().optional(),
     address: z.string().optional(),
-    defaultLanguage: z.enum(i18n.locales).optional(),
-    currency: z.string().optional(),
-    currencySymbol: z.string().optional(),
+    defaultLanguage: z.string().optional(),
+    defaultCurrency: z.string().optional(),
     headerBackgroundColor: z.string().optional(),
     headerFontColor: z.string().optional(),
     topbarBackgroundColor: z.string().optional(),
@@ -58,6 +55,8 @@ const formSchema = z.object({
     socialInstagram: z.string().url().or(z.literal('')).optional(),
     socialTwitter: z.string().url().or(z.literal('')).optional(),
     socialYoutube: z.string().url().or(z.literal('')).optional(),
+    facebookPixelId: z.string().optional(),
+    googleAnalyticsId: z.string().optional(),
 });
 
 
@@ -66,6 +65,8 @@ type SettingsFormValues = z.infer<typeof formSchema>;
 export default function AdminSettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
@@ -73,15 +74,24 @@ export default function AdminSettingsPage() {
   });
 
   useEffect(() => {
-    async function fetchSettings() {
+    async function fetchData() {
       setLoading(true);
-      const fetchedSettings = await getSiteSettings();
+      const [fetchedSettings, localizationConfig] = await Promise.all([
+          getSiteSettings(),
+          getLocalizationConfig()
+      ]);
+
+      if (localizationConfig) {
+          setLanguages(localizationConfig.languages || []);
+          setCurrencies(localizationConfig.currencies || []);
+      }
+      
       if (fetchedSettings) {
         form.reset(fetchedSettings);
       }
       setLoading(false);
     }
-    fetchSettings();
+    fetchData();
   }, [form]);
 
   const processSubmit = async (values: SettingsFormValues) => {
@@ -166,9 +176,39 @@ export default function AdminSettingsPage() {
                         </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                        {i18n.locales.map((lang) => (
-                        <SelectItem key={lang} value={lang}>
-                            {lang.toUpperCase()}
+                        {languages.map((lang) => (
+                        <SelectItem key={lang.code} value={lang.code}>
+                            {lang.name} ({lang.code})
+                        </SelectItem>
+                        ))}
+                    </SelectContent>
+                    </Select>
+                     {description && <FormDescription>{description}</FormDescription>}
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          )
+      }
+      if (name === 'defaultCurrency') {
+          return (
+             <FormField
+                key={name}
+                control={form.control}
+                name={name}
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>{label}</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                        <SelectTrigger>
+                        <SelectValue placeholder="Select a default currency" />
+                        </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        {currencies.map((curr) => (
+                        <SelectItem key={curr.code} value={curr.code}>
+                           {curr.code.toUpperCase()} ({curr.symbol})
                         </SelectItem>
                         ))}
                     </SelectContent>
@@ -209,8 +249,7 @@ export default function AdminSettingsPage() {
     contactPhone: "Contact Phone",
     address: "Address",
     defaultLanguage: "Default Language",
-    currency: "Currency Code",
-    currencySymbol: "Currency Symbol",
+    defaultCurrency: "Default Currency",
     headerBackgroundColor: "Header Background Color",
     headerFontColor: "Header Font Color",
     topbarBackgroundColor: "Top Bar Background Color",
@@ -226,6 +265,8 @@ export default function AdminSettingsPage() {
     socialInstagram: "Instagram URL",
     socialTwitter: "Twitter URL",
     socialYoutube: "YouTube URL",
+    facebookPixelId: "Facebook Pixel ID",
+    googleAnalyticsId: "Google Analytics ID",
   };
 
   if (loading) {
@@ -258,8 +299,7 @@ export default function AdminSettingsPage() {
                 {renderField('logoUrl', fieldLabels.logoUrl, 'url')}
                 {renderField('logoAltText', fieldLabels.logoAltText)}
                 {renderField('defaultLanguage', fieldLabels.defaultLanguage)}
-                {renderField('currency', fieldLabels.currency)}
-                {renderField('currencySymbol', fieldLabels.currencySymbol)}
+                {renderField('defaultCurrency', fieldLabels.defaultCurrency)}
             </CardContent>
           </Card>
            <Card>
@@ -287,12 +327,14 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
            <Card>
-            <CardHeader><CardTitle>Social Media Links</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Social Media & Analytics</CardTitle></CardHeader>
             <CardContent className="space-y-4">
                 {renderField('socialFacebook', fieldLabels.socialFacebook, 'url')}
                 {renderField('socialInstagram', fieldLabels.socialInstagram, 'url')}
                 {renderField('socialTwitter', fieldLabels.socialTwitter, 'url')}
                 {renderField('socialYoutube', fieldLabels.socialYoutube, 'url')}
+                {renderField('facebookPixelId', fieldLabels.facebookPixelId, 'text', 'Your Facebook Pixel tracking ID.')}
+                {renderField('googleAnalyticsId', fieldLabels.googleAnalyticsId, 'text', 'Your Google Analytics tracking ID (e.g., G-XXXXXXXXXX).')}
             </CardContent>
           </Card>
 

@@ -1,6 +1,6 @@
 
 'use client';
-import { SiteSettings, Currency, currencies } from "@/lib/definitions";
+import { SiteSettings, Currency } from "@/lib/definitions";
 import { Mail, Phone, Globe, DollarSign, Search } from "lucide-react";
 import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,7 +15,7 @@ import {
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
-export const Topbar = ({ lang, settings, dictionary }: { lang: Locale, settings: SiteSettings | null, dictionary: any }) => {
+export const Topbar = ({ lang, settings, dictionary, currencies }: { lang: Locale, settings: SiteSettings | null, dictionary: any, currencies: Currency[] }) => {
     const pathname = usePathname();
     const router = useRouter();
     const { currency, setCurrency } = useCurrency();
@@ -90,13 +90,13 @@ export const Topbar = ({ lang, settings, dictionary }: { lang: Locale, settings:
                         </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
-                        {currencies.map((c: Currency) => (
+                        {currencies?.map((c: Currency) => (
                             <DropdownMenuItem
-                            key={c}
-                            onSelect={() => setCurrency(c)}
-                            disabled={currency === c}
+                            key={c.code}
+                            onSelect={() => setCurrency(c.code as any)}
+                            disabled={currency === c.code}
                             >
-                            {c.toUpperCase()}
+                            {c.code.toUpperCase()}
                             </DropdownMenuItem>
                         ))}
                         </DropdownMenuContent>

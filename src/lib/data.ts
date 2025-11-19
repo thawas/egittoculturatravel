@@ -3,7 +3,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, Localization, SiteSettings, Subscriber, Order } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, LocalizationString, SiteSettings, Subscriber, Order, LocalizationConfig } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
@@ -239,29 +239,52 @@ export async function deleteTestimonial(id: string) {
     await deleteDoc(testimonialDocRef);
 }
 
-// Localization
-export async function getLocalizations(): Promise<Localization[]> {
+// Localization Strings (Dictionary)
+export async function getLocalizationStrings(): Promise<LocalizationString[]> {
     const localizationsCollection = collection(firestore, "localization");
     try {
         const snapshot = await getDocs(localizationsCollection);
-        return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Localization));
+        return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as LocalizationString));
     } catch (e) {
         console.error("Error getting localizations:", e);
         return [];
     }
 }
 
-export async function saveLocalization(localization: Partial<Localization>, id?: string) {
+export async function saveLocalizationString(localization: Partial<LocalizationString>, id?: string) {
     const docId = id || localization.key;
     if (!docId) throw new Error("Localization key is required to save.");
     const locDocRef = doc(firestore, "localization", docId);
     await setDoc(locDocRef, localization, { merge: true });
 }
 
-export async function deleteLocalization(id: string) {
+export async function deleteLocalizationString(id: string) {
     const locDocRef = doc(firestore, "localization", id);
     await deleteDoc(locDocRef);
 }
+
+// Localization Config (Languages & Currencies)
+export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
+    const configDocRef = doc(firestore, "localization", "config");
+    try {
+        const docSnap = await getDoc(configDocRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as LocalizationConfig;
+        } else {
+            console.warn("Localization config document not found at /localization/config");
+            return null;
+        }
+    } catch (e) {
+        console.error("Error getting localization config:", e);
+        return null;
+    }
+}
+
+export async function saveLocalizationConfig(config: LocalizationConfig) {
+    const configDocRef = doc(firestore, "localization", "config");
+    await setDoc(configDocRef, config, { merge: true });
+}
+
 
 // Settings
 export async function getSiteSettings(): Promise<SiteSettings | null> {

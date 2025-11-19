@@ -1,8 +1,24 @@
 
 import { i18n } from "@/i18n-config";
 
-export const currencies = ['usd', 'eur', 'egp'] as const;
-export type Currency = (typeof currencies)[number];
+export const currencies = ["usd", "eur", "egp"] as const;
+export type CurrencyCode = (typeof currencies)[number];
+
+
+export type Currency = {
+  code: string;
+  symbol: string;
+};
+
+export type Language = {
+  code: string;
+  name: string;
+};
+
+export type LocalizationConfig = {
+  languages: Language[];
+  currencies: Currency[];
+}
 
 export interface ItineraryItem {
     day: number;
@@ -15,7 +31,7 @@ export interface Tour {
     title: { [key in (typeof i18n.locales)[number]]?: string };
     slug: string;
     description: { [key in (typeof i18n.locales)[number]]?: string };
-    price: { [key in Currency]?: number | null };
+    price: { [key in CurrencyCode]?: number | null };
     duration_days: number;
     duration_nights: number;
     featuredImage?: string;
@@ -36,12 +52,15 @@ export interface Post {
     content: { [key in (typeof i18n.locales)[number]]?: string };
     featuredImage?: string;
     createdAt?: string; // Should be ISO string
+    isPublished?: boolean;
+    publishedAt?: string; // Should be ISO string
 }
 
 export interface Category {
     id: string;
     name: { [key in (typeof i18n.locales)[number]]?: string };
     slug: string;
+    parentId?: string | null;
 }
 
 export interface Testimonial {
@@ -59,9 +78,8 @@ export interface SiteSettings {
     contactEmail?: string;
     contactPhone?: string;
     address?: string;
-    defaultLanguage?: (typeof i18n.locales)[number];
-    currency?: string;
-    currencySymbol?: string;
+    defaultLanguage?: string;
+    defaultCurrency?: string;
     headerBackgroundColor?: string;
     headerFontColor?: string;
     topbarBackgroundColor?: string;
@@ -77,9 +95,11 @@ export interface SiteSettings {
     socialInstagram?: string;
     socialTwitter?: string;
     socialYoutube?: string;
+    facebookPixelId?: string;
+    googleAnalyticsId?: string;
 }
 
-export interface Localization {
+export interface LocalizationString {
     id: string;
     key: string;
     translations: { [key in (typeof i18n.locales)[number]]?: string };
