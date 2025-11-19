@@ -65,7 +65,6 @@ type SettingsFormValues = z.infer<typeof formSchema>;
 
 export default function AdminSettingsPage() {
   const [isPending, startTransition] = useTransition();
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
 
   const form = useForm<SettingsFormValues>({
@@ -78,7 +77,6 @@ export default function AdminSettingsPage() {
       setLoading(true);
       const fetchedSettings = await getSiteSettings();
       if (fetchedSettings) {
-        setSettings(fetchedSettings);
         form.reset(fetchedSettings);
       }
       setLoading(false);
@@ -117,7 +115,7 @@ export default function AdminSettingsPage() {
                         <FormLabel>{label}</FormLabel>
                         <FormControl>
                             <div className="flex items-center gap-2">
-                                <Input type="color" {...field} className="w-12 h-10 p-1" />
+                                <Input type="color" {...field} className="w-12 h-10 p-1" value={field.value || ''}/>
                                 <Input type="text" {...field} placeholder="#FFFFFF" value={field.value || ''} />
                             </div>
                         </FormControl>
@@ -305,3 +303,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    

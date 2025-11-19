@@ -1,13 +1,17 @@
 
 import { getDictionary } from "@/lib/get-dictionary";
-import { getTours } from "@/lib/data";
+import { getTours, getPosts, getCategories } from "@/lib/data";
 import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
 
 export default async function HomePage({ params: { lang } }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(lang);
   const allTours = await getTours();
-  const tours = allTours.slice(0, 6);
+  const allPosts = await getPosts();
+  const allCategories = await getCategories();
 
-  return <ClientHomePage tours={tours} dictionary={dictionary} />;
+  const tours = allTours.slice(0, 3);
+  const posts = allPosts.slice(0, 3);
+
+  return <ClientHomePage tours={tours} posts={posts} categories={allCategories} dictionary={dictionary} />;
 }

@@ -11,10 +11,64 @@
         "price_prefix": "Prix",
         "get_quote": "Obtenir un Devis",
         "book_tour": "Réserver ce Tour",
-        "popular_tours": "Tours Populaires"
+        "popular_tours": "Tours Populaires",
+        "view_details": "Voir les détails",
+        "days": "Jours",
+        "nights": "Nuits"
+    },
+    "home": {
+        "hero": {
+            "subtitle": "Explorez les merveilles de l'Égypte ancienne",
+            "title": "Voyagez, amusez-vous et vivez une expérience nouvelle et complète",
+            "search_placeholder": "Rechercher un tour...",
+            "search_button": "Rechercher"
+        },
+        "featured_tours": {
+            "title": "Tours en vedette",
+            "description": "Découvrez nos forfaits de voyage les plus vendus, soigneusement conçus pour offrir une expérience égyptienne inoubliable. Des grandes pyramides de Gizeh aux trésors cachés de Louxor, lancez-vous dans l'aventure d'une vie.",
+            "view_all_button": "Voir tous les tours"
+        },
+        "dream_trip": {
+            "title": "Créez votre voyage de rêve avec Egitto Cultura Travel",
+            "description": "Nous sommes spécialisés dans la création de circuits sur mesure adaptés à vos besoins et désirs. Que vous recherchiez une aventure familiale, une exploration historique approfondie ou une retraite luxueuse sur le Nil, nos experts concevront le voyage parfait pour vous.",
+            "cta_button": "Contactez-nous pour planifier"
+        },
+        "activities": {
+            "title": "Parcourir les activités",
+            "description": "Améliorez votre aventure égyptienne avec une gamme d'activités passionnantes. Choisissez parmi des safaris exaltants dans le désert, des croisières sereines sur le Nil, des visites culturelles immersives, et plus encore.",
+            "desert_safari": "Safari dans le désert",
+            "nile_cruise": "Croisière sur le Nil",
+            "historical_tours": "Visites historiques",
+            "culinary_experiences": "Expériences culinaires"
+        },
+        "prepare": {
+            "title": "Préparez-vous",
+            "description": "Commencez à explorer nos forfaits et planifiez votre voyage de rêve en Égypte.",
+            "cta_button": "Parcourir les forfaits"
+        },
+        "discover": {
+            "title": "Découvrez l'Égypte",
+            "description": "Lisez nos derniers articles et conseils de voyage de nos experts pour vous aider à planifier votre prochain voyage au pays des pharaons.",
+            "read_more": "Lire la suite",
+            "view_all_button": "Voir tous les articles"
+        }
     },
     "footer": {
-        "rights": "Tous droits réservés"
+        "rights": "Tous droits réservés",
+        "description": "Votre agence de voyage experte pour des circuits sur mesure au cœur de l'Égypte.",
+        "links": {
+            "title": "Liens rapides"
+        },
+        "activities": {
+            "title": "Activités",
+            "desert_safari": "Safari dans le désert",
+            "nile_cruise": "Croisière sur le Nil",
+            "historical_tours": "Visites historiques",
+            "cultural_experiences": "Expériences culturelles"
+        },
+        "contact": {
+            "title": "Contactez-nous"
+        }
     },
     "slider": {
         "default_cta": "Explorer"

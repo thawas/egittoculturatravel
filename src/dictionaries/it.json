@@ -11,10 +11,64 @@
         "price_prefix": "Prezzo",
         "get_quote": "Richiedi Preventivo",
         "book_tour": "Prenota Questo Tour",
-        "popular_tours": "Tour Popolari"
+        "popular_tours": "Tour Popolari",
+        "view_details": "Vedi Dettagli",
+        "days": "Giorni",
+        "nights": "Notti"
+    },
+    "home": {
+        "hero": {
+            "subtitle": "Esplora le meraviglie dell'antico Egitto",
+            "title": "Viaggia, divertiti e vivi un'esperienza nuova e completa",
+            "search_placeholder": "Cerca un tour...",
+            "search_button": "Cerca"
+        },
+        "featured_tours": {
+            "title": "Viaggi in evidenza",
+            "description": "Scopri i nostri pacchetti di viaggio più venduti, realizzati con cura per offrire un'esperienza egiziana indimenticabile. Dalle grandi piramidi di Giza ai tesori nascosti di Luxor, parti per l'avventura di una vita.",
+            "view_all_button": "Vedi tutti i tour"
+        },
+        "dream_trip": {
+            "title": "Crea il tuo viaggio da sogno con Egitto Cultura Travel",
+            "description": "Siamo specializzati nella creazione di tour personalizzati su misura per le tue esigenze e desideri. Che tu stia cercando un'avventura in famiglia, un'approfondita esplorazione storica o un lussuoso ritiro sul Nilo, i nostri esperti progetteranno il viaggio perfetto per te.",
+            "cta_button": "Contattaci per pianificare"
+        },
+        "activities": {
+            "title": "Sfoglia le attività",
+            "description": "Migliora la tua avventura egiziana con una serie di attività entusiasmanti. Scegli tra emozionanti safari nel deserto, serene crociere sul Nilo, coinvolgenti tour culturali e altro ancora.",
+            "desert_safari": "Safari nel deserto",
+            "nile_cruise": "Crociera sul Nilo",
+            "historical_tours": "Tour storici",
+            "culinary_experiences": "Esperienze culinarie"
+        },
+        "prepare": {
+            "title": "Preparatevi",
+            "description": "Inizia a esplorare i nostri pacchetti e pianifica il tuo viaggio da sogno in Egitto.",
+            "cta_button": "Sfoglia i pacchetti"
+        },
+        "discover": {
+            "title": "Scopri l'Egitto",
+            "description": "Leggi i nostri ultimi articoli e consigli di viaggio dai nostri esperti per aiutarti a pianificare il tuo prossimo viaggio nella terra dei faraoni.",
+            "read_more": "Leggi di più",
+            "view_all_button": "Vedi tutti gli articoli"
+        }
     },
     "footer": {
-        "rights": "Tutti i diritti riservati"
+        "rights": "Tutti i diritti riservati",
+        "description": "La tua agenzia di viaggi esperta per tour su misura nel cuore dell'Egitto.",
+        "links": {
+            "title": "Link rapidi"
+        },
+        "activities": {
+            "title": "Attività",
+            "desert_safari": "Safari nel deserto",
+            "nile_cruise": "Crociera sul Nilo",
+            "historical_tours": "Tour storici",
+            "cultural_experiences": "Esperienze culturali"
+        },
+        "contact": {
+            "title": "Contattaci"
+        }
     },
     "slider": {
         "default_cta": "Esplora"
