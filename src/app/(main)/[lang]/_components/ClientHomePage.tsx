@@ -84,8 +84,8 @@ export default function ClientHomePage({ tours, dictionary }: { tours: Tour[], d
                         {tour.price?.[currency] ? (
                             <p className="text-lg font-bold">{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
                         ) : (
-                            <Button asChild variant="secondary" className="w-full">
-                                <Link href={`/${lang}/contact`}>{dictionary.tour.get_quote}</Link>
+                            <Button variant="secondary" className="w-full">
+                                {dictionary.tour.get_quote}
                             </Button>
                         )}
                       </div>
