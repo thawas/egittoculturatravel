@@ -364,7 +364,7 @@
     "/localization/config": { "schema": { "$ref": "#/entities/Localization" }, "description": "Stores the configuration for languages and currencies." },
     "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores public user profile information." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
-    "/subscribers/{subscriberId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
+    "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
   }
 }

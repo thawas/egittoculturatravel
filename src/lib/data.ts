@@ -329,7 +329,7 @@ export async function getSubscribers(): Promise<Subscriber[]> {
                 email: data.email,
                 subscribedAt: data.subscribedAt instanceof Timestamp 
                     ? data.subscribedAt.toDate().toISOString() 
-                    : String(data.subscribedAt),
+                    : String(data.subscribedAt || new Date().toISOString()),
             } as Subscriber
         });
     } catch (e) {
