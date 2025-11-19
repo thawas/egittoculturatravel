@@ -54,6 +54,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Testimonia
   return [
     {
       accessorKey: 'authorName.en',
+      id: 'authorName.en',
       header: 'Author (EN)',
       cell: ({ row }) => <span className="font-medium">{row.original.authorName?.['en']}</span>
     },
