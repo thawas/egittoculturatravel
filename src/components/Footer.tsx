@@ -1,8 +1,18 @@
-export const Footer = () => {
+import { getSiteSettings } from "@/lib/data";
+
+export const Footer = async () => {
+  const settings = await getSiteSettings();
+  const siteName = settings?.siteName || "Egitto Cultura Travel";
+  
+  const footerStyle = {
+    backgroundColor: settings?.footerBackgroundColor || '#1A2B48',
+    color: settings?.footerFontColor || '#FFFFFF'
+  };
+
   return (
-    <footer className="bg-gray-100 dark:bg-gray-800 border-t">
-      <div className="container mx-auto py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-        <p>&copy; {new Date().getFullYear()} Egitto Cultura Travel. All rights reserved.</p>
+    <footer style={footerStyle} className="border-t">
+      <div className="container mx-auto py-6 text-center text-sm">
+        <p>&copy; {new Date().getFullYear()} {siteName}. All rights reserved.</p>
       </div>
     </footer>
   );

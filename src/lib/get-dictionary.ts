@@ -1,20 +1,38 @@
+import 'server-only'
 import type { Locale } from '@/i18n-config'
+import { getLocalizations } from './data'
 
-// We enumerate all dictionaries here for better linting and typescript support
-// We also get the default import for cleaner types
-const dictionaries = {
-  en: () => import('@/dictionaries/en.json').then((module) => module.default),
-  it: () => import('@/dictionaries/it.json').then((module) => module.default),
-  ar: () => import('@/dictionaries/ar.json').then((module) => module.default),
-  fr: () => import('@/dictionaries/fr.json').then((module) => module.default),
-}
-
+// This function now fetches UI translations directly from Firestore
+// instead of reading from static JSON files.
 export const getDictionary = async (locale: Locale) => {
-    const loader = dictionaries[locale] || dictionaries.en;
     try {
-        return await loader();
+        const localizations = await getLocalizations();
+        const dictionary = localizations.reduce((acc, loc) => {
+            const keys = loc.key.split('.');
+            let current = acc;
+            keys.forEach((key, index) => {
+                if (index === keys.length - 1) {
+                    current[key] = loc.translations?.[locale] || loc.translations?.['en'] || '';
+                } else {
+                    current[key] = current[key] || {};
+                    current = current[key] as any;
+                }
+            });
+            return acc;
+        }, {} as any);
+        
+        return dictionary;
     } catch (error) {
-        console.error(`Dictionary for locale "${locale}" not found, falling back to "en".`, error);
-        return dictionaries.en();
+        console.error(`Failed to fetch dictionary for locale "${locale}":`, error);
+        // Return a minimal fallback dictionary to prevent crashes
+        return {
+            navigation: {
+                home: "Home",
+                tours: "Tours",
+                about: "About Us",
+                testimonials: "Testimonials",
+                contact: "Contact"
+            }
+        };
     }
 }

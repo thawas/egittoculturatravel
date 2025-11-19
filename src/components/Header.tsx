@@ -14,7 +14,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { i18n, Locale } from "@/i18n-config";
 import { useCurrency } from "@/context/CurrencyContext";
-import { currencies, Currency } from "@/lib/definitions";
+import { currencies, Currency, SiteSettings } from "@/lib/definitions";
 
 const navLinks = [
   { href: "/", label: "home" },
@@ -24,7 +24,7 @@ const navLinks = [
   { href: "/contact", label: "contact" },
 ];
 
-export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) => {
+export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: Locale, settings: SiteSettings | null }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { currency, setCurrency } = useCurrency();
@@ -40,25 +40,38 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
     if (href === '/') return `/${currentLang}`;
-    // For /tours, we want to go to the tours list page, not just the lang root
-    if (href === '/tours') return `/${currentLang}/tours`;
     return `/${currentLang}${href}`;
   }
 
+  const logoUrl = settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE.png";
+  const logoAlt = settings?.logoAltText || "Egitto Cultura Travel Logo";
+  const siteName = settings?.siteName || "Egitto Cultura Travel";
+
+  const headerStyle = {
+    backgroundColor: settings?.headerBackgroundColor || 'var(--background)',
+  };
+
+  const linkStyle = {
+    color: settings?.headerFontColor || 'var(--foreground)',
+  };
+
   return (
-    <header className="bg-white dark:bg-gray-900 shadow-md sticky top-0 z-50">
+    <header className="shadow-md sticky top-0 z-50" style={headerStyle}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-20">
           <div className="flex-shrink-0">
-            <Link href={getLinkPath('/')}>
-              <Image
-                src="https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE.png"
-                alt="Egitto Cultura Travel Logo"
-                width={150}
-                height={50}
-                className="h-10 w-auto"
-                priority
-              />
+            <Link href={getLinkPath('/')} className="flex items-center gap-2">
+              {logoUrl && (
+                  <Image
+                    src={logoUrl}
+                    alt={logoAlt}
+                    width={150}
+                    height={50}
+                    className="h-12 w-auto"
+                    priority
+                  />
+              )}
+              {settings?.displaySiteName && <span className="text-xl font-bold" style={linkStyle}>{siteName}</span>}
             </Link>
           </div>
           <div className="flex items-center">
@@ -67,18 +80,19 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
                 <Link
                   key={link.href}
                   href={getLinkPath(link.href)}
-                  className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors"
+                  className="hover:text-primary dark:hover:text-primary-foreground transition-colors"
+                   style={linkStyle}
                 >
                   {dictionary.navigation[link.label]}
                 </Link>
               ))}
-               <Link href="/admin" className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors">Admin</Link>
+               <Link href="/admin" className="hover:text-primary dark:hover:text-primary-foreground transition-colors" style={linkStyle}>Admin</Link>
             </nav>
 
             <div className="ml-4">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon">
+                  <Button variant="ghost" size="icon" style={linkStyle}>
                     <Globe />
                   </Button>
                 </DropdownMenuTrigger>
@@ -99,7 +113,7 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
             <div className="ml-2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon">
+                  <Button variant="ghost" size="icon" style={linkStyle}>
                     <DollarSign />
                   </Button>
                 </DropdownMenuTrigger>
@@ -120,22 +134,23 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
             <div className="md:hidden ml-2">
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon">
+                  <Button variant="ghost" size="icon" style={linkStyle}>
                     <Menu />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left">
+                <SheetContent side="left" style={{backgroundColor: settings?.headerBackgroundColor || 'var(--background)'}}>
                   <div className="flex flex-col space-y-4 p-4">
                     {navLinks.map((link) => (
                       <Link
                         key={link.href}
                         href={getLinkPath(link.href)}
-                        className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors"
+                        className="hover:text-primary dark:hover:text-primary-foreground transition-colors"
+                         style={linkStyle}
                       >
                         {dictionary.navigation[link.label]}
                       </Link>
                     ))}
-                    <Link href="/admin" className="text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-primary-foreground transition-colors">Admin</Link>
+                    <Link href="/admin" className="hover:text-primary dark:hover:text-primary-foreground transition-colors" style={linkStyle}>Admin</Link>
                   </div>
                 </SheetContent>
               </Sheet>
