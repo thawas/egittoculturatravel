@@ -41,7 +41,7 @@ export interface Post {
 export interface Category {
     id: string;
     name: { [key: string]: string };
-    slug: { [key: string]: string };
+    slug: string;
 }
 
 export interface Testimonial {
@@ -73,5 +73,7 @@ export interface Slider {
     imageUrl: string;
     link: string;
 }
+
+    
 
     

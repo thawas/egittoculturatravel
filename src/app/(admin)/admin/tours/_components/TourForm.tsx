@@ -98,7 +98,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
       const groups: Record<string, Category[]> = {};
       cats.forEach(cat => {
         // Assuming slug structure is 'group-subgroup' e.g., 'activity-culinary'
-        const groupKey = cat.slug['en']?.split('-')[0] || 'uncategorized';
+        const groupKey = (cat.slug || '').split('-')[0] || 'uncategorized';
         if (!groups[groupKey]) {
           groups[groupKey] = [];
         }
@@ -569,5 +569,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     </Form>
   );
 }
+
+    
 
     
