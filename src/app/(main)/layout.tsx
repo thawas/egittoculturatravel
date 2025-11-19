@@ -23,7 +23,7 @@ export default async function MainLayout({
         <Topbar lang={params.lang} settings={settings} />
         <Header dictionary={dictionary} lang={params.lang} settings={settings} />
       </div>
-      <main className="flex-grow">{children}</main>
+      <main className="flex-grow pt-20">{children}</main>
       <Footer dictionary={dictionary} />
     </div>
   );

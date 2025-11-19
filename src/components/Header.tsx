@@ -25,6 +25,9 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
+    // Set initial state after mount
+    handleScroll(); 
+    
     window.addEventListener('scroll', handleScroll);
     return () => {
       window.removeEventListener('scroll', handleScroll);
@@ -42,7 +45,7 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
   const siteName = settings?.siteName || "Egitto Cultura Travel";
 
   const headerStyle = {
-    color: isScrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'var(--foreground)',
+    color: isScrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))',
   };
 
   return (
@@ -90,12 +93,12 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
             <div className="md:hidden ml-2">
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" style={headerStyle}>
+                  <Button variant="ghost" size="icon" style={{color: isScrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))'}}>
                     <Menu />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" style={{backgroundColor: settings?.headerBackgroundColor || 'var(--background)'}}>
-                  <SheetHeader>
+                <SheetContent side="left" style={{backgroundColor: settings?.headerBackgroundColor || 'hsl(var(--background))'}}>
+                   <SheetHeader>
                     <SheetTitle className="sr-only">Main Menu</SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col space-y-4 p-4">
@@ -104,12 +107,12 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
                         key={link.href}
                         href={getLinkPath(link.href)}
                         className="hover:text-primary dark:hover:text-primary-foreground transition-colors"
-                         style={{color: settings?.headerFontColor || 'var(--foreground)'}}
+                         style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}
                       >
                         {dictionary.navigation[link.label]}
                       </Link>
                     ))}
-                    <Link href="/admin" className="hover:text-primary dark:hover:text-primary-foreground transition-colors" style={{color: settings?.headerFontColor || 'var(--foreground)'}}>Admin</Link>
+                    <Link href="/admin" className="hover:text-primary dark:hover:text-primary-foreground transition-colors" style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}>Admin</Link>
                   </div>
                 </SheetContent>
               </Sheet>
