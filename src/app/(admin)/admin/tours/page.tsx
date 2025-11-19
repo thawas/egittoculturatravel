@@ -23,9 +23,15 @@ export default function AdminToursPage() {
   const fetchTours = () => {
     startTransition(async () => {
       setLoading(true);
-      const allTours = await getTours();
-      setTours(allTours);
-      setLoading(false);
+      try {
+        const allTours = await getTours();
+        setTours(allTours);
+      } catch (error) {
+        console.error("Failed to fetch tours:", error);
+        setTours([]);
+      } finally {
+        setLoading(false);
+      }
     });
   }
 
@@ -83,7 +89,7 @@ export default function AdminToursPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit })}
+        columns={columns({ onEdit: handleEdit, refetch: fetchTours })}
         data={tours}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."

@@ -29,100 +29,105 @@ import {
 
 type ColumnsProps = {
   onEdit: (tour: Tour) => void;
+  refetch: () => void;
 };
 
-const handleDelete = async (tourId: string) => {
-    try {
-        await deleteTour(tourId);
-        toast({
-            title: "Success",
-            description: "Tour deleted successfully.",
-        });
-    } catch (error) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Failed to delete tour.",
-        });
-    }
-}
+export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] => {
 
-export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
-  {
-    accessorKey: 'title.en',
-    id: 'title.en', 
-    header: 'Title (EN)',
-    cell: ({ row }) => {
-      const tour = row.original;
-      return <span className="font-medium">{tour.title?.en}</span>;
+    const handleDelete = async (tourId: string) => {
+        try {
+            await deleteTour(tourId);
+            toast({
+                title: "Success",
+                description: "Tour deleted successfully.",
+            });
+            refetch();
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to delete tour.",
+            });
+        }
     }
-  },
-  {
-    accessorKey: 'duration_days',
-    header: 'Days',
-  },
-   {
-    accessorKey: 'duration_nights',
-    header: 'Nights',
-  },
-  {
-    accessorKey: 'price.usd',
-    id: 'price.usd',
-    header: () => <div className="text-right">Price (USD)</div>,
-    cell: ({ row }) => {
-      const price = row.original.price?.usd;
-      if (price === null || price === undefined) return <div className="text-right text-muted-foreground">N/A</div>;
-      
-      const formatted = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-      }).format(price);
-      return <div className="text-right font-medium">{formatted}</div>;
-    },
-  },
-  {
-    id: 'actions',
-    cell: ({ row }) => {
-      const tour = row.original;
-
-      return (
-        <div className="text-right">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => onEdit(tour)}>
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-               <AlertDialog>
-                <AlertDialogTrigger asChild>
-                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <span className="w-full text-red-600">Delete</span>
-                    </DropdownMenuItem>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This action cannot be undone. This will permanently delete this tour.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => handleDelete(tour.id)} className='bg-red-600 hover:bg-red-700'>Delete</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      );
-    },
-  },
-];
+    
+    return [
+      {
+        accessorKey: 'title.en',
+        id: 'title.en', 
+        header: 'Title (EN)',
+        cell: ({ row }) => {
+          const tour = row.original;
+          return <span className="font-medium">{tour.title?.['en']}</span>;
+        }
+      },
+      {
+        accessorKey: 'duration_days',
+        header: 'Days',
+      },
+       {
+        accessorKey: 'duration_nights',
+        header: 'Nights',
+      },
+      {
+        accessorKey: 'price.usd',
+        id: 'price.usd',
+        header: () => <div className="text-right">Price (USD)</div>,
+        cell: ({ row }) => {
+          const price = row.original.price?.usd;
+          if (price === null || price === undefined) return <div className="text-right text-muted-foreground">N/A</div>;
+          
+          const formatted = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+          }).format(price);
+          return <div className="text-right font-medium">{formatted}</div>;
+        },
+      },
+      {
+        id: 'actions',
+        cell: ({ row }) => {
+          const tour = row.original;
+    
+          return (
+            <div className="text-right">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => onEdit(tour)}>
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                   <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                       <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <span className="w-full text-red-600">Delete</span>
+                        </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete this tour.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDelete(tour.id)} className='bg-red-600 hover:bg-red-700'>Delete</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          );
+        },
+      },
+    ]
+};
