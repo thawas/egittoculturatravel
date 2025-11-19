@@ -50,7 +50,7 @@ const handleDelete = async (tourId: string) => {
 export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
   {
     accessorKey: 'title.en',
-    id: 'title.en', // Explicitly set the ID for filtering
+    id: 'title.en', 
     header: 'Title (EN)',
     cell: ({ row }) => {
       const tour = row.original;
@@ -58,11 +58,11 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
     }
   },
   {
-    accessorKey: 'days',
+    accessorKey: 'duration_days',
     header: 'Days',
   },
    {
-    accessorKey: 'nights',
+    accessorKey: 'duration_nights',
     header: 'Nights',
   },
   {
@@ -70,8 +70,8 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
     id: 'price.usd',
     header: () => <div className="text-right">Price (USD)</div>,
     cell: ({ row }) => {
-      const price = parseFloat(row.getValue('price.usd'));
-      if (isNaN(price)) return <div className="text-right text-muted-foreground">N/A</div>;
+      const price = row.original.price?.usd;
+      if (price === null || price === undefined) return <div className="text-right text-muted-foreground">N/A</div>;
       
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',

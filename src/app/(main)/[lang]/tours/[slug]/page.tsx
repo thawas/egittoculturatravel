@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/accordion";
 import { Locale } from "@/i18n-config";
 import { useEffect, useState } from "react";
-import { Tour } from "@/lib/definitions";
+import { ItineraryItem, Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -94,6 +94,7 @@ export default function TourPage() {
   
   const tourTitle = tour.title?.[lang] || tour.title?.['en'];
   const allImages = [tour.featuredImage, ...(tour.gallery || [])].filter(Boolean) as string[];
+  const itinerary = (Array.isArray(tour.itinerary) ? tour.itinerary : []) as ItineraryItem[];
 
   return (
     <div className="container mx-auto py-12 px-4">
@@ -136,13 +137,13 @@ export default function TourPage() {
         <div className="space-y-6">
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           <p className="text-2xl font-semibold text-primary">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
-          <p className="text-lg text-muted-foreground">{getDurationString(tour.days, tour.nights)}</p>
+          <p className="text-lg text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
           <div
             className="prose dark:prose-invert max-w-full"
             dangerouslySetInnerHTML={{ __html: tour.description?.[lang]?.replace(/\\n/g, '<br />') || '' }}
           />
 
-          {tour.itinerary && tour.itinerary.length > 0 && (
+          {itinerary && itinerary.length > 0 && (
             <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
               <AccordionItem value="item-1">
                 <AccordionTrigger className="text-xl font-medium">
@@ -150,7 +151,7 @@ export default function TourPage() {
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-6 pl-2 border-l-2 border-primary/20 ml-1">
-                    {tour.itinerary.sort((a,b) => a.day - b.day).map((day) => (
+                    {itinerary.sort((a,b) => a.day - b.day).map((day) => (
                       <div key={day.day} className="relative">
                          <div className="absolute -left-[1.2rem] top-1 h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
                             {day.day}

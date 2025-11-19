@@ -28,7 +28,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, Trash2 } from 'lucide-react';
 
-// Define a schema for one language string
 const localizedStringSchema = z.string().min(1, 'This field is required');
 const optionalLocalizedStringSchema = z.string().optional();
 
@@ -40,8 +39,8 @@ const createLocalizedPriceSchema = () => z.object(
   currencies.reduce((acc, curr) => ({
     ...acc,
     [curr]: z.preprocess(
-      (a) => a ? parseFloat(z.string().parse(a)) : undefined,
-      z.number().positive('Price must be a positive number').optional().nullable()
+      (a) => a === '' || a === undefined || a === null ? null : parseFloat(z.string().parse(a)),
+      z.number().positive('Price must be a positive number').nullable()
     )
   }), {})
 );
@@ -58,11 +57,11 @@ const formSchema = z.object({
   slug: z.string().min(1, 'Slug is required.'),
   description: createLocalizedStringSchema(),
   price: createLocalizedPriceSchema(),
-  days: z.preprocess(
+  duration_days: z.preprocess(
     (a) => a ? parseInt(z.string().parse(a), 10) : 0,
     z.number().min(0, 'Days must be a positive number')
   ),
-  nights: z.preprocess(
+  duration_nights: z.preprocess(
     (a) => a ? parseInt(z.string().parse(a), 10) : 0,
     z.number().min(0, 'Nights must be a positive number')
   ),
@@ -97,7 +96,6 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
       
       const groups: Record<string, Category[]> = {};
       cats.forEach(cat => {
-        // Assuming slug structure is 'group-subgroup' e.g., 'activity-culinary'
         const groupKey = (cat.slug || '').split('-')[0] || 'uncategorized';
         if (!groups[groupKey]) {
           groups[groupKey] = [];
@@ -121,9 +119,9 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     title: tour.title,
     slug: tour.slug,
     description: tour.description,
-    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr] ?? ''}), {} as any),
-    days: tour.days || 0,
-    nights: tour.nights || 0,
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr] ?? null}), {} as any),
+    duration_days: tour.duration_days || 0,
+    duration_nights: tour.duration_nights || 0,
     featuredImage: tour.featuredImage || '',
     gallery: tour.gallery?.join('\n') || '',
     itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
@@ -138,9 +136,9 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     title: { en: '', ar: '', fr: '', it: '' },
     slug: '',
     description: { en: '', ar: '', fr: '', it: '' },
-    price: currencies.reduce((acc, curr) => ({...acc, [curr]: ''}), {} as any),
-    days: 0,
-    nights: 0,
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: null}), {} as any),
+    duration_days: 0,
+    duration_nights: 0,
     featuredImage: '',
     gallery: '',
     itinerary: [],
@@ -212,6 +210,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             });
             onFormSubmit();
         } catch (error) {
+            console.error(error);
             toast({
                 variant: "destructive",
                 title: "Error",
@@ -309,7 +308,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
         <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
-              name="days"
+              name="duration_days"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Days</FormLabel>
@@ -322,7 +321,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             />
             <FormField
               control={form.control}
-              name="nights"
+              name="duration_nights"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Nights</FormLabel>
@@ -457,7 +456,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                             <FormItem className="space-y-4">
                                 {Object.entries(groupedCategories).map(([groupName, cats]) => (
                                     <div key={groupName}>
-                                        <h3 className="font-semibold capitalize mb-2">{groupName.charAt(0).toUpperCase() + groupName.slice(1)}</h3>
+                                        <h3 className="font-semibold capitalize mb-2">{groupName.replace(/([A-Z])/g, ' $1')}</h3>
                                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                             {cats.map(cat => (
                                                 <FormField

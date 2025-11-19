@@ -39,11 +39,11 @@
               "egp": { "type": "number" }
           }
         },
-        "days": {
+        "duration_days": {
             "type": "number",
             "description": "Number of days the tour lasts."
         },
-        "nights": {
+        "duration_nights": {
             "type": "number",
             "description": "Number of nights accommodations are included."
         },
@@ -61,32 +61,8 @@
           }
         },
         "itinerary": {
-          "type": "array",
-          "description": "The day-by-day itinerary of the tour.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "day": { "type": "number" },
-              "title": {
-                "type": "object",
-                "properties": {
-                  "en": { "type": "string" },
-                  "it": { "type": "string" },
-                  "ar": { "type": "string" },
-                  "fr": { "type": "string" }
-                }
-              },
-              "description": {
-                "type": "object",
-                "properties": {
-                  "en": { "type": "string" },
-                  "it": { "type": "string" },
-                  "ar": { "type": "string" },
-                  "fr": { "type": "string" }
-                }
-              }
-            }
-          }
+          "type": "string",
+          "description": "The day-by-day itinerary of the tour, stored as a JSON string."
         },
         "categoryIds": {
             "type": "array",
@@ -132,7 +108,7 @@
           }
         }
       },
-      "required": ["title", "slug", "price", "days", "nights"]
+      "required": ["title", "slug", "price", "duration_days", "duration_nights"]
     },
     "Post": {
       "title": "Post",
@@ -149,13 +125,7 @@
           }
         },
         "slug": {
-          "type": "object",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "type": "string"
         },
         "content": {
           "type": "object",
@@ -192,13 +162,7 @@
           }
         },
         "slug": {
-          "type": "object",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "type": "string"
         }
       },
       "required": ["name", "slug"]

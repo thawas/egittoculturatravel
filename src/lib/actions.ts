@@ -13,7 +13,7 @@ export async function saveTour(formData: FormData, tourId?: string) {
 
     const title: { [key: string]: string } = {};
     const description: { [key: string]: string } = {};
-    const price: { [key: string]: number } = {};
+    const price: { [key: string]: number | null } = {};
     const seoTitle: { [key: string]: string } = {};
     const seoMetaDescription: { [key: string]: string } = {};
     const seoKeywords: { [key: string]: string } = {};
@@ -30,6 +30,8 @@ export async function saveTour(formData: FormData, tourId?: string) {
         const priceValue = formData.get(`price.${curr}`) as string;
         if(priceValue) {
             price[curr] = parseFloat(priceValue);
+        } else {
+            price[curr] = null;
         }
     });
 
@@ -62,13 +64,13 @@ export async function saveTour(formData: FormData, tourId?: string) {
     });
 
 
-    const tourData: Omit<Tour, 'id'> = {
+    const tourData = {
         title,
         slug: formData.get('slug') as string,
         description,
         price,
-        days: parseInt(formData.get('days') as string, 10),
-        nights: parseInt(formData.get('nights') as string, 10),
+        duration_days: parseInt(formData.get('duration_days') as string, 10),
+        duration_nights: parseInt(formData.get('duration_nights') as string, 10),
         featuredImage: formData.get('featuredImage') as string,
         gallery: gallery,
         itinerary: itinerary,
@@ -80,24 +82,11 @@ export async function saveTour(formData: FormData, tourId?: string) {
         }
     };
     
-    const cleanTourData = Object.fromEntries(
-        Object.entries(tourData).filter(([key, v]) => {
-            if (v === null || v === '' || (typeof v === 'number' && isNaN(v))) return false;
-            if (Array.isArray(v) && v.length === 0) {
-                 // Allow empty arrays for gallery and itinerary to clear them out
-                return ['gallery', 'itinerary', 'categoryIds'].includes(key);
-            }
-            if (typeof v === 'object' && !Array.isArray(v) && v !== null && Object.values(v).every(val => val === null || val === '')) return false;
-            return true;
-        })
-    );
-    
-    await dbSaveTour(cleanTourData, tourId);
+    await dbSaveTour(tourData, tourId);
 
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
-    // No longer redirecting, as the user stays on the page.
 }
 
 export async function deleteTour(tourId: string) {
@@ -106,5 +95,3 @@ export async function deleteTour(tourId: string) {
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
 }
-
-    

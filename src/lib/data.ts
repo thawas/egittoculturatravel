@@ -8,6 +8,22 @@ import { Locale, i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
+function parseItinerary(tourData: DocumentData): Tour {
+    const tour = { id: tourData.id, ...tourData } as Tour;
+    if (typeof tour.itinerary === 'string' && tour.itinerary.trim().startsWith('[')) {
+        try {
+            tour.itinerary = JSON.parse(tour.itinerary);
+        } catch (e) {
+            console.error(`Failed to parse itinerary for tour ${tour.id}:`, e);
+            tour.itinerary = []; 
+        }
+    } else if (tour.itinerary === undefined || tour.itinerary === null || typeof tour.itinerary !== 'object') {
+        tour.itinerary = [];
+    }
+    return tour;
+}
+
+
 export async function getTours(): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
   try {
@@ -19,11 +35,8 @@ export async function getTours(): Promise<Tour[]> {
     }
     
     return snapshot.docs
-      .map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      } as Tour))
-      .filter(tour => tour.title && tour.slug); // Ensure basic data exists
+      .map((doc) => parseItinerary({ id: doc.id, ...doc.data() }))
+      .filter(tour => tour.title && tour.slug);
 
   } catch (e) {
     console.error("Firestore error getting tours:", e);
@@ -34,8 +47,7 @@ export async function getTours(): Promise<Tour[]> {
           error: e,
         });
     }
-    // For other errors, you might want to rethrow or handle differently
-    return []; // Return empty array on error
+    return [];
   }
 }
 
@@ -48,13 +60,13 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         const snapshot = await getDocs(q);
         if (!snapshot.empty) {
             const doc = snapshot.docs[0];
-            return { id: doc.id, ...doc.data() } as Tour;
+            return parseItinerary({ id: doc.id, ...doc.data() });
         }
     } catch (e) {
         console.error(`Firestore error getting tour by slug:`, e);
         if (e instanceof FirestoreError && e.code === 'permission-denied') {
             errorEmitter.emit('permission-error', {
-                operation: 'list', // query is a list operation
+                operation: 'list',
                 path: `tours`,
                 error: e,
             });
@@ -71,7 +83,7 @@ export async function getTourById(id: string): Promise<Tour | null> {
     try {
         const docSnap = await getDoc(tourDocRef);
         if (docSnap.exists()) {
-            return { id: docSnap.id, ...docSnap.data() } as Tour;
+            return parseItinerary({ id: docSnap.id, ...docSnap.data() });
         } else {
             return null;
         }
@@ -89,11 +101,16 @@ export async function getTourById(id: string): Promise<Tour | null> {
 }
 
 export async function saveTour(tour: Omit<Tour, 'id'>, id?: string) {
+    const dataToSave = { ...tour };
+    if (Array.isArray(dataToSave.itinerary)) {
+        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+    }
+
     if (id) {
         const tourDocRef = doc(firestore, "tours", id);
-        await updateDoc(tourDocRef, tour);
+        await updateDoc(tourDocRef, dataToSave);
     } else {
-        await addDoc(collection(firestore, "tours"), tour);
+        await addDoc(collection(firestore, "tours"), dataToSave);
     }
 }
 

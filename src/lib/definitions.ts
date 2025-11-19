@@ -16,11 +16,11 @@ export interface Tour {
     slug: string;
     description: { [key: string]: string };
     price: { [key in Currency]?: number };
-    days: number;
-    nights: number;
+    duration_days: number;
+    duration_nights: number;
     featuredImage?: string;
     gallery?: string[];
-    itinerary?: ItineraryItem[];
+    itinerary?: ItineraryItem[] | string;
     categoryIds?: string[];
     seo?: {
         title: { [key: string]: string };
@@ -73,7 +73,3 @@ export interface Slider {
     imageUrl: string;
     link: string;
 }
-
-    
-
-    
