@@ -67,6 +67,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] 
     },
     {
       accessorKey: 'title.en',
+      id: 'title.en',
       header: 'Title (EN)',
       cell: ({ row }) => <span className="font-medium">{row.original.title?.['en']}</span>
     },
