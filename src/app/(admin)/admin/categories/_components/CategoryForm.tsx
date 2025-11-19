@@ -39,6 +39,8 @@ type CategoryFormProps = {
   onFormSubmit: () => void;
 };
 
+const NONE_VALUE = "__none__";
+
 export default function CategoryForm({ category, onFormSubmit }: CategoryFormProps) {
   const [isPending, startTransition] = useTransition();
   const [parentCategories, setParentCategories] = useState<Category[]>([]);
@@ -64,7 +66,7 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
   const defaultValues: Partial<CategoryFormValues> = category ? {
     name: category.name || emptyNames,
     slug: category.slug,
-    parentId: category.parentId,
+    parentId: category.parentId || '',
   } : {
     name: emptyNames,
     slug: '',
@@ -82,7 +84,7 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
             await saveCategory({
                 name: values.name,
                 slug: values.slug,
-                parentId: values.parentId || null,
+                parentId: values.parentId === NONE_VALUE ? null : values.parentId,
             }, category?.id);
             toast({
                 title: "Success",
@@ -147,14 +149,14 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
             <FormItem>
               <FormLabel>Parent Category</FormLabel>
               {loading ? <Skeleton className="h-10 w-full" /> : (
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a parent category (optional)" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="">- None (Root Category) -</SelectItem>
+                  <SelectItem value={NONE_VALUE}>- None (Root Category) -</SelectItem>
                   {parentCategories.map(parent => (
                     <SelectItem key={parent.id} value={parent.id}>
                       {parent.name?.['en'] || parent.slug}
