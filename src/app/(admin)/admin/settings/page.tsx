@@ -65,6 +65,7 @@ type SettingsFormValues = z.infer<typeof formSchema>;
 
 export default function AdminSettingsPage() {
   const [isPending, startTransition] = useTransition();
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
 
   const form = useForm<SettingsFormValues>({
@@ -77,6 +78,7 @@ export default function AdminSettingsPage() {
       setLoading(true);
       const fetchedSettings = await getSiteSettings();
       if (fetchedSettings) {
+        setSettings(fetchedSettings);
         form.reset(fetchedSettings);
       }
       setLoading(false);
@@ -86,18 +88,8 @@ export default function AdminSettingsPage() {
 
   const processSubmit = (values: SettingsFormValues) => {
     startTransition(async () => {
-        const formData = new FormData();
-        Object.entries(values).forEach(([key, value]) => {
-            if (value !== null && value !== undefined) {
-                if (typeof value === 'boolean') {
-                    formData.append(key, value.toString());
-                } else {
-                    formData.append(key, value as string);
-                }
-            }
-        });
       try {
-        await saveSiteSettings(formData);
+        await saveSiteSettings(values);
         toast({
           title: 'Success',
           description: 'Settings have been updated.',
@@ -168,7 +160,7 @@ export default function AdminSettingsPage() {
                 render={({ field }) => (
                 <FormItem>
                     <FormLabel>{label}</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                         <SelectTrigger>
                         <SelectValue placeholder="Select a default language" />

@@ -10,6 +10,16 @@ const { firestore } = initializeFirebase();
 
 function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
     const data = docData as any;
+    let itinerary = data.itinerary;
+    if (typeof itinerary === 'string') {
+        try {
+            itinerary = JSON.parse(itinerary);
+        } catch (e) {
+            console.error("Failed to parse itinerary JSON:", e);
+            itinerary = [];
+        }
+    }
+    
     return {
         title: data.title,
         slug: data.slug,
@@ -17,9 +27,9 @@ function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
         price: data.price,
         duration_days: data.duration_days,
         duration_nights: data.duration_nights,
-        featuredImage: data.featuredImage,
+        featuredImage: data.featuredImage || data.imageUrl,
         gallery: data.gallery,
-        itinerary: data.itinerary,
+        itinerary: itinerary,
         categoryIds: data.categoryIds,
         seo: data.seo,
     };

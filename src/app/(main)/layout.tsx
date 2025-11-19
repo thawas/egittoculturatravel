@@ -19,8 +19,10 @@ export default async function MainLayout({
   
   return (
     <div className="flex flex-col min-h-screen">
-      <Topbar lang={params.lang} settings={settings} />
-      <Header dictionary={dictionary} lang={params.lang} settings={settings} />
+      <div className="sticky top-0 z-50">
+        <Topbar lang={params.lang} settings={settings} />
+        <Header dictionary={dictionary} lang={params.lang} settings={settings} />
+      </div>
       <main className="flex-grow">{children}</main>
       <Footer dictionary={dictionary} />
     </div>
