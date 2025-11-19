@@ -53,6 +53,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Category>[
   return [
     {
       accessorKey: 'name.en',
+      id: 'name.en',
       header: 'Name (EN)',
       cell: ({ row }) => <span className="font-medium">{row.original.name?.['en']}</span>
     },
