@@ -1,8 +1,7 @@
 
-import { getSiteSettings } from "@/lib/data";
+import { SiteSettings } from "@/lib/definitions";
 
-export const Footer = async ({ dictionary }: { dictionary: any }) => {
-  const settings = await getSiteSettings();
+export const Footer = ({ dictionary, settings }: { dictionary: any, settings: SiteSettings | null }) => {
   const siteName = settings?.siteName || "Egitto Cultura Travel";
   
   const footerStyle = {
