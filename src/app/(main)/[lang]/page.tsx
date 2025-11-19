@@ -1,4 +1,5 @@
 
+
 'use client';
 import Link from "next/link";
 import { getTours } from "@/lib/data";
@@ -48,6 +49,11 @@ export default function Home() {
     return dayString || nightString;
   }
 
+  const truncateDescription = (text: string, maxLength: number) => {
+    if (text.length <= maxLength) return text;
+    return text.substring(0, text.lastIndexOf(' ', maxLength)) + '...';
+  }
+
   return (
     <>
       <Slider />
@@ -71,6 +77,7 @@ export default function Home() {
             {tours.map((tour, index) => {
               const tourSlug = tour.slug?.[lang] || tour.slug?.[i18n.defaultLocale] || '#';
               const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
+              const tourDescription = tour.description?.[lang] || tour.description?.[i18n.defaultLocale] || '';
               const linkHref = tourSlug === '#' ? '#' : `/${lang}/tours/${tourSlug}`;
 
               return (
@@ -88,6 +95,7 @@ export default function Home() {
                     </div>
                     <CardContent className="p-4 flex-grow flex flex-col">
                       <CardTitle className="text-xl font-semibold mb-2 h-16">{tourTitle}</CardTitle>
+                      <p className="text-sm text-muted-foreground mb-3 flex-grow">{truncateDescription(tourDescription, 100)}</p>
                       <p className="text-muted-foreground">{getDurationString(tour.days, tour.nights)}</p>
                       <p className="text-lg font-bold mt-auto pt-2">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
                     </CardContent>
