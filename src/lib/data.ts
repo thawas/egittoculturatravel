@@ -3,7 +3,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, Localization, SiteSettings, ItineraryItem } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, Localization, SiteSettings } from "./definitions";
 import { errorEmitter } from "./errors";
 
 const { firestore } = initializeFirebase();
@@ -17,14 +17,13 @@ function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
         price: data.price,
         duration_days: data.duration_days,
         duration_nights: data.duration_nights,
-        featuredImage: data.featuredImage || data.imageUrl, 
+        featuredImage: data.imageUrl || data.featuredImage, // Use imageUrl from DB
         gallery: data.gallery,
         itinerary: data.itinerary,
         categoryIds: data.categoryIds,
         seo: data.seo,
     };
 }
-
 
 function parseItinerary(tourData: DocumentData): Tour {
     const tour: Tour = { id: tourData.id, ...mapTourData(tourData) } as Tour;
@@ -117,12 +116,6 @@ export async function getTourById(id: string): Promise<Tour | null> {
 
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
-    
-    if (Array.isArray(dataToSave.itinerary)) {
-        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
-    } else {
-        dataToSave.itinerary = "[]"
-    }
 
     if (id) {
         const tourDocRef = doc(firestore, "tours", id);
@@ -279,5 +272,3 @@ export async function saveSiteSettings(settings: SiteSettings) {
     const settingsDocRef = doc(firestore, "site", "config");
     await setDoc(settingsDocRef, settings, { merge: true });
 }
-
-    

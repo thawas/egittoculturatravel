@@ -243,7 +243,7 @@ export async function saveSiteSettings(formData: FormData) {
             settingsData[key] = true;
         } else if (value === 'false') {
             settingsData[key] = false;
-        } else {
+        } else if (value) {
             settingsData[key] = value;
         }
     }
@@ -252,5 +252,3 @@ export async function saveSiteSettings(formData: FormData) {
     revalidatePath('/admin/settings');
     revalidatePath('/', 'layout'); // Revalidate all pages that might use settings
 }
-
-    
