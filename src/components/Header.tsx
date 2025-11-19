@@ -4,17 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
-import { Menu, Globe, DollarSign } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { usePathname, useRouter } from "next/navigation";
-import { i18n, Locale } from "@/i18n-config";
-import { useCurrency } from "@/context/CurrencyContext";
-import { currencies, Currency, SiteSettings } from "@/lib/definitions";
+import { Menu } from "lucide-react";
+import { Locale, i18n } from "@/i18n-config";
+import { SiteSettings } from "@/lib/definitions";
 
 const navLinks = [
   { href: "/", label: "home" },
@@ -25,17 +17,6 @@ const navLinks = [
 ];
 
 export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: Locale, settings: SiteSettings | null }) => {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { currency, setCurrency } = useCurrency();
-
-  const handleLanguageChange = (newLocale: Locale) => {
-    if (!pathname) return;
-    const currentLang = i18n.locales.find(locale => pathname.startsWith(`/${locale}`));
-    const currentPath = currentLang ? pathname.substring(`/${currentLang}`.length) : pathname;
-    const newPath = `/${newLocale}${currentPath || '/'}`;
-    router.push(newPath);
-  };
 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
@@ -88,48 +69,6 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
               ))}
                <Link href="/admin" className="hover:text-primary dark:hover:text-primary-foreground transition-colors" style={linkStyle}>Admin</Link>
             </nav>
-
-            <div className="ml-4">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" style={linkStyle}>
-                    <Globe />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  {i18n.locales.map((locale) => (
-                    <DropdownMenuItem
-                      key={locale}
-                      onSelect={() => handleLanguageChange(locale)}
-                      disabled={lang === locale}
-                    >
-                      {locale.toUpperCase()}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            <div className="ml-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" style={linkStyle}>
-                    <DollarSign />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  {currencies.map((c: Currency) => (
-                    <DropdownMenuItem
-                      key={c}
-                      onSelect={() => setCurrency(c)}
-                      disabled={currency === c}
-                    >
-                      {c.toUpperCase()}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
             
             <div className="md:hidden ml-2">
               <Sheet>

@@ -316,6 +316,15 @@
             },
             "link": {
                 "type": "string"
+            },
+            "callToAction": {
+                "type": "object",
+                "properties": {
+                    "en": { "type": "string" },
+                    "it": { "type": "string" },
+                    "ar": { "type": "string" },
+                    "fr": { "type": "string" }
+                }
             }
         },
         "required": ["title", "imageUrl"]
@@ -359,5 +368,3 @@
     }
   }
 }
-
-    

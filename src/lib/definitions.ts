@@ -97,4 +97,5 @@ export interface Slider {
     subtitle: { [key in (typeof i18n.locales)[number]]?: string };
     imageUrl: string;
     link: string;
+    callToAction: { [key in (typeof i18n.locales)[number]]?: string };
 }

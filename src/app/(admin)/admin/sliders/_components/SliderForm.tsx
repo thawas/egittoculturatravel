@@ -27,6 +27,7 @@ const optionalLocalizedStringSchema = z.string().optional();
 const formSchema = z.object({
   title: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})),
   subtitle: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
+  callToAction: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
   imageUrl: z.string().url('Must be a valid URL'),
   link: z.string().url('Must be a valid URL').optional().or(z.literal('')),
 });
@@ -45,11 +46,13 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
   const defaultValues: SliderFormValues = slider ? {
     title: slider.title || emptyLocalized,
     subtitle: slider.subtitle || emptyLocalized,
+    callToAction: slider.callToAction || emptyLocalized,
     imageUrl: slider.imageUrl,
     link: slider.link || '',
   } : {
     title: emptyLocalized,
     subtitle: emptyLocalized,
+    callToAction: emptyLocalized,
     imageUrl: '',
     link: '',
   };
@@ -64,6 +67,7 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
         const formData = new FormData();
         Object.entries(values.title).forEach(([lang, value]) => formData.append(`title.${lang}`, value));
         Object.entries(values.subtitle).forEach(([lang, value]) => formData.append(`subtitle.${lang}`, value || ''));
+        Object.entries(values.callToAction).forEach(([lang, value]) => formData.append(`callToAction.${lang}`, value || ''));
         formData.append('imageUrl', values.imageUrl);
         formData.append('link', values.link || '');
         
@@ -122,6 +126,19 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
                   </FormItem>
                 )}
               />
+               <FormField
+                control={form.control}
+                name={`callToAction.${lang}`}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Call to Action Button Text ({lang.toUpperCase()})</FormLabel>
+                    <FormControl>
+                      <Input placeholder={`e.g. Explore Now`} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </TabsContent>
           ))}
         </Tabs>
@@ -143,7 +160,7 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
           name='link'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Link URL</FormLabel>
+              <FormLabel>Link URL (for Call to Action button)</FormLabel>
               <FormControl>
                 <Input type="url" placeholder='https://example.com/page' {...field} />
               </FormControl>

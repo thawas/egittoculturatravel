@@ -6,5 +6,16 @@
         "about": "Chi Siamo",
         "testimonials": "Testimonianze",
         "contact": "Contatti"
+    },
+    "tour": {
+        "price_prefix": "Prezzo",
+        "get_quote": "Richiedi Preventivo",
+        "book_tour": "Prenota Questo Tour"
+    },
+    "footer": {
+        "rights": "Tutti i diritti riservati"
+    },
+    "slider": {
+        "default_cta": "Esplora"
     }
 }

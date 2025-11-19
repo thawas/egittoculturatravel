@@ -1,35 +1,20 @@
 
 'use client';
 import Link from "next/link";
-import { getTours } from "@/lib/data";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
 import { Locale, i18n } from "@/i18n-config";
 import { Tour } from "@/lib/definitions";
-import { useEffect, useState }from "react";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useParams } from "next/navigation";
 import { Slider } from "@/components/Slider";
+import { Button } from "@/components/ui/button";
+import React from "react";
 
-export default function Home() {
+export default function Home({ tours, dictionary }: { tours: Tour[], dictionary: any }) {
   const params = useParams();
   const { currency } = useCurrency();
-  const [tours, setTours] = useState<Tour[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [lang, setLang] = useState<Locale>('en');
-
-  useEffect(() => {
-    const currentLang = (params.lang || 'en') as Locale;
-    setLang(currentLang);
-    const fetchTours = async () => {
-      setLoading(true);
-      const allTours = await getTours();
-      // Get top 6 tours
-      setTours(allTours.slice(0,6));
-      setLoading(false);
-    };
-    fetchTours();
-  }, [params]);
+  const lang = (params.lang || i18n.defaultLocale) as Locale;
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat(lang, {
@@ -55,10 +40,10 @@ export default function Home() {
 
   return (
     <>
-      <Slider />
+      <Slider dictionary={dictionary} />
       <div className="container mx-auto py-12 px-4">
-        <h1 className="text-3xl font-bold mb-8 text-center">Our Most Popular Tours</h1>
-        {loading ? (
+        <h1 className="text-3xl font-bold mb-8 text-center">{dictionary.tour.popular_tours}</h1>
+        {!dictionary || !tours ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="animate-pulse">
@@ -96,7 +81,15 @@ export default function Home() {
                       <CardTitle className="text-xl font-semibold mb-2 h-16">{tourTitle}</CardTitle>
                       <p className="text-sm text-muted-foreground mb-3 flex-grow">{truncateDescription(tourDescription, 100)}</p>
                       <p className="text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
-                      <p className="text-lg font-bold mt-auto pt-2">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
+                       <div className="mt-auto pt-2">
+                        {tour.price?.[currency] ? (
+                            <p className="text-lg font-bold">{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
+                        ) : (
+                            <Button asChild variant="secondary" className="w-full">
+                                <Link href={`/${lang}/contact`}>{dictionary.tour.get_quote}</Link>
+                            </Button>
+                        )}
+                      </div>
                     </CardContent>
                   </Card>
                 </Link>
@@ -108,3 +101,4 @@ export default function Home() {
     </>
   );
 }
+

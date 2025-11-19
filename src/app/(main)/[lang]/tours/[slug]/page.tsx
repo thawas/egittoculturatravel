@@ -15,6 +15,8 @@ import { ItineraryItem, Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getDictionary } from "@/lib/get-dictionary";
+import Link from "next/link";
 
 export default function TourPage() {
   const params = useParams();
@@ -22,6 +24,7 @@ export default function TourPage() {
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<Locale>('en');
+  const [dictionary, setDictionary] = useState<any>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,11 +35,15 @@ export default function TourPage() {
     const fetchTour = async () => {
       if (!currentSlug) return;
       setLoading(true);
-      const foundTour = await getTourBySlug(currentSlug);
+      const [foundTour, dict] = await Promise.all([
+          getTourBySlug(currentSlug),
+          getDictionary(currentLang)
+      ]);
       if (!foundTour) {
         notFound();
       }
       setTour(foundTour);
+      setDictionary(dict);
       setSelectedImage(foundTour.featuredImage || (foundTour.gallery && foundTour.gallery[0]) || null);
       setLoading(false);
     };
@@ -60,7 +67,7 @@ export default function TourPage() {
     return dayString || nightString;
   }
 
-  if (loading) {
+  if (loading || !dictionary) {
     return (
         <div className="container mx-auto py-12 px-4 animate-pulse">
             <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
@@ -136,7 +143,17 @@ export default function TourPage() {
         </div>
         <div className="space-y-6">
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
-          <p className="text-2xl font-semibold text-primary">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
+          
+          <div className="text-2xl font-semibold text-primary">
+            {tour.price?.[currency] ? (
+                <p>{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
+            ) : (
+                <Button asChild variant="secondary" size="lg" className="text-lg">
+                    <Link href={`/${lang}/contact`}>{dictionary.tour.get_quote}</Link>
+                </Button>
+            )}
+          </div>
+
           <p className="text-lg text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
           <div
             className="prose dark:prose-invert max-w-full"
@@ -172,7 +189,7 @@ export default function TourPage() {
             </Accordion>
           )}
 
-          <Button size="lg" className="w-full text-lg">Book This Tour</Button>
+          <Button size="lg" className="w-full text-lg">{dictionary.tour.book_tour}</Button>
         </div>
       </div>
     </div>

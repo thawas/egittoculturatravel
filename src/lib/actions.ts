@@ -170,14 +170,18 @@ export async function deletePost(postId: string) {
 export async function saveSlider(formData: FormData, sliderId?: string) {
     const title: { [key: string]: string } = {};
     const subtitle: { [key: string]: string } = {};
+    const callToAction: { [key: string]: string } = {};
+
     i18n.locales.forEach(lang => {
         title[lang] = formData.get(`title.${lang}`) as string;
         subtitle[lang] = formData.get(`subtitle.${lang}`) as string;
+        callToAction[lang] = formData.get(`callToAction.${lang}`) as string;
     });
 
     const sliderData: Partial<Slider> = {
         title,
         subtitle,
+        callToAction,
         imageUrl: formData.get('imageUrl') as string,
         link: formData.get('link') as string,
     };

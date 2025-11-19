@@ -9,6 +9,8 @@ import { Tour } from "@/lib/definitions";
 import { useEffect, useState }from "react";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useParams } from "next/navigation";
+import { getDictionary } from "@/lib/get-dictionary";
+import { Button } from "@/components/ui/button";
 
 export default function ToursPage() {
   const params = useParams();
@@ -16,14 +18,16 @@ export default function ToursPage() {
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<Locale>('en');
+  const [dictionary, setDictionary] = useState<any>(null);
 
   useEffect(() => {
     const currentLang = (params.lang || 'en') as Locale;
     setLang(currentLang);
     const fetchTours = async () => {
       setLoading(true);
-      const allTours = await getTours();
+      const [allTours, dict] = await Promise.all([getTours(), getDictionary(currentLang)]);
       setTours(allTours);
+      setDictionary(dict);
       setLoading(false);
     };
     fetchTours();
@@ -49,7 +53,7 @@ export default function ToursPage() {
   return (
     <div className="container mx-auto py-12 px-4">
         <h1 className="text-4xl font-bold text-center mb-12">Explore Our Tours</h1>
-        {loading ? (
+        {loading || !dictionary ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="animate-pulse">
@@ -85,7 +89,15 @@ export default function ToursPage() {
                     <CardContent className="p-4 flex-grow flex flex-col">
                       <CardTitle className="text-xl font-semibold mb-2 h-16">{tourTitle}</CardTitle>
                       <p className="text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
-                      <p className="text-lg font-bold mt-auto pt-2">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
+                       <div className="mt-auto pt-2">
+                        {tour.price?.[currency] ? (
+                            <p className="text-lg font-bold">{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
+                        ) : (
+                            <Button asChild variant="secondary" className="w-full">
+                                <Link href={`/${lang}/contact`}>{dictionary.tour.get_quote}</Link>
+                            </Button>
+                        )}
+                      </div>
                     </CardContent>
                   </Card>
                 </Link>

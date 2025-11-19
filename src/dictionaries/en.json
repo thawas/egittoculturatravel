@@ -6,5 +6,16 @@
         "about": "About Us",
         "testimonials": "Testimonials",
         "contact": "Contact"
+    },
+    "tour": {
+        "price_prefix": "Price",
+        "get_quote": "Get Quote",
+        "book_tour": "Book This Tour"
+    },
+    "footer": {
+        "rights": "All rights reserved"
+    },
+    "slider": {
+        "default_cta": "Explore"
     }
 }

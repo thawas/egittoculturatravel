@@ -6,5 +6,16 @@
         "about": "من نحن",
         "testimonials": "الشهادات",
         "contact": "اتصل بنا"
+    },
+    "tour": {
+        "price_prefix": "السعر",
+        "get_quote": "احصل على عرض سعر",
+        "book_tour": "احجز هذه الجولة"
+    },
+    "footer": {
+        "rights": "كل الحقوق محفوظة"
+    },
+    "slider": {
+        "default_cta": "اكتشف"
     }
 }
