@@ -1,7 +1,7 @@
 
-export type Currency = 'usd' | 'eur';
+export type Currency = 'usd' | 'eur' | 'egp';
 
-export const currencies: Currency[] = ['usd', 'eur'];
+export const currencies: Currency[] = ['usd', 'eur', 'egp'];
 
 export interface Tour {
     id: string;

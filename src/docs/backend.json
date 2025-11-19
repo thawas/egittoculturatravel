@@ -41,7 +41,8 @@
           "description": "The price of the tour in multiple currencies.",
           "properties": {
               "usd": { "type": "number" },
-              "eur": { "type": "number" }
+              "eur": { "type": "number" },
+              "egp": { "type": "number" }
           }
         },
         "duration": {

@@ -28,6 +28,13 @@ export async function saveTour(formData: FormData, tourId?: string) {
         }
     });
 
+    const gallery: string[] = [];
+    formData.forEach((value, key) => {
+        if (key.startsWith('gallery[')) {
+            gallery.push(value as string);
+        }
+    });
+
     const tourData: Omit<Tour, 'id'> = {
         title,
         slug,
@@ -35,12 +42,17 @@ export async function saveTour(formData: FormData, tourId?: string) {
         price,
         duration: formData.get('duration') as string,
         featuredImage: formData.get('featuredImage') as string,
-        gallery: [], // Handle gallery separately if needed
+        gallery: gallery,
         itinerary: [], // Handle itinerary separately if needed
     };
     
     const cleanTourData = Object.fromEntries(
-        Object.entries(tourData).filter(([_, v]) => v !== null && v !== '')
+        Object.entries(tourData).filter(([key, v]) => {
+            if (v === null || v === '') return false;
+            if (Array.isArray(v) && v.length === 0) return false;
+            if (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0) return false;
+            return true;
+        })
     );
 
     await dbSaveTour(cleanTourData, tourId);

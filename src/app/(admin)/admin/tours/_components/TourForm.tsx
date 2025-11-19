@@ -48,6 +48,7 @@ const formSchema = z.object({
   price: createLocalizedPriceSchema(),
   duration: z.string().min(1, 'Duration is required'),
   featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
+  gallery: z.string().optional(),
 });
 
 type TourFormValues = z.infer<typeof formSchema>;
@@ -67,6 +68,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr]?.toString() || ''}), {} as {[key in Currency]: string}),
     duration: tour.duration,
     featuredImage: tour.featuredImage || '',
+    gallery: tour.gallery?.join('\\n') || '',
   } : {
     title: { en: '', ar: '', fr: '', it: '' },
     slug: { en: '', ar: '', fr: '', it: '' },
@@ -74,6 +76,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     price: currencies.reduce((acc, curr) => ({...acc, [curr]: ''}), {} as {[key in Currency]: string}),
     duration: '',
     featuredImage: '',
+    gallery: '',
   };
 
   const form = useForm<TourFormValues>({
@@ -90,6 +93,11 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                     if (subValue !== undefined && subValue !== null && subValue !== '') {
                          formData.append(`${key}.${subKey}`, String(subValue));
                     }
+                });
+            } else if (key === 'gallery') {
+                const galleryUrls = (value as string).split('\\n').filter(url => url.trim() !== '');
+                galleryUrls.forEach((url, index) => {
+                    formData.append(`gallery[${index}]`, url);
                 });
             } else {
                  if (value !== undefined && value !== null && value !== '') {
@@ -170,7 +178,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             ))}
         </Tabs>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {currencies.map(currency => (
             <FormField
             key={currency}
@@ -180,7 +188,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                 <FormItem>
                 <FormLabel>Price ({currency.toUpperCase()})</FormLabel>
                 <FormControl>
-                    <Input type="number" step="0.01" placeholder="e.g., 499.99" {...field} />
+                    <Input type="number" step="0.01" placeholder="e.g., 499.99" {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
@@ -219,6 +227,24 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name="gallery"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Image Gallery</FormLabel>
+              <FormControl>
+                <Textarea placeholder="Enter one image URL per line" {...field} rows={5}/>
+              </FormControl>
+              <FormDescription>
+                Paste image URLs, each on a new line.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
 
         <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Tour'}</Button>
       </form>

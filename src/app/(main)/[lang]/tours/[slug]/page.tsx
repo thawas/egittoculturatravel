@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function TourPage() {
   const params = useParams();
@@ -20,6 +21,7 @@ export default function TourPage() {
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<Locale>('en');
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useEffect(() => {
     const currentLang = (params.lang || 'en') as Locale;
@@ -34,6 +36,7 @@ export default function TourPage() {
         notFound();
       }
       setTour(foundTour);
+      setSelectedImage(foundTour.featuredImage || (foundTour.gallery && foundTour.gallery[0]) || null);
       setLoading(false);
     };
     fetchTour();
@@ -52,7 +55,8 @@ export default function TourPage() {
             <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
                 <div>
                     <div className="bg-muted h-[500px] rounded-lg mb-4"></div>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
+                        <div className="bg-muted h-24 rounded-md"></div>
                         <div className="bg-muted h-24 rounded-md"></div>
                         <div className="bg-muted h-24 rounded-md"></div>
                         <div className="bg-muted h-24 rounded-md"></div>
@@ -78,31 +82,43 @@ export default function TourPage() {
   }
   
   const tourTitle = tour.title?.[lang] || tour.title?.['en'];
+  const allImages = [tour.featuredImage, ...(tour.gallery || [])].filter(Boolean) as string[];
 
   return (
     <div className="container mx-auto py-12 px-4">
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
         <div>
           <div className="relative h-[400px] md:h-[500px] rounded-lg overflow-hidden mb-4 shadow-lg">
-            <Image
-              src={tour.featuredImage || `https://picsum.photos/seed/${tour.id}/800/600`}
-              alt={tourTitle || 'Tour Image'}
-              fill
-              className="object-cover"
-              priority
-            />
+            {selectedImage && (
+              <Image
+                src={selectedImage}
+                alt={tourTitle || 'Tour Image'}
+                fill
+                className="object-cover"
+                priority
+                sizes="(max-width: 768px) 100vw, 50vw"
+              />
+            )}
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            {tour.gallery?.slice(0, 3).map((img, index) => (
-              <div key={index} className="relative h-24 rounded-md overflow-hidden shadow-md">
+          <div className="grid grid-cols-4 gap-2">
+            {allImages.map((img, index) => (
+              <button 
+                key={index} 
+                className={cn(
+                  "relative h-24 rounded-md overflow-hidden shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+                  selectedImage === img && "ring-2 ring-primary ring-offset-2"
+                )}
+                onClick={() => setSelectedImage(img)}
+                >
                 <Image
                   src={img}
                   alt={`${tourTitle} - gallery image ${index + 1}`}
                   fill
-                  sizes="(max-width: 768px) 30vw, 15vw"
+                  sizes="15vw"
                   className="object-cover"
                 />
-              </div>
+                 {selectedImage !== img && <div className="absolute inset-0 bg-black/30 hover:bg-black/10 transition-colors" />}
+              </button>
             ))}
           </div>
         </div>
@@ -112,7 +128,7 @@ export default function TourPage() {
           <p className="text-lg text-muted-foreground">{tour.duration}</p>
           <div
             className="prose dark:prose-invert max-w-full"
-            dangerouslySetInnerHTML={{ __html: tour.description?.[lang]?.replace(/\n/g, '<br />') || '' }}
+            dangerouslySetInnerHTML={{ __html: tour.description?.[lang]?.replace(/\\n/g, '<br />') || '' }}
           />
 
           {tour.itinerary && tour.itinerary.length > 0 && (
