@@ -81,7 +81,7 @@ export default function ClientHomePage({ tours, dictionary }: { tours: Tour[], d
                       <p className="text-sm text-muted-foreground mb-3 flex-grow">{truncateDescription(tourDescription, 100)}</p>
                       <p className="text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
                        <div className="mt-auto pt-2">
-                        {tour.price?.[currency] ? (
+                        {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
                             <p className="text-lg font-bold">{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
                         ) : (
                             <Button variant="secondary" className="w-full">

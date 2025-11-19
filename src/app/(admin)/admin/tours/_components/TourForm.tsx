@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tour, Currency, currencies, Category } from '@/lib/definitions';
+import { Tour, Currency, currencies, Category, ItineraryItem } from '@/lib/definitions';
 import { i18n, Locale } from '@/i18n-config';
 import { saveTour } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
@@ -161,52 +161,18 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
 
   const processSubmit = (values: TourFormValues) => {
     startTransition(async () => {
-        const formData = new FormData();
-        
-        Object.entries(values).forEach(([key, value]) => {
-          if (value === undefined || value === null) return;
-          
-          if (key === 'itinerary' && Array.isArray(value)) {
-              value.forEach((item, index) => {
-                  formData.append(`itinerary[${index}].day`, String(item.day));
-                  i18n.locales.forEach(lang => {
-                      formData.append(`itinerary[${index}].title.${lang}`, item.title[lang] || '');
-                      formData.append(`itinerary[${index}].description.${lang}`, item.description[lang] || '');
-                  });
-              });
-          } else if (key === 'seo') {
-                 Object.entries(value).forEach(([seoKey, seoValue]) => {
-                    Object.entries(seoValue as any).forEach(([lang, seoLangValue]) => {
-                        if (seoLangValue) {
-                           formData.append(`seo.${seoKey}.${lang}`, String(seoLangValue));
-                        }
-                    });
-                 });
-            } else if (key === 'categoryIds') {
-                (value as string[]).forEach((id, index) => {
-                    formData.append(`categoryIds[${index}]`, id);
-                });
-            }
-            else if (typeof value === 'object' && !Array.isArray(value)) {
-                Object.entries(value).forEach(([subKey, subValue]) => {
-                    if (subValue !== undefined && subValue !== null && subValue !== '') {
-                         formData.append(`${key}.${subKey}`, String(subValue));
-                    }
-                });
-            } else if (key === 'gallery') {
-                const galleryUrls = (value as string).split('\n').filter(url => url.trim() !== '');
-                galleryUrls.forEach((url, index) => {
-                    formData.append(`gallery[${index}]`, url);
-                });
-            } else {
-                 if (value !== '') {
-                    formData.append(key, String(value));
-                 }
-            }
-        });
+        const tourData: Partial<Tour> = {
+            ...values,
+            gallery: values.gallery?.split('\n').filter(url => url.trim() !== '') || [],
+            itinerary: values.itinerary?.map(item => ({
+                day: item.day,
+                title: item.title,
+                description: item.description,
+            })) || [],
+        };
         
         try {
-            await saveTour(formData, tour?.id);
+            await saveTour(tourData, tour?.id);
             toast({
                 title: "Success",
                 description: `Tour has been ${tour ? 'updated' : 'created'}.`,

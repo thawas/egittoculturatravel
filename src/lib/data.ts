@@ -17,28 +17,12 @@ function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
         price: data.price,
         duration_days: data.duration_days,
         duration_nights: data.duration_nights,
-        featuredImage: data.imageUrl || data.featuredImage, // Use imageUrl from DB
+        featuredImage: data.featuredImage,
         gallery: data.gallery,
         itinerary: data.itinerary,
         categoryIds: data.categoryIds,
         seo: data.seo,
     };
-}
-
-function parseItinerary(tourData: DocumentData): Tour {
-    const tour: Tour = { id: tourData.id, ...mapTourData(tourData) } as Tour;
-    
-    if (typeof tour.itinerary === 'string' && tour.itinerary.trim().startsWith('[')) {
-        try {
-            tour.itinerary = JSON.parse(tour.itinerary);
-        } catch (e) {
-            console.error(`Failed to parse itinerary for tour ${tour.id}:`, e);
-            tour.itinerary = []; 
-        }
-    } else if (!Array.isArray(tour.itinerary)) {
-       tour.itinerary = [];
-    }
-    return tour;
 }
 
 
@@ -52,7 +36,7 @@ export async function getTours(): Promise<Tour[]> {
     }
     
     return snapshot.docs
-      .map((doc) => parseItinerary({ id: doc.id, ...doc.data() }))
+      .map((doc) => ({ id: doc.id, ...mapTourData(doc.data()) } as Tour))
       .filter(tour => tour.title && tour.slug);
 
   } catch (e) {
@@ -78,7 +62,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         const snapshot = await getDocs(q);
         if (!snapshot.empty) {
             const doc = snapshot.docs[0];
-            return parseItinerary({ id: doc.id, ...doc.data() });
+            return { id: doc.id, ...mapTourData(doc.data()) } as Tour;
         }
         return null;
     } catch (e) {
@@ -100,7 +84,7 @@ export async function getTourById(id: string): Promise<Tour | null> {
     try {
         const docSnap = await getDoc(tourDocRef);
         if (docSnap.exists()) {
-            return parseItinerary({ id: docSnap.id, ...docSnap.data() });
+            return { id: docSnap.id, ...mapTourData(docSnap.data()) } as Tour;
         } else {
             return null;
         }

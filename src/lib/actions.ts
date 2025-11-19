@@ -17,86 +17,16 @@ import {
     deleteLocalization as dbDeleteLocalization,
     saveSiteSettings as dbSaveSiteSettings,
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, Localization, SiteSettings, ItineraryItem } from './definitions';
-import { i18n } from '@/i18n-config';
-import { currencies } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, Localization, SiteSettings } from './definitions';
 
 // ========== TOUR ACTIONS ==========
 
-export async function saveTour(formData: FormData, tourId?: string) {
-    const locales = i18n.locales;
-
-    const title: { [key: string]: string } = {};
-    const description: { [key: string]: string } = {};
-    const price: { [key: string]: number | null } = {};
-    const seoTitle: { [key: string]: string } = {};
-    const seoMetaDescription: { [key: string]: string } = {};
-    const seoKeywords: { [key: string]: string } = {};
-
-    locales.forEach(lang => {
-        title[lang] = formData.get(`title.${lang}`) as string;
-        description[lang] = formData.get(`description.${lang}`) as string;
-        seoTitle[lang] = formData.get(`seo.title.${lang}`) as string;
-        seoMetaDescription[lang] = formData.get(`seo.metaDescription.${lang}`) as string;
-        seoKeywords[lang] = formData.get(`seo.keywords.${lang}`) as string;
-    });
-
-    currencies.forEach(curr => {
-        const priceValue = formData.get(`price.${curr}`) as string;
-        price[curr] = priceValue ? parseFloat(priceValue) : null;
-    });
-
-    const gallery: string[] = [];
-    formData.forEach((value, key) => {
-        if (key.startsWith('gallery[')) {
-            gallery.push(value as string);
-        }
-    });
-    
-    const categoryIds: string[] = [];
-    formData.forEach((value, key) => {
-        if (key.startsWith('categoryIds[')) {
-            categoryIds.push(value as string);
-        }
-    });
-    
-    const itinerary: ItineraryItem[] = [];
-    const itineraryIndexes = new Set([...formData.keys()].map(key => key.match(/itinerary\[(\d+)\]/)).filter(Boolean).map(m => m![1]));
-
-    itineraryIndexes.forEach(index => {
-        const day = parseInt(formData.get(`itinerary[${index}].day`) as string, 10);
-        const itemTitle: { [key: string]: string } = {};
-        const itemDesc: { [key: string]: string } = {};
-        locales.forEach(lang => {
-            itemTitle[lang] = formData.get(`itinerary[${index}].title.${lang}`) as string;
-            itemDesc[lang] = formData.get(`itinerary[${index}].description.${lang}`) as string;
-        });
-        itinerary.push({ day, title: itemTitle, description: itemDesc });
-    });
-
-    const tourData: Partial<Tour> = {
-        title,
-        slug: formData.get('slug') as string,
-        description,
-        price,
-        duration_days: parseInt(formData.get('duration_days') as string, 10) || 0,
-        duration_nights: parseInt(formData.get('duration_nights') as string, 10) || 0,
-        featuredImage: formData.get('featuredImage') as string,
-        gallery: gallery,
-        itinerary: itinerary,
-        categoryIds: categoryIds,
-        seo: {
-            title: seoTitle,
-            metaDescription: seoMetaDescription,
-            keywords: seoKeywords
-        }
-    };
-    
-    await dbSaveTour(tourData, tourId);
-
+export async function saveTour(tour: Partial<Tour>, tourId?: string) {
+    await dbSaveTour(tour, tourId);
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
+    revalidatePath(`/(main)/[lang]/tours/${tour.slug}`);
 }
 
 export async function deleteTour(tourId: string) {
@@ -250,19 +180,8 @@ export async function deleteLocalization(localizationId: string) {
 
 // ========== SETTINGS ACTIONS ==========
 
-export async function saveSiteSettings(formData: FormData) {
-    const settingsData: { [key: string]: any } = {};
-    for (const [key, value] of formData.entries()) {
-        if (value === 'true') {
-            settingsData[key] = true;
-        } else if (value === 'false') {
-            settingsData[key] = false;
-        } else if (value) {
-            settingsData[key] = value;
-        }
-    }
-    
-    await dbSaveSiteSettings(settingsData as SiteSettings);
+export async function saveSiteSettings(settings: SiteSettings) {
+    await dbSaveSiteSettings(settings);
     revalidatePath('/admin/settings');
     revalidatePath('/', 'layout'); // Revalidate all pages that might use settings
 }

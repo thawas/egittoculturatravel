@@ -81,7 +81,7 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           
           <div className="text-2xl font-semibold text-primary">
-            {tour.price?.[currency] ? (
+            {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
                 <p>{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
             ) : (
                 <Button asChild variant="secondary" size="lg" className="text-lg">
