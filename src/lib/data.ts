@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { initializeFirebase } from "@/firebase";
@@ -11,15 +10,6 @@ const { firestore } = initializeFirebase();
 
 function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
     const data = docData as any;
-    let itinerary = data.itinerary;
-    if (typeof itinerary === 'string') {
-        try {
-            itinerary = JSON.parse(itinerary);
-        } catch (e) {
-            console.error("Failed to parse itinerary JSON:", e);
-            itinerary = [];
-        }
-    }
     
     return {
         title: data.title,
@@ -30,7 +20,7 @@ function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
         duration_nights: data.duration_nights,
         featuredImage: data.featuredImage,
         gallery: data.gallery,
-        itinerary: itinerary,
+        itinerary: data.itinerary,
         categoryIds: data.categoryIds,
         seo: data.seo,
     };
@@ -92,9 +82,16 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
 
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
-     // Ensure itinerary is stored as a string
-    if (dataToSave.itinerary && typeof dataToSave.itinerary !== 'string') {
-        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+    
+    // Clean up price object to only include valued fields
+    if (dataToSave.price) {
+        const cleanedPrice: { [key: string]: number } = {};
+        for (const [key, value] of Object.entries(dataToSave.price)) {
+            if (value !== null && value !== undefined && value !== '') {
+                cleanedPrice[key] = Number(value);
+            }
+        }
+        dataToSave.price = cleanedPrice;
     }
 
     if (id) {
@@ -370,4 +367,3 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
-
