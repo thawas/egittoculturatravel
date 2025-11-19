@@ -86,7 +86,7 @@ type TourFormProps = {
 
 export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
 
@@ -94,7 +94,18 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     async function fetchCategories() {
       setLoadingCategories(true);
       const cats = await getCategories();
-      setCategories(cats);
+      
+      const groups: Record<string, Category[]> = {};
+      cats.forEach(cat => {
+        // Assuming slug structure is 'group-subgroup' e.g., 'activity-culinary'
+        const groupKey = cat.slug['en']?.split('-')[0] || 'uncategorized';
+        if (!groups[groupKey]) {
+          groups[groupKey] = [];
+        }
+        groups[groupKey].push(cat);
+      });
+
+      setGroupedCategories(groups);
       setLoadingCategories(false);
     }
     fetchCategories();
@@ -151,8 +162,6 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     startTransition(async () => {
         const formData = new FormData();
         
-        // This is a simplified serialization. For complex nested objects,
-        // you might need a more robust way to flatten the structure for FormData.
         Object.entries(values).forEach(([key, value]) => {
           if (value === undefined || value === null) return;
           
@@ -440,52 +449,55 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                 <FormDescription>Select categories for this tour.</FormDescription>
             </CardHeader>
             <CardContent>
-                <FormField
-                control={form.control}
-                name="categoryIds"
-                render={() => (
-                    <FormItem>
-                    {loadingCategories ? <Skeleton className="h-24 w-full" /> : 
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {categories.map(cat => (
-                           <FormField
-                            key={cat.id}
-                            control={form.control}
-                            name="categoryIds"
-                            render={({ field }) => {
-                                return (
-                                <FormItem
-                                    key={cat.id}
-                                    className="flex flex-row items-start space-x-3 space-y-0"
-                                >
-                                    <FormControl>
-                                    <Checkbox
-                                        checked={field.value?.includes(cat.id)}
-                                        onCheckedChange={(checked) => {
-                                        return checked
-                                            ? field.onChange([...(field.value || []), cat.id])
-                                            : field.onChange(
-                                                field.value?.filter(
-                                                (value) => value !== cat.id
-                                                )
-                                            )
-                                        }}
-                                    />
-                                    </FormControl>
-                                    <FormLabel className="font-normal">
-                                        {cat.name[currentLang] || cat.name[i18n.defaultLocale]}
-                                    </FormLabel>
-                                </FormItem>
-                                )
-                            }}
-                            />
-                        ))}
-                        </div>
-                    }
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
+                {loadingCategories ? <Skeleton className="h-24 w-full" /> : 
+                    <FormField
+                        control={form.control}
+                        name="categoryIds"
+                        render={() => (
+                            <FormItem className="space-y-4">
+                                {Object.entries(groupedCategories).map(([groupName, cats]) => (
+                                    <div key={groupName}>
+                                        <h3 className="font-semibold capitalize mb-2">{groupName}</h3>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                            {cats.map(cat => (
+                                                <FormField
+                                                    key={cat.id}
+                                                    control={form.control}
+                                                    name="categoryIds"
+                                                    render={({ field }) => (
+                                                        <FormItem
+                                                            key={cat.id}
+                                                            className="flex flex-row items-start space-x-3 space-y-0"
+                                                        >
+                                                            <FormControl>
+                                                                <Checkbox
+                                                                    checked={field.value?.includes(cat.id)}
+                                                                    onCheckedChange={(checked) => {
+                                                                        return checked
+                                                                            ? field.onChange([...(field.value || []), cat.id])
+                                                                            : field.onChange(
+                                                                                field.value?.filter(
+                                                                                    (value) => value !== cat.id
+                                                                                )
+                                                                            );
+                                                                    }}
+                                                                />
+                                                            </FormControl>
+                                                            <FormLabel className="font-normal">
+                                                                {cat.name[currentLang] || cat.name[i18n.defaultLocale]}
+                                                            </FormLabel>
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                }
             </CardContent>
         </Card>
 
