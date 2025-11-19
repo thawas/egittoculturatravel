@@ -50,7 +50,7 @@ export default function Home() {
   }
 
   const truncateDescription = (text: string, maxLength: number) => {
-    if (text.length <= maxLength) return text;
+    if (!text || text.length <= maxLength) return text;
     return text.substring(0, text.lastIndexOf(' ', maxLength)) + '...';
   }
 
