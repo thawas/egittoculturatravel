@@ -9,12 +9,7 @@ import { errorEmitter, FirestorePermissionError } from "./errors";
 const { firestore } = initializeFirebase();
 
 function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
-    const data: { [key: string]: any } = {};
-    for (const key in docData) {
-        if (Object.prototype.hasOwnProperty.call(docData, key)) {
-            data[key] = docData[key];
-        }
-    }
+    const data: { [key: string]: any } = { ...docData };
     
     if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
         try {
@@ -332,7 +327,9 @@ export async function getSubscribers(): Promise<Subscriber[]> {
             return {
                 id: doc.id,
                 email: data.email,
-                subscribedAt: data.subscribedAt instanceof Timestamp ? data.subscribedAt.toDate().toISOString() : data.subscribedAt,
+                subscribedAt: data.subscribedAt instanceof Timestamp 
+                    ? data.subscribedAt.toDate().toISOString() 
+                    : String(data.subscribedAt),
             } as Subscriber
         });
     } catch (e) {
@@ -377,4 +374,3 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
-
