@@ -84,8 +84,8 @@ export default function AdminTestimonialsPage() {
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: fetchData })}
         data={items}
-        filterColumn="name"
-        filterPlaceholder="Filter by name..."
+        filterColumn="authorName.en"
+        filterPlaceholder="Filter by author name..."
         isLoading={loading || isPending}
       />
     </div>

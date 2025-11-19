@@ -227,20 +227,32 @@
       "description": "A customer testimonial.",
       "type": "object",
       "properties": {
-        "name": { "type": "string" },
-        "location": { "type": "string" },
-        "avatarUrl": { "type": "string", "format": "uri" },
-        "comment": {
+        "authorName": {
           "type": "object",
+          "description": "The name of the person giving the testimonial, in multiple languages.",
           "properties": {
             "en": { "type": "string" },
             "it": { "type": "string" },
             "ar": { "type": "string" },
             "fr": { "type": "string" }
           }
+        },
+        "quote": {
+          "type": "object",
+          "description": "The testimonial content/quote, in multiple languages.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
+        "isVisible": {
+          "type": "boolean",
+          "description": "Whether the testimonial is visible on the public website."
         }
       },
-      "required": ["name", "comment"]
+      "required": ["authorName", "quote", "isVisible"]
     },
     "Localization": {
         "title": "Localization",

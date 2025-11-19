@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -191,16 +190,17 @@ export async function deleteSlider(sliderId: string) {
 // ========== TESTIMONIAL ACTIONS ==========
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
-    const comment: { [key: string]: string } = {};
+    const authorName: { [key: string]: string } = {};
+    const quote: { [key: string]: string } = {};
     i18n.locales.forEach(lang => {
-        comment[lang] = formData.get(`comment.${lang}`) as string;
+        authorName[lang] = formData.get(`authorName.${lang}`) as string;
+        quote[lang] = formData.get(`quote.${lang}`) as string;
     });
 
     const testimonialData: Partial<Testimonial> = {
-        name: formData.get('name') as string,
-        location: formData.get('location') as string,
-        avatarUrl: formData.get('avatarUrl') as string,
-        comment,
+        authorName,
+        quote,
+        isVisible: formData.get('isVisible') === 'true',
     };
 
     await dbSaveTestimonial(testimonialData, testimonialId);

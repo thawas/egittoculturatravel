@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, CheckCircle, XCircle } from 'lucide-react';
 import { deleteTestimonial } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -26,7 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 
 type ColumnsProps = {
   onEdit: (testimonial: Testimonial) => void;
@@ -51,30 +51,24 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Testimonia
     }
   }
 
-  const getInitials = (name: string | undefined) => {
-    if (!name) return '';
-    return name.charAt(0).toUpperCase();
-  }
-
   return [
     {
-      accessorKey: 'avatarUrl',
-      header: '',
-      cell: ({ row }) => (
-        <Avatar>
-            <AvatarImage src={row.original.avatarUrl} alt={row.original.name} />
-            <AvatarFallback>{getInitials(row.original.name)}</AvatarFallback>
-        </Avatar>
-      )
+      accessorKey: 'authorName.en',
+      header: 'Author (EN)',
+      cell: ({ row }) => <span className="font-medium">{row.original.authorName?.['en']}</span>
     },
     {
-      accessorKey: 'name',
-      header: 'Name',
-      cell: ({ row }) => <span className="font-medium">{row.original.name}</span>
-    },
-    {
-      accessorKey: 'location',
-      header: 'Location',
+      accessorKey: 'isVisible',
+      header: 'Visible',
+      cell: ({ row }) => {
+        const isVisible = row.original.isVisible;
+        return (
+            <Badge variant={isVisible ? 'default' : 'secondary'} className="flex items-center w-fit">
+                {isVisible ? <CheckCircle className="mr-2 h-4 w-4" /> : <XCircle className="mr-2 h-4 w-4" />}
+                {isVisible ? 'Visible' : 'Hidden'}
+            </Badge>
+        );
+      }
     },
     {
       id: 'actions',

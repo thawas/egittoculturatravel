@@ -20,7 +20,7 @@ export default function TestimonialsPage() {
     const fetchTestimonials = async () => {
       setLoading(true);
       const allTestimonials = await getTestimonials();
-      setTestimonials(allTestimonials);
+      setTestimonials(allTestimonials.filter(t => t.isVisible));
       setLoading(false);
     };
     fetchTestimonials();
@@ -54,25 +54,26 @@ export default function TestimonialsPage() {
          </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {testimonials.map((testimonial) => (
-            <Card key={testimonial.id} className="bg-card shadow-lg">
-              <CardContent className="p-6">
-                <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground">
-                  {testimonial.comment?.[lang] || testimonial.comment?.['en']}
-                </blockquote>
-                <div className="flex items-center mt-6">
-                  <Avatar className="h-12 w-12 mr-4">
-                    <AvatarImage src={testimonial.avatarUrl} alt={testimonial.name} />
-                    <AvatarFallback>{getInitials(testimonial.name)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-semibold">{testimonial.name}</p>
-                    <p className="text-sm text-muted-foreground">{testimonial.location}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          {testimonials.map((testimonial) => {
+            const authorName = testimonial.authorName?.[lang] || testimonial.authorName?.['en'];
+            return (
+                <Card key={testimonial.id} className="bg-card shadow-lg">
+                <CardContent className="p-6">
+                    <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground">
+                    {testimonial.quote?.[lang] || testimonial.quote?.['en']}
+                    </blockquote>
+                    <div className="flex items-center mt-6">
+                    <Avatar className="h-12 w-12 mr-4">
+                        <AvatarFallback>{getInitials(authorName)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <p className="font-semibold">{authorName}</p>
+                    </div>
+                    </div>
+                </CardContent>
+                </Card>
+            )
+          })}
         </div>
       )}
     </div>

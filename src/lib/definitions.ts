@@ -1,5 +1,4 @@
 
-
 import { i18n } from "@/i18n-config";
 
 export const currencies = ['usd', 'eur', 'egp'] as const;
@@ -47,10 +46,9 @@ export interface Category {
 
 export interface Testimonial {
     id: string;
-    name: string;
-    location: string;
-    avatarUrl?: string;
-    comment: { [key in (typeof i18n.locales)[number]]?: string };
+    authorName: { [key in (typeof i18n.locales)[number]]?: string };
+    quote: { [key in (typeof i18n.locales)[number]]?: string };
+    isVisible: boolean;
 }
 
 export interface Settings {

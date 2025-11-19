@@ -1,5 +1,4 @@
 
-
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category, Post, Localization, Settings } from "./definitions";
