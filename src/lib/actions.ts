@@ -15,9 +15,9 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
-    saveSetting as dbSaveSetting,
+    saveSiteSettings as dbSaveSiteSettings,
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, Localization, Settings, ItineraryItem } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, Localization, SiteSettings, ItineraryItem } from './definitions';
 import { i18n } from '@/i18n-config';
 import { currencies } from './definitions';
 
@@ -236,10 +236,21 @@ export async function deleteLocalization(localizationId: string) {
 
 // ========== SETTINGS ACTIONS ==========
 
-export async function saveSettings(formData: FormData) {
+export async function saveSiteSettings(formData: FormData) {
+    const settingsData: { [key: string]: any } = {};
     for (const [key, value] of formData.entries()) {
-        await dbSaveSetting({ id: key, value: value as string });
+        if (value === 'true') {
+            settingsData[key] = true;
+        } else if (value === 'false') {
+            settingsData[key] = false;
+        } else {
+            settingsData[key] = value;
+        }
     }
+    
+    await dbSaveSiteSettings(settingsData as SiteSettings);
     revalidatePath('/admin/settings');
-    revalidatePath('/', 'layout');
+    revalidatePath('/', 'layout'); // Revalidate all pages that might use settings
 }
+
+    

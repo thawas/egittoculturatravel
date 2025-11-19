@@ -3,7 +3,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, Localization, Settings, ItineraryItem } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, Localization, SiteSettings, ItineraryItem } from "./definitions";
 import { errorEmitter } from "./errors";
 
 const { firestore } = initializeFirebase();
@@ -17,7 +17,7 @@ function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
         price: data.price,
         duration_days: data.duration_days,
         duration_nights: data.duration_nights,
-        featuredImage: data.featuredImage, 
+        featuredImage: data.featuredImage || data.imageUrl, 
         gallery: data.gallery,
         itinerary: data.itinerary,
         categoryIds: data.categoryIds,
@@ -259,22 +259,25 @@ export async function deleteLocalization(id: string) {
 }
 
 // Settings
-export async function getSettings(): Promise<Settings[]> {
-    const settingsCollection = collection(firestore, "settings");
+export async function getSiteSettings(): Promise<SiteSettings | null> {
+    const settingsDocRef = doc(firestore, "site", "config");
     try {
-        const snapshot = await getDocs(settingsCollection);
-        if (snapshot.empty) return [];
-        return snapshot.docs.map((doc) => ({
-            id: doc.id,
-            value: doc.data().value,
-        } as Settings));
+        const docSnap = await getDoc(settingsDocRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as SiteSettings;
+        } else {
+            console.warn("Site settings document not found at /site/config");
+            return null;
+        }
     } catch (e) {
-        console.error("Error getting settings:", e);
-        return [];
+        console.error("Error getting site settings:", e);
+        return null;
     }
 }
 
-export async function saveSetting(setting: Settings) {
-    const { id, value } = setting;
-    await setDoc(doc(firestore, "settings", id), { value });
+export async function saveSiteSettings(settings: SiteSettings) {
+    const settingsDocRef = doc(firestore, "site", "config");
+    await setDoc(settingsDocRef, settings, { merge: true });
 }
+
+    

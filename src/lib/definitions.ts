@@ -51,9 +51,32 @@ export interface Testimonial {
     isVisible: boolean;
 }
 
-export interface Settings {
-    id: string; // The key of the setting, e.g., "siteName"
-    value: any; // The value of the setting
+export interface SiteSettings {
+    siteName?: string;
+    displaySiteName?: boolean;
+    logoUrl?: string;
+    logoAltText?: string;
+    contactEmail?: string;
+    contactPhone?: string;
+    address?: string;
+    defaultLanguage?: (typeof i18n.locales)[number];
+    currency?: string;
+    currencySymbol?: string;
+    headerBackgroundColor?: string;
+    headerFontColor?: string;
+    topbarBackgroundColor?: string;
+    topbarFontColor?: string;
+    footerBackgroundColor?: string;
+    footerFontColor?: string;
+    primaryColor?: string;
+    secondaryColor?: string;
+    accentColor?: string;
+    backgroundColor?: string;
+    foregroundColor?: string;
+    socialFacebook?: string;
+    socialInstagram?: string;
+    socialTwitter?: string;
+    socialYoutube?: string;
 }
 
 export interface Localization {
@@ -69,3 +92,5 @@ export interface Slider {
     imageUrl: string;
     link: string;
 }
+
+    
