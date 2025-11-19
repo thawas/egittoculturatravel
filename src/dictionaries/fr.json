@@ -5,7 +5,8 @@
         "tours": "Tours",
         "about": "À Propos",
         "testimonials": "Témoignages",
-        "contact": "Contact"
+        "contact": "Contact",
+        "admin": "Admin"
     },
     "tour": {
         "price_prefix": "Prix",
@@ -14,7 +15,28 @@
         "popular_tours": "Tours Populaires",
         "view_details": "Voir les détails",
         "days": "Jours",
-        "nights": "Nuits"
+        "nights": "Nuits",
+        "daily_itinerary": "Itinéraire Quotidien",
+        "book_tour_title": "Réservez Votre Tour",
+        "get_quote_title": "Demander un Devis",
+        "form": {
+            "full_name": "Nom Complet",
+            "email": "Email",
+            "phone": "Numéro de Téléphone",
+            "adults": "Adultes",
+            "children": "Enfants",
+            "travel_date": "Date de Voyage Approximative",
+            "pick_a_date": "Choisir une date",
+            "message": "Message (Optionnel)",
+            "message_placeholder": "Des demandes spéciales ou des questions ?",
+            "send_booking": "Envoyer la Demande de Réservation",
+            "send_quote": "Envoyer la Demande de Devis",
+            "sending": "Envoi en cours...",
+            "success_title": "Demande Envoyée !",
+            "success_description": "Merci de votre intérêt. Nous vous recontacterons sous peu.",
+            "error_title": "Erreur",
+            "error_description": "Échec de l'envoi de la demande. Veuillez réessayer."
+        }
     },
     "home": {
         "hero": {
@@ -69,7 +91,11 @@
         "newsletter": {
             "title": "Abonnez-vous à notre liste de diffusion",
             "description": "Recevez les dernières mises à jour et offres exclusives directement dans votre boîte de réception.",
-            "placeholder": "Entrez votre e-mail"
+            "placeholder": "Entrez votre e-mail",
+            "success_title": "Inscrit !",
+            "success_description": "Merci de vous être abonné à notre newsletter.",
+            "error_title": "Erreur",
+            "error_description": "Une erreur s'est produite. Veuillez réessayer."
         }
     },
     "slider": {

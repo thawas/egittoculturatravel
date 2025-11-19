@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import OrderForm from "./_components/OrderForm";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import ReactMarkdown from 'react-markdown';
 
 export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour, dictionary: any, lang: Locale }) {
   const { currency } = useCurrency();
@@ -95,14 +96,15 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
           <p className="text-lg text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
           <div
             className="prose dark:prose-invert max-w-full"
-            dangerouslySetInnerHTML={{ __html: tour.description?.[lang]?.replace(/\\n/g, '<br />') || '' }}
-          />
+          >
+            <ReactMarkdown>{tour.description?.[lang] || ''}</ReactMarkdown>
+          </div>
 
           {itinerary && itinerary.length > 0 && (
             <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
               <AccordionItem value="item-1">
                 <AccordionTrigger className="text-xl font-medium">
-                  Daily Itinerary
+                  {dictionary.tour.daily_itinerary || 'Daily Itinerary'}
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-6 pl-2 border-l-2 border-primary/20 ml-1">
@@ -115,9 +117,11 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
                             <h4 className="font-semibold text-lg">
                             {day.title?.[lang] || day.title?.['en']}
                             </h4>
-                            <p className="text-muted-foreground mt-1">
-                            {day.description?.[lang as keyof typeof day.description] || day.description?.['en']}
-                            </p>
+                            <div className="text-muted-foreground mt-1 prose dark:prose-invert max-w-full">
+                               <ReactMarkdown>
+                                {day.description?.[lang as keyof typeof day.description] || day.description?.['en'] || ''}
+                               </ReactMarkdown>
+                            </div>
                         </div>
                       </div>
                     ))}
@@ -135,13 +139,14 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>{hasPrice ? 'Book Your Tour' : 'Request a Quote'}</DialogTitle>
+                    <DialogTitle>{hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</DialogTitle>
                 </DialogHeader>
                 <OrderForm 
                     tourId={tour.id} 
                     tourName={tourTitle || ''} 
                     isQuoteRequest={!hasPrice}
                     onFormSubmit={() => setOrderFormOpen(false)} 
+                    dictionary={dictionary}
                 />
             </DialogContent>
           </Dialog>

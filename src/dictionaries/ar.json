@@ -5,7 +5,8 @@
         "tours": "الجولات",
         "about": "من نحن",
         "testimonials": "الشهادات",
-        "contact": "اتصل بنا"
+        "contact": "اتصل بنا",
+        "admin": "لوحة التحكم"
     },
     "tour": {
         "price_prefix": "السعر",
@@ -14,7 +15,28 @@
         "popular_tours": "الجولات الأكثر شعبية",
         "view_details": "عرض التفاصيل",
         "days": "أيام",
-        "nights": "ليالي"
+        "nights": "ليالي",
+        "daily_itinerary": "المسار اليومي",
+        "book_tour_title": "احجز جولتك",
+        "get_quote_title": "اطلب عرض سعر",
+        "form": {
+            "full_name": "الاسم الكامل",
+            "email": "البريد الإلكتروني",
+            "phone": "رقم الهاتف",
+            "adults": "البالغون",
+            "children": "الأطفال",
+            "travel_date": "تاريخ السفر التقريبي",
+            "pick_a_date": "اختر تاريخًا",
+            "message": "رسالة (اختياري)",
+            "message_placeholder": "أي طلبات خاصة أو أسئلة؟",
+            "send_booking": "إرسال طلب الحجز",
+            "send_quote": "إرسال طلب عرض سعر",
+            "sending": "جار الإرسال...",
+            "success_title": "تم إرسال الطلب!",
+            "success_description": "شكرًا لاهتمامك. سنتصل بك قريبًا.",
+            "error_title": "خطأ",
+            "error_description": "فشل إرسال الطلب. يرجى المحاولة مرة أخرى."
+        }
     },
     "home": {
         "hero": {
@@ -61,11 +83,7 @@
             "title": "روابط سريعة"
         },
         "activities": {
-            "title": "الأنشطة",
-            "desert_safari": "سفاري الصحراء",
-            "nile_cruise": "رحلة نيلية",
-            "historical_tours": "جولات تاريخية",
-            "cultural_experiences": "تجارب ثقافية"
+            "title": "الأنشطة"
         },
         "contact": {
             "title": "اتصل بنا"
@@ -73,7 +91,11 @@
         "newsletter": {
             "title": "اشترك في قائمتنا البريدية",
             "description": "احصل على آخر التحديثات والعروض الحصرية مباشرة في بريدك الإلكتروني.",
-            "placeholder": "أدخل بريدك الإلكتروني"
+            "placeholder": "أدخل بريدك الإلكتروني",
+            "success_title": "تم الاشتراك!",
+            "success_description": "شكرًا لاشتراكك في قائمتنا البريدية.",
+            "error_title": "خطأ",
+            "error_description": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
         }
     },
     "slider": {

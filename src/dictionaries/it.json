@@ -5,7 +5,8 @@
         "tours": "Tour",
         "about": "Chi Siamo",
         "testimonials": "Testimonianze",
-        "contact": "Contatti"
+        "contact": "Contatti",
+        "admin": "Admin"
     },
     "tour": {
         "price_prefix": "Prezzo",
@@ -14,7 +15,28 @@
         "popular_tours": "Tour Popolari",
         "view_details": "Vedi Dettagli",
         "days": "Giorni",
-        "nights": "Notti"
+        "nights": "Notti",
+        "daily_itinerary": "Itinerario Giornaliero",
+        "book_tour_title": "Prenota il Tuo Tour",
+        "get_quote_title": "Richiedi un Preventivo",
+        "form": {
+            "full_name": "Nome Completo",
+            "email": "Email",
+            "phone": "Numero di Telefono",
+            "adults": "Adulti",
+            "children": "Bambini",
+            "travel_date": "Data di Viaggio Approssimativa",
+            "pick_a_date": "Scegli una data",
+            "message": "Messaggio (Opzionale)",
+            "message_placeholder": "Richieste speciali o domande?",
+            "send_booking": "Invia Richiesta di Prenotazione",
+            "send_quote": "Invia Richiesta di Preventivo",
+            "sending": "Invio in corso...",
+            "success_title": "Richiesta Inviata!",
+            "success_description": "Grazie per il tuo interesse. Ti risponderemo a breve.",
+            "error_title": "Errore",
+            "error_description": "Impossibile inviare la richiesta. Per favore, riprova."
+        }
     },
     "home": {
         "hero": {
@@ -43,7 +65,7 @@
             "culinary_experiences": "Esperienze culinarie"
         },
         "prepare": {
-            "title": "Preparatevi",
+            "title": "Preparati",
             "description": "Inizia a esplorare i nostri pacchetti e pianifica il tuo viaggio da sogno in Egitto.",
             "cta_button": "Sfoglia i pacchetti"
         },
@@ -69,7 +91,11 @@
         "newsletter": {
             "title": "Iscriviti alla nostra mailing list",
             "description": "Ricevi gli ultimi aggiornamenti e le offerte esclusive direttamente nella tua casella di posta.",
-            "placeholder": "Inserisci la tua email"
+            "placeholder": "Inserisci la tua email",
+            "success_title": "Iscritto!",
+            "success_description": "Grazie per esserti iscritto alla nostra newsletter.",
+            "error_title": "Errore",
+            "error_description": "Qualcosa è andato storto. Per favore, riprova."
         }
     },
     "slider": {

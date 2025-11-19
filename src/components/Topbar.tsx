@@ -1,7 +1,7 @@
 
 'use client';
 import { SiteSettings, Currency } from "@/lib/definitions";
-import { Mail, Phone, Globe, DollarSign, Search } from "lucide-react";
+import { Mail, Phone, Globe, DollarSign, Search, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -14,6 +14,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+
+const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path><path d="m16 2-4 4 4 4"></path></svg>
+);
+
 
 export const Topbar = ({ lang, settings, dictionary, currencies }: { lang: Locale, settings: SiteSettings | null, dictionary: any, currencies: Currency[] }) => {
     const pathname = usePathname();
@@ -37,37 +45,31 @@ export const Topbar = ({ lang, settings, dictionary, currencies }: { lang: Local
         color: settings?.topbarFontColor || 'hsl(var(--secondary-foreground))'
     };
 
+    const socialLinks = [
+      { href: settings?.socialFacebook, Icon: Facebook, name: 'Facebook' },
+      { href: settings?.socialInstagram, Icon: Instagram, name: 'Instagram' },
+      { href: settings?.socialTwitter, Icon: Twitter, name: 'Twitter' },
+      { href: settings?.socialYoutube, Icon: Youtube, name: 'YouTube' },
+      { href: settings?.contactPhone ? `https://wa.me/${settings.contactPhone.replace(/\s+/g, '')}` : null, Icon: WhatsappIcon, name: 'WhatsApp' }
+    ];
+
     return (
         <div style={topbarStyle} className="text-sm">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-12">
-                <div className="flex items-center gap-4">
-                     <div className="hidden lg:flex items-center space-x-2">
-                        <Search className="h-4 w-4" />
-                        <Input 
-                            type="search" 
-                            placeholder={dictionary.home.hero.search_placeholder} 
-                            className="h-8 text-xs bg-black/10 border-white/20 placeholder:text-current"
-                            style={linkStyle}
-                        />
-                    </div>
+                 <div className="flex items-center gap-2">
+                    {socialLinks.map(({ href, Icon, name }) => (
+                        href && <Link key={name} href={href} target="_blank" rel="noopener noreferrer" className="hover:opacity-75 transition-opacity" style={linkStyle}>
+                            <Icon className="h-4 w-4" />
+                            <span className="sr-only">{name}</span>
+                        </Link>
+                    ))}
                 </div>
-                <div className="flex items-center gap-2">
-                    {settings?.contactEmail && (
-                        <a href={`mailto:${settings.contactEmail}`} className="hidden md:flex items-center gap-2 hover:underline">
-                            <Mail className="h-4 w-4" />
-                            <span>{settings.contactEmail}</span>
-                        </a>
-                    )}
-                    {settings?.contactPhone && (
-                        <a href={`tel:${settings.contactPhone}`} className="hidden md:flex items-center gap-2 hover:underline">
-                            <Phone className="h-4 w-4" />
-                            <span>{settings.contactPhone}</span>
-                        </a>
-                    )}
+                <div className="flex items-center gap-1 md:gap-2">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                            <Globe className="h-4 w-4 mr-1" /> {lang?.toUpperCase()}
+                            <Globe className="h-4 w-4 md:mr-1" /> 
+                            <span className="hidden md:inline">{lang?.toUpperCase()}</span>
                         </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
@@ -86,7 +88,8 @@ export const Topbar = ({ lang, settings, dictionary, currencies }: { lang: Local
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                            <DollarSign className="h-4 w-4 mr-1" /> {currency.toUpperCase()}
+                            <DollarSign className="h-4 w-4 md:mr-1" /> 
+                            <span className="hidden md:inline">{currency.toUpperCase()}</span>
                         </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>

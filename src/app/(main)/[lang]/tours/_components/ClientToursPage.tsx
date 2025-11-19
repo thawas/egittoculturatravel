@@ -19,8 +19,8 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
   };
   
   const getDurationString = (days: number, nights: number) => {
-    const dayString = days > 0 ? `${days} day${days > 1 ? 's' : ''}` : '';
-    const nightString = nights > 0 ? `${nights} night${nights > 1 ? 's' : ''}` : '';
+    const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
+    const nightString = nights > 0 ? `${nights} ${dictionary.tour.nights}` : '';
     
     if (dayString && nightString) {
       return `${dayString}, ${nightString}`;
@@ -30,7 +30,7 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
 
   return (
     <div className="container mx-auto py-12 px-4">
-        <h1 className="text-4xl font-bold text-center mb-12">Explore Our Tours</h1>
+        <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
         {!dictionary || !tours ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 6 }).map((_, i) => (

@@ -101,6 +101,15 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
         }
     });
   }
+  
+  const groupedParentCategories = parentCategories.reduce((acc, cat) => {
+    const type = (cat.slug || 'uncategorized').split('-')[0];
+    if (!acc[type]) {
+        acc[type] = [];
+    }
+    acc[type].push(cat);
+    return acc;
+  }, {} as Record<string, Category[]>);
 
   return (
     <Form {...form}>
@@ -149,7 +158,7 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
             <FormItem>
               <FormLabel>Parent Category</FormLabel>
               {loading ? <Skeleton className="h-10 w-full" /> : (
-              <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
+              <Select onValueChange={field.onChange} defaultValue={field.value || NONE_VALUE}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a parent category (optional)" />
@@ -157,10 +166,15 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
                 </FormControl>
                 <SelectContent>
                   <SelectItem value={NONE_VALUE}>- None (Root Category) -</SelectItem>
-                  {parentCategories.map(parent => (
-                    <SelectItem key={parent.id} value={parent.id}>
-                      {parent.name?.['en'] || parent.slug}
-                    </SelectItem>
+                  {Object.entries(groupedParentCategories).map(([group, categories]) => (
+                    <React.Fragment key={group}>
+                        <FormLabel className="px-2 py-1.5 text-sm font-semibold capitalize">{group}</FormLabel>
+                        {categories.map(parent => (
+                            <SelectItem key={parent.id} value={parent.id}>
+                            {parent.name?.['en'] || parent.slug}
+                            </SelectItem>
+                        ))}
+                    </React.Fragment>
                   ))}
                 </SelectContent>
               </Select>

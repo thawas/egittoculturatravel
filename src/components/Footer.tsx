@@ -39,15 +39,15 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
       try {
         await saveSubscriber(data.email);
         toast({
-          title: "Subscribed!",
-          description: "Thank you for subscribing to our newsletter.",
+          title: dictionary.footer.newsletter.success_title || "Subscribed!",
+          description: dictionary.footer.newsletter.success_description || "Thank you for subscribing to our newsletter.",
         });
         form.reset();
       } catch (error) {
         toast({
           variant: "destructive",
-          title: "Error",
-          description: "Something went wrong. Please try again.",
+          title: dictionary.footer.newsletter.error_title || "Error",
+          description: dictionary.footer.newsletter.error_description || "Something went wrong. Please try again.",
         });
       }
     });

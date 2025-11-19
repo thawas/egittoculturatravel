@@ -5,7 +5,8 @@
         "tours": "Tours",
         "about": "About Us",
         "testimonials": "Testimonials",
-        "contact": "Contact"
+        "contact": "Contact",
+        "admin": "Admin"
     },
     "tour": {
         "price_prefix": "Price",
@@ -14,7 +15,28 @@
         "popular_tours": "Popular Tours",
         "view_details": "View Details",
         "days": "Days",
-        "nights": "Nights"
+        "nights": "Nights",
+        "daily_itinerary": "Daily Itinerary",
+        "book_tour_title": "Book Your Tour",
+        "get_quote_title": "Request a Quote",
+        "form": {
+            "full_name": "Full Name",
+            "email": "Email",
+            "phone": "Phone Number",
+            "adults": "Adults",
+            "children": "Children",
+            "travel_date": "Approximate Travel Date",
+            "pick_a_date": "Pick a date",
+            "message": "Message (Optional)",
+            "message_placeholder": "Any special requests or questions?",
+            "send_booking": "Send Booking Request",
+            "send_quote": "Send Quote Request",
+            "sending": "Sending...",
+            "success_title": "Request Sent!",
+            "success_description": "Thank you for your interest. We will get back to you shortly.",
+            "error_title": "Error",
+            "error_description": "Failed to send request. Please try again."
+        }
     },
     "home": {
         "hero": {
@@ -69,7 +91,11 @@
         "newsletter": {
             "title": "Subscribe to our mailing list",
             "description": "Get the latest updates and exclusive offers straight to your inbox.",
-            "placeholder": "Enter your email"
+            "placeholder": "Enter your email",
+            "success_title": "Subscribed!",
+            "success_description": "Thank you for subscribing to our newsletter.",
+            "error_title": "Error",
+            "error_description": "Something went wrong. Please try again."
         }
     },
     "slider": {
