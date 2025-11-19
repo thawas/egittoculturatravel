@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "./ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Menu } from "lucide-react";
 import { Locale, i18n } from "@/i18n-config";
 import { SiteSettings } from "@/lib/definitions";
@@ -78,6 +78,9 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" style={{backgroundColor: settings?.headerBackgroundColor || 'var(--background)'}}>
+                  <SheetHeader>
+                    <SheetTitle className="sr-only">Main Menu</SheetTitle>
+                  </SheetHeader>
                   <div className="flex flex-col space-y-4 p-4">
                     {navLinks.map((link) => (
                       <Link
