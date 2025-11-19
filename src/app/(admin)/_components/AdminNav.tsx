@@ -1,0 +1,51 @@
+
+'use client'
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { 
+    LayoutDashboard,
+    Palette, 
+    ShipWheel,
+    Newspaper,
+    Settings,
+    Star,
+    Image,
+    Languages
+} from "lucide-react"
+
+import { cn } from "@/lib/utils"
+import { buttonVariants } from "@/components/ui/button"
+
+const navItems = [
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+    { name: "Tours", href: "/admin/tours", icon: ShipWheel },
+    { name: "Posts", href: "/admin/posts", icon: Newspaper },
+    { name: "Categories", href: "/admin/categories", icon: Palette },
+    { name: "Sliders", href: "/admin/sliders", icon: Image },
+    { name: "Testimonials", href: "/admin/testimonials", icon: Star },
+    { name: "Localization", href: "/admin/localization", icon: Languages },
+    { name: "Settings", href: "/admin/settings", icon: Settings },
+]
+
+export function AdminNav() {
+  const pathname = usePathname()
+
+  return (
+    <nav className="grid items-start gap-2 p-4 text-sm font-medium">
+      {navItems.map(item => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className={cn(
+            buttonVariants({ variant: pathname === item.href ? "default" : "ghost", size: "sm" }),
+            "justify-start"
+          )}
+        >
+          <item.icon className="mr-2 h-4 w-4" />
+          {item.name}
+        </Link>
+      ))}
+    </nav>
+  )
+}

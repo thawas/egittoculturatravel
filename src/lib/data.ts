@@ -1,7 +1,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
-import { Tour, Testimonial, Slider } from "./definitions";
+import { Tour, Testimonial, Slider, Category } from "./definitions";
 import { errorEmitter } from "./errors";
 import { Locale, i18n } from "@/i18n-config";
 
@@ -153,4 +153,28 @@ export async function getSliders(): Promise<Slider[]> {
         }
         throw e;
     }
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const categoriesCollection = collection(firestore, "categories");
+  try {
+    const snapshot = await getDocs(categoriesCollection);
+    if (snapshot.empty) {
+      return [];
+    }
+    return snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    } as Category));
+  } catch (e) {
+    if (e instanceof FirestoreError && e.code === 'permission-denied') {
+      errorEmitter.emit('permission-error', {
+          operation: 'list',
+          path: 'categories',
+          error: e,
+        });
+        return [];
+    }
+    throw e;
+  }
 }

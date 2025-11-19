@@ -1,6 +1,8 @@
+
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useEffect, useState, useTransition } from 'react';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -15,19 +17,23 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tour, currencies, Currency } from '@/lib/definitions';
-import { i18n } from '@/i18n-config';
+import { Tour, Currency, currencies, Category } from '@/lib/definitions';
+import { i18n, Locale } from '@/i18n-config';
 import { saveTour } from '@/lib/actions';
-import { useTransition } from 'react';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getCategories } from '@/lib/data';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 // Define a schema for one language string
 const localizedStringSchema = z.string().min(1, 'This field is required');
+const optionalLocalizedStringSchema = z.string().optional();
 
-// Create an object schema for a multilingual field
-const createLocalizedStringSchema = () => z.object(
-  i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})
+
+const createLocalizedStringSchema = (optional = false) => z.object(
+  i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optional ? optionalLocalizedStringSchema : localizedStringSchema }), {})
 );
 
 const createLocalizedPriceSchema = () => z.object(
@@ -40,15 +46,27 @@ const createLocalizedPriceSchema = () => z.object(
   }), {})
 );
 
-
 const formSchema = z.object({
   title: createLocalizedStringSchema(),
   slug: createLocalizedStringSchema(),
   description: createLocalizedStringSchema(),
   price: createLocalizedPriceSchema(),
-  duration: z.string().min(1, 'Duration is required'),
+  days: z.preprocess(
+    (a) => a ? parseInt(z.string().parse(a), 10) : 0,
+    z.number().min(0, 'Days must be a positive number')
+  ),
+  nights: z.preprocess(
+    (a) => a ? parseInt(z.string().parse(a), 10) : 0,
+    z.number().min(0, 'Nights must be a positive number')
+  ),
   featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
   gallery: z.string().optional(),
+  categoryId: z.string().optional(),
+  seo: z.object({
+    title: createLocalizedStringSchema(true),
+    metaDescription: createLocalizedStringSchema(true),
+    keywords: createLocalizedStringSchema(true),
+  })
 });
 
 type TourFormValues = z.infer<typeof formSchema>;
@@ -60,23 +78,48 @@ type TourFormProps = {
 
 export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
   const [isPending, startTransition] = useTransition();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
+
+  useEffect(() => {
+    async function fetchCategories() {
+      setLoadingCategories(true);
+      const cats = await getCategories();
+      setCategories(cats);
+      setLoadingCategories(false);
+    }
+    fetchCategories();
+  }, []);
+
+  const defaultSeo = {
+    title: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+    metaDescription: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+    keywords: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+  }
 
   const defaultValues: TourFormValues = tour ? {
     title: tour.title,
     slug: tour.slug,
     description: tour.description,
-    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr]?.toString() || ''}), {} as {[key in Currency]: string}),
-    duration: tour.duration,
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr] ?? ''}), {} as any),
+    days: tour.days || 0,
+    nights: tour.nights || 0,
     featuredImage: tour.featuredImage || '',
     gallery: tour.gallery?.join('\\n') || '',
+    categoryId: tour.categoryId || '',
+    seo: tour.seo || defaultSeo,
   } : {
     title: { en: '', ar: '', fr: '', it: '' },
     slug: { en: '', ar: '', fr: '', it: '' },
     description: { en: '', ar: '', fr: '', it: '' },
-    price: currencies.reduce((acc, curr) => ({...acc, [curr]: ''}), {} as {[key in Currency]: string}),
-    duration: '',
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: ''}), {} as any),
+    days: 0,
+    nights: 0,
     featuredImage: '',
     gallery: '',
+    categoryId: '',
+    seo: defaultSeo,
   };
 
   const form = useForm<TourFormValues>({
@@ -87,8 +130,17 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
   const processSubmit = (values: TourFormValues) => {
     startTransition(async () => {
         const formData = new FormData();
+        
         Object.entries(values).forEach(([key, value]) => {
-            if (typeof value === 'object' && value !== null) {
+            if (key === 'seo') {
+                 Object.entries(value).forEach(([seoKey, seoValue]) => {
+                    Object.entries(seoValue as any).forEach(([lang, seoLangValue]) => {
+                        if (seoLangValue) {
+                           formData.append(`seo.${seoKey}.${lang}`, String(seoLangValue));
+                        }
+                    });
+                 });
+            } else if (typeof value === 'object' && value !== null) {
                 Object.entries(value).forEach(([subKey, subValue]) => {
                     if (subValue !== undefined && subValue !== null && subValue !== '') {
                          formData.append(`${key}.${subKey}`, String(subValue));
@@ -127,7 +179,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
         
-        <Tabs defaultValue="en" className="w-full">
+        <Tabs defaultValue={i18n.defaultLocale} className="w-full" onValueChange={(val) => setCurrentLang(val as Locale)}>
             <TabsList>
                 {i18n.locales.map(lang => (
                     <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
@@ -196,21 +248,36 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             />
         ))}
         </div>
-        
-        <FormField
-          control={form.control}
-          name="duration"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Duration</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., 7 days, 6 nights" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
 
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="days"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Days</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 7" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="nights"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nights</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 6" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
+        
         <FormField
           control={form.control}
           name="featuredImage"
@@ -244,6 +311,106 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             </FormItem>
           )}
         />
+
+         <Card>
+            <CardHeader>
+                <CardTitle>Category</CardTitle>
+                <FormDescription>Select a category for this tour.</FormDescription>
+            </CardHeader>
+            <CardContent>
+                <FormField
+                control={form.control}
+                name="categoryId"
+                render={({ field }) => (
+                    <FormItem className="space-y-3">
+                    <FormControl>
+                        <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        >
+                        {loadingCategories ? <Skeleton className="h-24 w-full" /> : 
+                            categories.map(cat => (
+                                <FormItem key={cat.id} className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                        <RadioGroupItem value={cat.id} />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">
+                                        {cat.name[currentLang] || cat.name[i18n.defaultLocale]}
+                                    </FormLabel>
+                                </FormItem>
+                            ))
+                        }
+                        </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>SEO Details</CardTitle>
+                <FormDescription>Fill in the SEO details for better search engine visibility.</FormDescription>
+            </CardHeader>
+            <CardContent>
+                <Tabs defaultValue={i18n.defaultLocale} className="w-full">
+                    <TabsList>
+                        {i18n.locales.map(lang => (
+                            <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                        ))}
+                    </TabsList>
+                    {i18n.locales.map(lang => (
+                        <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
+                            <FormField
+                                control={form.control}
+                                name={`seo.title.${lang}`}
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>SEO Title ({lang.toUpperCase()})</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={`SEO title in ${lang}`} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name={`seo.metaDescription.${lang}`}
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Meta Description ({lang.toUpperCase()})</FormLabel>
+                                    <FormControl>
+                                        <Textarea placeholder={`Meta description in ${lang}`} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name={`seo.keywords.${lang}`}
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Keywords ({lang.toUpperCase()})</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={`keyword1, keyword2, ...`} {...field} />
+                                    </FormControl>
+                                     <FormDescription>
+                                        Comma-separated keywords.
+                                    </FormDescription>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </TabsContent>
+                    ))}
+                </Tabs>
+            </CardContent>
+        </Card>
 
 
         <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Tour'}</Button>

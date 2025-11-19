@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -57,8 +58,12 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<Tour>[] => [
     }
   },
   {
-    accessorKey: 'duration',
-    header: 'Duration',
+    accessorKey: 'days',
+    header: 'Days',
+  },
+   {
+    accessorKey: 'nights',
+    header: 'Nights',
   },
   {
     accessorKey: 'price.usd',

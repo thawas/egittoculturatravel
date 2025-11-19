@@ -1,7 +1,9 @@
 
-export type Currency = 'usd' | 'eur' | 'egp';
 
-export const currencies: Currency[] = ['usd', 'eur', 'egp'];
+import { i18n } from "@/i18n-config";
+
+export const currencies = ['usd', 'eur', 'egp'] as const;
+export type Currency = (typeof currencies)[number];
 
 export interface Tour {
     id: string;
@@ -9,7 +11,8 @@ export interface Tour {
     slug: { [key: string]: string };
     description: { [key: string]: string };
     price: { [key in Currency]?: number };
-    duration: string;
+    days: number;
+    nights: number;
     featuredImage?: string;
     gallery?: string[];
     itinerary?: {
@@ -18,6 +21,11 @@ export interface Tour {
         description: { [key: string]: string };
     }[];
     categoryId?: string;
+    seo?: {
+        title: { [key: string]: string };
+        metaDescription: { [key: string]: string };
+        keywords: { [key: string]: string };
+    };
 }
 
 export interface Post {

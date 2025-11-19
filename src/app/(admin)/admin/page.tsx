@@ -1,23 +1,40 @@
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings } from "lucide-react"
+
+const adminSections = [
+    { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages." },
+    { name: "Manage Posts", href: "/admin/posts", icon: Newspaper, description: "Write and manage blog posts." },
+    { name: "Manage Categories", href: "/admin/categories", icon: Palette, description: "Organize your tours and posts." },
+    { name: "Manage Sliders", href: "/admin/sliders", icon: Image, description: "Control the homepage hero slider." },
+    { name: "Manage Testimonials", href: "/admin/testimonials", icon: Star, description: "Curate customer testimonials." },
+    { name: "Manage Localization", href: "/admin/localization", icon: Languages, description: "Update UI text and translations." },
+    { name: "Site Settings", href: "/admin/settings", icon: Settings, description: "Configure global site settings." },
+]
 
 export default function AdminPage() {
   return (
-    <div className="container mx-auto py-8">
-      <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <Link href="/admin/tours">
-            <Card className="hover:shadow-lg transition-shadow duration-300">
-                <CardHeader>
-                    <CardTitle>Manage Tours</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p>Create, edit, and delete tour packages.</p>
-                </CardContent>
-            </Card>
-        </Link>
-        {/* Add more admin sections here as needed */}
+    <div className="container mx-auto py-8 w-full">
+      <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
+      <p className="text-muted-foreground mb-8">Welcome! Select a section to manage your website content.</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {adminSections.map(section => (
+            <Link href={section.href} key={section.href}>
+                <Card className="hover:shadow-lg transition-shadow duration-300 h-full">
+                    <CardHeader className="flex flex-row items-center gap-4">
+                        <section.icon className="h-8 w-8 text-primary" />
+                        <div>
+                            <CardTitle>{section.name}</CardTitle>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <CardDescription>{section.description}</CardDescription>
+                    </CardContent>
+                </Card>
+            </Link>
+        ))}
       </div>
     </div>
   );

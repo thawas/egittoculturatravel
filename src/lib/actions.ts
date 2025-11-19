@@ -1,3 +1,4 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -14,11 +15,17 @@ export async function saveTour(formData: FormData, tourId?: string) {
     const slug: { [key: string]: string } = {};
     const description: { [key: string]: string } = {};
     const price: { [key: string]: number } = {};
+    const seoTitle: { [key: string]: string } = {};
+    const seoMetaDescription: { [key: string]: string } = {};
+    const seoKeywords: { [key: string]: string } = {};
 
     locales.forEach(lang => {
         title[lang] = formData.get(`title.${lang}`) as string;
         slug[lang] = formData.get(`slug.${lang}`) as string;
         description[lang] = formData.get(`description.${lang}`) as string;
+        seoTitle[lang] = formData.get(`seo.title.${lang}`) as string;
+        seoMetaDescription[lang] = formData.get(`seo.metaDescription.${lang}`) as string;
+        seoKeywords[lang] = formData.get(`seo.keywords.${lang}`) as string;
     });
 
     currencies.forEach(curr => {
@@ -40,17 +47,24 @@ export async function saveTour(formData: FormData, tourId?: string) {
         slug,
         description,
         price,
-        duration: formData.get('duration') as string,
+        days: parseInt(formData.get('days') as string, 10),
+        nights: parseInt(formData.get('nights') as string, 10),
         featuredImage: formData.get('featuredImage') as string,
         gallery: gallery,
         itinerary: [], // Handle itinerary separately if needed
+        categoryId: formData.get('categoryId') as string,
+        seo: {
+            title: seoTitle,
+            metaDescription: seoMetaDescription,
+            keywords: seoKeywords
+        }
     };
     
     const cleanTourData = Object.fromEntries(
         Object.entries(tourData).filter(([key, v]) => {
-            if (v === null || v === '') return false;
+            if (v === null || v === '' || Number.isNaN(v)) return false;
             if (Array.isArray(v) && v.length === 0) return false;
-            if (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0) return false;
+            if (typeof v === 'object' && !Array.isArray(v) && v !== null && Object.values(v).every(val => val === null || val === '')) return false;
             return true;
         })
     );

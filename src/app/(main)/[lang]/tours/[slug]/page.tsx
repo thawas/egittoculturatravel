@@ -1,3 +1,4 @@
+
 'use client';
 import { getTourBySlug } from "@/lib/data";
 import { notFound, useParams } from "next/navigation";
@@ -48,6 +49,16 @@ export default function TourPage() {
       currency: currency.toUpperCase(),
     }).format(price);
   };
+  
+  const getDurationString = (days: number, nights: number) => {
+    const dayString = days > 0 ? `${days} day${days > 1 ? 's' : ''}` : '';
+    const nightString = nights > 0 ? `${nights} night${nights > 1 ? 's' : ''}` : '';
+    
+    if (dayString && nightString) {
+      return `${dayString}, ${nightString}`;
+    }
+    return dayString || nightString;
+  }
 
   if (loading) {
     return (
@@ -125,7 +136,7 @@ export default function TourPage() {
         <div className="space-y-6">
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           <p className="text-2xl font-semibold text-primary">{tour.price?.[currency] ? formatPrice(tour.price[currency]!) : 'Price not available'}</p>
-          <p className="text-lg text-muted-foreground">{tour.duration}</p>
+          <p className="text-lg text-muted-foreground">{getDurationString(tour.days, tour.nights)}</p>
           <div
             className="prose dark:prose-invert max-w-full"
             dangerouslySetInnerHTML={{ __html: tour.description?.[lang]?.replace(/\\n/g, '<br />') || '' }}
