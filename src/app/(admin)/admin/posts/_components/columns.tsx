@@ -65,8 +65,12 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
        accessorKey: 'createdAt',
        header: 'Created At',
        cell: ({ row }) => {
-            const date = row.original.createdAt?.toDate();
-            return date ? new Intl.DateTimeFormat('en-US').format(date) : 'N/A';
+            const createdAt = row.original.createdAt;
+            if (createdAt && typeof createdAt.toDate === 'function') {
+                const date = createdAt.toDate();
+                return new Intl.DateTimeFormat('en-US').format(date);
+            }
+            return createdAt ? new Date(createdAt as any).toLocaleDateString('en-US') : 'N/A';
        }
     },
     {
