@@ -8,34 +8,43 @@ import { Category, Post, Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock } from "lucide-react";
+import { Calendar, Clock, Bot } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/Slider";
+import { Textarea } from "@/components/ui/textarea";
 
-const HeroSection = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => (
-    <div className="relative bg-gray-50">
-        <div className="container mx-auto px-4 py-16 md:py-24">
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="text-center md:text-left">
-                    <p className="text-primary font-semibold uppercase tracking-wider">{dictionary.home.hero.subtitle}</p>
-                    <h1 className="text-4xl md:text-6xl font-bold my-4 leading-tight">{dictionary.home.hero.title}</h1>
-                    <div className="mt-8 flex w-full max-w-sm mx-auto md:mx-0 items-center space-x-2">
-                        <Input type="search" placeholder={dictionary.home.hero.search_placeholder} />
-                        <Button type="submit" className="bg-primary hover:bg-primary/90">{dictionary.home.hero.search_button}</Button>
-                    </div>
+const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => (
+    <div className="bg-gray-50 py-16">
+        <div className="container mx-auto px-4">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 className="text-3xl font-bold mb-4 flex items-center gap-3">
+                        <Bot className="h-8 w-8 text-primary" />
+                        {dictionary.home.ai_trip.title}
+                    </h2>
+                    <div className="w-16 h-1 bg-accent mb-6"></div>
+                    <p className="text-muted-foreground mb-8">{dictionary.home.ai_trip.description}</p>
+                    <form className="space-y-4">
+                        <Textarea placeholder={dictionary.home.ai_trip.placeholder} rows={4} />
+                        <Button type="submit" size="lg" className="w-full">
+                            {dictionary.home.ai_trip.cta_button}
+                        </Button>
+                    </form>
                 </div>
-                <div className="relative h-64 md:h-[500px]">
-                     <Image
-                        src="https://picsum.photos/seed/traveler/600/700"
-                        alt="Happy traveler"
+                 <div className="relative h-80 md:h-96">
+                    <Image
+                        src="https://picsum.photos/seed/ai-bot/600/700"
+                        alt="AI helping plan a trip"
                         fill
                         className="object-contain"
-                        data-ai-hint="woman traveler sitting"
+                        data-ai-hint="robot planning travel"
                     />
                 </div>
             </div>
         </div>
     </div>
 );
+
 
 const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) => {
     const { currency } = useCurrency();
@@ -79,11 +88,18 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                             </CardContent>
                              <CardFooter className="p-6 bg-gray-50/50">
                                 <div className="w-full flex justify-between items-center">
-                                     {typeof tour.price?.[currency] === 'number' ? (
+                                     {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
                                         <p className="text-xl font-bold text-primary">{formatPrice(tour.price[currency]!)}</p>
-                                    ) : <p></p>}
+                                    ) : (
+                                        <p></p>
+                                    )}
+                                    
                                     <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
-                                        <Link href={`/${lang}/tours/${tour.slug}`}>{dictionary.tour.view_details}</Link>
+                                        {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
+                                            <Link href={`/${lang}/tours/${tour.slug}`}>{dictionary.tour.view_details}</Link>
+                                        ) : (
+                                            <Link href={`/${lang}/contact`}>{dictionary.tour.get_quote}</Link>
+                                        )}
                                     </Button>
                                 </div>
                             </CardFooter>
@@ -99,65 +115,6 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
         </div>
     )
 }
-
-const DreamTrip = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => (
-    <div className="bg-gray-50 py-16">
-        <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div>
-                    <h2 className="text-3xl font-bold mb-4">{dictionary.home.dream_trip.title}</h2>
-                    <div className="w-16 h-1 bg-accent mb-6"></div>
-                    <p className="text-muted-foreground mb-8">{dictionary.home.dream_trip.description}</p>
-                    <Button asChild variant="outline" size="lg" className="border-accent text-accent hover:bg-accent hover:text-white">
-                        <Link href={`/${lang}/contact`}>{dictionary.home.dream_trip.cta_button}</Link>
-                    </Button>
-                </div>
-                 <div className="relative h-60 md:h-80">
-                    <Image
-                        src="https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-ICON.png"
-                        alt="Egitto Cultura Travel Logo"
-                        fill
-                        className="object-contain"
-                    />
-                </div>
-            </div>
-        </div>
-    </div>
-);
-
-const Activities = ({ categories, dictionary, lang }: { categories: Category[], dictionary: any, lang: Locale }) => (
-    <div className="relative py-20 bg-gray-800 text-white">
-         <Image src="https://picsum.photos/seed/desert-wave/1920/1080" alt="Desert background" fill className="object-cover opacity-10" data-ai-hint="desert wave" />
-         <div className="relative container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-4">{dictionary.home.activities.title}</h2>
-            <p className="max-w-2xl mx-auto mb-10">{dictionary.home.activities.description}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {categories.slice(0, 4).map(cat => (
-                     <div key={cat.id} className="relative rounded-lg overflow-hidden h-64 group">
-                        <Image src={`https://picsum.photos/seed/${cat.id}/400/600`} alt={cat.name[lang] || ''} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                        <div className="absolute bottom-0 left-0 p-4">
-                            <h3 className="font-bold text-lg">{cat.name[lang]}</h3>
-                        </div>
-                    </div>
-                ))}
-            </div>
-         </div>
-    </div>
-)
-
-const Prepare = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => (
-    <div className="relative py-20 bg-white">
-        <Image src="https://picsum.photos/seed/desert-bg/1920/1080" alt="Desert background" fill className="object-cover opacity-5" data-ai-hint="desert landscape" />
-        <div className="relative container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-4 text-primary">{dictionary.home.prepare.title}</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto mb-8">{dictionary.home.prepare.description}</p>
-            <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-white">
-                <Link href={`/${lang}/tours`}>{dictionary.home.prepare.cta_button}</Link>
-            </Button>
-        </div>
-    </div>
-)
 
 const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary: any, lang: Locale }) => (
     <div className="py-16 bg-gray-50">
@@ -199,14 +156,10 @@ export default function ClientHomePage({ tours, posts, categories, dictionary }:
 
   return (
     <>
-      <HeroSection dictionary={dictionary} lang={lang} />
+      <Slider dictionary={dictionary} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
-      <DreamTrip dictionary={dictionary} lang={lang} />
-      <Activities categories={categories} dictionary={dictionary} lang={lang} />
-      <Prepare dictionary={dictionary} lang={lang} />
+      <DreamTripAI dictionary={dictionary} lang={lang} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
   );
 }
-
-    

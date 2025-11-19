@@ -1,11 +1,14 @@
 
 import { SiteSettings } from "@/lib/definitions";
-import { Facebook, Instagram, Twitter, Youtube, Mail, Phone, MapPin } from "lucide-react";
+import { Facebook, Instagram, Twitter, Youtube, Mail, Phone, MapPin, Send } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
 
 export const Footer = ({ dictionary, settings }: { dictionary: any, settings: SiteSettings | null }) => {
   const siteName = settings?.siteName || "Egitto Cultura Travel";
+  const logoUrl = settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE-White-1024x357.png";
   
   const footerStyle = {
     backgroundColor: settings?.footerBackgroundColor || '#18181b', // zinc-900
@@ -22,11 +25,11 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
   return (
     <footer style={footerStyle} className="text-sm">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Column 1: Logo & Info */}
-            <div className="space-y-4">
+            <div className="space-y-4 lg:col-span-1">
                 <Link href="/" className="inline-block">
-                     <Image src="https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE-White-1024x357.png" alt={`${siteName} Logo`} width={180} height={63} />
+                     <Image src={logoUrl} alt={`${siteName} Logo`} width={180} height={63} />
                 </Link>
                 <p>{dictionary.footer.description}</p>
                  <div className="flex space-x-2">
@@ -49,18 +52,7 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
                 </ul>
             </div>
 
-            {/* Column 3: Activities */}
-             <div>
-                <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.activities.title}</h3>
-                <ul className="space-y-2">
-                    <li><a href="#" className="hover:text-white transition-colors">{dictionary.footer.activities.desert_safari}</a></li>
-                    <li><a href="#" className="hover:text-white transition-colors">{dictionary.footer.activities.nile_cruise}</a></li>
-                    <li><a href="#" className="hover:text-white transition-colors">{dictionary.footer.activities.historical_tours}</a></li>
-                    <li><a href="#" className="hover:text-white transition-colors">{dictionary.footer.activities.cultural_experiences}</a></li>
-                </ul>
-            </div>
-
-             {/* Column 4: Contact */}
+             {/* Column 3: Contact */}
             <div>
                  <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.contact.title}</h3>
                  <ul className="space-y-3">
@@ -68,6 +60,18 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
                      {settings?.contactEmail && <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-primary shrink-0" /><a href={`mailto:${settings.contactEmail}`} className="hover:text-white">{settings.contactEmail}</a></li>}
                      {settings?.contactPhone && <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-primary shrink-0" /><a href={`tel:${settings.contactPhone}`} className="hover:text-white">{settings.contactPhone}</a></li>}
                  </ul>
+            </div>
+
+            {/* Column 4: Newsletter */}
+            <div>
+                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.newsletter.title}</h3>
+                 <p className="mb-4">{dictionary.footer.newsletter.description}</p>
+                 <form className="flex space-x-2">
+                    <Input type="email" placeholder={dictionary.footer.newsletter.placeholder} className="bg-white/10 border-white/20 placeholder:text-zinc-400" />
+                    <Button type="submit" variant="secondary" size="icon">
+                        <Send className="h-4 w-4" />
+                    </Button>
+                 </form>
             </div>
         </div>
       </div>

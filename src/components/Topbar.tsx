@@ -1,7 +1,7 @@
 
 'use client';
 import { SiteSettings, Currency, currencies } from "@/lib/definitions";
-import { Mail, Phone, Globe, DollarSign } from "lucide-react";
+import { Mail, Phone, Globe, DollarSign, Search } from "lucide-react";
 import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -13,9 +13,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "./ui/button";
-import { Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
+import { Input } from "./ui/input";
 
-export const Topbar = ({ lang, settings }: { lang: Locale, settings: SiteSettings | null }) => {
+export const Topbar = ({ lang, settings, dictionary }: { lang: Locale, settings: SiteSettings | null, dictionary: any }) => {
     const pathname = usePathname();
     const router = useRouter();
     const { currency, setCurrency } = useCurrency();
@@ -37,31 +37,33 @@ export const Topbar = ({ lang, settings }: { lang: Locale, settings: SiteSetting
         color: settings?.topbarFontColor || 'hsl(var(--secondary-foreground))'
     };
 
-    const socialLinks = [
-        { href: settings?.socialFacebook, Icon: Facebook },
-        { href: settings?.socialInstagram, Icon: Instagram },
-        { href: settings?.socialTwitter, Icon: Twitter },
-        { href: settings?.socialYoutube, Icon: Youtube },
-    ];
-
     return (
         <div style={topbarStyle} className="text-sm">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-10">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-12">
                 <div className="flex items-center gap-4">
+                     <div className="hidden lg:flex items-center space-x-2">
+                        <Search className="h-4 w-4" />
+                        <Input 
+                            type="search" 
+                            placeholder={dictionary.home.hero.search_placeholder} 
+                            className="h-8 text-xs bg-black/10 border-white/20 placeholder:text-current"
+                            style={linkStyle}
+                        />
+                    </div>
+                </div>
+                <div className="flex items-center gap-2">
                     {settings?.contactEmail && (
-                        <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-2 hover:underline">
+                        <a href={`mailto:${settings.contactEmail}`} className="hidden md:flex items-center gap-2 hover:underline">
                             <Mail className="h-4 w-4" />
-                            <span className="hidden md:inline">{settings.contactEmail}</span>
+                            <span>{settings.contactEmail}</span>
                         </a>
                     )}
                     {settings?.contactPhone && (
-                        <a href={`tel:${settings.contactPhone}`} className="flex items-center gap-2 hover:underline">
+                        <a href={`tel:${settings.contactPhone}`} className="hidden md:flex items-center gap-2 hover:underline">
                             <Phone className="h-4 w-4" />
-                            <span className="hidden md:inline">{settings.contactPhone}</span>
+                            <span>{settings.contactPhone}</span>
                         </a>
                     )}
-                </div>
-                <div className="flex items-center gap-2">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
@@ -99,15 +101,6 @@ export const Topbar = ({ lang, settings }: { lang: Locale, settings: SiteSetting
                         ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <div className="flex items-center gap-1">
-                        {socialLinks.map(({ href, Icon }) => (
-                           href && <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-                                <Button variant="ghost" size="icon" className="h-8 w-8" style={linkStyle}>
-                                    <Icon className="h-4 w-4" />
-                                </Button>
-                           </a>
-                        ))}
-                    </div>
                 </div>
             </div>
         </div>

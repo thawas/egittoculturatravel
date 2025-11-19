@@ -28,10 +28,11 @@
             "description": "Découvrez nos forfaits de voyage les plus vendus, soigneusement conçus pour offrir une expérience égyptienne inoubliable. Des grandes pyramides de Gizeh aux trésors cachés de Louxor, lancez-vous dans l'aventure d'une vie.",
             "view_all_button": "Voir tous les tours"
         },
-        "dream_trip": {
-            "title": "Créez votre voyage de rêve avec Egitto Cultura Travel",
-            "description": "Nous sommes spécialisés dans la création de circuits sur mesure adaptés à vos besoins et désirs. Que vous recherchiez une aventure familiale, une exploration historique approfondie ou une retraite luxueuse sur le Nil, nos experts concevront le voyage parfait pour vous.",
-            "cta_button": "Contactez-nous pour planifier"
+        "ai_trip": {
+            "title": "Créez votre voyage de rêve avec l'IA",
+            "description": "Décrivez votre destination idéale, vos intérêts et votre mélange d'activités préféré. Notre assistant intelligent générera un itinéraire personnalisé qui combine le meilleur de nos circuits pour correspondre à vos désirs.",
+            "placeholder": "Ex : Je veux un voyage familial de 7 jours axé sur l'histoire et la culture, avec une croisière sur le Nil et deux jours de détente au bord de la mer Rouge.",
+            "cta_button": "Générer l'itinéraire"
         },
         "activities": {
             "title": "Parcourir les activités",
@@ -60,14 +61,15 @@
             "title": "Liens rapides"
         },
         "activities": {
-            "title": "Activités",
-            "desert_safari": "Safari dans le désert",
-            "nile_cruise": "Croisière sur le Nil",
-            "historical_tours": "Visites historiques",
-            "cultural_experiences": "Expériences culturelles"
+            "title": "Activités"
         },
         "contact": {
             "title": "Contactez-nous"
+        },
+        "newsletter": {
+            "title": "Abonnez-vous à notre liste de diffusion",
+            "description": "Recevez les dernières mises à jour et offres exclusives directement dans votre boîte de réception.",
+            "placeholder": "Entrez votre e-mail"
         }
     },
     "slider": {

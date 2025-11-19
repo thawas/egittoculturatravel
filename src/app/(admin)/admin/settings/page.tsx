@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm }from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -64,7 +64,7 @@ const formSchema = z.object({
 type SettingsFormValues = z.infer<typeof formSchema>;
 
 export default function AdminSettingsPage() {
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const form = useForm<SettingsFormValues>({
@@ -84,23 +84,24 @@ export default function AdminSettingsPage() {
     fetchSettings();
   }, [form]);
 
-  const processSubmit = (values: SettingsFormValues) => {
-    startTransition(async () => {
-      try {
-        await saveSiteSettings(values);
-        toast({
-          title: 'Success',
-          description: 'Settings have been updated.',
-        });
-      } catch (error) {
-        console.error(error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Failed to save settings.',
-        });
-      }
-    });
+  const processSubmit = async (values: SettingsFormValues) => {
+    setIsSaving(true);
+    try {
+      await saveSiteSettings(values);
+      toast({
+        title: 'Success',
+        description: 'Settings have been updated.',
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to save settings.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const renderField = (name: keyof SettingsFormValues, label: string, type: string = 'text', description?: string) => {
@@ -295,13 +296,11 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
 
-          <Button type="submit" disabled={isPending}>
-            {isPending ? 'Saving...' : 'Save All Settings'}
+          <Button type="submit" disabled={isSaving}>
+            {isSaving ? 'Saving...' : 'Save All Settings'}
           </Button>
         </form>
       </Form>
     </div>
   );
 }
-
-    

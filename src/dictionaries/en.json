@@ -28,10 +28,11 @@
             "description": "Discover our best-selling travel packages, carefully crafted to offer an unforgettable Egyptian experience. From the great pyramids of Giza to the hidden treasures of Luxor, embark on the adventure of a lifetime.",
             "view_all_button": "View All Tours"
         },
-        "dream_trip": {
-            "title": "Create your dream trip with Egitto Cultura Travel",
-            "description": "We specialize in creating custom tours tailored to your needs and desires. Whether you're looking for a family adventure, a deep historical exploration, or a luxurious Nile retreat, our experts will design the perfect journey for you.",
-            "cta_button": "Contact Us to Plan"
+        "ai_trip": {
+            "title": "Create your dream trip with AI",
+            "description": "Describe your ideal destination, interests, and preferred mix of activities. Our smart assistant will generate a custom itinerary that combines the best of our tours to match your desires.",
+            "placeholder": "e.g., I want a 7-day family trip focusing on history and culture, with a Nile cruise and two days relaxing by the Red Sea.",
+            "cta_button": "Generate Itinerary"
         },
         "activities": {
             "title": "Browse Activities",
@@ -60,14 +61,15 @@
             "title": "Quick Links"
         },
         "activities": {
-            "title": "Activities",
-            "desert_safari": "Desert Safari",
-            "nile_cruise": "Nile Cruise",
-            "historical_tours": "Historical Tours",
-            "cultural_experiences": "Cultural Experiences"
+            "title": "Activities"
         },
         "contact": {
             "title": "Contact Us"
+        },
+        "newsletter": {
+            "title": "Subscribe to our mailing list",
+            "description": "Get the latest updates and exclusive offers straight to your inbox.",
+            "placeholder": "Enter your email"
         }
     },
     "slider": {
