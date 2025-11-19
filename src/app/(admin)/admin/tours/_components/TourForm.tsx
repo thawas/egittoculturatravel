@@ -68,7 +68,7 @@ const formSchema = z.object({
     (a) => a ? parseInt(z.string().parse(a), 10) : 0,
     z.number().min(0, 'Nights must be a non-negative number').optional()
   ),
-  featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
+  imageUrl: z.string().url('Must be a valid URL').or(z.literal('')),
   gallery: z.string().optional(),
   itinerary: z.array(ItineraryItemSchema).optional(),
   categoryIds: z.array(z.string()).optional(),
@@ -126,7 +126,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr] ?? undefined}), {} as any),
     duration_days: tour.duration_days,
     duration_nights: tour.duration_nights,
-    featuredImage: tour.featuredImage || '',
+    imageUrl: tour.imageUrl || '',
     gallery: tour.gallery?.join('\n') || '',
     itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
         ...item,
@@ -143,7 +143,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     price: currencies.reduce((acc, curr) => ({...acc, [curr]: undefined}), {} as any),
     duration_days: 0,
     duration_nights: 0,
-    featuredImage: '',
+    imageUrl: '',
     gallery: '',
     itinerary: [],
     categoryIds: [],
@@ -299,7 +299,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
         
         <FormField
           control={form.control}
-          name="featuredImage"
+          name="imageUrl"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Featured Image URL</FormLabel>

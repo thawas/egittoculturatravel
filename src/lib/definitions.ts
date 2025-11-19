@@ -34,7 +34,7 @@ export interface Tour {
     price: { [key in CurrencyCode]?: number | null };
     duration_days: number;
     duration_nights: number;
-    featuredImage?: string;
+    imageUrl?: string;
     gallery?: string[];
     itinerary?: ItineraryItem[];
     categoryIds?: string[];

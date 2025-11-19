@@ -20,7 +20,7 @@ import ReactMarkdown from 'react-markdown';
 
 export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour, dictionary: any, lang: Locale }) {
   const { currency } = useCurrency();
-  const [selectedImage, setSelectedImage] = useState<string>(tour.featuredImage || (tour.gallery && tour.gallery[0]) || '');
+  const [selectedImage, setSelectedImage] = useState<string>(tour.imageUrl || (tour.gallery && tour.gallery[0]) || '');
   const [isOrderFormOpen, setOrderFormOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -46,7 +46,7 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
   }
   
   const tourTitle = tour.title?.[lang] || tour.title?.['en'];
-  const allImages = [tour.featuredImage, ...(tour.gallery || [])].filter(Boolean) as string[];
+  const allImages = [tour.imageUrl, ...(tour.gallery || [])].filter(Boolean) as string[];
   const itinerary = (Array.isArray(tour.itinerary) ? tour.itinerary : []) as ItineraryItem[];
 
   const hasPrice = tour.price?.[currency] !== undefined && tour.price?.[currency] !== null;

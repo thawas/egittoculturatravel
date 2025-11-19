@@ -66,7 +66,7 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                            <CardHeader className="p-0">
                              <div className="relative h-60 w-full">
                                 <Image
-                                    src={tour.featuredImage || `https://picsum.photos/seed/${tour.id}/600/400`}
+                                    src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
                                     alt={tour.title?.[lang] || 'Tour image'}
                                     fill
                                     className="object-cover"

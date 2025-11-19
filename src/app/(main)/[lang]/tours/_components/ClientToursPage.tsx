@@ -56,7 +56,7 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
                   <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
                     <div className="relative h-64 w-full">
                       <Image
-                        src={tour.featuredImage || `https://picsum.photos/seed/${tour.id}/600/400`}
+                        src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
                         alt={tourTitle || 'Tour image'}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
