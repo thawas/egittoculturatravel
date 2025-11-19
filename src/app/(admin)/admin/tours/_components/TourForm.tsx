@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -23,14 +23,13 @@ import { saveTour } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getCategories } from '@/lib/data';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 // Define a schema for one language string
 const localizedStringSchema = z.string().min(1, 'This field is required');
 const optionalLocalizedStringSchema = z.string().optional();
-
 
 const createLocalizedStringSchema = (optional = false) => z.object(
   i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optional ? optionalLocalizedStringSchema : localizedStringSchema }), {})
@@ -48,7 +47,7 @@ const createLocalizedPriceSchema = () => z.object(
 
 const formSchema = z.object({
   title: createLocalizedStringSchema(),
-  slug: createLocalizedStringSchema(),
+  slug: z.string().min(1, 'Slug is required.'),
   description: createLocalizedStringSchema(),
   price: createLocalizedPriceSchema(),
   days: z.preprocess(
@@ -61,7 +60,7 @@ const formSchema = z.object({
   ),
   featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
   gallery: z.string().optional(),
-  categoryId: z.string().optional(),
+  categoryIds: z.array(z.string()).optional(),
   seo: z.object({
     title: createLocalizedStringSchema(true),
     metaDescription: createLocalizedStringSchema(true),
@@ -107,18 +106,18 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     nights: tour.nights || 0,
     featuredImage: tour.featuredImage || '',
     gallery: tour.gallery?.join('\\n') || '',
-    categoryId: tour.categoryId || '',
+    categoryIds: tour.categoryIds || [],
     seo: tour.seo || defaultSeo,
   } : {
     title: { en: '', ar: '', fr: '', it: '' },
-    slug: { en: '', ar: '', fr: '', it: '' },
+    slug: '',
     description: { en: '', ar: '', fr: '', it: '' },
     price: currencies.reduce((acc, curr) => ({...acc, [curr]: ''}), {} as any),
     days: 0,
     nights: 0,
     featuredImage: '',
     gallery: '',
-    categoryId: '',
+    categoryIds: [],
     seo: defaultSeo,
   };
 
@@ -140,7 +139,12 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                         }
                     });
                  });
-            } else if (typeof value === 'object' && value !== null) {
+            } else if (key === 'categoryIds') {
+                (value as string[]).forEach((id, index) => {
+                    formData.append(`categoryIds[${index}]`, id);
+                });
+            }
+            else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
                 Object.entries(value).forEach(([subKey, subValue]) => {
                     if (subValue !== undefined && subValue !== null && subValue !== '') {
                          formData.append(`${key}.${subKey}`, String(subValue));
@@ -200,19 +204,6 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                             </FormItem>
                         )}
                     />
-                     <FormField
-                        control={form.control}
-                        name={`slug.${lang}`}
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Slug ({lang.toUpperCase()})</FormLabel>
-                            <FormControl>
-                                <Input placeholder={`tour-slug-in-${lang}`} {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
                     <FormField
                         control={form.control}
                         name={`description.${lang}`}
@@ -229,6 +220,21 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                 </TabsContent>
             ))}
         </Tabs>
+
+        <FormField
+            control={form.control}
+            name='slug'
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Slug</FormLabel>
+                <FormControl>
+                    <Input placeholder='tour-slug-goes-here' {...field} />
+                </FormControl>
+                <FormDescription>Unique URL-friendly identifier for the tour.</FormDescription>
+                <FormMessage />
+                </FormItem>
+            )}
+        />
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {currencies.map(currency => (
@@ -314,35 +320,50 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
 
          <Card>
             <CardHeader>
-                <CardTitle>Category</CardTitle>
-                <FormDescription>Select a category for this tour.</FormDescription>
+                <CardTitle>Categories</CardTitle>
+                <FormDescription>Select categories for this tour.</FormDescription>
             </CardHeader>
             <CardContent>
                 <FormField
                 control={form.control}
-                name="categoryId"
-                render={({ field }) => (
-                    <FormItem className="space-y-3">
-                    <FormControl>
-                        <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        >
-                        {loadingCategories ? <Skeleton className="h-24 w-full" /> : 
-                            categories.map(cat => (
-                                <FormItem key={cat.id} className="flex items-center space-x-3 space-y-0">
+                name="categoryIds"
+                render={() => (
+                    <FormItem>
+                    {loadingCategories ? <Skeleton className="h-24 w-full" /> : 
+                        categories.map(cat => (
+                           <FormField
+                            key={cat.id}
+                            control={form.control}
+                            name="categoryIds"
+                            render={({ field }) => {
+                                return (
+                                <FormItem
+                                    key={cat.id}
+                                    className="flex flex-row items-start space-x-3 space-y-0"
+                                >
                                     <FormControl>
-                                        <RadioGroupItem value={cat.id} />
+                                    <Checkbox
+                                        checked={field.value?.includes(cat.id)}
+                                        onCheckedChange={(checked) => {
+                                        return checked
+                                            ? field.onChange([...(field.value || []), cat.id])
+                                            : field.onChange(
+                                                field.value?.filter(
+                                                (value) => value !== cat.id
+                                                )
+                                            )
+                                        }}
+                                    />
                                     </FormControl>
                                     <FormLabel className="font-normal">
                                         {cat.name[currentLang] || cat.name[i18n.defaultLocale]}
                                     </FormLabel>
                                 </FormItem>
-                            ))
-                        }
-                        </RadioGroup>
-                    </FormControl>
+                                )
+                            }}
+                            />
+                        ))
+                    }
                     <FormMessage />
                     </FormItem>
                 )}

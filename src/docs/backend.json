@@ -17,14 +17,8 @@
           }
         },
         "slug": {
-          "type": "object",
-          "description": "The URL-friendly slug for the tour in multiple languages.",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "type": "string",
+          "description": "The URL-friendly slug for the tour."
         },
         "description": {
           "type": "object",
@@ -45,9 +39,13 @@
               "egp": { "type": "number" }
           }
         },
-        "duration": {
-          "type": "string",
-          "description": "The duration of the tour (e.g., '3 days, 2 nights')."
+        "days": {
+            "type": "number",
+            "description": "Number of days the tour lasts."
+        },
+        "nights": {
+            "type": "number",
+            "description": "Number of nights accommodations are included."
         },
         "featuredImage": {
           "type": "string",
@@ -90,12 +88,51 @@
             }
           }
         },
-        "categoryId": {
-          "type": "string",
-          "description": "The ID of the category this tour belongs to."
+        "categoryIds": {
+            "type": "array",
+            "description": "An array of category IDs this tour belongs to.",
+            "items": {
+                "type": "string"
+            }
+        },
+        "seo": {
+          "type": "object",
+          "description": "SEO related fields.",
+          "properties": {
+            "title": {
+              "type": "object",
+              "description": "SEO title in multiple languages.",
+              "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+              }
+            },
+            "metaDescription": {
+              "type": "object",
+              "description": "SEO meta description in multiple languages.",
+              "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+              }
+            },
+            "keywords": {
+              "type": "object",
+              "description": "SEO keywords in multiple languages.",
+              "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+              }
+            }
+          }
         }
       },
-      "required": ["title", "slug", "price", "duration"]
+      "required": ["title", "slug", "price", "days", "nights"]
     },
     "Post": {
       "title": "Post",

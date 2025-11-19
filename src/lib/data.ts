@@ -1,4 +1,5 @@
 
+
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category } from "./definitions";
@@ -42,28 +43,26 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
     if (!slug) return null;
     const toursCollection = collection(firestore, "tours");
     
-    // Check slug against all configured languages
-    for (const lang of i18n.locales) {
-        const q = query(toursCollection, where(`slug.${lang}`, '==', slug));
-        try {
-            const snapshot = await getDocs(q);
-            if (!snapshot.empty) {
-                const doc = snapshot.docs[0];
-                return { id: doc.id, ...doc.data() } as Tour;
-            }
-        } catch (e) {
-            console.error(`Firestore error getting tour by slug for lang ${lang}:`, e);
-            if (e instanceof FirestoreError && e.code === 'permission-denied') {
-                errorEmitter.emit('permission-error', {
-                    operation: 'list', // query is a list operation
-                    path: `tours`,
-                    error: e,
-                });
-            }
+    const q = query(toursCollection, where('slug', '==', slug));
+    try {
+        const snapshot = await getDocs(q);
+        if (!snapshot.empty) {
+            const doc = snapshot.docs[0];
+            return { id: doc.id, ...doc.data() } as Tour;
+        }
+    } catch (e) {
+        console.error(`Firestore error getting tour by slug:`, e);
+        if (e instanceof FirestoreError && e.code === 'permission-denied') {
+            errorEmitter.emit('permission-error', {
+                operation: 'list', // query is a list operation
+                path: `tours`,
+                error: e,
+            });
         }
     }
+    
 
-    console.log(`Tour with slug "${slug}" not found in any language.`);
+    console.log(`Tour with slug "${slug}" not found.`);
     return null;
 }
 

@@ -8,7 +8,7 @@ export type Currency = (typeof currencies)[number];
 export interface Tour {
     id: string;
     title: { [key: string]: string };
-    slug: { [key: string]: string };
+    slug: string;
     description: { [key: string]: string };
     price: { [key in Currency]?: number };
     days: number;
@@ -18,9 +18,9 @@ export interface Tour {
     itinerary?: {
         day: number;
         title: { [key: string]: string };
-        description: { [key: string]: string };
+        description: { [key: "string"]: string };
     }[];
-    categoryId?: string;
+    categoryIds?: string[];
     seo?: {
         title: { [key: string]: string };
         metaDescription: { [key: string]: string };

@@ -12,7 +12,6 @@ export async function saveTour(formData: FormData, tourId?: string) {
     const locales = i18n.locales;
 
     const title: { [key: string]: string } = {};
-    const slug: { [key: string]: string } = {};
     const description: { [key: string]: string } = {};
     const price: { [key: string]: number } = {};
     const seoTitle: { [key: string]: string } = {};
@@ -21,7 +20,6 @@ export async function saveTour(formData: FormData, tourId?: string) {
 
     locales.forEach(lang => {
         title[lang] = formData.get(`title.${lang}`) as string;
-        slug[lang] = formData.get(`slug.${lang}`) as string;
         description[lang] = formData.get(`description.${lang}`) as string;
         seoTitle[lang] = formData.get(`seo.title.${lang}`) as string;
         seoMetaDescription[lang] = formData.get(`seo.metaDescription.${lang}`) as string;
@@ -41,10 +39,17 @@ export async function saveTour(formData: FormData, tourId?: string) {
             gallery.push(value as string);
         }
     });
+    
+    const categoryIds: string[] = [];
+    formData.forEach((value, key) => {
+        if (key.startsWith('categoryIds[')) {
+            categoryIds.push(value as string);
+        }
+    });
 
     const tourData: Omit<Tour, 'id'> = {
         title,
-        slug,
+        slug: formData.get('slug') as string,
         description,
         price,
         days: parseInt(formData.get('days') as string, 10),
@@ -52,7 +57,7 @@ export async function saveTour(formData: FormData, tourId?: string) {
         featuredImage: formData.get('featuredImage') as string,
         gallery: gallery,
         itinerary: [], // Handle itinerary separately if needed
-        categoryId: formData.get('categoryId') as string,
+        categoryIds: categoryIds,
         seo: {
             title: seoTitle,
             metaDescription: seoMetaDescription,
@@ -62,13 +67,13 @@ export async function saveTour(formData: FormData, tourId?: string) {
     
     const cleanTourData = Object.fromEntries(
         Object.entries(tourData).filter(([key, v]) => {
-            if (v === null || v === '' || Number.isNaN(v)) return false;
+            if (v === null || v === '' || (typeof v === 'number' && isNaN(v))) return false;
             if (Array.isArray(v) && v.length === 0) return false;
             if (typeof v === 'object' && !Array.isArray(v) && v !== null && Object.values(v).every(val => val === null || val === '')) return false;
             return true;
         })
     );
-
+    
     await dbSaveTour(cleanTourData, tourId);
 
     revalidatePath('/admin/tours');

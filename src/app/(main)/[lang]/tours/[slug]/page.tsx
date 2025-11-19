@@ -160,7 +160,7 @@ export default function TourPage() {
                             {day.title?.[lang] || day.title?.['en']}
                             </h4>
                             <p className="text-muted-foreground mt-1">
-                            {day.description?.[lang] || day.description?.['en']}
+                            {day.description?.[lang as keyof typeof day.description] || day.description?.['en']}
                             </p>
                         </div>
                       </div>
