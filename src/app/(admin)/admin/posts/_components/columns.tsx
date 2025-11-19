@@ -70,6 +70,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
                 const date = createdAt.toDate();
                 return new Intl.DateTimeFormat('en-US').format(date);
             }
+            // Fallback for string or other formats
             return createdAt ? new Date(createdAt as any).toLocaleDateString('en-US') : 'N/A';
        }
     },
