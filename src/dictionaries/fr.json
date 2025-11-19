@@ -10,7 +10,8 @@
     "tour": {
         "price_prefix": "Prix",
         "get_quote": "Obtenir un Devis",
-        "book_tour": "Réserver ce Tour"
+        "book_tour": "Réserver ce Tour",
+        "popular_tours": "Tours Populaires"
     },
     "footer": {
         "rights": "Tous droits réservés"

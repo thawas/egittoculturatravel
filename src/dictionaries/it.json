@@ -10,7 +10,8 @@
     "tour": {
         "price_prefix": "Prezzo",
         "get_quote": "Richiedi Preventivo",
-        "book_tour": "Prenota Questo Tour"
+        "book_tour": "Prenota Questo Tour",
+        "popular_tours": "Tour Popolari"
     },
     "footer": {
         "rights": "Tutti i diritti riservati"

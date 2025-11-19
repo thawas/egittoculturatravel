@@ -10,7 +10,8 @@
     "tour": {
         "price_prefix": "السعر",
         "get_quote": "احصل على عرض سعر",
-        "book_tour": "احجز هذه الجولة"
+        "book_tour": "احجز هذه الجولة",
+        "popular_tours": "الجولات الأكثر شعبية"
     },
     "footer": {
         "rights": "كل الحقوق محفوظة"

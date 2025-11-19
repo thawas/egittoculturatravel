@@ -10,7 +10,8 @@
     "tour": {
         "price_prefix": "Price",
         "get_quote": "Get Quote",
-        "book_tour": "Book This Tour"
+        "book_tour": "Book This Tour",
+        "popular_tours": "Popular Tours"
     },
     "footer": {
         "rights": "All rights reserved"

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useTransition, useState } from 'react';
+import { useEffect, useTransition } from 'react';
 import { useForm }from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -65,7 +65,9 @@ type SettingsFormValues = z.infer<typeof formSchema>;
 
 export default function AdminSettingsPage() {
   const [isPending, startTransition] = useTransition();
-  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useTransition();
+  const [loading, setLoading] = useTransition();
+
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
@@ -73,16 +75,15 @@ export default function AdminSettingsPage() {
   });
 
   useEffect(() => {
-    async function fetchSettings() {
+    startTransition(async () => {
       setLoading(true);
       const fetchedSettings = await getSiteSettings();
       if (fetchedSettings) {
         form.reset(fetchedSettings);
       }
       setLoading(false);
-    }
-    fetchSettings();
-  }, [form]);
+    });
+  }, [form, setLoading, startTransition]);
 
   const processSubmit = (values: SettingsFormValues) => {
     startTransition(async () => {
@@ -199,7 +200,7 @@ export default function AdminSettingsPage() {
               <FormItem>
                 <FormLabel>{label}</FormLabel>
                 <FormControl>
-                  <Input type={type} placeholder={`Enter ${label}`} {...field} />
+                  <Input type={type} placeholder={`Enter ${label}`} {...field} value={field.value || ''} />
                 </FormControl>
                  {description && <FormDescription>{description}</FormDescription>}
                 <FormMessage />
@@ -208,11 +209,6 @@ export default function AdminSettingsPage() {
           />
       )
   }
-
-  const generalSettings: (keyof SettingsFormValues)[] = ['siteName', 'displaySiteName', 'logoUrl', 'logoAltText', 'defaultLanguage', 'currency', 'currencySymbol'];
-  const contactSettings: (keyof SettingsFormValues)[] = ['contactEmail', 'contactPhone', 'address'];
-  const themeSettings: (keyof SettingsFormValues)[] = ['headerBackgroundColor', 'headerFontColor', 'topbarBackgroundColor', 'topbarFontColor', 'footerBackgroundColor', 'footerFontColor', 'primaryColor', 'secondaryColor', 'accentColor', 'backgroundColor', 'foregroundColor'];
-  const socialSettings: (keyof SettingsFormValues)[] = ['socialFacebook', 'socialInstagram', 'socialTwitter', 'socialYoutube'];
 
   const fieldLabels: Record<keyof SettingsFormValues, string> = {
     siteName: "Site Name",
@@ -318,5 +314,3 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
-
-    
