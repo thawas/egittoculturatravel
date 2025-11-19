@@ -35,13 +35,7 @@ export interface Post {
     slug: string;
     content: { [key in (typeof i18n.locales)[number]]?: string };
     featuredImage?: string;
-    author?: string;
-    isPublished?: boolean;
     createdAt?: string; // Should be ISO string
-    publishedAt?: string; // Should be ISO string
-    metaTitle?: string;
-    metaDescription?: string;
-    keywords?: string;
 }
 
 export interface Category {
@@ -94,8 +88,42 @@ export interface Localization {
 export interface Slider {
     id: string;
     title: { [key in (typeof i18n.locales)[number]]?: string };
-    subtitle: { [key in (typeof i18n.locales)[number]]?: string };
+    description: { [key in (typeof i18n.locales)[number]]?: string };
     imageUrl: string;
-    link: string;
-    callToAction: { [key in (typeof i18n.locales)[number]]?: string };
+    buttonUrl?: string;
+    buttonText?: { [key in (typeof i18n.locales)[number]]?: string };
+    order?: number;
+    overlayColor?: string;
+    overlayOpacity?: number;
+}
+
+export interface Subscriber {
+    id: string;
+    email: string;
+    subscribedAt: string; // ISO string
+}
+
+export interface Order {
+    id: string;
+    tourId: string;
+    tourName: string;
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    numAdults: number;
+    numChildren: number;
+    travelDate: string; // ISO string
+    message?: string;
+    status: 'pending' | 'confirmed' | 'cancelled';
+    createdAt: string; // ISO string
+}
+
+export interface Inquiry {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    message: string;
+    status: 'new' | 'read' | 'archived';
+    createdAt: string; // ISO string
 }

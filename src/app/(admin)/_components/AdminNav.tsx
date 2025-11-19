@@ -11,7 +11,9 @@ import {
     Settings,
     Star,
     Image,
-    Languages
+    Languages,
+    Users,
+    ShoppingCart
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -25,6 +27,8 @@ const navItems = [
     { name: "Sliders", href: "/admin/sliders", icon: Image },
     { name: "Testimonials", href: "/admin/testimonials", icon: Star },
     { name: "Localization", href: "/admin/localization", icon: Languages },
+    { name: "Subscribers", href: "/admin/subscribers", icon: Users },
+    { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
     { name: "Settings", href: "/admin/settings", icon: Settings },
 ]
 
@@ -38,7 +42,7 @@ export function AdminNav() {
           key={item.href}
           href={item.href}
           className={cn(
-            buttonVariants({ variant: pathname === item.href ? "default" : "ghost", size: "sm" }),
+            buttonVariants({ variant: pathname.startsWith(item.href) && item.href !== '/admin' || pathname === item.href ? "default" : "ghost", size: "sm" }),
             "justify-start"
           )}
         >

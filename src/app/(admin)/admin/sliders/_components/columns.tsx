@@ -27,6 +27,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
 
 type ColumnsProps = {
   onEdit: (slider: Slider) => void;
@@ -52,6 +53,11 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] 
   }
 
   return [
+     {
+      accessorKey: 'order',
+      header: 'Order',
+       cell: ({ row }) => <Badge variant="secondary">{row.original.order}</Badge>
+    },
     {
       accessorKey: 'imageUrl',
       header: 'Image',
@@ -72,7 +78,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] 
       cell: ({ row }) => <span className="font-medium">{row.original.title?.['en']}</span>
     },
     {
-      accessorKey: 'link',
+      accessorKey: 'buttonUrl',
       header: 'Link',
     },
     {

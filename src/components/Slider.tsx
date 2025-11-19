@@ -19,6 +19,23 @@ import { Skeleton } from './ui/skeleton';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
+function hexToRgba(hex: string, opacity: number): string {
+    if (!hex || !hex.startsWith('#')) return `rgba(0, 0, 0, ${opacity})`;
+    let r = 0, g = 0, b = 0;
+    if (hex.length === 4) {
+        r = parseInt(hex[1] + hex[1], 16);
+        g = parseInt(hex[2] + hex[2], 16);
+        b = parseInt(hex[3] + hex[3], 16);
+    } else if (hex.length === 7) {
+        r = parseInt(hex.substring(1, 3), 16);
+        g = parseInt(hex.substring(3, 5), 16);
+        b = parseInt(hex.substring(5, 7), 16);
+    } else {
+        return `rgba(0, 0, 0, ${opacity})`;
+    }
+    return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
 export function Slider({ dictionary }: { dictionary: any }) {
   const params = useParams();
   const [sliders, setSliders] = React.useState<SliderDef[]>([]);
@@ -49,38 +66,34 @@ export function Slider({ dictionary }: { dictionary: any }) {
     <Carousel className="w-full" opts={{ loop: true }}>
       <CarouselContent>
         {sliders.map((slider, index) => {
-            const ctaText = slider.callToAction?.[lang] || slider.callToAction?.['en'] || dictionary?.slider.default_cta;
+            const buttonText = slider.buttonText?.[lang] || slider.buttonText?.['en'] || dictionary?.slider.default_cta;
+            const overlayOpacity = (slider.overlayOpacity ?? 50) / 100;
+            const overlayColor = hexToRgba(slider.overlayColor || '#000000', overlayOpacity);
+
             return (
                 <CarouselItem key={slider.id}>
                     <div className="h-[70vh] md:h-[80vh] relative">
-                    <Image
-                        src={slider.imageUrl}
-                        alt={slider.title?.[lang] || slider.title?.['en'] || 'Slider image'}
-                        fill
-                        className="object-cover"
-                        priority={index === 0}
-                    />
-                    <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-center text-white p-4">
-                        <h2 className="text-4xl md:text-6xl font-bold leading-tight">
-                        {slider.title?.[lang] || slider.title?.['en']}
-                        </h2>
-                        <p className="text-lg md:text-2xl mt-4 max-w-3xl">
-                        {slider.subtitle?.[lang] || slider.subtitle?.['en']}
-                        </p>
-                        
-                        {index === 0 && (
-                            <div className="mt-8 flex w-full max-w-lg mx-auto items-center space-x-2 p-2 bg-white/20 backdrop-blur-sm rounded-full">
-                                <Input type="search" placeholder={dictionary.home.hero.search_placeholder} className="bg-transparent border-none text-white placeholder:text-gray-200 focus-visible:ring-0 focus-visible:ring-offset-0" />
-                                <Button type="submit" size="lg" className="rounded-full bg-primary hover:bg-primary/90">{dictionary.home.hero.search_button}</Button>
-                            </div>
-                        )}
-
-                        {index > 0 && slider.link && ctaText && (
-                            <Button asChild size="lg" className="mt-8">
-                                <Link href={slider.link}>{ctaText}</Link>
-                            </Button>
-                        )}
-                    </div>
+                      <Image
+                          src={slider.imageUrl}
+                          alt={slider.title?.[lang] || slider.title?.['en'] || 'Slider image'}
+                          fill
+                          className="object-cover"
+                          priority={index === 0}
+                      />
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white p-4" style={{ backgroundColor: overlayColor }}>
+                          <h2 className="text-4xl md:text-6xl font-bold leading-tight">
+                            {slider.title?.[lang] || slider.title?.['en']}
+                          </h2>
+                          <p className="text-lg md:text-2xl mt-4 max-w-3xl">
+                            {slider.description?.[lang] || slider.description?.['en']}
+                          </p>
+                          
+                          {slider.buttonUrl && buttonText && (
+                              <Button asChild size="lg" className="mt-8">
+                                  <Link href={slider.buttonUrl}>{buttonText}</Link>
+                              </Button>
+                          )}
+                      </div>
                     </div>
                 </CarouselItem>
             )

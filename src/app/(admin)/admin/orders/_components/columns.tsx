@@ -1,0 +1,50 @@
+
+'use client';
+
+import { ColumnDef } from '@tanstack/react-table';
+import { Order } from '@/lib/definitions';
+import { Badge } from '@/components/ui/badge';
+
+export const columns: ColumnDef<Order>[] = [
+    {
+      accessorKey: 'createdAt',
+      header: 'Date',
+      cell: ({ row }) => {
+          const date = new Date(row.original.createdAt);
+          return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+    },
+    {
+      accessorKey: 'tourName',
+      header: 'Tour',
+      cell: ({ row }) => <span className="font-medium">{row.original.tourName}</span>
+    },
+    {
+      accessorKey: 'customerName',
+      header: 'Customer',
+    },
+    {
+      accessorKey: 'customerEmail',
+      header: 'Email',
+    },
+    {
+      accessorKey: 'travelDate',
+      header: 'Travel Date',
+       cell: ({ row }) => {
+          const date = new Date(row.original.travelDate);
+          return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+    },
+     {
+      accessorKey: 'status',
+      header: 'Status',
+       cell: ({ row }) => {
+         const status = row.original.status;
+         let variant: "default" | "secondary" | "destructive" = "secondary";
+         if (status === 'confirmed') variant = 'default';
+         if (status === 'cancelled') variant = 'destructive';
+         
+         return <Badge variant={variant} className="capitalize">{status}</Badge>
+       }
+    },
+  ];

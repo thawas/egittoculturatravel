@@ -13,8 +13,10 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Slider } from '@/lib/definitions';
 import { i18n } from '@/i18n-config';
 import { saveSlider } from '@/lib/actions';
@@ -25,11 +27,20 @@ const localizedStringSchema = z.string().min(1, 'This field is required');
 const optionalLocalizedStringSchema = z.string().optional();
 
 const formSchema = z.object({
-  title: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})),
-  subtitle: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
-  callToAction: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
+  title: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
+  description: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
+  buttonText: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
   imageUrl: z.string().url('Must be a valid URL'),
-  link: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  buttonUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  order: z.preprocess(
+    (a) => a === '' ? undefined : parseInt(z.string().parse(a), 10),
+    z.number().min(0, 'Order must be a non-negative number').optional()
+  ),
+  overlayColor: z.string().optional(),
+  overlayOpacity: z.preprocess(
+    (a) => a === '' ? undefined : parseInt(z.string().parse(a), 10),
+    z.number().min(0).max(100, 'Opacity must be between 0 and 100').optional()
+  ),
 });
 
 type SliderFormValues = z.infer<typeof formSchema>;
@@ -45,16 +56,22 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
 
   const defaultValues: SliderFormValues = slider ? {
     title: slider.title || emptyLocalized,
-    subtitle: slider.subtitle || emptyLocalized,
-    callToAction: slider.callToAction || emptyLocalized,
+    description: slider.description || emptyLocalized,
+    buttonText: slider.buttonText || emptyLocalized,
     imageUrl: slider.imageUrl,
-    link: slider.link || '',
+    buttonUrl: slider.buttonUrl || '',
+    order: slider.order || 0,
+    overlayColor: slider.overlayColor || '#000000',
+    overlayOpacity: slider.overlayOpacity || 50,
   } : {
     title: emptyLocalized,
-    subtitle: emptyLocalized,
-    callToAction: emptyLocalized,
+    description: emptyLocalized,
+    buttonText: emptyLocalized,
     imageUrl: '',
-    link: '',
+    buttonUrl: '',
+    order: 0,
+    overlayColor: '#000000',
+    overlayOpacity: 50,
   };
 
   const form = useForm<SliderFormValues>({
@@ -64,15 +81,8 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
 
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
-        const formData = new FormData();
-        Object.entries(values.title).forEach(([lang, value]) => formData.append(`title.${lang}`, value));
-        Object.entries(values.subtitle).forEach(([lang, value]) => formData.append(`subtitle.${lang}`, value || ''));
-        Object.entries(values.callToAction).forEach(([lang, value]) => formData.append(`callToAction.${lang}`, value || ''));
-        formData.append('imageUrl', values.imageUrl);
-        formData.append('link', values.link || '');
-        
         try {
-            await saveSlider(formData, slider?.id);
+            await saveSlider(values, slider?.id);
             toast({
                 title: "Success",
                 description: `Slide has been ${slider ? 'updated' : 'created'}.`,
@@ -115,12 +125,12 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
               />
               <FormField
                 control={form.control}
-                name={`subtitle.${lang}`}
+                name={`description.${lang}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Subtitle ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
                     <FormControl>
-                      <Input placeholder={`Slide subtitle in ${lang}`} {...field} />
+                      <Textarea placeholder={`Slide description in ${lang}`} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -128,10 +138,10 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
               />
                <FormField
                 control={form.control}
-                name={`callToAction.${lang}`}
+                name={`buttonText.${lang}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Call to Action Button Text ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Button Text ({lang.toUpperCase()})</FormLabel>
                     <FormControl>
                       <Input placeholder={`e.g. Explore Now`} {...field} />
                     </FormControl>
@@ -142,6 +152,7 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
             </TabsContent>
           ))}
         </Tabs>
+
         <FormField
           control={form.control}
           name='imageUrl'
@@ -157,17 +168,64 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
         />
         <FormField
           control={form.control}
-          name='link'
+          name='buttonUrl'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Link URL (for Call to Action button)</FormLabel>
+              <FormLabel>Button URL</FormLabel>
               <FormControl>
                 <Input type="url" placeholder='https://example.com/page' {...field} />
               </FormControl>
+              <FormDescription>The destination link for the button.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
+        <FormField
+          control={form.control}
+          name='order'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Order</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder='0' {...field} />
+              </FormControl>
+              <FormDescription>The display order of the slide (lower numbers appear first).</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
+            control={form.control}
+            name='overlayColor'
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Overlay Color</FormLabel>
+                    <FormControl>
+                        <div className="flex items-center gap-2">
+                            <Input type="color" {...field} className="w-12 h-10 p-1" value={field.value || ''}/>
+                            <Input type="text" {...field} placeholder="#000000" value={field.value || ''} />
+                        </div>
+                    </FormControl>
+                    <FormDescription>The color of the overlay on top of the image.</FormDescription>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+          control={form.control}
+          name='overlayOpacity'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Overlay Opacity (%)</FormLabel>
+              <FormControl>
+                <Input type="number" min="0" max="100" placeholder='50' {...field} />
+              </FormControl>
+              <FormDescription>A value from 0 (transparent) to 100 (opaque).</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Slide'}</Button>
       </form>
     </Form>

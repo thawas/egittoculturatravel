@@ -1,3 +1,4 @@
+
 'use client';
 import Image from "next/image";
 import {
@@ -13,10 +14,13 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import OrderForm from "./_components/OrderForm";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour, dictionary: any, lang: Locale }) {
   const { currency } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>(tour.featuredImage || (tour.gallery && tour.gallery[0]) || '');
+  const [isOrderFormOpen, setOrderFormOpen] = useState(false);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat(lang, {
@@ -38,6 +42,8 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
   const tourTitle = tour.title?.[lang] || tour.title?.['en'];
   const allImages = [tour.featuredImage, ...(tour.gallery || [])].filter(Boolean) as string[];
   const itinerary = (Array.isArray(tour.itinerary) ? tour.itinerary : []) as ItineraryItem[];
+
+  const hasPrice = tour.price?.[currency] !== undefined && tour.price?.[currency] !== null;
 
   return (
     <div className="container mx-auto py-12 px-4">
@@ -81,13 +87,9 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           
           <div className="text-2xl font-semibold text-primary">
-            {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
+             {hasPrice ? (
                 <p>{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
-            ) : (
-                <Button asChild variant="secondary" size="lg" className="text-lg">
-                    <Link href={`/${lang}/contact`}>{dictionary.tour.get_quote}</Link>
-                </Button>
-            )}
+            ) : null}
           </div>
 
           <p className="text-lg text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
@@ -125,7 +127,24 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
             </Accordion>
           )}
 
-          <Button size="lg" className="w-full text-lg">{dictionary.tour.book_tour}</Button>
+          <Dialog open={isOrderFormOpen} onOpenChange={setOrderFormOpen}>
+            <DialogTrigger asChild>
+                <Button size="lg" className="w-full text-lg">
+                    {hasPrice ? dictionary.tour.book_tour : dictionary.tour.get_quote}
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>{hasPrice ? 'Book Your Tour' : 'Request a Quote'}</DialogTitle>
+                </DialogHeader>
+                <OrderForm 
+                    tourId={tour.id} 
+                    tourName={tourTitle || ''} 
+                    isQuoteRequest={!hasPrice}
+                    onFormSubmit={() => setOrderFormOpen(false)} 
+                />
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>

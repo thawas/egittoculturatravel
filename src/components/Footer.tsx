@@ -1,15 +1,58 @@
 
+'use client'
+
 import { SiteSettings } from "@/lib/definitions";
 import { Facebook, Instagram, Twitter, Youtube, Mail, Phone, MapPin, Send } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
+import { saveSubscriber } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
+import { useTransition } from "react";
+
+
+const formSchema = z.object({
+  email: z.string().email("Please enter a valid email address."),
+});
+
+type SubscriberFormValues = z.infer<typeof formSchema>;
 
 export const Footer = ({ dictionary, settings }: { dictionary: any, settings: SiteSettings | null }) => {
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
+
   const siteName = settings?.siteName || "Egitto Cultura Travel";
   const logoUrl = settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE-White-1024x357.png";
   
+  const form = useForm<SubscriberFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { email: "" },
+  });
+
+  const onSubmit = (data: SubscriberFormValues) => {
+    startTransition(async () => {
+      try {
+        await saveSubscriber(data.email);
+        toast({
+          title: "Subscribed!",
+          description: "Thank you for subscribing to our newsletter.",
+        });
+        form.reset();
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Something went wrong. Please try again.",
+        });
+      }
+    });
+  };
+
   const footerStyle = {
     backgroundColor: settings?.footerBackgroundColor || '#18181b', // zinc-900
     color: settings?.footerFontColor || '#a1a1aa' // zinc-400
@@ -66,12 +109,25 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
             <div>
                  <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.newsletter.title}</h3>
                  <p className="mb-4">{dictionary.footer.newsletter.description}</p>
-                 <form className="flex space-x-2">
-                    <Input type="email" placeholder={dictionary.footer.newsletter.placeholder} className="bg-white/10 border-white/20 placeholder:text-zinc-400" />
-                    <Button type="submit" variant="secondary" size="icon">
-                        <Send className="h-4 w-4" />
-                    </Button>
-                 </form>
+                 <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="flex space-x-2">
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem className="flex-grow">
+                            <FormControl>
+                              <Input type="email" placeholder={dictionary.footer.newsletter.placeholder} className="bg-white/10 border-white/20 placeholder:text-zinc-400" {...field} />
+                            </FormControl>
+                            <FormMessage className="text-red-400 text-xs mt-1" />
+                          </FormItem>
+                        )}
+                      />
+                      <Button type="submit" variant="secondary" size="icon" disabled={isPending}>
+                          <Send className="h-4 w-4" />
+                      </Button>
+                  </form>
+                 </Form>
             </div>
         </div>
       </div>
