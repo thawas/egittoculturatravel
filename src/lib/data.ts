@@ -83,7 +83,6 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
     
-    // Clean up price object to only include valued fields
     if (dataToSave.price) {
         const cleanedPrice: { [key: string]: number } = {};
         for (const [key, value] of Object.entries(dataToSave.price)) {
@@ -92,6 +91,8 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
             }
         }
         dataToSave.price = cleanedPrice;
+    } else {
+        dataToSave.price = {};
     }
 
     if (id) {
@@ -367,3 +368,5 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
+
+    

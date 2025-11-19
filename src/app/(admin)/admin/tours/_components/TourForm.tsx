@@ -30,6 +30,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
+import React from 'react';
 
 const localizedStringSchema = z.string().min(1, 'This field is required');
 const optionalLocalizedStringSchema = z.string().optional();
@@ -162,20 +163,8 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
 
   const processSubmit = (values: TourFormValues) => {
     startTransition(async () => {
-        const tourData: Partial<Tour> = {
-            ...values,
-            gallery: values.gallery?.split('\n').filter(url => url.trim() !== '') || [],
-            itinerary: values.itinerary?.map(item => ({
-                day: item.day,
-                title: item.title,
-                description: item.description,
-            })) || [],
-            price: values.price,
-            seo: values.seo,
-        };
-        
         try {
-            await saveTour(tourData, tour?.id);
+            await saveTour(values, tour?.id);
             toast({
                 title: "Success",
                 description: `Tour has been ${tour ? 'updated' : 'created'}.`,
@@ -186,7 +175,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: `Failed to save tour.`,
+                description: `Failed to save tour. ${(error as Error).message}`,
             });
         }
     });
@@ -233,7 +222,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                             <FormItem>
                             <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
                             <FormControl>
-                                <Textarea placeholder={`A brief description in ${lang}`} {...field} />
+                                <Textarea placeholder={`A brief description in ${lang}`} {...field} rows={10}/>
                             </FormControl>
                              <FormDescription>
                                 Markdown is supported for rich text formatting.
@@ -399,7 +388,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                                             <FormItem>
                                             <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder={`Day ${index + 1} activities`} {...field} />
+                                                <Textarea placeholder={`Day ${index + 1} activities`} {...field} rows={5} />
                                             </FormControl>
                                             <FormMessage />
                                             </FormItem>
@@ -544,3 +533,5 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     </Form>
   );
 }
+
+    

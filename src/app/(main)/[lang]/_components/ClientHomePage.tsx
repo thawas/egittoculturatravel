@@ -163,3 +163,5 @@ export default function ClientHomePage({ tours, posts, categories, dictionary }:
     </>
   );
 }
+
+    

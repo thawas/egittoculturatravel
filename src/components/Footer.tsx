@@ -91,6 +91,7 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
                     <li><Link href="/" className="hover:text-white transition-colors">{dictionary.navigation.home}</Link></li>
                     <li><Link href="/tours" className="hover:text-white transition-colors">{dictionary.navigation.tours}</Link></li>
                     <li><Link href="/about" className="hover:text-white transition-colors">{dictionary.navigation.about}</Link></li>
+                     <li><Link href="/testimonials" className="hover:text-white transition-colors">{dictionary.navigation.testimonials}</Link></li>
                     <li><Link href="/contact" className="hover:text-white transition-colors">{dictionary.navigation.contact}</Link></li>
                 </ul>
             </div>
@@ -139,3 +140,5 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
     </footer>
   );
 };
+
+    

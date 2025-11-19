@@ -27,7 +27,11 @@ import { z } from 'zod';
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tour: Partial<Tour>, tourId?: string) {
-    await dbSaveTour(tour, tourId);
+    const dataToSave: Partial<Tour> = {
+        ...tour,
+        gallery: (tour.gallery as any)?.split('\n').filter((url: string) => url.trim() !== '') || [],
+    };
+    await dbSaveTour(dataToSave, tourId);
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
@@ -180,3 +184,5 @@ export async function createOrder(orderData: Partial<Order>) {
     revalidatePath('/admin/orders');
     // Potentially revalidate other paths if orders are displayed publicly
 }
+
+    

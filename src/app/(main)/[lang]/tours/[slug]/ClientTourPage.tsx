@@ -31,8 +31,8 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
   };
   
   const getDurationString = (days: number, nights: number) => {
-    const dayString = days > 0 ? `${days} day${days > 1 ? 's' : ''}` : '';
-    const nightString = nights > 0 ? `${nights} night${nights > 1 ? 's' : ''}` : '';
+    const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
+    const nightString = nights > 0 ? `${nights} ${dictionary.tour.nights}` : '';
     
     if (dayString && nightString) {
       return `${dayString}, ${nightString}`;
@@ -119,7 +119,7 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
                             </h4>
                             <div className="text-muted-foreground mt-1 prose dark:prose-invert max-w-full">
                                <ReactMarkdown>
-                                {day.description?.[lang as keyof typeof day.description] || day.description?.['en'] || ''}
+                                {day.description?.[lang] || day.description?.['en'] || ''}
                                </ReactMarkdown>
                             </div>
                         </div>
@@ -155,3 +155,5 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
     </div>
   );
 }
+
+    
