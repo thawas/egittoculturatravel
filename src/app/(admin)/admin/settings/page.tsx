@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SiteSettings, Language, Currency } from '@/lib/definitions';
-import { saveSiteSettings, getLocalizationConfig } from '@/lib/data';
+import { getSiteSettings, saveSiteSettings, getLocalizationConfig } from '@/lib/data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
