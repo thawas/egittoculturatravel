@@ -3,13 +3,10 @@
 
 import { useEffect, useTransition, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -30,38 +27,29 @@ import { getSettings } from '@/lib/data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const formSchema = z.object({
-  siteName: z.string().min(1, 'Site name is required.'),
-  logoUrl: z.string().url('Must be a valid URL.').optional().or(z.literal('')),
-  contactEmail: z.string().email('Must be a valid email.'),
-  phoneNumber: z.string().optional(),
-  defaultLanguage: z.enum(i18n.locales),
-});
-
-type SettingsFormValues = z.infer<typeof formSchema>;
+type SettingsFormValues = {
+  [key: string]: string;
+};
 
 export default function AdminSettingsPage() {
   const [isPending, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState<Settings[]>([]);
 
   const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      siteName: '',
-      logoUrl: '',
-      contactEmail: '',
-      phoneNumber: '',
-      defaultLanguage: i18n.defaultLocale,
-    },
+    defaultValues: {},
   });
 
   useEffect(() => {
     async function fetchSettings() {
       setLoading(true);
-      const settings = await getSettings();
-      if (settings) {
-        form.reset(settings);
-      }
+      const fetchedSettings = await getSettings();
+      setSettings(fetchedSettings);
+      const formValues = fetchedSettings.reduce((acc, setting) => {
+        acc[setting.id] = setting.value;
+        return acc;
+      }, {} as SettingsFormValues);
+      form.reset(formValues);
       setLoading(false);
     }
     fetchSettings();
@@ -71,7 +59,7 @@ export default function AdminSettingsPage() {
     startTransition(async () => {
       const formData = new FormData();
       Object.entries(values).forEach(([key, value]) => {
-        if (value) {
+        if (value !== null && value !== undefined) {
           formData.append(key, value);
         }
       });
@@ -92,18 +80,69 @@ export default function AdminSettingsPage() {
       }
     });
   };
+  
+  const renderInput = (setting: Settings) => {
+      if (setting.id === 'defaultLanguage') {
+          return (
+             <FormField
+                key={setting.id}
+                control={form.control}
+                name={setting.id}
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Default Language</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                        <SelectTrigger>
+                        <SelectValue placeholder="Select a default language" />
+                        </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        {i18n.locales.map((lang) => (
+                        <SelectItem key={lang} value={lang}>
+                            {lang.toUpperCase()}
+                        </SelectItem>
+                        ))}
+                    </SelectContent>
+                    </Select>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          )
+      }
+      
+      const type = setting.id.includes('Email') ? 'email' : setting.id.includes('Url') ? 'url' : 'text';
+
+      return (
+          <FormField
+            key={setting.id}
+            control={form.control}
+            name={setting.id}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{setting.id.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</FormLabel>
+                <FormControl>
+                  <Input type={type} placeholder={`Enter ${setting.id}`} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+      )
+  }
 
   if (loading) {
-      return (
-          <div className="container mx-auto py-8 w-full space-y-8">
-                <Skeleton className="h-10 w-1/2" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-          </div>
-      )
+    return (
+      <div className="container mx-auto py-8 w-full space-y-8">
+        <Skeleton className="h-10 w-1/2" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+    );
   }
 
   return (
@@ -117,90 +156,10 @@ export default function AdminSettingsPage() {
           onSubmit={form.handleSubmit(processSubmit)}
           className="space-y-8 max-w-2xl"
         >
-          <FormField
-            control={form.control}
-            name="siteName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Site Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="Egitto Cultura Travel" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="logoUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Logo URL</FormLabel>
-                <FormControl>
-                  <Input type="url" placeholder="https://example.com/logo.png" {...field} />
-                </FormControl>
-                 <FormDescription>The URL for your site's logo, displayed in the header.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="contactEmail"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Contact Email</FormLabel>
-                <FormControl>
-                  <Input type="email" placeholder="contact@example.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-           <FormField
-            control={form.control}
-            name="phoneNumber"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Phone Number</FormLabel>
-                <FormControl>
-                  <Input placeholder="+1 (555) 123-4567" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="defaultLanguage"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Default Language</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a default language" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {i18n.locales.map((lang) => (
-                      <SelectItem key={lang} value={lang}>
-                        {lang.toUpperCase()}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                 <FormDescription>The default language for new visitors to your site.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {settings.sort((a,b) => a.id.localeCompare(b.id)).map((setting) => renderInput(setting))}
 
           <Button type="submit" disabled={isPending}>
-            {isPending ? 'Saving...' : 'Save Settings'}
+            {isPending ? 'Saving...' : 'Save All Settings'}
           </Button>
         </form>
       </Form>

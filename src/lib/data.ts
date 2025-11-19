@@ -1,7 +1,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, Localization, Settings } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, Localization, Settings, ItineraryItem } from "./definitions";
 import { errorEmitter } from "./errors";
 import { i18n } from "@/i18n-config";
 
@@ -9,8 +9,6 @@ const { firestore } = initializeFirebase();
 
 function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
     const data = docData as any;
-    // This function maps the Firestore document data to the Tour object structure used in the app.
-    // It's crucial for handling inconsistencies between DB field names and app property names.
     return {
         title: data.title,
         slug: data.slug,
@@ -18,7 +16,7 @@ function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
         price: data.price,
         duration_days: data.duration_days,
         duration_nights: data.duration_nights,
-        featuredImage: data.imageUrl || data.featuredImage, // Correctly map imageUrl from DB to featuredImage in app
+        featuredImage: data.featuredImage, 
         gallery: data.gallery,
         itinerary: data.itinerary,
         categoryIds: data.categoryIds,
@@ -29,7 +27,7 @@ function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
 
 function parseItinerary(tourData: DocumentData): Tour {
     const tour: Tour = { id: tourData.id, ...mapTourData(tourData) } as Tour;
-    // Itinerary is stored as a JSON string in Firestore, so we need to parse it.
+    
     if (typeof tour.itinerary === 'string' && tour.itinerary.trim().startsWith('[')) {
         try {
             tour.itinerary = JSON.parse(tour.itinerary);
@@ -37,9 +35,8 @@ function parseItinerary(tourData: DocumentData): Tour {
             console.error(`Failed to parse itinerary for tour ${tour.id}:`, e);
             tour.itinerary = []; 
         }
-    } else if (tour.itinerary === undefined || tour.itinerary === null || typeof tour.itinerary === 'object' && !Array.isArray(tour.itinerary)) {
-       // If it's not a valid JSON string or it's an empty object, default to an empty array.
-        tour.itinerary = [];
+    } else if (!Array.isArray(tour.itinerary)) {
+       tour.itinerary = [];
     }
     return tour;
 }
@@ -120,15 +117,10 @@ export async function getTourById(id: string): Promise<Tour | null> {
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
     
-    // Itinerary is stored as a JSON string
     if (Array.isArray(dataToSave.itinerary)) {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
-    }
-
-    // Map featuredImage from app back to imageUrl for DB
-    if (dataToSave.featuredImage) {
-        dataToSave.imageUrl = dataToSave.featuredImage;
-        delete dataToSave.featuredImage;
+    } else {
+        dataToSave.itinerary = "[]"
     }
 
     if (id) {
@@ -149,7 +141,7 @@ export async function getPosts(): Promise<Post[]> {
     const postsCollection = collection(firestore, "posts");
     try {
         const snapshot = await getDocs(postsCollection);
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Post));
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), createdAt: doc.data().createdAt?.toDate() } as Post));
     } catch (e) {
         console.error("Error getting posts:", e);
         return [];
@@ -256,12 +248,9 @@ export async function getLocalizations(): Promise<Localization[]> {
 }
 
 export async function saveLocalization(localization: Partial<Localization>, id?: string) {
-    if (id) {
-        await updateDoc(doc(firestore, "localization", id), localization);
-    } else {
-        // For localization, we use the key as the document ID to prevent duplicates
-        await setDoc(doc(firestore, "localization", localization.key!), localization);
-    }
+    const docId = id || localization.key;
+    if (!docId) throw new Error("Localization key is required to save.");
+    await setDoc(doc(firestore, "localization", docId), localization, { merge: true });
 }
 
 export async function deleteLocalization(id: string) {
@@ -269,21 +258,22 @@ export async function deleteLocalization(id: string) {
 }
 
 // Settings
-export async function getSettings(): Promise<Settings | null> {
-    // Assuming a single settings document with a known ID 'main'
+export async function getSettings(): Promise<Settings[]> {
+    const settingsCollection = collection(firestore, "settings");
     try {
-        const settingsDoc = await getDoc(doc(firestore, "settings", "main"));
-        if (settingsDoc.exists()) {
-            return { id: settingsDoc.id, ...settingsDoc.data() } as Settings;
-        }
-        return null;
+        const snapshot = await getDocs(settingsCollection);
+        if (snapshot.empty) return [];
+        return snapshot.docs.map((doc) => ({
+            id: doc.id,
+            value: doc.data().value,
+        } as Settings));
     } catch (e) {
         console.error("Error getting settings:", e);
-        return null;
+        return [];
     }
 }
 
-export async function saveSettings(settings: Partial<Settings>) {
-    // We use setDoc here with a fixed ID 'main' for the single settings document
-    await setDoc(doc(firestore, "settings", "main"), settings, { merge: true });
+export async function saveSetting(setting: Settings) {
+    const { id, value } = setting;
+    await setDoc(doc(firestore, "settings", id), { value });
 }

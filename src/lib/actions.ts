@@ -15,9 +15,9 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
-    saveSettings as dbSaveSettings,
+    saveSetting as dbSaveSetting,
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, Localization, Settings } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, Localization, Settings, ItineraryItem } from './definitions';
 import { i18n } from '@/i18n-config';
 import { currencies } from './definitions';
 
@@ -43,11 +43,7 @@ export async function saveTour(formData: FormData, tourId?: string) {
 
     currencies.forEach(curr => {
         const priceValue = formData.get(`price.${curr}`) as string;
-        if(priceValue) {
-            price[curr] = parseFloat(priceValue);
-        } else {
-            price[curr] = null;
-        }
+        price[curr] = priceValue ? parseFloat(priceValue) : null;
     });
 
     const gallery: string[] = [];
@@ -64,7 +60,7 @@ export async function saveTour(formData: FormData, tourId?: string) {
         }
     });
     
-    const itinerary: Tour['itinerary'] = [];
+    const itinerary: ItineraryItem[] = [];
     const itineraryIndexes = new Set([...formData.keys()].map(key => key.match(/itinerary\[(\d+)\]/)).filter(Boolean).map(m => m![1]));
 
     itineraryIndexes.forEach(index => {
@@ -241,15 +237,9 @@ export async function deleteLocalization(localizationId: string) {
 // ========== SETTINGS ACTIONS ==========
 
 export async function saveSettings(formData: FormData) {
-    const settingsData: Partial<Settings> = {
-        siteName: formData.get('siteName') as string,
-        logoUrl: formData.get('logoUrl') as string,
-        contactEmail: formData.get('contactEmail') as string,
-        phoneNumber: formData.get('phoneNumber') as string,
-        defaultLanguage: formData.get('defaultLanguage') as any,
-    };
-    
-    await dbSaveSettings(settingsData);
+    for (const [key, value] of formData.entries()) {
+        await dbSaveSetting({ id: key, value: value as string });
+    }
     revalidatePath('/admin/settings');
-    revalidatePath('/', 'layout'); // Revalidate all pages
+    revalidatePath('/', 'layout');
 }

@@ -20,7 +20,7 @@ export interface Tour {
     duration_nights: number;
     featuredImage?: string;
     gallery?: string[];
-    itinerary?: ItineraryItem[] | string;
+    itinerary?: ItineraryItem[];
     categoryIds?: string[];
     seo?: {
         title: { [key in (typeof i18n.locales)[number]]?: string };
@@ -52,12 +52,8 @@ export interface Testimonial {
 }
 
 export interface Settings {
-    id: string;
-    siteName: string;
-    logoUrl: string;
-    contactEmail: string;
-    phoneNumber: string;
-    defaultLanguage: (typeof i18n.locales)[number];
+    id: string; // The key of the setting, e.g., "siteName"
+    value: any; // The value of the setting
 }
 
 export interface Localization {

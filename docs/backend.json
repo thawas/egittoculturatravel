@@ -149,13 +149,7 @@
           }
         },
         "slug": {
-          "type": "object",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "type": "string"
         },
         "content": {
           "type": "object",
@@ -198,27 +192,13 @@
       "required": ["name", "slug"]
     },
     "Settings": {
-        "title": "Settings",
-        "description": "General website settings.",
+        "title": "Setting",
+        "description": "A single website setting.",
         "type": "object",
         "properties": {
-            "siteName": {
-                "type": "string"
-            },
-            "logoUrl": {
+            "value": {
                 "type": "string",
-                "format": "uri"
-            },
-            "contactEmail": {
-                "type": "string",
-                "format": "email"
-            },
-            "phoneNumber": {
-                "type": "string"
-            },
-            "defaultLanguage": {
-                "type": "string",
-                "enum": ["en", "ar", "fr", "it"]
+                "description": "The value of the setting. The document ID is the key."
             }
         }
     },
@@ -340,9 +320,9 @@
       "schema": { "$ref": "#/entities/Testimonial" },
       "description": "Stores customer testimonials."
     },
-    "/settings/{settingsId}": {
+    "/settings/{settingKey}": {
         "schema": { "$ref": "#/entities/Settings" },
-        "description": "Stores general site settings. Typically a single document."
+        "description": "Stores individual site settings. The document ID is the setting key."
     },
     "/localization/{localizationId}": {
         "schema": { "$ref": "#/entities/Localization" },
