@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { initializeFirebase } from "@/firebase";
@@ -124,6 +125,9 @@ export async function getPosts(): Promise<Post[]> {
             if (data.createdAt && data.createdAt instanceof Timestamp) {
                 post.createdAt = data.createdAt.toDate().toISOString();
             }
+             if (data.publishedAt && data.publishedAt instanceof Timestamp) {
+                post.publishedAt = data.publishedAt.toDate().toISOString();
+            }
             
             return post;
         });
@@ -244,7 +248,8 @@ export async function getLocalizationStrings(): Promise<LocalizationString[]> {
     const localizationsCollection = collection(firestore, "localization");
     try {
         const snapshot = await getDocs(localizationsCollection);
-        return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as LocalizationString));
+        // We filter out the 'config' document from the list of localizations
+        return snapshot.docs.filter(doc => doc.id !== 'config').map((doc) => ({ id: doc.id, ...doc.data() } as LocalizationString));
     } catch (e) {
         console.error("Error getting localizations:", e);
         return [];
@@ -254,6 +259,7 @@ export async function getLocalizationStrings(): Promise<LocalizationString[]> {
 export async function saveLocalizationString(localization: Partial<LocalizationString>, id?: string) {
     const docId = id || localization.key;
     if (!docId) throw new Error("Localization key is required to save.");
+    if (docId === 'config') throw new Error("Cannot save localization string with reserved key 'config'.");
     const locDocRef = doc(firestore, "localization", docId);
     await setDoc(locDocRef, localization, { merge: true });
 }
@@ -364,3 +370,4 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
+
