@@ -115,12 +115,12 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     nights: tour.nights || 0,
     featuredImage: tour.featuredImage || '',
     gallery: tour.gallery?.join('\n') || '',
-    itinerary: tour.itinerary?.map(item => ({
+    itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
         ...item,
         day: item.day || 0,
         title: item.title || { en: '', ar: '', fr: '', it: '' },
         description: item.description || { en: '', ar: '', fr: '', it: '' }
-    })) || [],
+    })) : [],
     categoryIds: tour.categoryIds || [],
     seo: tour.seo || defaultSeo,
   } : {
@@ -159,7 +159,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
           if (key === 'itinerary' && Array.isArray(value)) {
               value.forEach((item, index) => {
                   formData.append(`itinerary[${index}].day`, String(item.day));
-                  locales.forEach(lang => {
+                  i18n.locales.forEach(lang => {
                       formData.append(`itinerary[${index}].title.${lang}`, item.title[lang] || '');
                       formData.append(`itinerary[${index}].description.${lang}`, item.description[lang] || '');
                   });
