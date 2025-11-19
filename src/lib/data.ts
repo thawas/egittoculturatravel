@@ -9,34 +9,25 @@ import { errorEmitter, FirestorePermissionError } from "./errors";
 const { firestore } = initializeFirebase();
 
 function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
-    const data = { ...docData } as any;
-
-    // The itinerary is stored as a JSON string in Firestore.
-    // We need to parse it into an array of objects.
+    const data: { [key: string]: any } = {};
+    for (const key in docData) {
+        if (Object.prototype.hasOwnProperty.call(docData, key)) {
+            data[key] = docData[key];
+        }
+    }
+    
     if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
         try {
             data.itinerary = JSON.parse(data.itinerary);
         } catch (e) {
             console.error("Failed to parse itinerary JSON:", e);
-            data.itinerary = []; // Default to empty array on parsing error
+            data.itinerary = []; 
         }
     } else if (!Array.isArray(data.itinerary)) {
-        data.itinerary = []; // Ensure it's always an array
+        data.itinerary = [];
     }
     
-    return {
-        title: data.title,
-        slug: data.slug,
-        description: data.description,
-        price: data.price,
-        duration_days: data.duration_days,
-        duration_nights: data.duration_nights,
-        featuredImage: data.featuredImage,
-        gallery: data.gallery,
-        itinerary: data.itinerary,
-        categoryIds: data.categoryIds,
-        seo: data.seo,
-    };
+    return data as Omit<Tour, 'id'>;
 }
 
 
@@ -116,6 +107,7 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
         const tourDocRef = doc(firestore, "tours", id);
         await updateDoc(tourDocRef, dataToSave);
     } else {
+        dataToSave.createdAt = new Date();
         await addDoc(collection(firestore, "tours"), dataToSave);
     }
 }
@@ -340,7 +332,7 @@ export async function getSubscribers(): Promise<Subscriber[]> {
             return {
                 id: doc.id,
                 email: data.email,
-                subscribedAt: (data.subscribedAt as Timestamp).toDate().toISOString(),
+                subscribedAt: data.subscribedAt instanceof Timestamp ? data.subscribedAt.toDate().toISOString() : data.subscribedAt,
             } as Subscriber
         });
     } catch (e) {
@@ -385,3 +377,4 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
+

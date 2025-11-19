@@ -43,8 +43,8 @@ const createLocalizedPriceSchema = () => z.object(
   currencies.reduce((acc, curr) => ({
     ...acc,
     [curr]: z.preprocess(
-      (a) => a === '' || a === undefined || a === null ? null : parseFloat(z.string().parse(a)),
-      z.number().positive('Price must be a positive number').nullable()
+      (a) => a === '' || a === undefined || a === null ? undefined : parseFloat(z.string().parse(a)),
+      z.number().positive('Price must be a positive number').optional()
     )
   }), {})
 );
@@ -62,12 +62,12 @@ const formSchema = z.object({
   description: createLocalizedStringSchema(),
   price: createLocalizedPriceSchema(),
   duration_days: z.preprocess(
-    (a) => a ? parseInt(z.string().parse(a), 10) : 0,
-    z.number().min(0, 'Days must be a non-negative number')
+    (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
+    z.number().min(0, 'Days must be a non-negative number').optional()
   ),
   duration_nights: z.preprocess(
-    (a) => a ? parseInt(z.string().parse(a), 10) : 0,
-    z.number().min(0, 'Nights must be a non-negative number')
+    (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
+    z.number().min(0, 'Nights must be a non-negative number').optional()
   ),
   featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
   gallery: z.string().optional(),
@@ -77,7 +77,7 @@ const formSchema = z.object({
     title: createLocalizedStringSchema(true),
     metaDescription: createLocalizedStringSchema(true),
     keywords: createLocalizedStringSchema(true),
-  })
+  }).optional()
 });
 
 type TourFormValues = z.infer<typeof formSchema>;
@@ -120,13 +120,13 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
   }), { title: {}, metaDescription: {}, keywords: {} });
 
 
-  const defaultValues: TourFormValues = tour ? {
+  const defaultValues: Partial<TourFormValues> = tour ? {
     title: tour.title || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
     slug: tour.slug || '',
     description: tour.description || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr] ?? null}), {} as any),
-    duration_days: tour.duration_days || 0,
-    duration_nights: tour.duration_nights || 0,
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr] ?? undefined}), {} as any),
+    duration_days: tour.duration_days,
+    duration_nights: tour.duration_nights,
     featuredImage: tour.featuredImage || '',
     gallery: tour.gallery?.join('\n') || '',
     itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
@@ -141,7 +141,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     title: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
     slug: '',
     description: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-    price: currencies.reduce((acc, curr) => ({...acc, [curr]: null}), {} as any),
+    price: currencies.reduce((acc, curr) => ({...acc, [curr]: undefined}), {} as any),
     duration_days: 0,
     duration_nights: 0,
     featuredImage: '',
@@ -486,7 +486,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                                     <FormItem>
                                     <FormLabel>SEO Title ({lang.toUpperCase()})</FormLabel>
                                     <FormControl>
-                                        <Input placeholder={`SEO title in ${lang}`} {...field} />
+                                        <Input placeholder={`SEO title in ${lang}`} {...field} value={field.value || ''} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -499,7 +499,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                                     <FormItem>
                                     <FormLabel>Meta Description ({lang.toUpperCase()})</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder={`Meta description in ${lang}`} {...field} />
+                                        <Textarea placeholder={`Meta description in ${lang}`} {...field} value={field.value || ''} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -512,7 +512,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                                     <FormItem>
                                     <FormLabel>Keywords ({lang.toUpperCase()})</FormLabel>
                                     <FormControl>
-                                        <Input placeholder={`keyword1, keyword2, ...`} {...field} />
+                                        <Input placeholder={`keyword1, keyword2, ...`} {...field} value={field.value || ''} />
                                     </FormControl>
                                      <FormDescription>
                                         Comma-separated keywords.

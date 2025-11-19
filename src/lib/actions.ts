@@ -26,17 +26,19 @@ import { z } from 'zod';
 
 // ========== TOUR ACTIONS ==========
 
-export async function saveTour(tour: Partial<Tour>, tourId?: string) {
-    const dataToSave: Partial<Tour> = {
-        ...tour,
-        gallery: (tour.gallery as any)?.split('\n').filter((url: string) => url.trim() !== '') || [],
+export async function saveTour(tourData: Partial<Tour>, tourId?: string) {
+    const dataToSave = {
+        ...tourData,
+        gallery: Array.isArray(tourData.gallery) ? tourData.gallery : (tourData.gallery as any)?.split('\n').filter((url: string) => url.trim() !== '') || [],
+        duration_days: Number(tourData.duration_days) || 0,
+        duration_nights: Number(tourData.duration_nights) || 0,
     };
     await dbSaveTour(dataToSave, tourId);
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
-    if (tour.slug) {
-        revalidatePath(`/(main)/[lang]/tours/${tour.slug}`);
+    if (tourData.slug) {
+        revalidatePath(`/(main)/[lang]/tours/${tourData.slug}`);
     }
 }
 
@@ -62,22 +64,7 @@ export async function deleteCategory(categoryId: string) {
 
 // ========== POST ACTIONS ==========
 
-export async function savePost(formData: FormData, postId?: string) {
-    const title: { [key: string]: string } = {};
-    const content: { [key: string]: string } = {};
-    i18n.locales.forEach(lang => {
-        title[lang] = formData.get(`title.${lang}`) as string;
-        content[lang] = formData.get(`content.${lang}`) as string;
-    });
-
-    const postData: Partial<Post> = {
-        title,
-        content,
-        slug: formData.get('slug') as string,
-        featuredImage: formData.get('featuredImage') as string,
-    };
-
-
+export async function savePost(postData: Partial<Post>, postId?: string) {
     await dbSavePost(postData, postId);
     revalidatePath('/admin/posts');
 }
