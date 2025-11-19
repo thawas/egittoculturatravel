@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -44,7 +43,7 @@ const createLocalizedPriceSchema = () => z.object(
     ...acc,
     [curr]: z.preprocess(
       (a) => a === '' || a === undefined || a === null ? undefined : parseFloat(z.string().parse(a)),
-      z.number().positive('Price must be a positive number').optional()
+      z.number().positive('Price must be a positive number').optional().nullable()
     )
   }), {})
 );
@@ -62,11 +61,11 @@ const formSchema = z.object({
   description: createLocalizedStringSchema(),
   price: createLocalizedPriceSchema(),
   duration_days: z.preprocess(
-    (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
+    (a) => a ? parseInt(z.string().parse(a), 10) : 0,
     z.number().min(0, 'Days must be a non-negative number').optional()
   ),
   duration_nights: z.preprocess(
-    (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
+    (a) => a ? parseInt(z.string().parse(a), 10) : 0,
     z.number().min(0, 'Nights must be a non-negative number').optional()
   ),
   featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
@@ -533,5 +532,3 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     </Form>
   );
 }
-
-    

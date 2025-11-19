@@ -1,5 +1,4 @@
 
-
 'use client';
 import Link from "next/link";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -87,5 +86,3 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
       </div>
   );
 }
-
-    

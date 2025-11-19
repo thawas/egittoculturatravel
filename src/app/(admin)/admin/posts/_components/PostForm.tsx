@@ -63,8 +63,8 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
   const processSubmit = (values: PostFormValues) => {
     startTransition(async () => {
         const formData = new FormData();
-        Object.entries(values.title).forEach(([lang, value]) => formData.append(`title.${lang}`, value));
-        Object.entries(values.content).forEach(([lang, value]) => formData.append(`content.${lang}`, value));
+        Object.entries(values.title).forEach(([lang, value]) => formData.append(`title.${lang}`, value || ''));
+        Object.entries(values.content).forEach(([lang, value]) => formData.append(`content.${lang}`, value || ''));
         formData.append('slug', values.slug);
         formData.append('featuredImage', values.featuredImage || '');
         

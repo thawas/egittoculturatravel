@@ -83,29 +83,30 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
     
     if (dataToSave.price) {
-        const cleanedPrice: { [key: string]: number } = {};
+        const cleanedPrice: { [key: string]: number | null } = {};
         for (const [key, value] of Object.entries(dataToSave.price)) {
             if (value !== null && value !== undefined && value !== '') {
                 cleanedPrice[key] = Number(value);
+            } else {
+                 cleanedPrice[key] = null;
             }
         }
         dataToSave.price = cleanedPrice;
     } else {
         dataToSave.price = {};
     }
-
-    if (Array.isArray(dataToSave.itinerary)) {
-        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
-    }
     
-    if (!dataToSave.featuredImage) {
-        dataToSave.featuredImage = dataToSave.imageUrl || '';
+    if (Array.isArray(dataToSave.itinerary)) {
+        // Ensure itinerary items are plain objects
+        dataToSave.itinerary = dataToSave.itinerary.map((item: any) => ({ ...item }));
+    } else {
+        dataToSave.itinerary = [];
     }
 
 
     if (id) {
         const tourDocRef = doc(firestore, "tours", id);
-        await updateDoc(tourDocRef, dataToSave);
+        await setDoc(tourDocRef, dataToSave, { merge: true });
     } else {
         dataToSave.createdAt = new Date();
         await addDoc(collection(firestore, "tours"), dataToSave);
@@ -149,7 +150,7 @@ export async function savePost(post: Partial<Post>, id?: string) {
 
     if (id) {
         const postDocRef = doc(firestore, "posts", id);
-        await updateDoc(postDocRef, dataToSave);
+        await setDoc(postDocRef, dataToSave, { merge: true });
     } else {
         dataToSave.createdAt = new Date();
         await addDoc(collection(firestore, "posts"), dataToSave);
@@ -179,7 +180,7 @@ export async function getCategories(): Promise<Category[]> {
 export async function saveCategory(category: Partial<Category>, id?: string) {
     if (id) {
         const categoryDocRef = doc(firestore, "categories", id);
-        await updateDoc(categoryDocRef, category);
+        await setDoc(categoryDocRef, category, { merge: true });
     } else {
         await addDoc(collection(firestore, "categories"), category);
     }
@@ -211,11 +212,16 @@ export async function getSliders(): Promise<Slider[]> {
 }
 
 export async function saveSlider(slider: Partial<Slider>, id?: string) {
+    const dataToSave = {
+        ...slider,
+        order: Number(slider.order) || 0,
+        overlayOpacity: Number(slider.overlayOpacity) || 0,
+    }
     if (id) {
         const sliderDocRef = doc(firestore, "sliders", id);
-        await updateDoc(sliderDocRef, slider);
+        await setDoc(sliderDocRef, dataToSave, { merge: true });
     } else {
-        await addDoc(collection(firestore, "sliders"), slider);
+        await addDoc(collection(firestore, "sliders"), dataToSave);
     }
 }
 
@@ -239,7 +245,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 export async function saveTestimonial(testimonial: Partial<Testimonial>, id?: string) {
     if (id) {
         const testimonialDocRef = doc(firestore, "testimonials", id);
-        await updateDoc(testimonialDocRef, testimonial);
+        await setDoc(testimonialDocRef, testimonial, { merge: true });
     } else {
         await addDoc(collection(firestore, "testimonials"), testimonial);
     }
@@ -336,7 +342,7 @@ export async function getSubscribers(): Promise<Subscriber[]> {
                 subscribedAt: subscribedAt instanceof Timestamp 
                     ? subscribedAt.toDate().toISOString() 
                     : String(subscribedAt || new Date().toISOString()),
-            } as Subscriber;
+            };
         });
     } catch (e) {
         console.error("Error getting subscribers:", e);
