@@ -8,7 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Locale } from "@/i18n-config";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ItineraryItem, Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,11 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
   const { currency } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>(tour.featuredImage || (tour.gallery && tour.gallery[0]) || '');
   const [isOrderFormOpen, setOrderFormOpen] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat(lang, {
@@ -130,30 +135,30 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
               </AccordionItem>
             </Accordion>
           )}
-
-          <Dialog open={isOrderFormOpen} onOpenChange={setOrderFormOpen}>
-            <DialogTrigger asChild>
-                <Button size="lg" className="w-full text-lg">
-                    {hasPrice ? dictionary.tour.book_tour : dictionary.tour.get_quote}
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>{hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</DialogTitle>
-                </DialogHeader>
-                <OrderForm 
-                    tourId={tour.id} 
-                    tourName={tourTitle || ''} 
-                    isQuoteRequest={!hasPrice}
-                    onFormSubmit={() => setOrderFormOpen(false)} 
-                    dictionary={dictionary}
-                />
-            </DialogContent>
-          </Dialog>
+          
+          {hasMounted && (
+            <Dialog open={isOrderFormOpen} onOpenChange={setOrderFormOpen}>
+              <DialogTrigger asChild>
+                  <Button size="lg" className="w-full text-lg">
+                      {hasPrice ? dictionary.tour.book_tour : dictionary.tour.get_quote}
+                  </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                      <DialogTitle>{hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</DialogTitle>
+                  </DialogHeader>
+                  <OrderForm 
+                      tourId={tour.id} 
+                      tourName={tourTitle || ''} 
+                      isQuoteRequest={!hasPrice}
+                      onFormSubmit={() => setOrderFormOpen(false)} 
+                      dictionary={dictionary}
+                  />
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
       </div>
     </div>
   );
 }
-
-    
