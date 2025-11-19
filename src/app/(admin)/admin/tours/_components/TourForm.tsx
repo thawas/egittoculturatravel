@@ -28,6 +28,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, Trash2 } from 'lucide-react';
+import Image from 'next/image';
+import ReactMarkdown from 'react-markdown';
 
 const localizedStringSchema = z.string().min(1, 'This field is required');
 const optionalLocalizedStringSchema = z.string().optional();
@@ -97,7 +99,6 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
       
       const groups: Record<string, Category[]> = {};
       cats.forEach(cat => {
-        // The slug is a single string like 'activity-culinary'
         const groupKey = (cat.slug || '').split('-')[0] || 'uncategorized';
         if (!groups[groupKey]) {
           groups[groupKey] = [];
@@ -169,6 +170,8 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                 title: item.title,
                 description: item.description,
             })) || [],
+            price: values.price,
+            seo: values.seo,
         };
         
         try {
@@ -232,6 +235,9 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                             <FormControl>
                                 <Textarea placeholder={`A brief description in ${lang}`} {...field} />
                             </FormControl>
+                             <FormDescription>
+                                Markdown is supported for rich text formatting.
+                            </FormDescription>
                             <FormMessage />
                             </FormItem>
                         )}
@@ -312,6 +318,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
               <FormControl>
                 <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
               </FormControl>
+               {field.value && <Image src={field.value} alt="Featured image preview" width={200} height={120} className="mt-2 rounded-md object-cover" />}
               <FormDescription>
                 Provide a full URL for the main tour image.
               </FormDescription>
@@ -340,7 +347,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
         <Card>
             <CardHeader>
                 <CardTitle>Itinerary</CardTitle>
-                <FormDescription>Add day-by-day details for the tour.</FormDescription>
+                <FormDescription>Add day-by-day details for the tour. Markdown supported.</FormDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {itineraryFields.map((field, index) => (
