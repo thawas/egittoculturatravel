@@ -1,23 +1,23 @@
 
 import { EventEmitter } from 'events';
 
-// Central event emitter for application-wide errors
 export const errorEmitter = new EventEmitter();
 
-// Custom error for Firestore permission issues
+export type SecurityRuleContext = {
+  path: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  requestResourceData?: any;
+};
+
 export class FirestorePermissionError extends Error {
   cause?: Error;
-  context?: {
-    operation: 'read' | 'write' | 'delete';
-    path: string;
-    resource?: any;
-    securityRules?: string;
-  };
+  context: SecurityRuleContext;
 
-  constructor(message: string, options?: { cause?: Error; context?: any }) {
+  constructor(context: SecurityRuleContext, options?: { cause?: Error }) {
+    const message = `Firestore Permission Denied: Cannot ${context.operation} on path '${context.path}'.`;
     super(message);
     this.name = 'FirestorePermissionError';
     this.cause = options?.cause;
-    this.context = options?.context;
+    this.context = context;
   }
 }

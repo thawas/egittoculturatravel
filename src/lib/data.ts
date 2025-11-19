@@ -4,7 +4,7 @@
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category, Post, Localization, SiteSettings } from "./definitions";
-import { errorEmitter } from "./errors";
+import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
 
@@ -56,13 +56,14 @@ export async function getTours(): Promise<Tour[]> {
       .filter(tour => tour.title && tour.slug);
 
   } catch (e) {
-    console.error("Firestore error getting tours:", e);
     if (e instanceof FirestoreError && e.code === 'permission-denied') {
-      errorEmitter.emit('permission-error', {
-          operation: 'list',
-          path: `tours`,
-          error: e,
+        const permissionError = new FirestorePermissionError({
+            path: 'tours',
+            operation: 'list',
         });
+        errorEmitter.emit('permission-error', permissionError);
+    } else {
+        console.error("Firestore error getting tours:", e);
     }
     return [];
   }
@@ -81,13 +82,14 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         }
         return null;
     } catch (e) {
-        console.error(`Firestore error getting tour by slug:`, e);
-        if (e instanceof FirestoreError && e.code === 'permission-denied') {
-            errorEmitter.emit('permission-error', {
+         if (e instanceof FirestoreError && e.code === 'permission-denied') {
+            const permissionError = new FirestorePermissionError({
+                path: 'tours',
                 operation: 'list',
-                path: `tours`,
-                error: e,
             });
+            errorEmitter.emit('permission-error', permissionError);
+        } else {
+            console.error(`Firestore error getting tour by slug:`, e);
         }
         return null;
     }
@@ -104,11 +106,11 @@ export async function getTourById(id: string): Promise<Tour | null> {
         }
     } catch (e) {
         if (e instanceof FirestoreError && e.code === 'permission-denied') {
-            errorEmitter.emit('permission-error', {
-                operation: 'get',
+            const permissionError = new FirestorePermissionError({
                 path: `tours/${id}`,
-                error: e,
+                operation: 'get',
             });
+            errorEmitter.emit('permission-error', permissionError);
         }
         throw e;
     }
@@ -116,18 +118,37 @@ export async function getTourById(id: string): Promise<Tour | null> {
 
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
-
     if (id) {
         const tourDocRef = doc(firestore, "tours", id);
-        await updateDoc(tourDocRef, dataToSave);
+        updateDoc(tourDocRef, dataToSave).catch(async (serverError) => {
+             const permissionError = new FirestorePermissionError({
+                path: tourDocRef.path,
+                operation: 'update',
+                requestResourceData: dataToSave
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     } else {
-        await addDoc(collection(firestore, "tours"), dataToSave);
+        addDoc(collection(firestore, "tours"), dataToSave).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: 'tours',
+                operation: 'create',
+                requestResourceData: dataToSave
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     }
 }
 
 export async function deleteTour(id: string) {
     const tourDocRef = doc(firestore, "tours", id);
-    await deleteDoc(tourDocRef);
+    deleteDoc(tourDocRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: tourDocRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 // Posts
@@ -162,18 +183,40 @@ export async function savePost(post: Partial<Post>, id?: string) {
     const dataToSave: any = { ...post };
 
     if (id) {
-        await updateDoc(doc(firestore, "posts", id), dataToSave);
+        const postDocRef = doc(firestore, "posts", id);
+        updateDoc(postDocRef, dataToSave).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: postDocRef.path,
+                operation: 'update',
+                requestResourceData: dataToSave
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     } else {
         dataToSave.createdAt = new Date();
         if (dataToSave.isPublished) {
             dataToSave.publishedAt = new Date();
         }
-        await addDoc(collection(firestore, "posts"), dataToSave);
+        addDoc(collection(firestore, "posts"), dataToSave).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: 'posts',
+                operation: 'create',
+                requestResourceData: dataToSave
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     }
 }
 
 export async function deletePost(id: string) {
-    await deleteDoc(doc(firestore, "posts", id));
+    const postDocRef = doc(firestore, "posts", id);
+    deleteDoc(postDocRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: postDocRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 // Categories
@@ -193,14 +236,36 @@ export async function getCategories(): Promise<Category[]> {
 
 export async function saveCategory(category: Partial<Category>, id?: string) {
     if (id) {
-        await updateDoc(doc(firestore, "categories", id), category);
+        const categoryDocRef = doc(firestore, "categories", id);
+        updateDoc(categoryDocRef, category).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: categoryDocRef.path,
+                operation: 'update',
+                requestResourceData: category
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     } else {
-        await addDoc(collection(firestore, "categories"), category);
+        addDoc(collection(firestore, "categories"), category).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: 'categories',
+                operation: 'create',
+                requestResourceData: category
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     }
 }
 
 export async function deleteCategory(id: string) {
-    await deleteDoc(doc(firestore, "categories", id));
+    const categoryDocRef = doc(firestore, "categories", id);
+    deleteDoc(categoryDocRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: categoryDocRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 // Sliders
@@ -217,14 +282,36 @@ export async function getSliders(): Promise<Slider[]> {
 
 export async function saveSlider(slider: Partial<Slider>, id?: string) {
     if (id) {
-        await updateDoc(doc(firestore, "sliders", id), slider);
+        const sliderDocRef = doc(firestore, "sliders", id);
+        updateDoc(sliderDocRef, slider).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: sliderDocRef.path,
+                operation: 'update',
+                requestResourceData: slider
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     } else {
-        await addDoc(collection(firestore, "sliders"), slider);
+        addDoc(collection(firestore, "sliders"), slider).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: 'sliders',
+                operation: 'create',
+                requestResourceData: slider
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     }
 }
 
 export async function deleteSlider(id: string) {
-    await deleteDoc(doc(firestore, "sliders", id));
+    const sliderDocRef = doc(firestore, "sliders", id);
+    deleteDoc(sliderDocRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: sliderDocRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 // Testimonials
@@ -241,14 +328,36 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 
 export async function saveTestimonial(testimonial: Partial<Testimonial>, id?: string) {
     if (id) {
-        await updateDoc(doc(firestore, "testimonials", id), testimonial);
+        const testimonialDocRef = doc(firestore, "testimonials", id);
+        updateDoc(testimonialDocRef, testimonial).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: testimonialDocRef.path,
+                operation: 'update',
+                requestResourceData: testimonial
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     } else {
-        await addDoc(collection(firestore, "testimonials"), testimonial);
+        addDoc(collection(firestore, "testimonials"), testimonial).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: 'testimonials',
+                operation: 'create',
+                requestResourceData: testimonial
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     }
 }
 
 export async function deleteTestimonial(id: string) {
-    await deleteDoc(doc(firestore, "testimonials", id));
+    const testimonialDocRef = doc(firestore, "testimonials", id);
+    deleteDoc(testimonialDocRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: testimonialDocRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 // Localization
@@ -266,11 +375,26 @@ export async function getLocalizations(): Promise<Localization[]> {
 export async function saveLocalization(localization: Partial<Localization>, id?: string) {
     const docId = id || localization.key;
     if (!docId) throw new Error("Localization key is required to save.");
-    await setDoc(doc(firestore, "localization", docId), localization, { merge: true });
+    const locDocRef = doc(firestore, "localization", docId);
+    setDoc(locDocRef, localization, { merge: true }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: locDocRef.path,
+            operation: 'update',
+            requestResourceData: localization
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 export async function deleteLocalization(id: string) {
-    await deleteDoc(doc(firestore, "localization", id));
+    const locDocRef = doc(firestore, "localization", id);
+    deleteDoc(locDocRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: locDocRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 // Settings
@@ -292,5 +416,12 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
 
 export async function saveSiteSettings(settings: SiteSettings) {
     const settingsDocRef = doc(firestore, "site", "config");
-    await setDoc(settingsDocRef, settings, { merge: true });
+    setDoc(settingsDocRef, settings, { merge: true }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: settingsDocRef.path,
+            operation: 'update',
+            requestResourceData: settings
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
