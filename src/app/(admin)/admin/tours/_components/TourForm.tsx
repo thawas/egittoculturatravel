@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -96,6 +97,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
       
       const groups: Record<string, Category[]> = {};
       cats.forEach(cat => {
+        // The slug is a single string like 'activity-culinary'
         const groupKey = (cat.slug || '').split('-')[0] || 'uncategorized';
         if (!groups[groupKey]) {
           groups[groupKey] = [];
@@ -108,17 +110,18 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     }
     fetchCategories();
   }, []);
+  
+  const defaultSeo = i18n.locales.reduce((acc, lang) => ({
+      title: { ...acc.title, [lang]: '' },
+      metaDescription: { ...acc.metaDescription, [lang]: '' },
+      keywords: { ...acc.keywords, [lang]: '' },
+  }), { title: {}, metaDescription: {}, keywords: {} });
 
-  const defaultSeo = {
-    title: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-    metaDescription: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-    keywords: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-  }
 
   const defaultValues: TourFormValues = tour ? {
-    title: tour.title,
-    slug: tour.slug,
-    description: tour.description,
+    title: tour.title || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+    slug: tour.slug || '',
+    description: tour.description || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
     price: currencies.reduce((acc, curr) => ({...acc, [curr]: tour.price?.[curr] ?? null}), {} as any),
     duration_days: tour.duration_days || 0,
     duration_nights: tour.duration_nights || 0,
@@ -127,15 +130,15 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
         ...item,
         day: item.day || 0,
-        title: item.title || { en: '', ar: '', fr: '', it: '' },
-        description: item.description || { en: '', ar: '', fr: '', it: '' }
+        title: item.title || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+        description: item.description || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
     })) : [],
     categoryIds: tour.categoryIds || [],
     seo: tour.seo || defaultSeo,
   } : {
-    title: { en: '', ar: '', fr: '', it: '' },
+    title: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
     slug: '',
-    description: { en: '', ar: '', fr: '', it: '' },
+    description: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
     price: currencies.reduce((acc, curr) => ({...acc, [curr]: null}), {} as any),
     duration_days: 0,
     duration_nights: 0,
@@ -223,8 +226,8 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
   const addItineraryDay = () => {
     appendItinerary({
       day: itineraryFields.length + 1,
-      title: { en: '', ar: '', fr: '', it: '' },
-      description: { en: '', ar: '', fr: '', it: '' },
+      title: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+      description: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
     });
   };
 
@@ -483,7 +486,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                                                                 />
                                                             </FormControl>
                                                             <FormLabel className="font-normal">
-                                                                {cat.name[currentLang] || cat.name[i18n.defaultLocale]}
+                                                                {cat.name?.[currentLang] || cat.name?.[i18n.defaultLocale]}
                                                             </FormLabel>
                                                         </FormItem>
                                                     )}
