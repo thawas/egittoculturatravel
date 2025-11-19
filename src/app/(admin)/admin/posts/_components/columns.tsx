@@ -26,6 +26,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle, XCircle } from 'lucide-react';
 
 type ColumnsProps = {
   onEdit: (post: Post) => void;
@@ -62,16 +64,34 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
       header: 'Slug',
     },
     {
+      accessorKey: 'isPublished',
+      header: 'Status',
+      cell: ({ row }) => {
+        const isPublished = row.original.isPublished;
+        return (
+            <Badge variant={isPublished ? 'default' : 'secondary'} className="flex items-center w-fit">
+                {isPublished ? <CheckCircle className="mr-2 h-4 w-4" /> : <XCircle className="mr-2 h-4 w-4" />}
+                {isPublished ? 'Published' : 'Draft'}
+            </Badge>
+        );
+      }
+    },
+    {
        accessorKey: 'createdAt',
        header: 'Created At',
        cell: ({ row }) => {
             const createdAt = row.original.createdAt;
-            if (createdAt && typeof createdAt.toDate === 'function') {
-                const date = createdAt.toDate();
-                return new Intl.DateTimeFormat('en-US').format(date);
-            }
-            // Fallback for string or other formats
-            return createdAt ? new Date(createdAt as any).toLocaleDateString('en-US') : 'N/A';
+            if (!createdAt) return 'N/A';
+            return new Date(createdAt as string).toLocaleDateString('en-US');
+       }
+    },
+    {
+       accessorKey: 'publishedAt',
+       header: 'Published At',
+       cell: ({ row }) => {
+            const publishedAt = row.original.publishedAt;
+            if (!publishedAt) return 'N/A';
+            return new Date(publishedAt as string).toLocaleDateString('en-US');
        }
     },
     {

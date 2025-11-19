@@ -35,7 +35,13 @@ export interface Post {
     slug: string;
     content: { [key in (typeof i18n.locales)[number]]?: string };
     featuredImage?: string;
-    createdAt?: any;
+    author?: string;
+    isPublished?: boolean;
+    createdAt?: string; // Should be ISO string
+    publishedAt?: string; // Should be ISO string
+    metaTitle?: string;
+    metaDescription?: string;
+    keywords?: string;
 }
 
 export interface Category {
@@ -92,5 +98,3 @@ export interface Slider {
     imageUrl: string;
     link: string;
 }
-
-    

@@ -2,7 +2,7 @@
 'use server';
 
 import { initializeFirebase } from "@/firebase";
-import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
+import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category, Post, Localization, SiteSettings } from "./definitions";
 import { errorEmitter } from "./errors";
 
@@ -135,7 +135,23 @@ export async function getPosts(): Promise<Post[]> {
     const postsCollection = collection(firestore, "posts");
     try {
         const snapshot = await getDocs(postsCollection);
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), createdAt: doc.data().createdAt?.toDate() } as Post));
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            const post: Post = {
+                id: doc.id,
+                ...data,
+            } as Post;
+
+            if (data.createdAt && data.createdAt instanceof Timestamp) {
+                post.createdAt = data.createdAt.toDate().toISOString();
+            }
+
+            if (data.publishedAt && data.publishedAt instanceof Timestamp) {
+                post.publishedAt = data.publishedAt.toDate().toISOString();
+            }
+            
+            return post;
+        });
     } catch (e) {
         console.error("Error getting posts:", e);
         return [];
@@ -143,10 +159,16 @@ export async function getPosts(): Promise<Post[]> {
 }
 
 export async function savePost(post: Partial<Post>, id?: string) {
+    const dataToSave: any = { ...post };
+
     if (id) {
-        await updateDoc(doc(firestore, "posts", id), post);
+        await updateDoc(doc(firestore, "posts", id), dataToSave);
     } else {
-        await addDoc(collection(firestore, "posts"), { ...post, createdAt: new Date() });
+        dataToSave.createdAt = new Date();
+        if (dataToSave.isPublished) {
+            dataToSave.publishedAt = new Date();
+        }
+        await addDoc(collection(firestore, "posts"), dataToSave);
     }
 }
 

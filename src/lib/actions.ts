@@ -144,7 +144,17 @@ export async function savePost(formData: FormData, postId?: string) {
         content,
         slug: formData.get('slug') as string,
         featuredImage: formData.get('featuredImage') as string,
+        isPublished: formData.get('isPublished') === 'true',
+        author: formData.get('author') as string,
+        metaTitle: formData.get('metaTitle') as string,
+        metaDescription: formData.get('metaDescription') as string,
+        keywords: formData.get('keywords') as string,
     };
+
+    if (postData.isPublished && !postId) {
+        postData.publishedAt = new Date().toISOString();
+    }
+
 
     await dbSavePost(postData, postId);
     revalidatePath('/admin/posts');
