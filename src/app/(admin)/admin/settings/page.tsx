@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useForm }from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -65,9 +65,7 @@ type SettingsFormValues = z.infer<typeof formSchema>;
 
 export default function AdminSettingsPage() {
   const [isPending, startTransition] = useTransition();
-  const [settings, setSettings] = useTransition();
-  const [loading, setLoading] = useTransition();
-
+  const [loading, setLoading] = useState(true);
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
@@ -75,15 +73,16 @@ export default function AdminSettingsPage() {
   });
 
   useEffect(() => {
-    startTransition(async () => {
+    async function fetchSettings() {
       setLoading(true);
       const fetchedSettings = await getSiteSettings();
       if (fetchedSettings) {
         form.reset(fetchedSettings);
       }
       setLoading(false);
-    });
-  }, [form, setLoading, startTransition]);
+    }
+    fetchSettings();
+  }, [form]);
 
   const processSubmit = (values: SettingsFormValues) => {
     startTransition(async () => {
@@ -93,7 +92,7 @@ export default function AdminSettingsPage() {
                 if (typeof value === 'boolean') {
                     formData.append(key, value.toString());
                 } else {
-                    formData.append(key, value);
+                    formData.append(key, value as string);
                 }
             }
         });
@@ -127,7 +126,7 @@ export default function AdminSettingsPage() {
                         <FormControl>
                             <div className="flex items-center gap-2">
                                 <Input type="color" {...field} className="w-12 h-10 p-1" />
-                                <Input type="text" {...field} placeholder="#FFFFFF" />
+                                <Input type="text" {...field} placeholder="#FFFFFF" value={field.value || ''} />
                             </div>
                         </FormControl>
                         {description && <FormDescription>{description}</FormDescription>}
