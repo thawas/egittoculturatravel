@@ -1,9 +1,10 @@
 
+'use server';
+
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category, Post, Localization, Settings, ItineraryItem } from "./definitions";
 import { errorEmitter } from "./errors";
-import { i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
