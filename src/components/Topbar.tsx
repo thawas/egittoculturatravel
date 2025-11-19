@@ -65,7 +65,7 @@ export const Topbar = ({ lang, settings }: { lang: Locale, settings: SiteSetting
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                            <Globe className="h-4 w-4 mr-1" /> {lang.toUpperCase()}
+                            <Globe className="h-4 w-4 mr-1" /> {lang?.toUpperCase()}
                         </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
