@@ -1,9 +1,14 @@
 
-
 import { i18n } from "@/i18n-config";
 
 export const currencies = ['usd', 'eur', 'egp'] as const;
 export type Currency = (typeof currencies)[number];
+
+export interface ItineraryItem {
+    day: number;
+    title: { [key: string]: string };
+    description: { [key: string]: string };
+}
 
 export interface Tour {
     id: string;
@@ -15,11 +20,7 @@ export interface Tour {
     nights: number;
     featuredImage?: string;
     gallery?: string[];
-    itinerary?: {
-        day: number;
-        title: { [key: string]: string };
-        description: { [key: "string"]: string };
-    }[];
+    itinerary?: ItineraryItem[];
     categoryIds?: string[];
     seo?: {
         title: { [key: string]: string };
@@ -72,3 +73,5 @@ export interface Slider {
     imageUrl: string;
     link: string;
 }
+
+    

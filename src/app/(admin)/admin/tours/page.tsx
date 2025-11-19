@@ -7,21 +7,15 @@ import { Tour } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+import { PlusCircle, ArrowLeft } from 'lucide-react';
 import TourForm from './_components/TourForm';
+
+type View = 'list' | 'form';
 
 export default function AdminToursPage() {
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
 
   const [isPending, startTransition] = useTransition();
@@ -41,40 +35,52 @@ export default function AdminToursPage() {
 
   const handleEdit = (tour: Tour) => {
     setSelectedTour(tour);
-    setIsFormOpen(true);
+    setCurrentView('form');
   };
   
   const handleAddNew = () => {
     setSelectedTour(null);
-    setIsFormOpen(true);
+    setCurrentView('form');
   }
 
   const handleFormClose = () => {
-    setIsFormOpen(false);
+    setCurrentView('list');
     setSelectedTour(null);
     fetchTours(); // Refetch tours after form submission
   }
+  
+  const handleBackToList = () => {
+      setCurrentView('list');
+      setSelectedTour(null);
+  }
+
+  if (currentView === 'form') {
+    return (
+        <div className="container mx-auto py-8 w-full">
+             <div className="flex justify-between items-center mb-8">
+                <div>
+                    <Button variant="outline" size="sm" onClick={handleBackToList} className="mb-4">
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Back to Tours
+                    </Button>
+                    <h1 className="text-3xl font-bold">{selectedTour ? 'Edit Tour' : 'Add New Tour'}</h1>
+                    <p className="text-muted-foreground">
+                        {selectedTour ? 'Update the details of this tour.' : 'Create a new tour to offer to your customers.'}
+                    </p>
+                </div>
+            </div>
+            <TourForm tour={selectedTour} onFormSubmit={handleFormClose} />
+        </div>
+    )
+  }
 
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto py-8 w-full">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold">Manage Tours</h1>
-        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={handleAddNew}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Add New Tour
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[800px]">
-            <DialogHeader>
-              <DialogTitle>{selectedTour ? 'Edit Tour' : 'Add New Tour'}</DialogTitle>
-              <DialogDescription>
-                {selectedTour ? 'Update the details of this tour.' : 'Create a new tour to offer to your customers.'}
-              </DialogDescription>
-            </DialogHeader>
-            <TourForm tour={selectedTour} onFormSubmit={handleFormClose} />
-          </DialogContent>
-        </Dialog>
+        <Button onClick={handleAddNew}>
+            <PlusCircle className="mr-2 h-4 w-4" /> Add New Tour
+        </Button>
       </div>
       <DataTable
         columns={columns({ onEdit: handleEdit })}
@@ -86,3 +92,5 @@ export default function AdminToursPage() {
     </div>
   );
 }
+
+    

@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,7 @@ import { getCategories } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PlusCircle, Trash2 } from 'lucide-react';
 
 // Define a schema for one language string
 const localizedStringSchema = z.string().min(1, 'This field is required');
@@ -45,6 +46,13 @@ const createLocalizedPriceSchema = () => z.object(
   }), {})
 );
 
+const ItineraryItemSchema = z.object({
+  day: z.number().min(1),
+  title: createLocalizedStringSchema(),
+  description: createLocalizedStringSchema(),
+});
+
+
 const formSchema = z.object({
   title: createLocalizedStringSchema(),
   slug: z.string().min(1, 'Slug is required.'),
@@ -60,6 +68,7 @@ const formSchema = z.object({
   ),
   featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
   gallery: z.string().optional(),
+  itinerary: z.array(ItineraryItemSchema).optional(),
   categoryIds: z.array(z.string()).optional(),
   seo: z.object({
     title: createLocalizedStringSchema(true),
@@ -105,7 +114,13 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     days: tour.days || 0,
     nights: tour.nights || 0,
     featuredImage: tour.featuredImage || '',
-    gallery: tour.gallery?.join('\\n') || '',
+    gallery: tour.gallery?.join('\n') || '',
+    itinerary: tour.itinerary?.map(item => ({
+        ...item,
+        day: item.day || 0,
+        title: item.title || { en: '', ar: '', fr: '', it: '' },
+        description: item.description || { en: '', ar: '', fr: '', it: '' }
+    })) || [],
     categoryIds: tour.categoryIds || [],
     seo: tour.seo || defaultSeo,
   } : {
@@ -117,6 +132,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     nights: 0,
     featuredImage: '',
     gallery: '',
+    itinerary: [],
     categoryIds: [],
     seo: defaultSeo,
   };
@@ -126,12 +142,29 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     defaultValues,
   });
 
+  const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
+    control: form.control,
+    name: "itinerary",
+  });
+
   const processSubmit = (values: TourFormValues) => {
     startTransition(async () => {
         const formData = new FormData();
         
+        // This is a simplified serialization. For complex nested objects,
+        // you might need a more robust way to flatten the structure for FormData.
         Object.entries(values).forEach(([key, value]) => {
-            if (key === 'seo') {
+          if (value === undefined || value === null) return;
+          
+          if (key === 'itinerary' && Array.isArray(value)) {
+              value.forEach((item, index) => {
+                  formData.append(`itinerary[${index}].day`, String(item.day));
+                  locales.forEach(lang => {
+                      formData.append(`itinerary[${index}].title.${lang}`, item.title[lang] || '');
+                      formData.append(`itinerary[${index}].description.${lang}`, item.description[lang] || '');
+                  });
+              });
+          } else if (key === 'seo') {
                  Object.entries(value).forEach(([seoKey, seoValue]) => {
                     Object.entries(seoValue as any).forEach(([lang, seoLangValue]) => {
                         if (seoLangValue) {
@@ -144,19 +177,19 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                     formData.append(`categoryIds[${index}]`, id);
                 });
             }
-            else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            else if (typeof value === 'object' && !Array.isArray(value)) {
                 Object.entries(value).forEach(([subKey, subValue]) => {
                     if (subValue !== undefined && subValue !== null && subValue !== '') {
                          formData.append(`${key}.${subKey}`, String(subValue));
                     }
                 });
             } else if (key === 'gallery') {
-                const galleryUrls = (value as string).split('\\n').filter(url => url.trim() !== '');
+                const galleryUrls = (value as string).split('\n').filter(url => url.trim() !== '');
                 galleryUrls.forEach((url, index) => {
                     formData.append(`gallery[${index}]`, url);
                 });
             } else {
-                 if (value !== undefined && value !== null && value !== '') {
+                 if (value !== '') {
                     formData.append(key, String(value));
                  }
             }
@@ -178,10 +211,19 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
         }
     });
   }
+  
+  const addItineraryDay = () => {
+    appendItinerary({
+      day: itineraryFields.length + 1,
+      title: { en: '', ar: '', fr: '', it: '' },
+      description: { en: '', ar: '', fr: '', it: '' },
+    });
+  };
+
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8 pb-8">
         
         <Tabs defaultValue={i18n.defaultLocale} className="w-full" onValueChange={(val) => setCurrentLang(val as Locale)}>
             <TabsList>
@@ -317,6 +359,80 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
             </FormItem>
           )}
         />
+        
+        <Card>
+            <CardHeader>
+                <CardTitle>Itinerary</CardTitle>
+                <FormDescription>Add day-by-day details for the tour.</FormDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                {itineraryFields.map((field, index) => (
+                <Card key={field.id} className="p-4 relative">
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center">
+                             <h4 className="font-semibold">Day {index + 1}</h4>
+                             <Button type="button" variant="ghost" size="icon" onClick={() => removeItinerary(index)}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.day`}
+                            render={({ field }) => (
+                            <FormItem hidden>
+                                <FormControl>
+                                <Input type="hidden" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                         <Tabs defaultValue={i18n.defaultLocale} className="w-full">
+                            <TabsList>
+                                {i18n.locales.map(lang => (
+                                    <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                                ))}
+                            </TabsList>
+                            {i18n.locales.map(lang => (
+                                <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
+                                     <FormField
+                                        control={form.control}
+                                        name={`itinerary.${index}.title.${lang}`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>Title ({lang.toUpperCase()})</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder={`Day ${index + 1} title`} {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                     <FormField
+                                        control={form.control}
+                                        name={`itinerary.${index}.description.${lang}`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
+                                            <FormControl>
+                                                <Textarea placeholder={`Day ${index + 1} activities`} {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </TabsContent>
+                            ))}
+                        </Tabs>
+                    </div>
+                </Card>
+                ))}
+                 <Button type="button" variant="outline" onClick={addItineraryDay}>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add Itinerary Day
+                </Button>
+            </CardContent>
+        </Card>
+
 
          <Card>
             <CardHeader>
@@ -330,7 +446,8 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                 render={() => (
                     <FormItem>
                     {loadingCategories ? <Skeleton className="h-24 w-full" /> : 
-                        categories.map(cat => (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {categories.map(cat => (
                            <FormField
                             key={cat.id}
                             control={form.control}
@@ -362,7 +479,8 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                                 )
                             }}
                             />
-                        ))
+                        ))}
+                        </div>
                     }
                     <FormMessage />
                     </FormItem>
@@ -439,3 +557,5 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     </Form>
   );
 }
+
+    
