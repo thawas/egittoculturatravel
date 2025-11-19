@@ -3,13 +3,26 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, LocalizationString, SiteSettings, Subscriber, Order, LocalizationConfig } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, LocalizationString, SiteSettings, Subscriber, Order, LocalizationConfig, ItineraryItem } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
 
 function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
-    const data = docData as any;
+    const data = { ...docData } as any;
+
+    // The itinerary is stored as a JSON string in Firestore.
+    // We need to parse it into an array of objects.
+    if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
+        try {
+            data.itinerary = JSON.parse(data.itinerary);
+        } catch (e) {
+            console.error("Failed to parse itinerary JSON:", e);
+            data.itinerary = []; // Default to empty array on parsing error
+        }
+    } else if (!Array.isArray(data.itinerary)) {
+        data.itinerary = []; // Ensure it's always an array
+    }
     
     return {
         title: data.title,
@@ -93,6 +106,10 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
         dataToSave.price = cleanedPrice;
     } else {
         dataToSave.price = {};
+    }
+
+    if (Array.isArray(dataToSave.itinerary)) {
+        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
     }
 
     if (id) {
@@ -368,5 +385,3 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
-
-    
