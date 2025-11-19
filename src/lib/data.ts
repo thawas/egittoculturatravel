@@ -5,6 +5,7 @@ import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category, Post, Localization, SiteSettings } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
+import { i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
@@ -393,13 +394,13 @@ export async function deleteLocalization(id: string) {
 
 // Settings
 export async function getSiteSettings(): Promise<SiteSettings | null> {
-    const settingsDocRef = doc(firestore, "site", "config");
+    const settingsDocRef = doc(firestore, "settings", "site");
     try {
         const docSnap = await getDoc(settingsDocRef);
         if (docSnap.exists()) {
             return docSnap.data() as SiteSettings;
         } else {
-            console.warn("Site settings document not found at /site/config");
+            console.warn("Site settings document not found at /settings/site");
             return null;
         }
     } catch (e) {
@@ -409,7 +410,7 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
 }
 
 export async function saveSiteSettings(settings: SiteSettings) {
-    const settingsDocRef = doc(firestore, "site", "config");
+    const settingsDocRef = doc(firestore, "settings", "site");
     setDoc(settingsDocRef, settings, { merge: true }).catch(async (serverError) => {
         const permissionError = new FirestorePermissionError({
             path: settingsDocRef.path,
@@ -419,3 +420,5 @@ export async function saveSiteSettings(settings: SiteSettings) {
         errorEmitter.emit('permission-error', permissionError);
     });
 }
+
+    

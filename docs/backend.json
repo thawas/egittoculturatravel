@@ -350,7 +350,7 @@
       "schema": { "$ref": "#/entities/Testimonial" },
       "description": "Stores customer testimonials."
     },
-    "/site/config": {
+    "/settings/site": {
         "schema": { "$ref": "#/entities/SiteSettings" },
         "description": "Stores all site-wide settings in a single document."
     },
@@ -368,3 +368,5 @@
     }
   }
 }
+
+    
