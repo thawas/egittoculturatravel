@@ -39,11 +39,11 @@
               "egp": { "type": "number" }
           }
         },
-        "days": {
+        "duration_days": {
             "type": "number",
             "description": "Number of days the tour lasts."
         },
-        "nights": {
+        "duration_nights": {
             "type": "number",
             "description": "Number of nights accommodations are included."
         },
@@ -132,7 +132,7 @@
           }
         }
       },
-      "required": ["title", "slug", "price", "days", "nights"]
+      "required": ["title", "slug", "price", "duration_days", "duration_nights"]
     },
     "Post": {
       "title": "Post",
@@ -346,5 +346,3 @@
     }
   }
 }
-
-    

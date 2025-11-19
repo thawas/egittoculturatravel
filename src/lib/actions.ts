@@ -64,13 +64,13 @@ export async function saveTour(formData: FormData, tourId?: string) {
     });
 
 
-    const tourData = {
+    const tourData: Partial<Tour> = {
         title,
         slug: formData.get('slug') as string,
         description,
         price,
-        duration_days: parseInt(formData.get('duration_days') as string, 10),
-        duration_nights: parseInt(formData.get('duration_nights') as string, 10),
+        duration_days: parseInt(formData.get('duration_days') as string, 10) || 0,
+        duration_nights: parseInt(formData.get('duration_nights') as string, 10) || 0,
         featuredImage: formData.get('featuredImage') as string,
         gallery: gallery,
         itinerary: itinerary,

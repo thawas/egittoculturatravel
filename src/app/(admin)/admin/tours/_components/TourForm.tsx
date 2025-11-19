@@ -59,11 +59,11 @@ const formSchema = z.object({
   price: createLocalizedPriceSchema(),
   duration_days: z.preprocess(
     (a) => a ? parseInt(z.string().parse(a), 10) : 0,
-    z.number().min(0, 'Days must be a positive number')
+    z.number().min(0, 'Days must be a non-negative number')
   ),
   duration_nights: z.preprocess(
     (a) => a ? parseInt(z.string().parse(a), 10) : 0,
-    z.number().min(0, 'Nights must be a positive number')
+    z.number().min(0, 'Nights must be a non-negative number')
   ),
   featuredImage: z.string().url('Must be a valid URL').or(z.literal('')),
   gallery: z.string().optional(),

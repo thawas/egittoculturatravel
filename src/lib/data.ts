@@ -8,8 +8,26 @@ import { Locale, i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
+function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
+    const data = docData as any;
+    return {
+        title: data.title,
+        slug: data.slug,
+        description: data.description,
+        price: data.price,
+        duration_days: data.duration_days,
+        duration_nights: data.duration_nights,
+        featuredImage: data.imageUrl || data.featuredImage, // Map imageUrl to featuredImage
+        gallery: data.gallery,
+        itinerary: data.itinerary,
+        categoryIds: data.categoryIds,
+        seo: data.seo,
+    };
+}
+
+
 function parseItinerary(tourData: DocumentData): Tour {
-    const tour = { id: tourData.id, ...tourData } as Tour;
+    const tour: Tour = { id: tourData.id, ...mapTourData(tourData) } as Tour;
     if (typeof tour.itinerary === 'string' && tour.itinerary.trim().startsWith('[')) {
         try {
             tour.itinerary = JSON.parse(tour.itinerary);
@@ -17,7 +35,7 @@ function parseItinerary(tourData: DocumentData): Tour {
             console.error(`Failed to parse itinerary for tour ${tour.id}:`, e);
             tour.itinerary = []; 
         }
-    } else if (tour.itinerary === undefined || tour.itinerary === null || typeof tour.itinerary !== 'object') {
+    } else if (tour.itinerary === undefined || tour.itinerary === null || !Array.isArray(tour.itinerary)) {
         tour.itinerary = [];
     }
     return tour;
@@ -100,11 +118,19 @@ export async function getTourById(id: string): Promise<Tour | null> {
     }
 }
 
-export async function saveTour(tour: Omit<Tour, 'id'>, id?: string) {
-    const dataToSave = { ...tour };
+export async function saveTour(tour: Partial<Tour>, id?: string) {
+    const dataToSave: any = { ...tour };
+    
     if (Array.isArray(dataToSave.itinerary)) {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
     }
+    
+    // Map featuredImage back to imageUrl for saving to DB
+    if (dataToSave.featuredImage) {
+        dataToSave.imageUrl = dataToSave.featuredImage;
+        delete dataToSave.featuredImage;
+    }
+
 
     if (id) {
         const tourDocRef = doc(firestore, "tours", id);
