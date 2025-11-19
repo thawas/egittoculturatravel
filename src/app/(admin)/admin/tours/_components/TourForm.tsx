@@ -457,7 +457,7 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
                             <FormItem className="space-y-4">
                                 {Object.entries(groupedCategories).map(([groupName, cats]) => (
                                     <div key={groupName}>
-                                        <h3 className="font-semibold capitalize mb-2">{groupName}</h3>
+                                        <h3 className="font-semibold capitalize mb-2">{groupName.charAt(0).toUpperCase() + groupName.slice(1)}</h3>
                                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                             {cats.map(cat => (
                                                 <FormField
@@ -569,7 +569,3 @@ export default function TourForm({ tour, onFormSubmit }: TourFormProps) {
     </Form>
   );
 }
-
-    
-
-    
