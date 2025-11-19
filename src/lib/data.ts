@@ -97,6 +97,11 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
     if (Array.isArray(dataToSave.itinerary)) {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
     }
+    
+    if (!dataToSave.featuredImage) {
+        dataToSave.featuredImage = dataToSave.imageUrl || '';
+    }
+
 
     if (id) {
         const tourDocRef = doc(firestore, "tours", id);
@@ -324,13 +329,14 @@ export async function getSubscribers(): Promise<Subscriber[]> {
         const snapshot = await getDocs(q);
         return snapshot.docs.map(doc => {
             const data = doc.data();
+            const subscribedAt = data.subscribedAt;
             return {
                 id: doc.id,
                 email: data.email,
-                subscribedAt: data.subscribedAt instanceof Timestamp 
-                    ? data.subscribedAt.toDate().toISOString() 
-                    : String(data.subscribedAt || new Date().toISOString()),
-            } as Subscriber
+                subscribedAt: subscribedAt instanceof Timestamp 
+                    ? subscribedAt.toDate().toISOString() 
+                    : String(subscribedAt || new Date().toISOString()),
+            } as Subscriber;
         });
     } catch (e) {
         console.error("Error getting subscribers:", e);
