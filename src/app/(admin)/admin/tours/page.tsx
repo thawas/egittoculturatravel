@@ -49,13 +49,15 @@ export default function AdminToursPage() {
     setCurrentView('form');
   }
 
-  const handleFormClose = () => {
-    setCurrentView('list');
-    setSelectedTour(null);
-    fetchTours(); // Refetch tours after form submission
+  const handleFormSubmit = (stay: boolean = false) => {
+    fetchTours(); 
+    if (!stay) {
+      setCurrentView('list');
+      setSelectedTour(null);
+    }
   }
   
-  const handleBackToList = () => {
+  const handleCancel = () => {
       setCurrentView('list');
       setSelectedTour(null);
   }
@@ -65,7 +67,7 @@ export default function AdminToursPage() {
         <div className="container mx-auto py-8 w-full">
              <div className="flex justify-between items-center mb-8">
                 <div>
-                    <Button variant="outline" size="sm" onClick={handleBackToList} className="mb-4">
+                    <Button variant="outline" size="sm" onClick={handleCancel} className="mb-4">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Tours
                     </Button>
@@ -75,7 +77,7 @@ export default function AdminToursPage() {
                     </p>
                 </div>
             </div>
-            <TourForm tour={selectedTour} onFormSubmit={handleFormClose} />
+            <TourForm tour={selectedTour} onFormSubmit={handleFormSubmit} onCancel={handleCancel} />
         </div>
     )
   }
@@ -98,5 +100,3 @@ export default function AdminToursPage() {
     </div>
   );
 }
-
-    

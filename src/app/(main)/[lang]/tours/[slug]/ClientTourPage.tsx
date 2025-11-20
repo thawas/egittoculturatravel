@@ -13,15 +13,14 @@ import { ItineraryItem, Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 import OrderForm from "./_components/OrderForm";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
 import ReactMarkdown from 'react-markdown';
+import { toast } from "@/hooks/use-toast";
 
 export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour, dictionary: any, lang: Locale }) {
   const { currency } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>(tour.imageUrl || (tour.gallery && tour.gallery[0]) || '');
-  const [isOrderFormOpen, setOrderFormOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
@@ -93,9 +92,9 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           
           <div className="text-2xl font-semibold text-primary">
-             {hasPrice ? (
+             {hasMounted && (hasPrice ? (
                 <p>{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
-            ) : null}
+            ) : <p>{dictionary.tour.get_quote}</p>)}
           </div>
 
           <p className="text-lg text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
@@ -105,7 +104,26 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
             <ReactMarkdown>{tour.description?.[lang] || ''}</ReactMarkdown>
           </div>
 
-          {itinerary && itinerary.length > 0 && (
+        </div>
+      </div>
+      
+      {tour.categoryIds && tour.categoryIds.length > 0 && (
+          <div className="mt-8">
+              <h3 className="text-xl font-semibold mb-2">Categories</h3>
+              <div className="flex flex-wrap gap-2">
+                  {tour.categoryIds.map(cat => (
+                      <span key={cat} className="bg-secondary text-secondary-foreground text-sm font-medium me-2 px-2.5 py-0.5 rounded">
+                          {cat}
+                      </span>
+                  ))}
+              </div>
+          </div>
+      )}
+
+
+      {itinerary && itinerary.length > 0 && (
+        <div className="mt-12">
+            <h2 className="text-2xl font-bold mb-6">Daily Itinerary</h2>
             <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
               <AccordionItem value="item-1">
                 <AccordionTrigger className="text-xl font-medium">
@@ -134,31 +152,23 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-          )}
-          
-          {hasMounted && (
-            <Dialog open={isOrderFormOpen} onOpenChange={setOrderFormOpen}>
-              <DialogTrigger asChild>
-                  <Button size="lg" className="w-full text-lg">
-                      {hasPrice ? dictionary.tour.book_tour : dictionary.tour.get_quote}
-                  </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                  <DialogHeader>
-                      <DialogTitle>{hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</DialogTitle>
-                  </DialogHeader>
-                  <OrderForm 
-                      tourId={tour.id} 
-                      tourName={tourTitle || ''} 
-                      isQuoteRequest={!hasPrice}
-                      onFormSubmit={() => setOrderFormOpen(false)} 
-                      dictionary={dictionary}
-                  />
-              </DialogContent>
-            </Dialog>
-          )}
         </div>
-      </div>
+      )}
+      
+      {hasMounted && (
+        <Card className="mt-12">
+            <CardContent className="p-6">
+                 <h2 className="text-2xl font-bold mb-4">{hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</h2>
+                 <OrderForm 
+                    tourId={tour.id} 
+                    tourName={tourTitle || ''} 
+                    isQuoteRequest={!hasPrice}
+                    onFormSubmit={() => toast({ title: "Request Sent!", description: "We'll get back to you shortly."})}
+                    dictionary={dictionary}
+                />
+            </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

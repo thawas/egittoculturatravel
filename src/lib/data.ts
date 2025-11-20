@@ -3,32 +3,46 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, LocalizationString, SiteSettings, Subscriber, Order, LocalizationConfig, ItineraryItem } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, LocalizationConfig, ItineraryItem } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
 
-function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
-    const data: { [key: string]: any } = { ...docData };
+function mapDocToData<T>(doc: DocumentData): T {
+  const data = doc.data();
+  const id = doc.id;
+  const result: { [key: string]: any } = { id };
 
+  for (const key in data) {
+    if (data[key] instanceof Timestamp) {
+      result[key] = data[key].toDate().toISOString();
+    } else {
+      result[key] = data[key];
+    }
+  }
+  return result as T;
+}
+
+function mapTourData(doc: DocumentData): Tour {
+    const data = mapDocToData<Tour>(doc);
+
+    // This ensures we don't have both imageUrl and featuredImage, preferring imageUrl
+    if (data.imageUrl && !data.imageUrl) {
+        data.imageUrl = data.imageUrl;
+    }
+    
     if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
         try {
             data.itinerary = JSON.parse(data.itinerary);
         } catch (e) {
-            console.error("Failed to parse itinerary JSON:", e);
+            console.error("Failed to parse itinerary JSON for tour " + data.id, e);
             data.itinerary = [];
         }
     } else if (!Array.isArray(data.itinerary)) {
         data.itinerary = [];
     }
 
-    // This ensures we don't have both imageUrl and featuredImage
-    if (data.featuredImage && !data.imageUrl) {
-        data.imageUrl = data.featuredImage;
-    }
-    delete data.featuredImage;
-
-    return data as Omit<Tour, 'id'>;
+    return data;
 }
 
 
@@ -42,7 +56,7 @@ export async function getTours(): Promise<Tour[]> {
     }
     
     return snapshot.docs
-      .map((doc) => ({ id: doc.id, ...mapTourData(doc.data()) } as Tour))
+      .map(mapTourData)
       .filter(tour => tour.title && tour.slug);
 
   } catch (e) {
@@ -68,7 +82,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         const snapshot = await getDocs(q);
         if (!snapshot.empty) {
             const doc = snapshot.docs[0];
-            return { id: doc.id, ...mapTourData(doc.data()) } as Tour;
+            return mapTourData(doc);
         }
         return null;
     } catch (e) {
@@ -88,16 +102,15 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
     
+    // Ensure price is handled correctly
     if (dataToSave.price) {
-        const cleanedPrice: { [key: string]: number | null } = {};
+        const priceObject: { [key: string]: number | null } = {};
         for (const [key, value] of Object.entries(dataToSave.price)) {
             if (value !== null && value !== undefined && value !== '') {
-                cleanedPrice[key] = Number(value);
-            } else {
-                 cleanedPrice[key] = null;
+                priceObject[key] = Number(value);
             }
         }
-        dataToSave.price = cleanedPrice;
+        dataToSave.price = priceObject;
     } else {
         dataToSave.price = {};
     }
@@ -127,22 +140,7 @@ export async function getPosts(): Promise<Post[]> {
     const postsCollection = collection(firestore, "posts");
     try {
         const snapshot = await getDocs(postsCollection);
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            const post: Post = {
-                id: doc.id,
-                ...data,
-            } as Post;
-
-            if (data.createdAt && data.createdAt instanceof Timestamp) {
-                post.createdAt = data.createdAt.toDate().toISOString();
-            }
-             if (data.publishedAt && data.publishedAt instanceof Timestamp) {
-                post.publishedAt = data.publishedAt.toDate().toISOString();
-            }
-            
-            return post;
-        });
+        return snapshot.docs.map(doc => mapDocToData<Post>(doc));
     } catch (e) {
         console.error("Error getting posts:", e);
         return [];
@@ -178,10 +176,7 @@ export async function getCategories(): Promise<Category[]> {
   const categoriesCollection = collection(firestore, "categories");
   try {
     const snapshot = await getDocs(categoriesCollection);
-    return snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    } as Category));
+    return snapshot.docs.map((doc) => mapDocToData<Category>(doc));
   } catch (e) {
     console.error("Error getting categories:", e)
     return [];
@@ -209,12 +204,12 @@ export async function getSliders(): Promise<Slider[]> {
     const q = query(slidersCollection, orderBy("order", "asc"));
     try {
         const snapshot = await getDocs(q);
-        return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Slider));
+        return snapshot.docs.map((doc) => mapDocToData<Slider>(doc));
     } catch (e) {
         console.error("Error getting sliders:", e);
         try {
             const fallbackSnapshot = await getDocs(slidersCollection);
-            return fallbackSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Slider));
+            return fallbackSnapshot.docs.map((doc) => mapDocToData<Slider>(doc));
         } catch (fallbackError) {
              console.error("Fallback error getting sliders:", fallbackError);
              return [];
@@ -246,7 +241,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   const testimonialsCollection = collection(firestore, "testimonials");
   try {
     const snapshot = await getDocs(testimonialsCollection);
-    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Testimonial));
+    return snapshot.docs.map((doc) => mapDocToData<Testimonial>(doc));
   } catch (e) {
     console.error("Error getting testimonials:", e);
     return [];
@@ -265,31 +260,6 @@ export async function saveTestimonial(testimonial: Partial<Testimonial>, id?: st
 export async function deleteTestimonial(id: string) {
     const testimonialDocRef = doc(firestore, "testimonials", id);
     await deleteDoc(testimonialDocRef);
-}
-
-// Localization Strings (Dictionary)
-export async function getLocalizationStrings(): Promise<LocalizationString[]> {
-    const localizationsCollection = collection(firestore, "localization");
-    try {
-        const snapshot = await getDocs(localizationsCollection);
-        return snapshot.docs.filter(doc => doc.id !== 'config').map((doc) => ({ id: doc.id, ...doc.data() } as LocalizationString));
-    } catch (e) {
-        console.error("Error getting localizations:", e);
-        return [];
-    }
-}
-
-export async function saveLocalizationString(localization: Partial<LocalizationString>, id?: string) {
-    const docId = id || localization.key;
-    if (!docId) throw new Error("Localization key is required to save.");
-    if (docId === 'config') throw new Error("Cannot save localization string with reserved key 'config'.");
-    const locDocRef = doc(firestore, "localization", docId);
-    await setDoc(locDocRef, localization, { merge: true });
-}
-
-export async function deleteLocalizationString(id: string) {
-    const locDocRef = doc(firestore, "localization", id);
-    await deleteDoc(locDocRef);
 }
 
 // Localization Config (Languages & Currencies)
@@ -344,17 +314,7 @@ export async function getSubscribers(): Promise<Subscriber[]> {
     const q = query(subscribersCollection, orderBy("subscribedAt", "desc"));
     try {
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            const subscribedAt = data.subscribedAt;
-            return {
-                id: doc.id,
-                email: data.email,
-                subscribedAt: subscribedAt instanceof Timestamp 
-                    ? subscribedAt.toDate().toISOString() 
-                    : String(subscribedAt || new Date().toISOString()),
-            };
-        });
+        return snapshot.docs.map(doc => mapDocToData<Subscriber>(doc));
     } catch (e) {
         console.error("Error getting subscribers:", e);
         return [];
@@ -375,14 +335,7 @@ export async function getOrders(): Promise<Order[]> {
     const q = query(ordersCollection, orderBy("createdAt", "desc"));
     try {
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-                createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
-            } as Order
-        });
+        return snapshot.docs.map(doc => mapDocToData<Order>(doc));
     } catch (e) {
         console.error("Error getting orders:", e);
         return [];

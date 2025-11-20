@@ -13,14 +13,11 @@ import {
     deleteSlider as dbDeleteSlider,
     saveTestimonial as dbSaveTestimonial,
     deleteTestimonial as dbDeleteTestimonial,
-    saveLocalizationString as dbSaveLocalizationString,
-    deleteLocalizationString as dbDeleteLocalizationString,
-    saveSiteSettings as dbSaveSiteSettings,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
     saveLocalizationConfig as dbSaveLocalizationConfig
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, LocalizationString, SiteSettings, Order, LocalizationConfig } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 
