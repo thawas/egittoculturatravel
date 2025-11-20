@@ -17,27 +17,34 @@ import {
     saveOrder as dbSaveOrder,
     saveSiteSettings as dbSaveSiteSettings,
     saveLocalizationConfig as dbSaveLocalizationConfig,
-    getLocalizationConfig
+    getLocalizationConfig,
+    getPost,
+    saveLocalization as dbSaveLocalization,
+    deleteLocalization as dbDeleteLocalization,
+    getTour
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: any, tourId?: string) {
+    const existingTour = tourId ? await getTour(tourId) : null;
+    
     const dataToSave: Partial<Tour> = {
+      ...existingTour,
       ...tourData,
       price: Number(tourData.price) || 0,
       gallery: Array.isArray(tourData.gallery)
         ? tourData.gallery
-        : ((tourData.gallery as any)?.split('\n') || []).filter((url: string) => url.trim() !== ''),
+        : (tourData.gallery?.split('\n') || []).filter((url: string) => url.trim() !== ''),
       included: Array.isArray(tourData.included)
         ? tourData.included
-        : ((tourData.included as any)?.split('\n') || []).filter((item: string) => item.trim() !== ''),
+        : (tourData.included?.split('\n') || []).filter((item: string) => item.trim() !== ''),
       notIncluded: Array.isArray(tourData.notIncluded)
         ? tourData.notIncluded
-        : ((tourData.notIncluded as any)?.split('\n') || []).filter((item: string) => item.trim() !== ''),
+        : (tourData.notIncluded?.split('\n') || []).filter((item: string) => item.trim() !== ''),
       duration_days: Number(tourData.duration_days) || 0,
       duration_nights: Number(tourData.duration_nights) || 0,
     };
@@ -45,7 +52,7 @@ export async function saveTour(tourData: any, tourId?: string) {
     if (!tourId) {
         dataToSave.createdAt = new Date().toISOString();
     }
-
+    
     await dbSaveTour(dataToSave, tourId);
     
     revalidatePath('/admin/tours');
@@ -89,9 +96,11 @@ export async function savePost(postData: Partial<Post>, postId?: string) {
         dataToSave.createdAt = new Date().toISOString();
     }
 
-    if (dataToSave.isPublished && !dataToSave.publishedAt) {
+    const existingPost = postId ? await getPost(postId) : null;
+    
+    if (postData.isPublished && !existingPost?.isPublished) {
         dataToSave.publishedAt = new Date().toISOString();
-    } else if (!dataToSave.isPublished) {
+    } else if (!postData.isPublished) {
         dataToSave.publishedAt = null;
     }
 
@@ -111,14 +120,14 @@ export async function deletePost(postId: string) {
 
 export async function saveSlider(slider: Partial<Slider>, sliderId?: string) {
     await dbSaveSlider(slider, sliderId);
-    revalidatePath('/admin/sliders');
-    revalidatePath('/(main)/[lang]', 'layout');
+revalidatePath('/admin/sliders');
+revalidatePath('/(main)/[lang]', 'layout');
 }
 
 export async function deleteSlider(sliderId: string) {
     await dbDeleteSlider(sliderId);
-    revalidatePath('/admin/sliders');
-    revalidatePath('/(main)/[lang]', 'layout');
+revalidatePath('/admin/sliders');
+revalidatePath('/(main)/[lang]', 'layout');
 }
 
 // ========== TESTIMONIAL ACTIONS ==========
@@ -140,22 +149,39 @@ export async function saveTestimonial(formData: FormData, testimonialId?: string
     };
 
     await dbSaveTestimonial(testimonialData, testimonialId);
-    revalidatePath('/admin/testimonials');
-    revalidatePath('/(main)/[lang]/testimonials');
+revalidatePath('/admin/testimonials');
+revalidatePath('/(main)/[lang]/testimonials');
 }
 
 export async function deleteTestimonial(testimonialId: string) {
     await dbDeleteTestimonial(testimonialId);
-    revalidatePath('/admin/testimonials');
-    revalidatePath('/(main)/[lang]/testimonials');
+revalidatePath('/admin/testimonials');
+revalidatePath('/(main)/[lang]/testimonials');
 }
 
 // ========== LOCALIZATION ACTIONS ==========
-export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
-    await dbSaveLocalizationConfig(config);
+export async function saveLocalization(formData: FormData, localizationId?: string) {
+    const config = await getLocalizationConfig();
+    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
+    const translations: { [key: string]: string } = {};
+    locales.forEach(lang => {
+        translations[lang] = formData.get(`translations.${lang}`) as string;
+    });
+    
+    const localizationData: Partial<LocalizationString> = {
+        key: formData.get('key') as string,
+        translations
+    }
+    
+    await dbSaveLocalization(localizationData, localizationId);
     revalidatePath('/admin/localization');
-    revalidatePath('/', 'layout');
 }
+
+export async function deleteLocalization(localizationId: string) {
+    await dbDeleteLocalization(localizationId);
+    revalidatePath('/admin/localization');
+}
+
 
 // ========== SETTINGS ACTIONS ==========
 

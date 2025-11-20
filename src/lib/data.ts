@@ -3,9 +3,8 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
-import { i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
@@ -24,22 +23,6 @@ function mapDocToData<T>(doc: DocumentData): T {
   return result as T;
 }
 
-function mapTourData(doc: DocumentData): Tour {
-    const data = doc.data();
-    const id = doc.id;
-    const tourData: { [key: string]: any } = { id };
-
-    for (const key in data) {
-        if (data[key] instanceof Timestamp) {
-            tourData[key] = data[key].toDate().toISOString();
-        } else {
-            tourData[key] = data[key];
-        }
-    }
-    
-    return tourData as Tour;
-}
-
 
 export async function getTours(): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
@@ -51,8 +34,8 @@ export async function getTours(): Promise<Tour[]> {
     }
     
     return snapshot.docs
-      .map(mapTourData)
-      .filter(tour => tour.title && tour.slug);
+      .map(mapDocToData)
+      .filter((tour: Tour) => tour.title && tour.slug) as Tour[];
 
   } catch (e) {
     if (e instanceof FirestoreError && e.code === 'permission-denied') {
@@ -77,7 +60,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         const snapshot = await getDocs(q);
         if (!snapshot.empty) {
             const doc = snapshot.docs[0];
-            return mapTourData(doc);
+            return mapDocToData<Tour>(doc);
         }
         return null;
     } catch (e) {
@@ -93,6 +76,17 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         return null;
     }
 }
+
+export async function getTour(id: string): Promise<Tour | null> {
+    const tourDocRef = doc(firestore, "tours", id);
+    const docSnap = await getDoc(tourDocRef);
+    if (docSnap.exists()) {
+        return mapDocToData<Tour>(docSnap);
+    } else {
+        return null;
+    }
+}
+
 
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
@@ -119,11 +113,27 @@ export async function deleteTour(id: string) {
 export async function getPosts(): Promise<Post[]> {
     const postsCollection = collection(firestore, "posts");
     try {
-        const snapshot = await getDocs(postsCollection);
+        const q = query(postsCollection, orderBy("createdAt", "desc"));
+        const snapshot = await getDocs(q);
         return snapshot.docs.map(doc => mapDocToData<Post>(doc));
     } catch (e) {
-        console.error("Error getting posts:", e);
-        return [];
+        try {
+            console.warn("Error getting posts with ordering, trying without:", e);
+            const snapshot = await getDocs(postsCollection);
+            return snapshot.docs.map(doc => mapDocToData<Post>(doc));
+        } catch(fallbackError) {
+             console.error("Error getting posts:", fallbackError);
+            return [];
+        }
+    }
+}
+export async function getPost(id: string): Promise<Post | null> {
+    const postDocRef = doc(firestore, "posts", id);
+    const docSnap = await getDoc(postDocRef);
+    if (docSnap.exists()) {
+        return mapDocToData<Post>(docSnap);
+    } else {
+        return null;
     }
 }
 
@@ -242,13 +252,11 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
         if (docSnap.exists()) {
             const data = docSnap.data();
             const parsedLanguages: Language[] = (data.languages || []).map((langStr: string) => {
-                if (typeof langStr === 'string') {
-                    const parts = langStr.split(',').map(p => p.trim());
-                    if (parts.length === 2) {
-                        return { code: parts[0], name: parts[1] };
-                    }
+                const parts = langStr.split(',').map(p => p.trim());
+                 if (parts.length === 2) {
+                    return { code: parts[0], name: parts[1] };
                 }
-                return null;
+                return { code: langStr, name: langStr };
             }).filter((item): item is Language => item !== null);
 
             return {
@@ -272,6 +280,20 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
     };
 
     await setDoc(configDocRef, dataToSave, { merge: true });
+}
+
+export async function saveLocalization(localization: Partial<LocalizationString>, id?: string) {
+    if (id) {
+        const localizationDocRef = doc(firestore, "localizations", id);
+        await setDoc(localizationDocRef, localization, { merge: true });
+    } else {
+        await addDoc(collection(firestore, "localizations"), localization);
+    }
+}
+
+export async function deleteLocalization(id: string) {
+    const localizationDocRef = doc(firestore, "localizations", id);
+    await deleteDoc(localizationDocRef);
 }
 
 // Settings

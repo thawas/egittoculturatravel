@@ -32,12 +32,9 @@ import { i18n, Locale } from '@/i18n-config';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const createLocalizedStringSchema = (locales: string[]) => z.object(
-  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
-);
-
-const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
-);
+).optional();
+
 
 const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
@@ -75,6 +72,10 @@ const getFormSchema = (locales: string[]) => {
     notIncluded: z.string().optional(),
   });
 }
+
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
 
 type TourFormProps = {
   tour?: Tour | null;
