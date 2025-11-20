@@ -44,14 +44,18 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
 
+    // Authenticated users can manage subscribers and orders
+    match /subscribers/{subscriberId} {
+        allow read, write: if request.auth != null;
+    }
+    
+    match /orders/{orderId} {
+        allow read, write: if request.auth != null;
+    }
+
     // User profiles are private
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-
-    // Default deny all other access
-    match /{document=**} {
-      allow read, write: if false;
     }
   }
 }
