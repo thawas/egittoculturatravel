@@ -67,9 +67,9 @@ const getFormSchema = (locales: string[]) => {
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
     seo: z.object({
-      title: createLocalizedStringSchema(locales),
-      metaDescription: createLocalizedStringSchema(locales),
-      keywords: createLocalizedStringSchema(locales),
+      title: createOptionalLocalizedStringSchema(locales),
+      metaDescription: createOptionalLocalizedStringSchema(locales),
+      keywords: createOptionalLocalizedStringSchema(locales),
     }).optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
@@ -125,26 +125,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       keywords: emptyLocalized,
   };
   
-  const defaultValues: Partial<TourFormValues> = tour ? {
-    title: tour.title || emptyLocalized,
-    slug: tour.slug || '',
-    description: tour.description || emptyLocalized,
-    price: tour.price as number | undefined,
-    duration_days: tour.duration_days,
-    duration_nights: tour.duration_nights,
-    imageUrl: tour.imageUrl || '',
-    gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
-    itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
-        ...item,
-        day: item.day || 0,
-        title: item.title || emptyLocalized,
-        description: item.description || emptyLocalized,
-    })) : [],
-    categoryIds: tour.categoryIds || [],
-    seo: tour.seo || defaultSeo,
-    included: Array.isArray(tour.included) ? tour.included?.join('\n') : '',
-    notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded?.join('\n') : '',
-  } : {
+  const defaultValues: Partial<TourFormValues> = {
     title: emptyLocalized,
     slug: '',
     description: emptyLocalized,
@@ -166,32 +147,47 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   useEffect(() => {
-    if (!loading && tour) {
+    if (!loading && languages.length > 0) {
+        const emptyLocalizedForReset = languages.map(l => l.code).reduce((acc, lang) => ({...acc, [lang]: ''}), {});
+        
         let itineraryData = [];
-        if (typeof tour.itinerary === 'string') {
-            try {
-                itineraryData = JSON.parse(tour.itinerary);
-            } catch(e) {
-                console.error("Failed to parse itinerary JSON string", e);
+        if (tour?.itinerary) {
+            if (typeof tour.itinerary === 'string') {
+                try {
+                    itineraryData = JSON.parse(tour.itinerary);
+                } catch(e) {
+                    console.error("Failed to parse itinerary JSON string", e);
+                }
+            } else if (Array.isArray(tour.itinerary)) {
+                itineraryData = tour.itinerary;
             }
-        } else if (Array.isArray(tour.itinerary)) {
-            itineraryData = tour.itinerary;
         }
 
         const resetData = {
-            ...defaultValues,
-            ...tour,
-            gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
-            included: Array.isArray(tour.included) ? tour.included.join('\n') : '',
-            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : '',
-            price: tour.price as number | undefined,
-            itinerary: itineraryData.map(item => ({
-                ...item,
-                day: item.day || 0,
-                title: item.title || emptyLocalized,
-                description: item.description || emptyLocalized,
-            }))
+          title: tour?.title || emptyLocalizedForReset,
+          slug: tour?.slug || '',
+          description: tour?.description || emptyLocalizedForReset,
+          price: tour?.price as number | undefined,
+          duration_days: tour?.duration_days,
+          duration_nights: tour?.duration_nights,
+          imageUrl: tour?.imageUrl || '',
+          gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : '',
+          itinerary: itineraryData.map((item: any) => ({
+              ...item,
+              day: item.day || 0,
+              title: item.title || emptyLocalizedForReset,
+              description: item.description || emptyLocalizedForReset,
+          })),
+          categoryIds: tour?.categoryIds || [],
+          seo: {
+              title: tour?.seo?.title || emptyLocalizedForReset,
+              metaDescription: tour?.seo?.metaDescription || emptyLocalizedForReset,
+              keywords: tour?.seo?.keywords || emptyLocalizedForReset,
+          },
+          included: Array.isArray(tour?.included) ? tour.included.join('\n') : '',
+          notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : '',
         };
+
         form.reset(resetData as TourFormValues);
     }
   }, [tour, languages, loading, form]);

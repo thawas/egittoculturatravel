@@ -19,7 +19,9 @@ import {
     saveLocalizationConfig as dbSaveLocalizationConfig,
     getLocalizationConfig,
     getPost,
-    getTour
+    getTour,
+    saveLocalization,
+    deleteLocalization
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';
