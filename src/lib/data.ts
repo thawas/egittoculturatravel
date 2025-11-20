@@ -3,7 +3,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
@@ -95,10 +95,14 @@ export async function getTour(id: string): Promise<Tour | null> {
     }
 }
 
-
-export async function saveTour(tour: Partial<Tour>, id?: string) {
-    const dataToSave: any = { ...tour };
+export async function saveTour(tourData: Partial<Tour>, id?: string) {
+    const dataToSave = { ...tourData };
     
+    // Ensure itinerary is a string if it's an object
+    if (typeof dataToSave.itinerary === 'object') {
+        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+    }
+
     try {
         if (id) {
             const tourDocRef = doc(firestore, "tours", id);
@@ -258,15 +262,15 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
-            const data = docSnap.data();
-            const parsedLanguages: Language[] = (data.languages || []).map((langStr: string) => {
-                if(typeof langStr !== 'string') return null;
-                const parts = langStr.split(',').map(p => p.trim());
-                 if (parts.length === 2) {
-                    return { code: parts[0], name: parts[1] };
+            const data = docSnap.data() as any;
+             const parsedLanguages: Language[] = (data.languages || []).map((langObj: any) => {
+                // Handle both old string format and new object format
+                if (typeof langObj === 'string') {
+                    const parts = langObj.split(',').map((p: string) => p.trim());
+                    return parts.length === 2 ? { code: parts[0], name: parts[1] } : { code: langObj, name: langObj };
                 }
-                return { code: langStr, name: langStr };
-            }).filter((item): item is Language => item !== null);
+                return langObj;
+            }).filter((item: Language | null): item is Language => item !== null && item.code && item.name);
 
             return {
                 ...data,
@@ -280,16 +284,29 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
     }
 }
 
+
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     const configDocRef = doc(firestore, "localization", "site");
 
     const dataToSave = {
         ...config,
-        languages: (config.languages || []).map(lang => `${lang.code},${lang.name}`),
     };
 
     await setDoc(configDocRef, dataToSave, { merge: true });
 }
+
+export async function saveLocalization(localizationData: Partial<LocalizationString>, id?: string) {
+    if (id) {
+        await setDoc(doc(firestore, "localizations", id), localizationData, { merge: true });
+    } else {
+        await addDoc(collection(firestore, "localizations"), localizationData);
+    }
+}
+
+export async function deleteLocalization(id: string) {
+    await deleteDoc(doc(firestore, "localizations", id));
+}
+
 
 // Settings
 export async function getSiteSettings(): Promise<SiteSettings | null> {
