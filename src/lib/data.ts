@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { initializeFirebase } from "@/firebase";
@@ -269,7 +270,16 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
-            return docSnap.data() as LocalizationConfig;
+            const data = docSnap.data();
+            const parsedLanguages: Language[] = (data.languages || []).map((langStr: string) => {
+                const parts = langStr.split(',').map(p => p.trim());
+                return { code: parts[0] || '', name: parts[1] || '' };
+            });
+
+            return {
+                ...data,
+                languages: parsedLanguages,
+            } as LocalizationConfig;
         }
         return null;
     } catch (e) {
@@ -278,9 +288,16 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
     }
 }
 
+
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     const configDocRef = doc(firestore, "localization", "site");
-    await setDoc(configDocRef, config, { merge: true });
+
+    const dataToSave = {
+        ...config,
+        languages: (config.languages || []).map(lang => `${lang.code},${lang.name}`),
+    };
+
+    await setDoc(configDocRef, dataToSave, { merge: true });
 }
 
 // Settings
