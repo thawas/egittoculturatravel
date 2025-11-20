@@ -51,8 +51,8 @@ const formSchema = z.object({
   slug: z.string().min(1, 'Slug is required.'),
   description: createLocalizedStringSchema(),
   price: z.preprocess(
-      (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
-      z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional().nullable()
+      (val) => (val === '' || val === null || val === undefined) ? null : Number(val),
+      z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').nullable()
   ),
   currency: z.string().optional().nullable(),
   duration_days: z.preprocess(
@@ -113,20 +113,35 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     fetchData();
   }, []);
   
-  const defaultSeo = i18n.locales.reduce((acc, lang) => ({
-      title: { ...acc.title, [lang]: '' },
-      metaDescription: { ...acc.metaDescription, [lang]: '' },
-      keywords: { ...acc.keywords, [lang]: '' },
-  }), { title: {}, metaDescription: {}, keywords: {} });
+  const emptyLocalized = i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
 
-  const firstPriceEntry = tour?.price ? Object.entries(tour.price).find(([, value]) => value !== null && value !== undefined) : undefined;
+  const defaultSeo = {
+      title: emptyLocalized,
+      metaDescription: emptyLocalized,
+      keywords: emptyLocalized,
+  };
+
+  const getInitialPriceInfo = (tourData?: Tour | null, config?: LocalizationConfig | null) => {
+    if (!tourData?.price) {
+      return { price: undefined, currency: config?.currencies?.[0]?.code || '' };
+    }
+    const firstPriceEntry = Object.entries(tourData.price).find(
+      ([, value]) => value !== null && value !== undefined && value > 0
+    );
+    if (firstPriceEntry) {
+      return { price: firstPriceEntry[1], currency: firstPriceEntry[0] };
+    }
+    return { price: undefined, currency: config?.currencies?.[0]?.code || '' };
+  };
+
+  const initialPriceInfo = getInitialPriceInfo(tour, localizationConfig);
 
   const defaultValues: Partial<TourFormValues> = tour ? {
-    title: tour.title || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+    title: tour.title || emptyLocalized,
     slug: tour.slug || '',
-    description: tour.description || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-    price: firstPriceEntry ? firstPriceEntry[1] : undefined,
-    currency: firstPriceEntry ? firstPriceEntry[0] : (localizationConfig?.currencies?.[0]?.code || ''),
+    description: tour.description || emptyLocalized,
+    price: initialPriceInfo.price,
+    currency: initialPriceInfo.currency,
     duration_days: tour.duration_days,
     duration_nights: tour.duration_nights,
     imageUrl: tour.imageUrl || '',
@@ -134,15 +149,15 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
         ...item,
         day: item.day || 0,
-        title: item.title || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-        description: item.description || i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+        title: item.title || emptyLocalized,
+        description: item.description || emptyLocalized,
     })) : [],
     categoryIds: tour.categoryIds || [],
     seo: tour.seo || defaultSeo,
   } : {
-    title: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+    title: emptyLocalized,
     slug: '',
-    description: i18n.locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+    description: emptyLocalized,
     price: undefined,
     currency: localizationConfig?.currencies?.[0]?.code,
     duration_days: 0,
@@ -160,15 +175,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   useEffect(() => {
-    if (tour || localizationConfig) {
-      const firstPriceEntry = tour?.price ? Object.entries(tour.price).find(([, value]) => value !== null && value !== undefined) : undefined;
-      form.reset({
-        ...defaultValues,
-        price: firstPriceEntry ? firstPriceEntry[1] : undefined,
-        currency: firstPriceEntry ? firstPriceEntry[0] : (localizationConfig?.currencies?.[0]?.code || ''),
-      });
-    }
-  }, [tour, localizationConfig, form.reset]);
+      if (localizationConfig) { // Only reset when localization config is loaded
+          const priceInfo = getInitialPriceInfo(tour, localizationConfig);
+          form.reset({
+            ...defaultValues,
+            ...tour, // spread the latest tour data
+            gallery: tour?.gallery?.join('\n') || '',
+            price: priceInfo.price,
+            currency: priceInfo.currency,
+          });
+      }
+  }, [tour, localizationConfig]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -179,17 +196,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
     setIsSaving(true);
     try {
-      const priceObject: { [key: string]: number | null } = {};
-      if (values.currency && (values.price !== null && values.price !== undefined)) {
-          priceObject[values.currency] = values.price;
-      }
-
-      const submissionData: Partial<Tour> = {
-        ...values,
-        price: priceObject,
-      }
-
-      await saveTour(submissionData, tour?.id);
+      await saveTour(values, tour?.id);
+      
       toast({
           title: "Success!",
           description: `Tour has been successfully ${tour ? 'updated' : 'created'}.`,
@@ -202,7 +210,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         toast({
             variant: "destructive",
             title: "Error Saving Tour",
-            description: `An unexpected error occurred. Please try again.`,
+            description: `An unexpected error occurred: ${(error as Error).message}`,
         });
     } finally {
         setIsSaving(false);
@@ -238,7 +246,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                             <FormItem>
                             <FormLabel>Title ({lang.toUpperCase()}) {requiredMarker}</FormLabel>
                             <FormControl>
-                                <Input placeholder={`Tour title in ${lang}`} {...field} />
+                                <Input placeholder={`Tour title in ${lang}`} {...field} value={field.value ?? ''} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
@@ -251,7 +259,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                             <FormItem>
                             <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
                             <FormControl>
-                                <Textarea placeholder={`A brief description in ${lang}`} {...field} rows={10}/>
+                                <Textarea placeholder={`A brief description in ${lang}`} {...field} rows={10} value={field.value ?? ''} />
                             </FormControl>
                              <FormDescription>
                                 Markdown is supported for rich text formatting.
@@ -271,7 +279,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                 <FormItem>
                 <FormLabel>Slug {requiredMarker}</FormLabel>
                 <FormControl>
-                    <Input placeholder='tour-slug-goes-here' {...field} />
+                    <Input placeholder='tour-slug-goes-here' {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormDescription>Unique URL-friendly identifier for the tour.</FormDescription>
                 <FormMessage />
@@ -328,7 +336,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                 <FormItem>
                   <FormLabel>Days</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 7" {...field} />
+                    <Input type="number" placeholder="e.g., 7" {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -341,7 +349,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                 <FormItem>
                   <FormLabel>Nights</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 6" {...field} />
+                    <Input type="number" placeholder="e.g., 6" {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -356,7 +364,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             <FormItem>
               <FormLabel>Featured Image URL {requiredMarker}</FormLabel>
               <FormControl>
-                <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
+                <Input type="url" placeholder="https://example.com/image.jpg" {...field} value={field.value ?? ''} />
               </FormControl>
                {field.value && <Image src={field.value} alt="Featured image preview" width={200} height={120} className="mt-2 rounded-md object-cover" />}
               <FormDescription>
@@ -374,7 +382,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             <FormItem>
               <FormLabel>Image Gallery</FormLabel>
               <FormControl>
-                <Textarea placeholder="Enter one image URL per line" {...field} rows={5}/>
+                <Textarea placeholder="Enter one image URL per line" {...field} rows={5} value={field.value ?? ''} />
               </FormControl>
               <FormDescription>
                 Paste image URLs, each on a new line.
@@ -405,7 +413,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                             render={({ field }) => (
                             <FormItem hidden>
                                 <FormControl>
-                                <Input type="hidden" {...field} />
+                                <Input type="hidden" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -426,7 +434,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                                             <FormItem>
                                             <FormLabel>Title ({lang.toUpperCase()}) {requiredMarker}</FormLabel>
                                             <FormControl>
-                                                <Input placeholder={`Day ${index + 1} title`} {...field} />
+                                                <Input placeholder={`Day ${index + 1} title`} {...field} value={field.value ?? ''} />
                                             </FormControl>
                                             <FormMessage />
                                             </FormItem>
@@ -439,7 +447,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                                             <FormItem>
                                             <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder={`Day ${index + 1} activities`} {...field} rows={5} />
+                                                <Textarea placeholder={`Day ${index + 1} activities`} {...field} rows={5} value={field.value ?? ''} />
                                             </FormControl>
                                             <FormMessage />
                                             </FormItem>

@@ -15,7 +15,8 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
-    saveLocalizationConfig as dbSaveLocalizationConfig
+    saveLocalizationConfig as dbSaveLocalizationConfig,
+    saveSiteSettings as dbSaveSiteSettings
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig } from './definitions';
 import { i18n } from '@/i18n-config';
@@ -24,8 +25,14 @@ import { z } from 'zod';
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: Partial<Tour>, tourId?: string) {
+    const priceObject: { [key: string]: number | null } = {};
+    if (tourData.currency && (tourData.price !== null && tourData.price !== undefined)) {
+        priceObject[tourData.currency] = Number(tourData.price);
+    }
+    
     const dataToSave: Partial<Tour> = {
       ...tourData,
+      price: priceObject,
       gallery: Array.isArray(tourData.gallery)
         ? tourData.gallery
         : ((tourData.gallery as any)?.split('\n') || []).filter((url: string) => url.trim() !== ''),
@@ -70,11 +77,13 @@ export async function deleteCategory(categoryId: string) {
 export async function savePost(postData: Partial<Post>, postId?: string) {
     await dbSavePost(postData, postId);
     revalidatePath('/admin/posts');
+    revalidatePath('/(main)/[lang]/blog', 'layout');
 }
 
 export async function deletePost(postId: string) {
     await dbDeletePost(postId);
     revalidatePath('/admin/posts');
+    revalidatePath('/(main)/[lang]/blog', 'layout');
 }
 
 // ========== SLIDER ACTIONS ==========
@@ -122,8 +131,8 @@ export async function deleteTestimonial(testimonialId: string) {
 
 export async function saveLocalization(config: LocalizationConfig) {
     await dbSaveLocalizationConfig(config);
-    revalidatePath('/admin/localization');
-    revalidatePath('/', 'layout');
+revalidatePath('/admin/localization');
+revalidatePath('/', 'layout');
 }
 
 // ========== SETTINGS ACTIONS ==========
