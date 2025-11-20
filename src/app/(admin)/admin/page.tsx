@@ -12,8 +12,7 @@ const adminSections = [
     { name: "Manage Testimonials", href: "/admin/testimonials", icon: Star, description: "Curate customer testimonials." },
     { name: "Manage Subscribers", href: "/admin/subscribers", icon: Users, description: "View newsletter subscribers." },
     { name: "Manage Orders", href: "/admin/orders", icon: ShoppingCart, description: "View tour bookings and requests." },
-    { name: "Manage Languages", href: "/admin/languages", icon: Languages, description: "Define available site languages." },
-    { name: "Manage Currencies", href: "/admin/currencies", icon: DollarSign, description: "Define available site currencies." },
+    { name: "Localization", href: "/admin/localization", icon: Languages, description: "Manage site languages and currencies." },
     { name: "Site Settings", href: "/admin/settings", icon: Settings, description: "Configure global site settings." },
 ]
 

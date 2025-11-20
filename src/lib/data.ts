@@ -1,10 +1,9 @@
 
-
 'use server';
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
@@ -264,52 +263,24 @@ export async function deleteTestimonial(id: string) {
     await deleteDoc(testimonialDocRef);
 }
 
-// Languages
-export async function getLanguages(): Promise<Language[]> {
-    const languagesCollection = collection(firestore, "languages");
+// Localization
+export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
+    const configDocRef = doc(firestore, "localization", "site");
     try {
-        const snapshot = await getDocs(languagesCollection);
-        return snapshot.docs.map((doc) => mapDocToData<Language>(doc));
+        const docSnap = await getDoc(configDocRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as LocalizationConfig;
+        }
+        return null;
     } catch (e) {
-        console.error("Error getting languages:", e);
-        return [];
+        console.error("Error getting localization config:", e);
+        return null;
     }
 }
 
-export async function saveLanguage(language: Partial<Language>, id?: string) {
-    if (id) {
-        await setDoc(doc(firestore, "languages", id), language, { merge: true });
-    } else {
-        await addDoc(collection(firestore, "languages"), language);
-    }
-}
-
-export async function deleteLanguage(id: string) {
-    await deleteDoc(doc(firestore, "languages", id));
-}
-
-// Currencies
-export async function getCurrencies(): Promise<Currency[]> {
-    const currenciesCollection = collection(firestore, "currencies");
-    try {
-        const snapshot = await getDocs(currenciesCollection);
-        return snapshot.docs.map((doc) => mapDocToData<Currency>(doc));
-    } catch (e) {
-        console.error("Error getting currencies:", e);
-        return [];
-    }
-}
-
-export async function saveCurrency(currency: Partial<Currency>, id?: string) {
-    if (id) {
-        await setDoc(doc(firestore, "currencies", id), currency, { merge: true });
-    } else {
-        await addDoc(collection(firestore, "currencies"), currency);
-    }
-}
-
-export async function deleteCurrency(id: string) {
-    await deleteDoc(doc(firestore, "currencies", id));
+export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
+    const configDocRef = doc(firestore, "localization", "site");
+    await setDoc(configDocRef, config, { merge: true });
 }
 
 // Settings

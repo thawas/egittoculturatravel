@@ -23,12 +23,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { SiteSettings, Language, Currency } from '@/lib/definitions';
-import { getSiteSettings, saveSiteSettings, getLanguages, getCurrencies } from '@/lib/data';
+import { SiteSettings, Language, Currency, LocalizationConfig } from '@/lib/definitions';
+import { getSiteSettings, saveSiteSettings, getLocalizationConfig } from '@/lib/data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { i18n } from '@/i18n-config';
+import { Textarea } from '@/components/ui/textarea';
+
+const createLocalizedStringSchema = (optional = true) => z.object(
+  i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optional ? z.string().optional() : z.string().min(1) }), {})
+);
 
 const formSchema = z.object({
     siteName: z.string().optional(),
@@ -57,6 +63,9 @@ const formSchema = z.object({
     socialYoutube: z.string().url().or(z.literal('')).optional(),
     facebookPixelId: z.string().optional(),
     googleAnalyticsId: z.string().optional(),
+    aiTripTitle: createLocalizedStringSchema().optional(),
+    aiTripDescription: createLocalizedStringSchema().optional(),
+    aiTripImageUrl: z.string().url().or(z.literal('')).optional(),
 });
 
 
@@ -67,31 +76,38 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
+  const emptyLocalized = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {},
+    defaultValues: {
+      aiTripTitle: emptyLocalized,
+      aiTripDescription: emptyLocalized,
+    },
   });
 
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const [fetchedSettings, fetchedLanguages, fetchedCurrencies] = await Promise.all([
+      const [fetchedSettings, localizationConfig] = await Promise.all([
           getSiteSettings(),
-          getLanguages(),
-          getCurrencies()
+          getLocalizationConfig(),
       ]);
 
-      setLanguages(fetchedLanguages || []);
-      setCurrencies(fetchedCurrencies || []);
+      setLanguages(localizationConfig?.languages || []);
+      setCurrencies(localizationConfig?.currencies || []);
       
       if (fetchedSettings) {
-        form.reset(fetchedSettings);
+        form.reset({
+          ...fetchedSettings,
+          aiTripTitle: fetchedSettings.aiTripTitle || emptyLocalized,
+          aiTripDescription: fetchedSettings.aiTripDescription || emptyLocalized,
+        });
       }
       setLoading(false);
     }
     fetchData();
-  }, [form]);
+  }, [form, emptyLocalized]);
 
   const processSubmit = async (values: SettingsFormValues) => {
     setIsSaving(true);
@@ -239,7 +255,7 @@ export default function AdminSettingsPage() {
       )
   }
 
-  const fieldLabels: Record<keyof SettingsFormValues, string> = {
+  const fieldLabels: Record<keyof Omit<SettingsFormValues, 'aiTripTitle' | 'aiTripDescription' | 'aiTripImageUrl'>, string> = {
     siteName: "Site Name",
     displaySiteName: "Display Site Name in Header",
     logoUrl: "Logo URL",
@@ -323,6 +339,58 @@ export default function AdminSettingsPage() {
                 {renderField('topbarFontColor', fieldLabels.topbarFontColor, 'color')}
                 {renderField('footerBackgroundColor', fieldLabels.footerBackgroundColor, 'color')}
                 {renderField('footerFontColor', fieldLabels.footerFontColor, 'color')}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+                <CardTitle>AI Trip Planner Section</CardTitle>
+                <CardDescription>Customize the text and image for the AI trip planner on the homepage.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 {i18n.locales.map(lang => (
+                   <div key={lang} className="space-y-2 p-2 border-b">
+                     <h3 className="font-semibold text-sm uppercase">{lang}</h3>
+                      <FormField
+                        control={form.control}
+                        name={`aiTripTitle.${lang}`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>AI Section Title ({lang.toUpperCase()})</FormLabel>
+                                <FormControl>
+                                    <Input {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name={`aiTripDescription.${lang}`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>AI Section Description ({lang.toUpperCase()})</FormLabel>
+                                <FormControl>
+                                    <Textarea {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                   </div>
+                ))}
+                <FormField
+                    control={form.control}
+                    name="aiTripImageUrl"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>AI Section Image URL</FormLabel>
+                            <FormControl>
+                                <Input type="url" placeholder="https://example.com/ai_image.jpg" {...field} value={field.value || ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
             </CardContent>
           </Card>
            <Card>

@@ -1,6 +1,6 @@
 
 import { getDictionary } from "@/lib/get-dictionary";
-import { getTours, getPosts, getCategories, getSiteSettings } from "@/lib/data";
+import { getTours, getPosts, getCategories, getLocalizationConfig, getSiteSettings } from "@/lib/data";
 import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
 

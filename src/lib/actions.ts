@@ -16,12 +16,9 @@ import {
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
     saveSiteSettings as dbSaveSiteSettings,
-    saveLanguage as dbSaveLanguage,
-    deleteLanguage as dbDeleteLanguage,
-    saveCurrency as dbSaveCurrency,
-    deleteCurrency as dbDeleteCurrency
+    saveLocalizationConfig as dbSaveLocalizationConfig
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, Language, Currency } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 
@@ -130,29 +127,10 @@ export async function deleteTestimonial(testimonialId: string) {
     revalidatePath('/(main)/[lang]/testimonials');
 }
 
-// ========== LANGUAGE ACTIONS ==========
-export async function saveLanguage(language: Partial<Language>, languageId?: string) {
-    await dbSaveLanguage(language, languageId);
-    revalidatePath('/admin/languages');
-    revalidatePath('/', 'layout');
-}
-
-export async function deleteLanguage(languageId: string) {
-    await dbDeleteLanguage(languageId);
-    revalidatePath('/admin/languages');
-    revalidatePath('/', 'layout');
-}
-
-// ========== CURRENCY ACTIONS ==========
-export async function saveCurrency(currency: Partial<Currency>, currencyId?: string) {
-    await dbSaveCurrency(currency, currencyId);
-    revalidatePath('/admin/currencies');
-    revalidatePath('/', 'layout');
-}
-
-export async function deleteCurrency(currencyId: string) {
-    await dbDeleteCurrency(currencyId);
-    revalidatePath('/admin/currencies');
+// ========== LOCALIZATION ACTIONS ==========
+export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
+    await dbSaveLocalizationConfig(config);
+    revalidatePath('/admin/localization');
     revalidatePath('/', 'layout');
 }
 

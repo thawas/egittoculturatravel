@@ -3,14 +3,14 @@
 import { i18n } from "@/i18n-config";
 
 export type Currency = {
-  id: string;
+  id?: string;
   code: string;
   symbol: string;
-  rate?: number;
+  rate: number;
 };
 
 export type Language = {
-  id: string;
+  id?: string;
   code: string;
   name: string;
 };

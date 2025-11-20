@@ -47,7 +47,7 @@
             "type": "number",
             "description": "Number of nights accommodations are included."
         },
-        "featuredImage": {
+        "imageUrl": {
           "type": "string",
           "format": "uri",
           "description": "URL of the main image for the tour."
@@ -132,7 +132,7 @@
           }
         }
       },
-      "required": ["title", "slug", "price", "duration_days", "duration_nights"]
+      "required": ["title", "slug", "price", "duration_days", "duration_nights", "imageUrl"]
     },
     "Post": {
       "title": "Post",
@@ -148,9 +148,7 @@
             "fr": { "type": "string" }
           }
         },
-        "slug": {
-          "type": "string"
-        },
+        "slug": { "type": "string" },
         "content": {
           "type": "object",
           "properties": {
@@ -160,13 +158,27 @@
             "fr": { "type": "string" }
           }
         },
-        "featuredImage": {
-          "type": "string",
-          "format": "uri"
-        },
-        "createdAt": {
-            "type": "string",
-            "format": "date-time"
+        "featuredImage": { "type": "string", "format": "uri" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "seo": {
+          "type": "object",
+          "description": "SEO related fields.",
+          "properties": {
+            "title": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "metaDescription": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "keywords": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            }
+          }
         }
       },
       "required": ["title", "slug", "content"]
@@ -185,13 +197,8 @@
             "fr": { "type": "string" }
           }
         },
-        "slug": {
-          "type": "string"
-        },
-        "parentId": {
-          "type": "string",
-          "description": "The ID of the parent category, if any."
-        }
+        "slug": { "type": "string" },
+        "parentId": { "type": "string", "description": "The ID of the parent category, if any." }
       },
       "required": ["name", "slug"]
     },
@@ -225,10 +232,19 @@
         "socialTwitter": { "type": "string", "format": "uri" },
         "socialYoutube": { "type": "string", "format": "uri" },
         "facebookPixelId": { "type": "string" },
-        "googleAnalyticsId": { "type": "string" }
+        "googleAnalyticsId": { "type": "string" },
+        "aiTripTitle": {
+          "type": "object",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
+        "aiTripDescription": {
+          "type": "object",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
+        "aiTripImageUrl": { "type": "string", "format": "uri" }
       }
     },
-    "Localization": {
+    "LocalizationConfig": {
       "title": "Localization Config",
       "description": "A single document for managing available languages and currencies.",
       "type": "object",
@@ -240,7 +256,8 @@
             "properties": {
               "code": { "type": "string" },
               "name": { "type": "string" }
-            }
+            },
+            "required": ["code", "name"]
           }
         },
         "currencies": {
@@ -249,8 +266,10 @@
             "type": "object",
             "properties": {
               "code": { "type": "string" },
-              "symbol": { "type": "string" }
-            }
+              "symbol": { "type": "string" },
+              "rate": { "type": "number" }
+            },
+            "required": ["code", "symbol", "rate"]
           }
         }
       }
@@ -263,27 +282,14 @@
         "authorName": {
           "type": "object",
           "description": "The name of the person giving the testimonial, in multiple languages.",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
         "quote": {
           "type": "object",
           "description": "The testimonial content/quote, in multiple languages.",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
-        "isVisible": {
-          "type": "boolean",
-          "description": "Whether the testimonial is visible on the public website."
-        }
+        "isVisible": { "type": "boolean", "description": "Whether the testimonial is visible on the public website." }
       },
       "required": ["authorName", "quote", "isVisible"]
     },
@@ -303,20 +309,11 @@
         "type": "object",
         "properties": {
             "order": { "type": "number" },
-            "title": {
-                "type": "object",
-                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
-            "description": {
-                "type": "object",
-                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
+            "title": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
+            "description": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
             "imageUrl": { "type": "string", "format": "uri" },
             "buttonUrl": { "type": "string", "format": "uri" },
-            "buttonText": {
-                "type": "object",
-                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
+            "buttonText": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
             "overlayColor": { "type": "string" },
             "overlayOpacity": { "type": "number" }
         },
@@ -326,10 +323,7 @@
         "title": "Subscriber",
         "description": "A user who subscribed to the newsletter.",
         "type": "object",
-        "properties": {
-            "email": { "type": "string", "format": "email" },
-            "subscribedAt": { "type": "string", "format": "date-time" }
-        },
+        "properties": { "email": { "type": "string", "format": "email" }, "subscribedAt": { "type": "string", "format": "date-time" } },
         "required": ["email", "subscribedAt"]
     },
     "Order": {
@@ -361,7 +355,7 @@
     "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Stores tour and post categories." },
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Stores customer testimonials." },
     "/settings/site": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Stores all site-wide settings in a single document." },
-    "/localization/config": { "schema": { "$ref": "#/entities/Localization" }, "description": "Stores the configuration for languages and currencies." },
+    "/localization/site": { "schema": { "$ref": "#/entities/LocalizationConfig" }, "description": "Stores the configuration for languages and currencies." },
     "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores public user profile information." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },

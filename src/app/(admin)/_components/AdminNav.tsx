@@ -15,8 +15,7 @@ import {
     Users,
     ShoppingCart,
     Globe,
-    BookText,
-    DollarSign
+    BookText
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -31,8 +30,7 @@ const navItems = [
     { name: "Testimonials", href: "/admin/testimonials", icon: Star },
     { name: "Subscribers", href: "/admin/subscribers", icon: Users },
     { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
-    { name: "Languages", href: "/admin/languages", icon: Languages },
-    { name: "Currencies", href: "/admin/currencies", icon: DollarSign },
+    { name: "Localization", href: "/admin/localization", icon: Languages },
     { name: "Settings", href: "/admin/settings", icon: Settings },
 ]
 

@@ -1,6 +1,6 @@
 
 'use client';
-import { SiteSettings, Currency } from "@/lib/definitions";
+import { SiteSettings, Currency, Language } from "@/lib/definitions";
 import { Mail, Phone, Globe, DollarSign, Search, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";

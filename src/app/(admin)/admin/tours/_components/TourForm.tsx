@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,12 +17,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tour, Currency, Category, ItineraryItem } from '@/lib/definitions';
+import { Tour, Currency, Category, ItineraryItem, LocalizationConfig } from '@/lib/definitions';
 import { i18n, Locale } from '@/i18n-config';
 import { saveTour } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getCategories, getCurrencies } from '@/lib/data';
+import { getCategories, getLocalizationConfig } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -91,9 +91,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const [cats, currs] = await Promise.all([
+      const [cats, localizationConfig] = await Promise.all([
           getCategories(),
-          getCurrencies()
+          getLocalizationConfig()
       ]);
       
       const groups: Record<string, Category[]> = {};
@@ -106,7 +106,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       });
 
       setGroupedCategories(groups);
-      setCurrencies(currs);
+      setCurrencies(localizationConfig?.currencies || []);
       setLoading(false);
     }
     fetchData();
@@ -182,7 +182,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             price: priceInfo.price,
             currency: priceInfo.currency,
         } : defaultValues;
-        form.reset(tourData);
+        form.reset(tourData as TourFormValues);
     }
 }, [tour, currencies, loading, form]);
 
