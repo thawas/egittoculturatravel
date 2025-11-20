@@ -28,7 +28,7 @@ import { getSiteSettings, saveSiteSettings, getLocalizationConfig } from '@/lib/
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { i18n } from '@/i18n-config';
 import { Textarea } from '@/components/ui/textarea';
 

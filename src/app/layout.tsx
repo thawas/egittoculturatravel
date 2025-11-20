@@ -5,7 +5,6 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { i18n } from "@/i18n-config";
-import { CurrencyProvider } from "@/context/CurrencyContext";
 import { DynamicTheme } from "@/components/DynamicTheme";
 import Script from "next/script";
 import { getSiteSettings } from "@/lib/data";
@@ -78,10 +77,8 @@ export default async function RootLayout({
       </head>
       <body className={inter.className}>
         <FirebaseClientProvider>
-          <CurrencyProvider>
             {children}
             <Toaster />
-          </CurrencyProvider>
         </FirebaseClientProvider>
       </body>
     </html>
