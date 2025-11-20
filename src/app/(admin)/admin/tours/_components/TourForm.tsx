@@ -40,6 +40,7 @@ const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
 );
 
+
 const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
     day: z.number().min(1),
@@ -150,28 +151,31 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   useEffect(() => {
     if (loading || languages.length === 0) return;
+    
+    // DEBUG: Log the raw tour data received by the component
+    console.log("Tour data received in form:", tour);
 
+    const defaultVals = getDefaultValues();
+    
     if (tour) {
-        const defaultVals = getDefaultValues();
-        const emptyLocalized = getEmptyLocalized();
-
         let itineraryData: ItineraryItem[] = [];
         if (tour.itinerary) {
             try {
                 // It's stored as a string, so we need to parse it.
-                itineraryData = typeof tour.itinerary === 'string' 
-                    ? JSON.parse(tour.itinerary) 
-                    : tour.itinerary;
+                 itineraryData = typeof tour.itinerary === 'string'
+                    ? JSON.parse(tour.itinerary)
+                    : (Array.isArray(tour.itinerary) ? tour.itinerary : []);
             } catch (e) {
                 console.error("Failed to parse itinerary JSON:", e);
                 itineraryData = [];
             }
         }
+        
+        const emptyLocalized = getEmptyLocalized();
 
         const resetData: TourFormValues = {
-            ...defaultVals, // Start with defaults
-            ...tour, // Spread the tour data
-            // Now, safely handle nested and optional fields
+            ...defaultVals,
+            ...tour,
             title: tour.title || emptyLocalized,
             description: tour.description || emptyLocalized,
             seo: {
@@ -179,20 +183,25 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                 metaDescription: tour.seo?.metaDescription || emptyLocalized,
                 keywords: tour.seo?.keywords || emptyLocalized,
             },
-            gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
-            included: Array.isArray(tour.included) ? tour.included.join('\n') : '',
-            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : '',
-            itinerary: Array.isArray(itineraryData) ? itineraryData : [],
+            gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : (tour.gallery || ''),
+            included: Array.isArray(tour.included) ? tour.included.join('\n') : (tour.included || ''),
+            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : (tour.notIncluded || ''),
+            itinerary: itineraryData.map(item => ({
+                day: item.day,
+                title: item.title || emptyLocalized,
+                description: item.description || emptyLocalized,
+            })),
             categoryIds: tour.categoryIds || [],
             imageUrl: tour.imageUrl || '',
             slug: tour.slug || '',
+            price: tour.price || undefined,
         };
 
         form.reset(resetData);
     } else {
         form.reset(getDefaultValues());
     }
-  }, [tour, languages, loading, form]);
+  }, [tour, languages, loading]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -201,6 +210,10 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
+    // DEBUG: Log the values being submitted
+    console.log("Submitting values:", values);
+    console.log("For tour ID:", tour?.id);
+    
     setIsSaving(true);
     try {
       await saveTour(values, tour?.id);
@@ -233,6 +246,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   };
 
   const requiredMarker = <span className="text-destructive">*</span>;
+  const seoData = form.watch('seo');
 
   if (loading) {
     return <Skeleton className="w-full h-screen" />;
@@ -610,6 +624,14 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                         </TabsContent>
                     ))}
                 </Tabs>
+                {/* --- DEBUGGING SECTION --- */}
+                <div className="mt-6 p-4 border border-dashed border-red-500 bg-red-50 rounded-md">
+                    <h3 className="font-bold text-red-700">Debug Info: Live Form SEO Data</h3>
+                    <pre className="text-xs text-red-900 bg-white p-2 rounded mt-2 overflow-auto">
+                        {JSON.stringify(seoData, null, 2)}
+                    </pre>
+                </div>
+                {/* --- END DEBUGGING SECTION --- */}
             </CardContent>
         </Card>
 
