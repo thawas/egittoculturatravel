@@ -16,15 +16,7 @@ function mapDocToData<T>(doc: DocumentData): T {
   for (const key in data) {
     if (data[key] instanceof Timestamp) {
       result[key] = data[key].toDate().toISOString();
-    } else if (key === 'itinerary' && typeof data[key] === 'string') {
-        try {
-            result[key] = JSON.parse(data[key]);
-        } catch (e) {
-            console.error(`Failed to parse itinerary for doc ${id}:`, e);
-            result[key] = [];
-        }
-    }
-    else {
+    } else {
       result[key] = data[key];
     }
   }
@@ -99,8 +91,19 @@ export async function saveTour(tourData: Partial<Tour>, id?: string) {
     const dataToSave = { ...tourData };
     
     // Ensure itinerary is a string if it's an object
-    if (typeof dataToSave.itinerary === 'object') {
+    if (dataToSave.itinerary && typeof dataToSave.itinerary === 'object') {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+    }
+    
+    // Ensure included/notIncluded are arrays
+    if (typeof dataToSave.included === 'string') {
+        dataToSave.included = dataToSave.included.split('\n').filter(s => s.trim());
+    }
+    if (typeof dataToSave.notIncluded === 'string') {
+        dataToSave.notIncluded = dataToSave.notIncluded.split('\n').filter(s => s.trim());
+    }
+     if (typeof dataToSave.gallery === 'string') {
+        dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
     }
 
     try {
@@ -108,6 +111,7 @@ export async function saveTour(tourData: Partial<Tour>, id?: string) {
             const tourDocRef = doc(firestore, "tours", id);
             await setDoc(tourDocRef, dataToSave, { merge: true });
         } else {
+            dataToSave.createdAt = new Date().toISOString();
             await addDoc(collection(firestore, "tours"), dataToSave);
         }
     } catch (error) {

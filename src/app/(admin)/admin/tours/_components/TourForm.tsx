@@ -31,7 +31,6 @@ import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 );
@@ -97,31 +96,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   const getEmptyLocalized = (value = '') => locales.reduce((acc, lang) => ({...acc, [lang]: value}), {});
 
-  const getDefaultValues = (): TourFormValues => {
-    return {
-      title: getEmptyLocalized(),
-      slug: '',
-      description: getEmptyLocalized(),
-      price: undefined,
-      duration_days: 0,
-      duration_nights: 0,
-      imageUrl: '',
-      gallery: '',
-      itinerary: [],
-      categoryIds: [],
-      seo: {
-        title: getEmptyLocalized(),
-        metaDescription: getEmptyLocalized(),
-        keywords: getEmptyLocalized(),
-      },
-      included: '',
-      notIncluded: '',
-    };
-  };
-
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: getDefaultValues(),
+    defaultValues: {},
   });
   
   useEffect(() => {
@@ -150,58 +127,81 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   }, []);
 
   useEffect(() => {
-    if (loading || languages.length === 0) return;
-    
-    // DEBUG: Log the raw tour data received by the component
-    console.log("Tour data received in form:", tour);
+    if (loading) return;
 
-    const defaultVals = getDefaultValues();
-    
+    const availableLangs = languages.map(l => l.code);
+    const getEmptyLocalized = (value = '') => availableLangs.reduce((acc, lang) => ({...acc, [lang]: value}), {});
+
     if (tour) {
+        console.log("Raw tour data received by form:", tour);
+
         let itineraryData: ItineraryItem[] = [];
         if (tour.itinerary) {
             try {
-                // It's stored as a string, so we need to parse it.
-                 itineraryData = typeof tour.itinerary === 'string'
+                const parsed = typeof tour.itinerary === 'string'
                     ? JSON.parse(tour.itinerary)
-                    : (Array.isArray(tour.itinerary) ? tour.itinerary : []);
+                    : tour.itinerary;
+                if (Array.isArray(parsed)) {
+                    itineraryData = parsed;
+                }
             } catch (e) {
                 console.error("Failed to parse itinerary JSON:", e);
-                itineraryData = [];
             }
         }
         
-        const emptyLocalized = getEmptyLocalized();
+        const emptySeo = {
+            title: getEmptyLocalized(),
+            metaDescription: getEmptyLocalized(),
+            keywords: getEmptyLocalized(),
+        };
 
         const resetData: TourFormValues = {
-            ...defaultVals,
-            ...tour,
-            title: tour.title || emptyLocalized,
-            description: tour.description || emptyLocalized,
-            seo: {
-                title: tour.seo?.title || emptyLocalized,
-                metaDescription: tour.seo?.metaDescription || emptyLocalized,
-                keywords: tour.seo?.keywords || emptyLocalized,
-            },
+            title: tour.title || getEmptyLocalized(),
+            slug: tour.slug || '',
+            description: tour.description || getEmptyLocalized(),
+            price: tour.price || undefined,
+            duration_days: tour.duration_days || 0,
+            duration_nights: tour.duration_nights || 0,
+            imageUrl: tour.imageUrl || '',
             gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : (tour.gallery || ''),
-            included: Array.isArray(tour.included) ? tour.included.join('\n') : (tour.included || ''),
-            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : (tour.notIncluded || ''),
             itinerary: itineraryData.map(item => ({
                 day: item.day,
-                title: item.title || emptyLocalized,
-                description: item.description || emptyLocalized,
+                title: item.title || getEmptyLocalized(),
+                description: item.description || getEmptyLocalized(),
             })),
             categoryIds: tour.categoryIds || [],
-            imageUrl: tour.imageUrl || '',
-            slug: tour.slug || '',
-            price: tour.price || undefined,
+            seo: {
+                title: tour.seo?.title || emptySeo.title,
+                metaDescription: tour.seo?.metaDescription || emptySeo.metaDescription,
+                keywords: tour.seo?.keywords || emptySeo.keywords,
+            },
+            included: Array.isArray(tour.included) ? tour.included.join('\n') : (tour.included || ''),
+            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : (tour.notIncluded || ''),
         };
 
         form.reset(resetData);
     } else {
-        form.reset(getDefaultValues());
+        form.reset({
+          title: getEmptyLocalized(),
+          slug: '',
+          description: getEmptyLocalized(),
+          price: undefined,
+          duration_days: 0,
+          duration_nights: 0,
+          imageUrl: '',
+          gallery: '',
+          itinerary: [],
+          categoryIds: [],
+          seo: {
+            title: getEmptyLocalized(),
+            metaDescription: getEmptyLocalized(),
+            keywords: getEmptyLocalized(),
+          },
+          included: '',
+          notIncluded: '',
+        });
     }
-  }, [tour, languages, loading]);
+  }, [tour, languages, loading, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -210,9 +210,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
-    // DEBUG: Log the values being submitted
     console.log("Submitting values:", values);
-    console.log("For tour ID:", tour?.id);
     
     setIsSaving(true);
     try {
@@ -650,4 +648,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   );
 }
 
-    
