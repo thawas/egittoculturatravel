@@ -169,17 +169,28 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   useEffect(() => {
     if (!loading) { 
-        const tourPrice = tour?.price ? Object.values(tour.price)[0] : undefined;
-        const tourCurrency = tour?.price ? Object.keys(tour.price)[0] : currencies[0]?.code;
-        const tourData = tour ? {
+        const tourPriceValue = tour?.price ? Object.values(tour.price)[0] : undefined;
+        const tourCurrencyCode = tour?.price ? Object.keys(tour.price)[0] : currencies[0]?.code;
+        
+        const currentItinerary = Array.isArray(tour?.itinerary) ? tour?.itinerary.map(item => ({
+            ...item,
+            day: item.day || 0,
+            title: item.title || emptyLocalized,
+            description: item.description || emptyLocalized,
+        })) : [];
+
+        const resetData = tour ? {
+            ...defaultValues,
             ...tour,
             gallery: tour.gallery?.join('\n') || '',
-            price: tourPrice,
-            currency: tourCurrency
+            price: tourPriceValue,
+            currency: tourCurrencyCode,
+            itinerary: currentItinerary
         } : defaultValues;
-        form.reset(tourData as TourFormValues);
+
+        form.reset(resetData as TourFormValues);
     }
-}, [tour, currencies, languages, loading, form]);
+  }, [tour, currencies, languages, loading, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -190,7 +201,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
     setIsSaving(true);
     try {
-      await saveTour(values, tour?.id);
+      const cleanedValues = {
+        ...values,
+        itinerary: JSON.parse(JSON.stringify(values.itinerary))
+      }
+      await saveTour(cleanedValues, tour?.id);
       
       toast({
           title: "Success!",
@@ -313,7 +328,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>Currency</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder="Select a currency" />
@@ -606,5 +621,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
-
-    
