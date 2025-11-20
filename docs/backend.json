@@ -260,7 +260,11 @@
           "type": "array",
           "items": {
             "type": "object",
-            "properties": { "code": { "type": "string" }, "symbol": { "type": "string" } }
+            "properties": {
+              "code": { "type": "string" },
+              "symbol": { "type": "string" },
+              "rate": { "type": "number" }
+            }
           }
         }
       }

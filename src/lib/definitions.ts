@@ -1,4 +1,5 @@
 
+
 import { i18n } from "@/i18n-config";
 
 export const currencies = ["usd", "eur", "egp"] as const;
@@ -8,6 +9,7 @@ export type CurrencyCode = (typeof currencies)[number];
 export type Currency = {
   code: string;
   symbol: string;
+  rate?: number;
 };
 
 export type Language = {
