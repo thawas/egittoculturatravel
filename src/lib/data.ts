@@ -4,7 +4,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, LocalizationConfig, ItineraryItem } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
@@ -107,14 +107,6 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
 
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
-    
-    // Ensure price is handled correctly
-    const priceObject: { [key: string]: number | null } = {};
-    if (tour.currency && (tour.price !== null && tour.price !== undefined)) {
-        priceObject[tour.currency] = Number(tour.price);
-    }
-    dataToSave.price = priceObject;
-    delete dataToSave.currency;
     
     if (Array.isArray(dataToSave.itinerary)) {
         dataToSave.itinerary = dataToSave.itinerary.map((item: any) => ({ ...item }));
@@ -272,28 +264,53 @@ export async function deleteTestimonial(id: string) {
     await deleteDoc(testimonialDocRef);
 }
 
-// Localization Config (Languages & Currencies)
-export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
-    const configDocRef = doc(firestore, "localization", "site");
+// Languages
+export async function getLanguages(): Promise<Language[]> {
+    const languagesCollection = collection(firestore, "languages");
     try {
-        const docSnap = await getDoc(configDocRef);
-        if (docSnap.exists()) {
-            return docSnap.data() as LocalizationConfig;
-        } else {
-            console.warn("Localization config document not found at /localization/site");
-            return null;
-        }
+        const snapshot = await getDocs(languagesCollection);
+        return snapshot.docs.map((doc) => mapDocToData<Language>(doc));
     } catch (e) {
-        console.error("Error getting localization config:", e);
-        return null;
+        console.error("Error getting languages:", e);
+        return [];
     }
 }
 
-export async function saveLocalizationConfig(config: LocalizationConfig) {
-    const configDocRef = doc(firestore, "localization", "site");
-    await setDoc(configDocRef, config, { merge: true });
+export async function saveLanguage(language: Partial<Language>, id?: string) {
+    if (id) {
+        await setDoc(doc(firestore, "languages", id), language, { merge: true });
+    } else {
+        await addDoc(collection(firestore, "languages"), language);
+    }
 }
 
+export async function deleteLanguage(id: string) {
+    await deleteDoc(doc(firestore, "languages", id));
+}
+
+// Currencies
+export async function getCurrencies(): Promise<Currency[]> {
+    const currenciesCollection = collection(firestore, "currencies");
+    try {
+        const snapshot = await getDocs(currenciesCollection);
+        return snapshot.docs.map((doc) => mapDocToData<Currency>(doc));
+    } catch (e) {
+        console.error("Error getting currencies:", e);
+        return [];
+    }
+}
+
+export async function saveCurrency(currency: Partial<Currency>, id?: string) {
+    if (id) {
+        await setDoc(doc(firestore, "currencies", id), currency, { merge: true });
+    } else {
+        await addDoc(collection(firestore, "currencies"), currency);
+    }
+}
+
+export async function deleteCurrency(id: string) {
+    await deleteDoc(doc(firestore, "currencies", id));
+}
 
 // Settings
 export async function getSiteSettings(): Promise<SiteSettings | null> {
@@ -360,4 +377,3 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
-

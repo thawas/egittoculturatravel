@@ -17,18 +17,17 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tour, Currency, Category, ItineraryItem, LocalizationConfig } from '@/lib/definitions';
+import { Tour, Currency, Category, ItineraryItem } from '@/lib/definitions';
 import { i18n, Locale } from '@/i18n-config';
 import { saveTour } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getCategories, getLocalizationConfig } from '@/lib/data';
+import { getCategories, getCurrencies } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import Image from 'next/image';
-import ReactMarkdown from 'react-markdown';
 import React from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -85,16 +84,16 @@ type TourFormProps = {
 export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
-  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
-  const [localizationConfig, setLocalizationConfig] = useState<LocalizationConfig | null>(null);
 
   useEffect(() => {
     async function fetchData() {
-      setLoadingCategories(true);
-      const [cats, locConfig] = await Promise.all([
+      setLoading(true);
+      const [cats, currs] = await Promise.all([
           getCategories(),
-          getLocalizationConfig()
+          getCurrencies()
       ]);
       
       const groups: Record<string, Category[]> = {};
@@ -107,8 +106,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       });
 
       setGroupedCategories(groups);
-      setLocalizationConfig(locConfig);
-      setLoadingCategories(false);
+      setCurrencies(currs);
+      setLoading(false);
     }
     fetchData();
   }, []);
@@ -121,20 +120,20 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       keywords: emptyLocalized,
   };
 
-  const getInitialPriceInfo = (tourData?: Tour | null, config?: LocalizationConfig | null) => {
+  const getInitialPriceInfo = (tourData?: Tour | null, config?: Currency[] | null) => {
     if (!tourData?.price) {
-      return { price: undefined, currency: config?.currencies?.[0]?.code || '' };
+      return { price: undefined, currency: config?.[0]?.code || '' };
     }
     const firstPriceEntry = Object.entries(tourData.price).find(
       ([, value]) => value !== null && value !== undefined && value > 0
     );
     if (firstPriceEntry) {
-      return { price: firstPriceEntry[1], currency: firstPriceEntry[0] };
+      return { price: firstPriceEntry[1] ?? undefined, currency: firstPriceEntry[0] };
     }
-    return { price: undefined, currency: config?.currencies?.[0]?.code || '' };
+    return { price: undefined, currency: config?.[0]?.code || '' };
   };
 
-  const initialPriceInfo = getInitialPriceInfo(tour, localizationConfig);
+  const initialPriceInfo = getInitialPriceInfo(tour, currencies);
 
   const defaultValues: Partial<TourFormValues> = tour ? {
     title: tour.title || emptyLocalized,
@@ -159,7 +158,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     slug: '',
     description: emptyLocalized,
     price: undefined,
-    currency: localizationConfig?.currencies?.[0]?.code,
+    currency: currencies?.[0]?.code,
     duration_days: 0,
     duration_nights: 0,
     imageUrl: '',
@@ -175,17 +174,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   useEffect(() => {
-      if (localizationConfig) { // Only reset when localization config is loaded
-          const priceInfo = getInitialPriceInfo(tour, localizationConfig);
-          form.reset({
-            ...defaultValues,
-            ...tour, // spread the latest tour data
-            gallery: tour?.gallery?.join('\n') || '',
+    if (!loading) { 
+        const priceInfo = getInitialPriceInfo(tour, currencies);
+        const tourData = tour ? {
+            ...tour,
+            gallery: tour.gallery?.join('\n') || '',
             price: priceInfo.price,
             currency: priceInfo.currency,
-          });
-      }
-  }, [tour, localizationConfig]);
+        } : defaultValues;
+        form.reset(tourData);
+    }
+}, [tour, currencies, loading, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -196,7 +195,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
     setIsSaving(true);
     try {
-      await saveTour(values, tour?.id);
+        const priceObject: { [key: string]: number | null } = {};
+        if (values.currency && (values.price !== null && values.price !== undefined)) {
+            priceObject[values.currency] = values.price;
+        }
+
+        const dataToSave = {
+            ...values,
+            price: priceObject,
+        };
+      
+      await saveTour(dataToSave, tour?.id);
       
       toast({
           title: "Success!",
@@ -314,8 +323,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {loadingCategories ? <SelectItem value="loading" disabled>Loading...</SelectItem> : 
-                        (localizationConfig?.currencies || []).map((c) => (
+                      {loading ? <SelectItem value="loading" disabled>Loading...</SelectItem> : 
+                        (currencies || []).map((c) => (
                         <SelectItem key={c.code} value={c.code}>
                           {c.code.toUpperCase()} ({c.symbol})
                         </SelectItem>
@@ -472,7 +481,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                 <FormDescription>Select categories for this tour.</FormDescription>
             </CardHeader>
             <CardContent>
-                {loadingCategories ? <Skeleton className="h-24 w-full" /> : 
+                {loading ? <Skeleton className="h-24 w-full" /> : 
                     <FormField
                         control={form.control}
                         name="categoryIds"

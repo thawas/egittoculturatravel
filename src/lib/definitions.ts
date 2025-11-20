@@ -2,17 +2,15 @@
 
 import { i18n } from "@/i18n-config";
 
-export const currencies = ["usd", "eur", "egp"] as const;
-export type CurrencyCode = (typeof currencies)[number];
-
-
 export type Currency = {
+  id: string;
   code: string;
   symbol: string;
   rate?: number;
 };
 
 export type Language = {
+  id: string;
   code: string;
   name: string;
 };
@@ -33,7 +31,7 @@ export interface Tour {
     title: { [key in (typeof i18n.locales)[number]]?: string };
     slug: string;
     description: { [key in (typeof i18n.locales)[number]]?: string };
-    price: { [key in CurrencyCode]?: number | null };
+    price: { [key: string]: number | null };
     duration_days: number;
     duration_nights: number;
     imageUrl?: string;

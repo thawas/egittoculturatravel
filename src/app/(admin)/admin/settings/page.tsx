@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SiteSettings, Language, Currency } from '@/lib/definitions';
-import { getSiteSettings, saveSiteSettings, getLocalizationConfig } from '@/lib/data';
+import { getSiteSettings, saveSiteSettings, getLanguages, getCurrencies } from '@/lib/data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -76,15 +76,14 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const [fetchedSettings, localizationConfig] = await Promise.all([
+      const [fetchedSettings, fetchedLanguages, fetchedCurrencies] = await Promise.all([
           getSiteSettings(),
-          getLocalizationConfig()
+          getLanguages(),
+          getCurrencies()
       ]);
 
-      if (localizationConfig) {
-          setLanguages(localizationConfig.languages || []);
-          setCurrencies(localizationConfig.currencies || []);
-      }
+      setLanguages(fetchedLanguages || []);
+      setCurrencies(fetchedCurrencies || []);
       
       if (fetchedSettings) {
         form.reset(fetchedSettings);

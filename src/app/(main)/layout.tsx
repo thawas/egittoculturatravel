@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { Topbar } from "@/components/Topbar";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
-import { getSiteSettings, getLocalizationConfig } from "@/lib/data";
+import { getSiteSettings, getCurrencies } from "@/lib/data";
 
 export default async function MainLayout({
   children,
@@ -16,8 +16,7 @@ export default async function MainLayout({
 }) {
   const dictionary = await getDictionary(params.lang);
   const settings = await getSiteSettings();
-  const localizationConfig = await getLocalizationConfig();
-  const currencies = localizationConfig?.currencies || [];
+  const currencies = await getCurrencies();
   
   return (
     <div className="flex flex-col min-h-screen">

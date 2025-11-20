@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart } from "lucide-react"
+import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, DollarSign } from "lucide-react"
 
 const adminSections = [
     { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages." },
@@ -10,9 +10,10 @@ const adminSections = [
     { name: "Manage Categories", href: "/admin/categories", icon: Palette, description: "Organize your tours and posts." },
     { name: "Manage Sliders", href: "/admin/sliders", icon: Image, description: "Control the homepage hero slider." },
     { name: "Manage Testimonials", href: "/admin/testimonials", icon: Star, description: "Curate customer testimonials." },
-    { name: "Manage Localization", href: "/admin/localization", icon: Languages, description: "Update UI text and translations." },
     { name: "Manage Subscribers", href: "/admin/subscribers", icon: Users, description: "View newsletter subscribers." },
     { name: "Manage Orders", href: "/admin/orders", icon: ShoppingCart, description: "View tour bookings and requests." },
+    { name: "Manage Languages", href: "/admin/languages", icon: Languages, description: "Define available site languages." },
+    { name: "Manage Currencies", href: "/admin/currencies", icon: DollarSign, description: "Define available site currencies." },
     { name: "Site Settings", href: "/admin/settings", icon: Settings, description: "Configure global site settings." },
 ]
 

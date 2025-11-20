@@ -15,16 +15,19 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
-    saveLocalizationConfig as dbSaveLocalizationConfig,
-    saveSiteSettings as dbSaveSiteSettings
+    saveSiteSettings as dbSaveSiteSettings,
+    saveLanguage as dbSaveLanguage,
+    deleteLanguage as dbDeleteLanguage,
+    saveCurrency as dbSaveCurrency,
+    deleteCurrency as dbDeleteCurrency
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, Language, Currency } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 
 // ========== TOUR ACTIONS ==========
 
-export async function saveTour(tourData: Partial<Tour>, tourId?: string) {
+export async function saveTour(tourData: any, tourId?: string) {
     const priceObject: { [key: string]: number | null } = {};
     if (tourData.currency && (tourData.price !== null && tourData.price !== undefined)) {
         priceObject[tourData.currency] = Number(tourData.price);
@@ -127,12 +130,30 @@ export async function deleteTestimonial(testimonialId: string) {
     revalidatePath('/(main)/[lang]/testimonials');
 }
 
-// ========== LOCALIZATION ACTIONS ==========
+// ========== LANGUAGE ACTIONS ==========
+export async function saveLanguage(language: Partial<Language>, languageId?: string) {
+    await dbSaveLanguage(language, languageId);
+    revalidatePath('/admin/languages');
+    revalidatePath('/', 'layout');
+}
 
-export async function saveLocalization(config: LocalizationConfig) {
-    await dbSaveLocalizationConfig(config);
-revalidatePath('/admin/localization');
-revalidatePath('/', 'layout');
+export async function deleteLanguage(languageId: string) {
+    await dbDeleteLanguage(languageId);
+    revalidatePath('/admin/languages');
+    revalidatePath('/', 'layout');
+}
+
+// ========== CURRENCY ACTIONS ==========
+export async function saveCurrency(currency: Partial<Currency>, currencyId?: string) {
+    await dbSaveCurrency(currency, currencyId);
+    revalidatePath('/admin/currencies');
+    revalidatePath('/', 'layout');
+}
+
+export async function deleteCurrency(currencyId: string) {
+    await dbDeleteCurrency(currencyId);
+    revalidatePath('/admin/currencies');
+    revalidatePath('/', 'layout');
 }
 
 // ========== SETTINGS ACTIONS ==========

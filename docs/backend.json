@@ -132,7 +132,7 @@
           }
         }
       },
-      "required": ["title", "slug", "price", "duration_days", "duration_nights"]
+      "required": ["title", "slug", "price", "duration_days", "duration_nights", "imageUrl"]
     },
     "Post": {
       "title": "Post",
@@ -244,30 +244,26 @@
         "aiTripImageUrl": { "type": "string", "format": "uri" }
       }
     },
-    "Localization": {
-      "title": "Localization Config",
-      "description": "A single document for managing available languages and currencies.",
-      "type": "object",
-      "properties": {
-        "languages": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": { "code": { "type": "string" }, "name": { "type": "string" } }
-          }
+    "Language": {
+        "title": "Language",
+        "description": "An available language for the site.",
+        "type": "object",
+        "properties": {
+            "code": { "type": "string" },
+            "name": { "type": "string" }
         },
-        "currencies": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "code": { "type": "string" },
-              "symbol": { "type": "string" },
-              "rate": { "type": "number" }
-            }
-          }
-        }
-      }
+        "required": ["code", "name"]
+    },
+    "Currency": {
+        "title": "Currency",
+        "description": "An available currency for the site.",
+        "type": "object",
+        "properties": {
+            "code": { "type": "string" },
+            "symbol": { "type": "string" },
+            "rate": { "type": "number" }
+        },
+        "required": ["code", "symbol"]
     },
     "Testimonial": {
       "title": "Testimonial",
@@ -350,7 +346,8 @@
     "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Stores tour and post categories." },
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Stores customer testimonials." },
     "/settings/site": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Stores all site-wide settings in a single document." },
-    "/localization/site": { "schema": { "$ref": "#/entities/Localization" }, "description": "Stores the configuration for languages and currencies." },
+    "/languages/{languageId}": { "schema": { "$ref": "#/entities/Language" }, "description": "Stores available site languages." },
+    "/currencies/{currencyId}": { "schema": { "$ref": "#/entities/Currency" }, "description": "Stores available site currencies." },
     "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores public user profile information." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
