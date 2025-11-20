@@ -70,11 +70,10 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
         header: 'Nights',
       },
       {
-        accessorKey: 'price.usd',
-        id: 'price.usd',
+        accessorKey: 'price',
         header: () => <div className="text-right">Price (USD)</div>,
         cell: ({ row }) => {
-          const price = row.original.price?.usd;
+          const price = row.original.price;
           if (price === null || price === undefined) return <div className="text-right text-muted-foreground">N/A</div>;
           
           const formatted = new Intl.NumberFormat('en-US', {
@@ -131,3 +130,5 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
       },
     ]
 };
+
+    

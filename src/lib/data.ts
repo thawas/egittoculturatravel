@@ -3,7 +3,7 @@
 
 import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 
 const { firestore } = initializeFirebase();
@@ -16,7 +16,15 @@ function mapDocToData<T>(doc: DocumentData): T {
   for (const key in data) {
     if (data[key] instanceof Timestamp) {
       result[key] = data[key].toDate().toISOString();
-    } else {
+    } else if (key === 'itinerary' && typeof data[key] === 'string') {
+        try {
+            result[key] = JSON.parse(data[key]);
+        } catch (e) {
+            console.error(`Failed to parse itinerary for doc ${id}:`, e);
+            result[key] = [];
+        }
+    }
+    else {
       result[key] = data[key];
     }
   }
@@ -252,6 +260,7 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
         if (docSnap.exists()) {
             const data = docSnap.data();
             const parsedLanguages: Language[] = (data.languages || []).map((langStr: string) => {
+                if(typeof langStr !== 'string') return null;
                 const parts = langStr.split(',').map(p => p.trim());
                  if (parts.length === 2) {
                     return { code: parts[0], name: parts[1] };
@@ -280,20 +289,6 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
     };
 
     await setDoc(configDocRef, dataToSave, { merge: true });
-}
-
-export async function saveLocalization(localization: Partial<LocalizationString>, id?: string) {
-    if (id) {
-        const localizationDocRef = doc(firestore, "localizations", id);
-        await setDoc(localizationDocRef, localization, { merge: true });
-    } else {
-        await addDoc(collection(firestore, "localizations"), localization);
-    }
-}
-
-export async function deleteLocalization(id: string) {
-    const localizationDocRef = doc(firestore, "localizations", id);
-    await deleteDoc(localizationDocRef);
 }
 
 // Settings
@@ -361,3 +356,5 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
+
+    

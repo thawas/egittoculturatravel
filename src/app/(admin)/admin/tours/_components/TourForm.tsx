@@ -33,18 +33,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const createLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
-).optional();
+);
 
+const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
+);
 
 const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
     day: z.number().min(1),
-    title: createLocalizedStringSchema(locales),
+    title: createRequiredLocalizedStringSchema(locales),
     description: createLocalizedStringSchema(locales),
   });
 
   return z.object({
-    title: createLocalizedStringSchema(locales),
+    title: createRequiredLocalizedStringSchema(locales),
     slug: z.string().min(1, 'Slug is required.'),
     description: createLocalizedStringSchema(locales),
     price: z.preprocess(
@@ -64,18 +67,14 @@ const getFormSchema = (locales: string[]) => {
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
     seo: z.object({
-      title: createOptionalLocalizedStringSchema(locales),
-      metaDescription: createOptionalLocalizedStringSchema(locales),
-      keywords: createOptionalLocalizedStringSchema(locales),
+      title: createLocalizedStringSchema(locales),
+      metaDescription: createLocalizedStringSchema(locales),
+      keywords: createLocalizedStringSchema(locales),
     }).optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
   });
 }
-
-const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
-  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
-);
 
 type TourFormProps = {
   tour?: Tour | null;
@@ -134,7 +133,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     duration_days: tour.duration_days,
     duration_nights: tour.duration_nights,
     imageUrl: tour.imageUrl || '',
-    gallery: tour.gallery?.join('\n') || '',
+    gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
     itinerary: Array.isArray(tour.itinerary) ? tour.itinerary.map(item => ({
         ...item,
         day: item.day || 0,
@@ -143,8 +142,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     })) : [],
     categoryIds: tour.categoryIds || [],
     seo: tour.seo || defaultSeo,
-    included: tour.included?.join('\n') || '',
-    notIncluded: tour.notIncluded?.join('\n') || '',
+    included: Array.isArray(tour.included) ? tour.included?.join('\n') : '',
+    notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded?.join('\n') : '',
   } : {
     title: emptyLocalized,
     slug: '',
@@ -167,24 +166,32 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   useEffect(() => {
-    if (!loading) { 
-        const currentItinerary = Array.isArray(tour?.itinerary) ? tour?.itinerary.map(item => ({
-            ...item,
-            day: item.day || 0,
-            title: item.title || emptyLocalized,
-            description: item.description || emptyLocalized,
-        })) : [];
+    if (!loading && tour) {
+        let itineraryData = [];
+        if (typeof tour.itinerary === 'string') {
+            try {
+                itineraryData = JSON.parse(tour.itinerary);
+            } catch(e) {
+                console.error("Failed to parse itinerary JSON string", e);
+            }
+        } else if (Array.isArray(tour.itinerary)) {
+            itineraryData = tour.itinerary;
+        }
 
-        const resetData = tour ? {
+        const resetData = {
             ...defaultValues,
             ...tour,
-            gallery: tour.gallery?.join('\n') || '',
-            included: tour.included?.join('\n') || '',
-            notIncluded: tour.notIncluded?.join('\n') || '',
+            gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
+            included: Array.isArray(tour.included) ? tour.included.join('\n') : '',
+            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : '',
             price: tour.price as number | undefined,
-            itinerary: currentItinerary
-        } : defaultValues;
-
+            itinerary: itineraryData.map(item => ({
+                ...item,
+                day: item.day || 0,
+                title: item.title || emptyLocalized,
+                description: item.description || emptyLocalized,
+            }))
+        };
         form.reset(resetData as TourFormValues);
     }
   }, [tour, languages, loading, form]);
@@ -226,8 +233,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const addItineraryDay = () => {
     appendItinerary({
       day: itineraryFields.length + 1,
-      title: locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
-      description: locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {}),
+      title: emptyLocalized,
+      description: emptyLocalized,
     });
   };
 
@@ -305,7 +312,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                     name="price"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Price</FormLabel>
+                            <FormLabel>Price (USD)</FormLabel>
                             <FormControl>
                                 <Input
                                     type="number"
@@ -315,7 +322,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                                     value={field.value ?? ''}
                                 />
                             </FormControl>
-                            <FormDescription>Price in your default currency (USD).</FormDescription>
+                            <FormDescription>Base price in USD.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -626,3 +633,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
+
+    

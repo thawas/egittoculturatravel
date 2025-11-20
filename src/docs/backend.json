@@ -56,32 +56,8 @@
           }
         },
         "itinerary": {
-          "type": "array",
-          "description": "The day-by-day itinerary of the tour.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "day": { "type": "number" },
-              "title": {
-                "type": "object",
-                "properties": {
-                  "en": { "type": "string" },
-                  "it": { "type": "string" },
-                  "ar": { "type": "string" },
-                  "fr": { "type": "string" }
-                }
-              },
-              "description": {
-                "type": "object",
-                "properties": {
-                  "en": { "type": "string" },
-                  "it": { "type": "string" },
-                  "ar": { "type": "string" },
-                  "fr": { "type": "string" }
-                }
-              }
-            }
-          }
+          "type": "string",
+          "description": "A JSON string of the day-by-day itinerary of the tour."
         },
         "categoryIds": {
             "type": "array",
@@ -365,3 +341,5 @@
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
   }
 }
+
+    

@@ -19,8 +19,6 @@ import {
     saveLocalizationConfig as dbSaveLocalizationConfig,
     getLocalizationConfig,
     getPost,
-    saveLocalization as dbSaveLocalization,
-    deleteLocalization as dbDeleteLocalization,
     getTour
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
@@ -31,10 +29,16 @@ import { z } from 'zod';
 
 export async function saveTour(tourData: any, tourId?: string) {
     const existingTour = tourId ? await getTour(tourId) : null;
+
+    // Ensure itinerary is a string before saving
+    const itineraryString = typeof tourData.itinerary === 'string' 
+        ? tourData.itinerary 
+        : JSON.stringify(tourData.itinerary || []);
     
     const dataToSave: Partial<Tour> = {
       ...existingTour,
       ...tourData,
+      itinerary: itineraryString,
       price: Number(tourData.price) || 0,
       gallery: Array.isArray(tourData.gallery)
         ? tourData.gallery
@@ -159,30 +163,6 @@ revalidatePath('/admin/testimonials');
 revalidatePath('/(main)/[lang]/testimonials');
 }
 
-// ========== LOCALIZATION ACTIONS ==========
-export async function saveLocalization(formData: FormData, localizationId?: string) {
-    const config = await getLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
-    const translations: { [key: string]: string } = {};
-    locales.forEach(lang => {
-        translations[lang] = formData.get(`translations.${lang}`) as string;
-    });
-    
-    const localizationData: Partial<LocalizationString> = {
-        key: formData.get('key') as string,
-        translations
-    }
-    
-    await dbSaveLocalization(localizationData, localizationId);
-    revalidatePath('/admin/localization');
-}
-
-export async function deleteLocalization(localizationId: string) {
-    await dbDeleteLocalization(localizationId);
-    revalidatePath('/admin/localization');
-}
-
-
 // ========== SETTINGS ACTIONS ==========
 
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {
@@ -208,3 +188,5 @@ export async function createOrder(orderData: Partial<Order>) {
     revalidatePath('/admin/orders');
     // Potentially revalidate other paths if orders are displayed publicly
 }
+
+    
