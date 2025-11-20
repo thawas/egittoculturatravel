@@ -277,13 +277,13 @@ export async function deleteTestimonial(id: string) {
 
 // Localization Config (Languages & Currencies)
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
-    const configDocRef = doc(firestore, "site", "localization");
+    const configDocRef = doc(firestore, "localization", "config");
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
             return docSnap.data() as LocalizationConfig;
         } else {
-            console.warn("Localization config document not found at /site/localization");
+            console.warn("Localization config document not found at /localization/config");
             return null;
         }
     } catch (e) {
@@ -293,7 +293,7 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
 }
 
 export async function saveLocalizationConfig(config: LocalizationConfig) {
-    const configDocRef = doc(firestore, "site", "localization");
+    const configDocRef = doc(firestore, "localization", "config");
     await setDoc(configDocRef, config, { merge: true });
 }
 
