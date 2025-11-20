@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { useForm, useFieldArray, useWatch } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch, FormProvider, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { getLocalizationConfig, saveLocalizationConfig } from '@/lib/data';
@@ -48,7 +48,9 @@ const LanguageField = ({ index }: { index: number }) => {
   });
 
   useEffect(() => {
-    setValue(`languages.${index}.name`, codeValue);
+    if (codeValue) {
+        setValue(`languages.${index}.name`, codeValue);
+    }
   }, [codeValue, index, setValue]);
   
   return (
@@ -156,6 +158,7 @@ export default function AdminLocalizationPage() {
       <p className="text-muted-foreground mb-8">
         Configure the languages and currencies available on your website.
       </p>
+      <FormProvider {...form}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
           <Card>
@@ -258,6 +261,7 @@ export default function AdminLocalizationPage() {
           </Button>
         </form>
       </Form>
+      </FormProvider>
     </div>
   );
 }
