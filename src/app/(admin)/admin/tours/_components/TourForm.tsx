@@ -31,7 +31,7 @@ import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const createLocalizedStringSchema = (locales: string[]) => z.object(
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 );
 
@@ -43,13 +43,13 @@ const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
     day: z.number().min(1),
     title: createRequiredLocalizedStringSchema(locales),
-    description: createLocalizedStringSchema(locales),
+    description: createOptionalLocalizedStringSchema(locales),
   });
 
   return z.object({
     title: createRequiredLocalizedStringSchema(locales),
     slug: z.string().min(1, 'Slug is required.'),
-    description: createLocalizedStringSchema(locales),
+    description: createOptionalLocalizedStringSchema(locales),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
@@ -117,80 +117,85 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
 
-  const emptyLocalized = locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
+  const getEmptyLocalized = () => locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
 
-  const defaultSeo = {
-      title: emptyLocalized,
-      metaDescription: emptyLocalized,
-      keywords: emptyLocalized,
-  };
-  
-  const defaultValues: Partial<TourFormValues> = {
-    title: emptyLocalized,
-    slug: '',
-    description: emptyLocalized,
-    price: undefined,
-    duration_days: 0,
-    duration_nights: 0,
-    imageUrl: '',
-    gallery: '',
-    itinerary: [],
-    categoryIds: [],
-    seo: defaultSeo,
-    included: '',
-    notIncluded: '',
+  const getDefaultValues = () => {
+    const emptyLocalized = getEmptyLocalized();
+    const defaultSeo = {
+      title: {...emptyLocalized},
+      metaDescription: {...emptyLocalized},
+      keywords: {...emptyLocalized},
+    };
+
+    return {
+      title: {...emptyLocalized},
+      slug: '',
+      description: {...emptyLocalized},
+      price: undefined,
+      duration_days: 0,
+      duration_nights: 0,
+      imageUrl: '',
+      gallery: '',
+      itinerary: [],
+      categoryIds: [],
+      seo: defaultSeo,
+      included: '',
+      notIncluded: '',
+    };
   };
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues,
+    defaultValues: getDefaultValues(),
   });
 
   useEffect(() => {
     if (!loading && languages.length > 0) {
-        const emptyLocalizedForReset = languages.map(l => l.code).reduce((acc, lang) => ({...acc, [lang]: ''}), {});
-        
-        let itineraryData = [];
-        if (tour?.itinerary) {
-            if (typeof tour.itinerary === 'string') {
-                try {
-                    itineraryData = JSON.parse(tour.itinerary);
-                } catch(e) {
-                    console.error("Failed to parse itinerary JSON string", e);
+        const defaultValues = getDefaultValues();
+        if(tour) {
+            let itineraryData: ItineraryItem[] = [];
+            if (tour.itinerary) {
+                if (typeof tour.itinerary === 'string') {
+                    try {
+                        itineraryData = JSON.parse(tour.itinerary);
+                    } catch(e) {
+                        console.error("Failed to parse itinerary JSON string", e);
+                    }
+                } else if (Array.isArray(tour.itinerary)) {
+                    itineraryData = tour.itinerary;
                 }
-            } else if (Array.isArray(tour.itinerary)) {
-                itineraryData = tour.itinerary;
             }
+
+            const resetData = {
+              ...defaultValues,
+              title: tour.title || defaultValues.title,
+              slug: tour.slug || '',
+              description: tour.description || defaultValues.description,
+              price: tour.price as number | undefined,
+              duration_days: tour.duration_days,
+              duration_nights: tour.duration_nights,
+              imageUrl: tour.imageUrl || '',
+              gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
+              itinerary: itineraryData.map((item: any) => ({
+                  day: item.day || 0,
+                  title: item.title || defaultValues.title,
+                  description: item.description || defaultValues.description,
+              })),
+              categoryIds: tour.categoryIds || [],
+              seo: tour.seo ? {
+                  title: tour.seo.title || defaultValues.seo.title,
+                  metaDescription: tour.seo.metaDescription || defaultValues.seo.metaDescription,
+                  keywords: tour.seo.keywords || defaultValues.seo.keywords,
+              } : defaultValues.seo,
+              included: Array.isArray(tour.included) ? tour.included.join('\n') : '',
+              notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : '',
+            };
+            form.reset(resetData as TourFormValues);
+        } else {
+            form.reset(defaultValues);
         }
-
-        const resetData = {
-          title: tour?.title || emptyLocalizedForReset,
-          slug: tour?.slug || '',
-          description: tour?.description || emptyLocalizedForReset,
-          price: tour?.price as number | undefined,
-          duration_days: tour?.duration_days,
-          duration_nights: tour?.duration_nights,
-          imageUrl: tour?.imageUrl || '',
-          gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : '',
-          itinerary: itineraryData.map((item: any) => ({
-              ...item,
-              day: item.day || 0,
-              title: item.title || emptyLocalizedForReset,
-              description: item.description || emptyLocalizedForReset,
-          })),
-          categoryIds: tour?.categoryIds || [],
-          seo: {
-              title: tour?.seo?.title || emptyLocalizedForReset,
-              metaDescription: tour?.seo?.metaDescription || emptyLocalizedForReset,
-              keywords: tour?.seo?.keywords || emptyLocalizedForReset,
-          },
-          included: Array.isArray(tour?.included) ? tour.included.join('\n') : '',
-          notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : '',
-        };
-
-        form.reset(resetData as TourFormValues);
     }
-  }, [tour, languages, loading, form]);
+}, [tour, languages, loading, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -203,7 +208,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     try {
       const cleanedValues = {
         ...values,
-        itinerary: JSON.parse(JSON.stringify(values.itinerary))
+        itinerary: values.itinerary // Itinerary is already an array of objects
       }
       await saveTour(cleanedValues, tour?.id);
       
@@ -229,8 +234,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const addItineraryDay = () => {
     appendItinerary({
       day: itineraryFields.length + 1,
-      title: emptyLocalized,
-      description: emptyLocalized,
+      title: getEmptyLocalized(),
+      description: getEmptyLocalized(),
     });
   };
 
