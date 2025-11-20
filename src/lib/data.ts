@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { initializeFirebase } from "@/firebase";
@@ -108,15 +109,11 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
     
     // Ensure price is handled correctly
-    if (tour.price) {
-        const priceObject: { [key: string]: number | null } = {};
-        if (tour.currency && (tour.price !== null && tour.price !== undefined)) {
-            priceObject[tour.currency] = Number(tour.price);
-        }
-        dataToSave.price = priceObject;
-    } else {
-        dataToSave.price = {};
+    const priceObject: { [key: string]: number | null } = {};
+    if (tour.currency && (tour.price !== null && tour.price !== undefined)) {
+        priceObject[tour.currency] = Number(tour.price);
     }
+    dataToSave.price = priceObject;
     delete dataToSave.currency;
     
     if (Array.isArray(dataToSave.itinerary)) {
@@ -277,13 +274,13 @@ export async function deleteTestimonial(id: string) {
 
 // Localization Config (Languages & Currencies)
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
-    const configDocRef = doc(firestore, "localization", "config");
+    const configDocRef = doc(firestore, "localization", "site");
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
             return docSnap.data() as LocalizationConfig;
         } else {
-            console.warn("Localization config document not found at /localization/config");
+            console.warn("Localization config document not found at /localization/site");
             return null;
         }
     } catch (e) {
@@ -293,7 +290,7 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
 }
 
 export async function saveLocalizationConfig(config: LocalizationConfig) {
-    const configDocRef = doc(firestore, "localization", "config");
+    const configDocRef = doc(firestore, "localization", "site");
     await setDoc(configDocRef, config, { merge: true });
 }
 

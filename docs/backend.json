@@ -346,7 +346,7 @@
     "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Stores tour and post categories." },
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Stores customer testimonials." },
     "/settings/site": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Stores all site-wide settings in a single document." },
-    "/localization/config": { "schema": { "$ref": "#/entities/Localization" }, "description": "Stores the configuration for languages and currencies." },
+    "/localization/site": { "schema": { "$ref": "#/entities/Localization" }, "description": "Stores the configuration for languages and currencies." },
     "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores public user profile information." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
