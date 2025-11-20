@@ -20,6 +20,8 @@ import {
     getLocalizationConfig,
     getPost,
     getTour,
+    saveLocalization,
+    deleteLocalization,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';
@@ -28,36 +30,9 @@ import { z } from 'zod';
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: any, tourId?: string) {
-    const existingTour = tourId ? await getTour(tourId) : null;
-
-    // Ensure itinerary is a string before saving
-    const itineraryString = typeof tourData.itinerary === 'string' 
-        ? tourData.itinerary 
-        : JSON.stringify(tourData.itinerary || []);
-    
-    const dataToSave: Partial<Tour> = {
-      ...existingTour,
-      ...tourData,
-      itinerary: itineraryString,
-      price: Number(tourData.price) || 0,
-      gallery: Array.isArray(tourData.gallery)
-        ? tourData.gallery
-        : (tourData.gallery?.split('\n') || []).filter((url: string) => url.trim() !== ''),
-      included: Array.isArray(tourData.included)
-        ? tourData.included
-        : (tourData.included?.split('\n') || []).filter((item: string) => item.trim() !== ''),
-      notIncluded: Array.isArray(tourData.notIncluded)
-        ? tourData.notIncluded
-        : (tourData.notIncluded?.split('\n') || []).filter((item: string) => item.trim() !== ''),
-      duration_days: Number(tourData.duration_days) || 0,
-      duration_nights: Number(tourData.duration_nights) || 0,
-    };
-
-    if (!tourId) {
-        dataToSave.createdAt = new Date().toISOString();
-    }
-    
-    await dbSaveTour(dataToSave, tourId);
+    // This function now expects the raw form values.
+    // The database function (dbSaveTour) will handle the final transformation.
+    await dbSaveTour(tourData, tourId);
     
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
@@ -170,6 +145,8 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
     revalidatePath('/', 'layout');
 }
 
+
+
 // ========== SETTINGS ACTIONS ==========
 
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {
@@ -195,3 +172,5 @@ export async function createOrder(orderData: Partial<Order>) {
     revalidatePath('/admin/orders');
     // Potentially revalidate other paths if orders are displayed publicly
 }
+
+    

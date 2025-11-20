@@ -31,6 +31,7 @@ import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 );
@@ -89,6 +90,39 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const [languages, setLanguages] = useState<Language[]>([]);
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
 
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
+  type TourFormValues = z.infer<typeof formSchema>;
+
+  const getEmptyLocalized = (value = '') => locales.reduce((acc, lang) => ({...acc, [lang]: value}), {});
+
+  const getDefaultValues = (): TourFormValues => {
+    return {
+      title: getEmptyLocalized(),
+      slug: '',
+      description: getEmptyLocalized(),
+      price: undefined,
+      duration_days: 0,
+      duration_nights: 0,
+      imageUrl: '',
+      gallery: '',
+      itinerary: [],
+      categoryIds: [],
+      seo: {
+        title: getEmptyLocalized(),
+        metaDescription: getEmptyLocalized(),
+        keywords: getEmptyLocalized(),
+      },
+      included: '',
+      notIncluded: '',
+    };
+  };
+
+  const form = useForm<TourFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: getDefaultValues(),
+  });
+  
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
@@ -107,97 +141,58 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       });
 
       setGroupedCategories(groups);
-      setLanguages(localizationConfig?.languages || []);
+      const activeLanguages = localizationConfig?.languages || [];
+      setLanguages(activeLanguages);
       setLoading(false);
     }
     fetchData();
   }, []);
-  
-  const locales = languages.map(l => l.code);
-  const formSchema = getFormSchema(locales);
-  type TourFormValues = z.infer<typeof formSchema>;
-
-  const getEmptyLocalized = () => locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
-
-  const getDefaultValues = (): TourFormValues => {
-    const emptyLocalized = getEmptyLocalized();
-    const defaultSeo = {
-      title: {...emptyLocalized},
-      metaDescription: {...emptyLocalized},
-      keywords: {...emptyLocalized},
-    };
-
-    return {
-      title: {...emptyLocalized},
-      slug: '',
-      description: {...emptyLocalized},
-      price: undefined,
-      duration_days: 0,
-      duration_nights: 0,
-      imageUrl: '',
-      gallery: '',
-      itinerary: [],
-      categoryIds: [],
-      seo: defaultSeo,
-      included: '',
-      notIncluded: '',
-    };
-  };
-
-  const form = useForm<TourFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: getDefaultValues(),
-  });
 
   useEffect(() => {
-    if (!loading && languages.length > 0) {
-      if (tour) {
-        let itineraryData: ItineraryItem[] = [];
-        if (tour.itinerary) {
-          if (typeof tour.itinerary === 'string') {
-            try {
-              itineraryData = JSON.parse(tour.itinerary);
-            } catch (e) {
-              console.error("Failed to parse itinerary JSON string", e);
-              itineraryData = [];
-            }
-          } else if (Array.isArray(tour.itinerary)) {
-            itineraryData = tour.itinerary;
-          }
-        }
-        
+    if (loading || languages.length === 0) return;
+
+    if (tour) {
         const defaultVals = getDefaultValues();
         const emptyLocalized = getEmptyLocalized();
 
+        let itineraryData: ItineraryItem[] = [];
+        if (tour.itinerary) {
+            try {
+                // It's stored as a string, so we need to parse it.
+                itineraryData = typeof tour.itinerary === 'string' 
+                    ? JSON.parse(tour.itinerary) 
+                    : tour.itinerary;
+            } catch (e) {
+                console.error("Failed to parse itinerary JSON:", e);
+                itineraryData = [];
+            }
+        }
+
         const resetData: TourFormValues = {
-          title: tour.title || defaultVals.title,
-          slug: tour.slug || '',
-          description: tour.description || defaultVals.description,
-          price: tour.price,
-          duration_days: tour.duration_days,
-          duration_nights: tour.duration_nights,
-          imageUrl: tour.imageUrl || '',
-          gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
-          itinerary: itineraryData.map((item: any) => ({
-              day: item.day || 0,
-              title: item.title || emptyLocalized,
-              description: item.description || emptyLocalized,
-          })),
-          categoryIds: tour.categoryIds || [],
-          seo: {
-            title: tour.seo?.title || defaultVals.seo.title,
-            metaDescription: tour.seo?.metaDescription || defaultVals.seo.metaDescription,
-            keywords: tour.seo?.keywords || defaultVals.seo.keywords,
-          },
-          included: Array.isArray(tour.included) ? tour.included.join('\n') : '',
-          notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : '',
+            ...defaultVals, // Start with defaults
+            ...tour, // Spread the tour data
+            // Now, safely handle nested and optional fields
+            title: tour.title || emptyLocalized,
+            description: tour.description || emptyLocalized,
+            seo: {
+                title: tour.seo?.title || emptyLocalized,
+                metaDescription: tour.seo?.metaDescription || emptyLocalized,
+                keywords: tour.seo?.keywords || emptyLocalized,
+            },
+            gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : '',
+            included: Array.isArray(tour.included) ? tour.included.join('\n') : '',
+            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : '',
+            itinerary: Array.isArray(itineraryData) ? itineraryData : [],
+            categoryIds: tour.categoryIds || [],
+            imageUrl: tour.imageUrl || '',
+            slug: tour.slug || '',
         };
+
         form.reset(resetData);
-      } else {
+    } else {
         form.reset(getDefaultValues());
-      }
     }
-  }, [tour, languages, loading]);
+  }, [tour, languages, loading, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -208,13 +203,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
     setIsSaving(true);
     try {
-      // Ensure itinerary is properly stringified if it's an array of objects
-      const dataToSave = {
-        ...values,
-        itinerary: typeof values.itinerary === 'object' ? JSON.stringify(values.itinerary) : values.itinerary,
-      };
-
-      await saveTour(dataToSave, tour?.id);
+      await saveTour(values, tour?.id);
       
       toast({
           title: "Success!",
@@ -638,3 +627,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
+
+    
