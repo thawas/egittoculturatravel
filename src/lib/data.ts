@@ -26,29 +26,28 @@ function mapDocToData<T>(doc: DocumentData): T {
 function mapTourData(doc: DocumentData): Tour {
     const data = doc.data();
     const id = doc.id;
+    const tourData: { [key: string]: any } = { id };
 
-    // This ensures we don't have both imageUrl and featuredImage, preferring imageUrl
-    if (data.imageUrl && !data.featuredImage) {
-        data.featuredImage = data.imageUrl;
+    for (const key in data) {
+        if (data[key] instanceof Timestamp) {
+            tourData[key] = data[key].toDate().toISOString();
+        } else {
+            tourData[key] = data[key];
+        }
     }
 
-    let itinerary = [];
-    if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
+    if (typeof tourData.itinerary === 'string' && tourData.itinerary.trim().startsWith('[')) {
         try {
-            itinerary = JSON.parse(data.itinerary);
+            tourData.itinerary = JSON.parse(tourData.itinerary);
         } catch (e) {
             console.error("Failed to parse itinerary JSON for tour " + id, e);
-            itinerary = [];
+            tourData.itinerary = [];
         }
-    } else if (Array.isArray(data.itinerary)) {
-        itinerary = data.itinerary;
+    } else if (!Array.isArray(tourData.itinerary)) {
+        tourData.itinerary = [];
     }
-
-    return {
-        ...data,
-        id,
-        itinerary,
-    } as Tour;
+    
+    return tourData as Tour;
 }
 
 
@@ -109,20 +108,18 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
     
     // Ensure price is handled correctly
-    if (dataToSave.price) {
+    if (tour.price) {
         const priceObject: { [key: string]: number | null } = {};
-        for (const [key, value] of Object.entries(dataToSave.price)) {
-            if (value !== null && value !== undefined && value !== '') {
-                priceObject[key] = Number(value);
-            }
+        if (tour.currency && (tour.price !== null && tour.price !== undefined)) {
+            priceObject[tour.currency] = Number(tour.price);
         }
         dataToSave.price = priceObject;
     } else {
         dataToSave.price = {};
     }
+    delete dataToSave.currency;
     
     if (Array.isArray(dataToSave.itinerary)) {
-        // Convert to plain objects for Firestore
         dataToSave.itinerary = dataToSave.itinerary.map((item: any) => ({ ...item }));
     } else {
         dataToSave.itinerary = [];
@@ -142,7 +139,7 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
         }
     } catch (error) {
         console.error("Failed to save tour:", error);
-        throw new Error("Database operation failed.");
+        throw new Error(`Database operation failed: ${(error as Error).message}`);
     }
 }
 
@@ -280,13 +277,13 @@ export async function deleteTestimonial(id: string) {
 
 // Localization Config (Languages & Currencies)
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
-    const configDocRef = doc(firestore, "localization", "config");
+    const configDocRef = doc(firestore, "site", "localization");
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
             return docSnap.data() as LocalizationConfig;
         } else {
-            console.warn("Localization config document not found at /localization/config");
+            console.warn("Localization config document not found at /site/localization");
             return null;
         }
     } catch (e) {
@@ -296,7 +293,7 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
 }
 
 export async function saveLocalizationConfig(config: LocalizationConfig) {
-    const configDocRef = doc(firestore, "localization", "config");
+    const configDocRef = doc(firestore, "site", "localization");
     await setDoc(configDocRef, config, { merge: true });
 }
 
@@ -366,3 +363,4 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
+
