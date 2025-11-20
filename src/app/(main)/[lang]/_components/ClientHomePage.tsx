@@ -47,62 +47,59 @@ const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Lo
 
 
 const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) => {
-    const { currency } = useCurrency();
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat(lang, {
-        style: 'currency',
-        currency: currency.toUpperCase(),
-        }).format(price);
-    };
-
+    const { getFormattedPrice } = useCurrency();
+    
     return (
         <div className="py-16 bg-white">
             <div className="container mx-auto px-4">
                 <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {tours.map((tour) => (
-                        <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
-                           <CardHeader className="p-0">
-                             <Link href={`/${lang}/tours/${tour.slug}`} className="block relative h-60 w-full">
-                                <Image
-                                    src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
-                                    alt={tour.title?.[lang] || 'Tour image'}
-                                    fill
-                                    className="object-cover"
-                                />
-                            </Link>
-                           </CardHeader>
-                            <CardContent className="p-6 flex-grow">
-                                <Link href={`/${lang}/tours/${tour.slug}`}>
-                                    <CardTitle className="text-xl mb-3 hover:text-primary transition-colors">{tour.title?.[lang]}</CardTitle>
+                    {tours.map((tour) => {
+                        const priceInfo = getFormattedPrice(tour.price);
+                        return (
+                            <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
+                               <CardHeader className="p-0">
+                                 <Link href={`/${lang}/tours/${tour.slug}`} className="block relative h-60 w-full">
+                                    <Image
+                                        src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
+                                        alt={tour.title?.[lang] || 'Tour image'}
+                                        fill
+                                        className="object-cover"
+                                    />
                                 </Link>
-                                <div className="flex items-center text-muted-foreground text-sm space-x-4">
-                                     <div className="flex items-center gap-2">
-                                        <Calendar className="h-4 w-4 text-accent" />
-                                        <span>{tour.duration_days} {dictionary.tour.days}</span>
+                               </CardHeader>
+                                <CardContent className="p-6 flex-grow">
+                                    <Link href={`/${lang}/tours/${tour.slug}`}>
+                                        <CardTitle className="text-xl mb-3 hover:text-primary transition-colors">{tour.title?.[lang]}</CardTitle>
+                                    </Link>
+                                    <div className="flex items-center text-muted-foreground text-sm space-x-4">
+                                         <div className="flex items-center gap-2">
+                                            <Calendar className="h-4 w-4 text-accent" />
+                                            <span>{tour.duration_days} {dictionary.tour.days}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <Clock className="h-4 w-4 text-accent" />
+                                            <span>{tour.duration_nights} {dictionary.tour.nights}</span>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <Clock className="h-4 w-4 text-accent" />
-                                        <span>{tour.duration_nights} {dictionary.tour.nights}</span>
+                                </CardContent>
+                                 <CardFooter className="p-6 bg-gray-50/50">
+                                    <div className="w-full flex justify-between items-center">
+                                        {priceInfo.price ? (
+                                            <p className="text-xl font-bold text-primary">{priceInfo.price}</p>
+                                        ) : (
+                                            <p></p> 
+                                        )}
+                                        
+                                        <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
+                                            <Link href={`/${lang}/tours/${tour.slug}`}>{dictionary.tour.view_details}</Link>
+                                        </Button>
                                     </div>
-                                </div>
-                            </CardContent>
-                             <CardFooter className="p-6 bg-gray-50/50">
-                                <div className="w-full flex justify-between items-center">
-                                     {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
-                                        <p className="text-xl font-bold text-primary">{formatPrice(tour.price[currency]!)}</p>
-                                    ) : (
-                                        <p></p>
-                                    )}
-                                    
-                                    <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
-                                        <Link href={`/${lang}/tours/${tour.slug}`}>{dictionary.tour.view_details}</Link>
-                                    </Button>
-                                </div>
-                            </CardFooter>
-                        </Card>
-                    ))}
+                                </CardFooter>
+                            </Card>
+                        )
+                    })}
                 </div>
                 <div className="text-center mt-12">
                     <Button asChild variant="outline" size="lg" className="border-accent text-accent hover:bg-accent hover:text-white">

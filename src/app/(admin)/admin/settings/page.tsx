@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useForm }from 'react-hook-form';
+import { useEffect, useState, useMemo } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -71,12 +71,13 @@ const formSchema = z.object({
 
 type SettingsFormValues = z.infer<typeof formSchema>;
 
+const emptyLocalized = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+
 export default function AdminSettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
-  const emptyLocalized = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
@@ -107,7 +108,7 @@ export default function AdminSettingsPage() {
       setLoading(false);
     }
     fetchData();
-  }, [form, emptyLocalized]);
+  }, [form]);
 
   const processSubmit = async (values: SettingsFormValues) => {
     setIsSaving(true);
@@ -347,15 +348,15 @@ export default function AdminSettingsPage() {
                 <CardDescription>Customize the text and image for the AI trip planner on the homepage.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                 {i18n.locales.map(lang => (
-                   <div key={lang} className="space-y-2 p-2 border-b">
-                     <h3 className="font-semibold text-sm uppercase">{lang}</h3>
+                 {languages.map(lang => (
+                   <div key={lang.code} className="space-y-2 p-2 border-b">
+                     <h3 className="font-semibold text-sm uppercase">{lang.name}</h3>
                       <FormField
                         control={form.control}
-                        name={`aiTripTitle.${lang}`}
+                        name={`aiTripTitle.${lang.code}`}
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>AI Section Title ({lang.toUpperCase()})</FormLabel>
+                                <FormLabel>AI Section Title ({lang.name})</FormLabel>
                                 <FormControl>
                                     <Input {...field} />
                                 </FormControl>
@@ -365,10 +366,10 @@ export default function AdminSettingsPage() {
                     />
                      <FormField
                         control={form.control}
-                        name={`aiTripDescription.${lang}`}
+                        name={`aiTripDescription.${lang.code}`}
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>AI Section Description ({lang.toUpperCase()})</FormLabel>
+                                <FormLabel>AI Section Description ({lang.name})</FormLabel>
                                 <FormControl>
                                     <Textarea {...field} />
                                 </FormControl>

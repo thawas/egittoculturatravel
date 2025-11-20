@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition } from 'react';
+import { useTransition, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,19 +17,21 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Slider } from '@/lib/definitions';
-import { i18n } from '@/i18n-config';
+import { Slider, Language } from '@/lib/definitions';
 import { saveSlider } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getLocalizationConfig } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const localizedStringSchema = z.string().min(1, 'This field is required');
-const optionalLocalizedStringSchema = z.string().optional();
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
 
-const formSchema = z.object({
-  title: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
-  description: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
-  buttonText: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optionalLocalizedStringSchema }), {})),
+const getFormSchema = (locales: string[]) => z.object({
+  title: createOptionalLocalizedStringSchema(locales),
+  description: createOptionalLocalizedStringSchema(locales),
+  buttonText: createOptionalLocalizedStringSchema(locales),
   imageUrl: z.string().url('Must be a valid URL'),
   buttonUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   order: z.preprocess(
@@ -43,8 +45,6 @@ const formSchema = z.object({
   ),
 });
 
-type SliderFormValues = z.infer<typeof formSchema>;
-
 type SliderFormProps = {
   slider?: Slider | null;
   onFormSubmit: () => void;
@@ -52,7 +52,24 @@ type SliderFormProps = {
 
 export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
   const [isPending, startTransition] = useTransition();
-  const emptyLocalized = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchLocales() {
+        setLoading(true);
+        const config = await getLocalizationConfig();
+        setLanguages(config?.languages || []);
+        setLoading(false);
+    }
+    fetchLocales();
+  }, []);
+  
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
+  type SliderFormValues = z.infer<typeof formSchema>;
+
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const defaultValues: SliderFormValues = slider ? {
     title: slider.title || emptyLocalized,
@@ -79,6 +96,12 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
     defaultValues,
   });
 
+  useEffect(() => {
+    if (!loading) {
+      form.reset(defaultValues as SliderFormValues);
+    }
+  }, [loading, slider, form, defaultValues]);
+
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
         try {
@@ -99,25 +122,29 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
     });
   }
 
+  if (loading) {
+    return <Skeleton className="h-96 w-full" />
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <Tabs defaultValue={i18n.defaultLocale} className="w-full">
+        <Tabs defaultValue={languages[0]?.code} className="w-full">
           <TabsList>
-            {i18n.locales.map(lang => (
-              <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+            {languages.map(lang => (
+              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
             ))}
           </TabsList>
-          {i18n.locales.map(lang => (
-            <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
+          {languages.map(lang => (
+            <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
               <FormField
                 control={form.control}
-                name={`title.${lang}`}
+                name={`title.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Title ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Title ({lang.name})</FormLabel>
                     <FormControl>
-                      <Input placeholder={`Slide title in ${lang}`} {...field} />
+                      <Input placeholder={`Slide title in ${lang.name}`} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -125,12 +152,12 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
               />
               <FormField
                 control={form.control}
-                name={`description.${lang}`}
+                name={`description.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Description ({lang.name})</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={`Slide description in ${lang}`} {...field} />
+                      <Textarea placeholder={`Slide description in ${lang.name}`} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -138,10 +165,10 @@ export default function SliderForm({ slider, onFormSubmit }: SliderFormProps) {
               />
                <FormField
                 control={form.control}
-                name={`buttonText.${lang}`}
+                name={`buttonText.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Button Text ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Button Text ({lang.name})</FormLabel>
                     <FormControl>
                       <Input placeholder={`e.g. Explore Now`} {...field} />
                     </FormControl>

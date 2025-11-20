@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition } from 'react';
+import { useTransition, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,22 +17,23 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Testimonial } from '@/lib/definitions';
-import { i18n } from '@/i18n-config';
+import { Testimonial, Language } from '@/lib/definitions';
 import { saveTestimonial } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
+import { getLocalizationConfig } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const localizedStringSchema = z.string().min(1, 'This field is required');
+const createLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
+);
 
-const formSchema = z.object({
-  authorName: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})),
-  quote: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})),
+const getFormSchema = (locales: string[]) => z.object({
+  authorName: createLocalizedStringSchema(locales),
+  quote: createLocalizedStringSchema(locales),
   isVisible: z.boolean(),
 });
-
-type TestimonialFormValues = z.infer<typeof formSchema>;
 
 type TestimonialFormProps = {
   testimonial?: Testimonial | null;
@@ -41,7 +42,24 @@ type TestimonialFormProps = {
 
 export default function TestimonialForm({ testimonial, onFormSubmit }: TestimonialFormProps) {
   const [isPending, startTransition] = useTransition();
-  const emptyLocalized = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchLocales() {
+        setLoading(true);
+        const config = await getLocalizationConfig();
+        setLanguages(config?.languages || []);
+        setLoading(false);
+    }
+    fetchLocales();
+  }, []);
+
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
+  type TestimonialFormValues = z.infer<typeof formSchema>;
+  
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const defaultValues: TestimonialFormValues = testimonial ? {
     authorName: testimonial.authorName || emptyLocalized,
@@ -57,6 +75,13 @@ export default function TestimonialForm({ testimonial, onFormSubmit }: Testimoni
     resolver: zodResolver(formSchema),
     defaultValues,
   });
+  
+  useEffect(() => {
+    if (!loading) {
+      form.reset(defaultValues);
+    }
+  }, [loading, testimonial, form, defaultValues]);
+
 
   const processSubmit = (values: TestimonialFormValues) => {
     startTransition(async () => {
@@ -82,26 +107,30 @@ export default function TestimonialForm({ testimonial, onFormSubmit }: Testimoni
         }
     });
   }
+  
+  if (loading) {
+    return <Skeleton className="h-96 w-full" />
+  }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <Tabs defaultValue={i18n.defaultLocale} className="w-full">
+        <Tabs defaultValue={languages[0]?.code} className="w-full">
           <TabsList>
-            {i18n.locales.map(lang => (
-              <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+            {languages.map(lang => (
+              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
             ))}
           </TabsList>
-          {i18n.locales.map(lang => (
-            <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
+          {languages.map(lang => (
+            <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
               <FormField
                 control={form.control}
-                name={`authorName.${lang}`}
+                name={`authorName.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Author Name ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Author Name ({lang.name})</FormLabel>
                     <FormControl>
-                      <Input placeholder={`Author's name in ${lang}`} {...field} />
+                      <Input placeholder={`Author's name in ${lang.name}`} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -109,12 +138,12 @@ export default function TestimonialForm({ testimonial, onFormSubmit }: Testimoni
               />
               <FormField
                 control={form.control}
-                name={`quote.${lang}`}
+                name={`quote.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Quote ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Quote ({lang.name})</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={`Testimonial content in ${lang}`} {...field} rows={5} />
+                      <Textarea placeholder={`Testimonial content in ${lang.name}`} {...field} rows={5} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

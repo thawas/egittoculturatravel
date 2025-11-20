@@ -9,14 +9,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 
 export default function ClientToursPage({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) {
-  const { currency } = useCurrency();
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat(lang, {
-      style: 'currency',
-      currency: currency.toUpperCase(),
-    }).format(price);
-  };
+  const { getFormattedPrice } = useCurrency();
   
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -50,6 +43,7 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
               const tourSlug = tour.slug || '#';
               const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
               const linkHref = tourSlug === '#' ? '#' : `/${lang}/tours/${tourSlug}`;
+              const priceInfo = getFormattedPrice(tour.price);
 
               return (
                   <Card key={tour.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
@@ -71,8 +65,8 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
                       </Link>
                       <p className="text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
                        <div className="mt-auto pt-4 flex justify-between items-center">
-                        {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
-                            <p className="text-lg font-bold text-primary">{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
+                        {priceInfo.price ? (
+                            <p className="text-lg font-bold text-primary">{dictionary.tour.price_prefix}: {priceInfo.price}</p>
                         ) : (
                            <div></div> // Placeholder for alignment
                         )}

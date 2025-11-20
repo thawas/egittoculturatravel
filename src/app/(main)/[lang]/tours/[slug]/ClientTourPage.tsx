@@ -19,7 +19,7 @@ import ReactMarkdown from 'react-markdown';
 import { toast } from "@/hooks/use-toast";
 
 export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour, dictionary: any, lang: Locale }) {
-  const { currency } = useCurrency();
+  const { getFormattedPrice } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>(tour.imageUrl || (tour.gallery && tour.gallery[0]) || '');
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -27,13 +27,8 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
     setHasMounted(true);
   }, []);
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat(lang, {
-      style: 'currency',
-      currency: currency.toUpperCase(),
-    }).format(price);
-  };
-  
+  const priceInfo = getFormattedPrice(tour.price);
+
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
     const nightString = nights > 0 ? `${nights} ${dictionary.tour.nights}` : '';
@@ -47,8 +42,6 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
   const tourTitle = tour.title?.[lang] || tour.title?.['en'];
   const allImages = [tour.imageUrl, ...(tour.gallery || [])].filter(Boolean) as string[];
   const itinerary = (Array.isArray(tour.itinerary) ? tour.itinerary : []) as ItineraryItem[];
-
-  const hasPrice = tour.price?.[currency] !== undefined && tour.price?.[currency] !== null;
 
   return (
     <div className="container mx-auto py-12 px-4">
@@ -92,8 +85,8 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           
           <div className="text-2xl font-semibold text-primary">
-             {hasMounted && (hasPrice ? (
-                <p>{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
+             {hasMounted && (priceInfo.price ? (
+                <p>{dictionary.tour.price_prefix}: {priceInfo.price}</p>
             ) : <p>{dictionary.tour.get_quote}</p>)}
           </div>
 
@@ -158,11 +151,11 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
       {hasMounted && (
         <Card className="mt-12">
             <CardContent className="p-6">
-                 <h2 className="text-2xl font-bold mb-4">{hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</h2>
+                 <h2 className="text-2xl font-bold mb-4">{priceInfo.hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</h2>
                  <OrderForm 
                     tourId={tour.id} 
                     tourName={tourTitle || ''} 
-                    isQuoteRequest={!hasPrice}
+                    isQuoteRequest={!priceInfo.hasPrice}
                     onFormSubmit={() => toast({ title: "Request Sent!", description: "We'll get back to you shortly."})}
                     dictionary={dictionary}
                 />

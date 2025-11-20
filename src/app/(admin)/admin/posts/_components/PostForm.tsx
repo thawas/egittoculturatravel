@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition } from 'react';
+import { useTransition, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,35 +17,36 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Post } from '@/lib/definitions';
-import { i18n } from '@/i18n-config';
+import { Post, Language } from '@/lib/definitions';
 import { savePost } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getLocalizationConfig } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const localizedStringSchema = z.string().min(1, 'This field is required');
-const optionalLocalizedStringSchema = z.string().optional();
-
-const createLocalizedStringSchema = (optional = false) => z.object(
-  i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optional ? optionalLocalizedStringSchema : localizedStringSchema }), {})
+const createLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
 );
 
-const formSchema = z.object({
-  title: createLocalizedStringSchema(),
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
+
+const getFormSchema = (locales: string[]) => z.object({
+  title: createLocalizedStringSchema(locales),
   slug: z.string().min(1, 'Slug is required.'),
-  content: createLocalizedStringSchema(),
+  content: createLocalizedStringSchema(locales),
   featuredImage: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   isPublished: z.boolean().default(false),
   seo: z.object({
-    title: createLocalizedStringSchema(true),
-    metaDescription: createLocalizedStringSchema(true),
-    keywords: createLocalizedStringSchema(true),
+    title: createOptionalLocalizedStringSchema(locales),
+    metaDescription: createOptionalLocalizedStringSchema(locales),
+    keywords: createOptionalLocalizedStringSchema(locales),
   }).optional()
 });
 
-type PostFormValues = z.infer<typeof formSchema>;
 
 type PostFormProps = {
   post?: Post | null;
@@ -54,11 +55,27 @@ type PostFormProps = {
 
 export default function PostForm({ post, onFormSubmit }: PostFormProps) {
   const [isPending, startTransition] = useTransition();
-  
-  const emptyLocalized = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchLocales() {
+        setLoading(true);
+        const config = await getLocalizationConfig();
+        setLanguages(config?.languages || []);
+        setLoading(false);
+    }
+    fetchLocales();
+  }, []);
+
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
+  type PostFormValues = z.infer<typeof formSchema>;
+
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
   const defaultSeo = { title: emptyLocalized, metaDescription: emptyLocalized, keywords: emptyLocalized };
 
-  const defaultValues: PostFormValues = post ? {
+  const defaultValues: Partial<PostFormValues> = post ? {
     title: post.title || emptyLocalized,
     slug: post.slug,
     content: post.content || emptyLocalized,
@@ -79,6 +96,13 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
     defaultValues,
   });
 
+   useEffect(() => {
+    if (!loading) {
+      form.reset(defaultValues as PostFormValues);
+    }
+  }, [loading, post, form, defaultValues]);
+
+
   const processSubmit = (values: PostFormValues) => {
     startTransition(async () => {
         try {
@@ -98,26 +122,30 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
         }
     });
   }
+  
+  if (loading) {
+      return <Skeleton className="h-96 w-full" />
+  }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <Tabs defaultValue={i18n.defaultLocale} className="w-full">
+        <Tabs defaultValue={languages[0]?.code} className="w-full">
           <TabsList>
-            {i18n.locales.map(lang => (
-              <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+            {languages.map(lang => (
+              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
             ))}
           </TabsList>
-          {i18n.locales.map(lang => (
-            <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
+          {languages.map(lang => (
+            <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
               <FormField
                 control={form.control}
-                name={`title.${lang}`}
+                name={`title.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Title ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Title ({lang.name})</FormLabel>
                     <FormControl>
-                      <Input placeholder={`Post title in ${lang}`} {...field} value={field.value || ''}/>
+                      <Input placeholder={`Post title in ${lang.name}`} {...field} value={field.value || ''}/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -125,12 +153,12 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
               />
               <FormField
                 control={form.control}
-                name={`content.${lang}`}
+                name={`content.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Content ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Content ({lang.name})</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={`Write your post content here in ${lang}`} {...field} rows={10} value={field.value || ''} />
+                      <Textarea placeholder={`Write your post content here in ${lang.name}`} {...field} rows={10} value={field.value || ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -192,22 +220,22 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
                 <FormDescription>Fill in the SEO details for better search engine visibility.</FormDescription>
             </CardHeader>
             <CardContent>
-                <Tabs defaultValue={i18n.defaultLocale} className="w-full">
+                <Tabs defaultValue={languages[0]?.code} className="w-full">
                     <TabsList>
-                        {i18n.locales.map(lang => (
-                            <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+                        {languages.map(lang => (
+                            <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                         ))}
                     </TabsList>
-                    {i18n.locales.map(lang => (
-                        <TabsContent key={lang} value={lang} className="space-y-4 pt-4">
+                    {languages.map(lang => (
+                        <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                             <FormField
                                 control={form.control}
-                                name={`seo.title.${lang}`}
+                                name={`seo.title.${lang.code}`}
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>SEO Title ({lang.toUpperCase()})</FormLabel>
+                                    <FormLabel>SEO Title ({lang.name})</FormLabel>
                                     <FormControl>
-                                        <Input placeholder={`SEO title in ${lang}`} {...field} value={field.value || ''} />
+                                        <Input placeholder={`SEO title in ${lang.name}`} {...field} value={field.value || ''} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -215,12 +243,12 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
                             />
                             <FormField
                                 control={form.control}
-                                name={`seo.metaDescription.${lang}`}
+                                name={`seo.metaDescription.${lang.code}`}
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Meta Description ({lang.toUpperCase()})</FormLabel>
+                                    <FormLabel>Meta Description ({lang.name})</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder={`Meta description in ${lang}`} {...field} value={field.value || ''} />
+                                        <Textarea placeholder={`Meta description in ${lang.name}`} {...field} value={field.value || ''} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -228,10 +256,10 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
                             />
                             <FormField
                                 control={form.control}
-                                name={`seo.keywords.${lang}`}
+                                name={`seo.keywords.${lang.code}`}
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Keywords ({lang.toUpperCase()})</FormLabel>
+                                    <FormLabel>Keywords ({lang.name})</FormLabel>
                                     <FormControl>
                                         <Input placeholder={`keyword1, keyword2, ...`} {...field} value={field.value || ''} />
                                     </FormControl>
