@@ -20,8 +20,6 @@ import {
     getLocalizationConfig,
     getPost,
     getTour,
-    saveLocalization,
-    deleteLocalization
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';
@@ -165,6 +163,13 @@ revalidatePath('/admin/testimonials');
 revalidatePath('/(main)/[lang]/testimonials');
 }
 
+// ========== LOCALIZATION ACTIONS ==========
+export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
+    await dbSaveLocalizationConfig(config);
+    revalidatePath('/admin/localization');
+    revalidatePath('/', 'layout');
+}
+
 // ========== SETTINGS ACTIONS ==========
 
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {
@@ -190,5 +195,3 @@ export async function createOrder(orderData: Partial<Order>) {
     revalidatePath('/admin/orders');
     // Potentially revalidate other paths if orders are displayed publicly
 }
-
-    
