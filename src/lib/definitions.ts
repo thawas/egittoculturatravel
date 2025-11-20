@@ -35,13 +35,11 @@ export interface Tour {
     duration_nights: number;
     imageUrl?: string;
     gallery?: string[];
-    itinerary?: ItineraryItem[];
+    itinerary?: ItineraryItem[] | string;
     categoryIds?: string[];
-    seo?: {
-        title: { [key in (typeof i18n.locales)[number]]?: string };
-        metaDescription: { [key in (typeof i18n.locales)[number]]?: string };
-        keywords: { [key in (typeof i18n.locales)[number]]?: string };
-    };
+    metaTitle?: { [key in (typeof i18n.locales)[number]]?: string };
+    metaDescription?: { [key in (typeof i18n.locales)[number]]?: string };
+    keywords?: { [key in (typeof i18n.locales)[number]]?: string };
     included?: string[];
     notIncluded?: string[];
     createdAt?: string;

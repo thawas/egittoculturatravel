@@ -66,41 +66,35 @@
                 "type": "string"
             }
         },
-        "seo": {
-          "type": "object",
-          "description": "SEO related fields.",
-          "properties": {
-            "title": {
-              "type": "object",
-              "description": "SEO title in multiple languages.",
-              "properties": {
+        "metaTitle": {
+            "type": "object",
+            "description": "SEO title in multiple languages.",
+            "properties": {
                 "en": { "type": "string" },
                 "it": { "type": "string" },
                 "ar": { "type": "string" },
                 "fr": { "type": "string" }
-              }
-            },
-            "metaDescription": {
-              "type": "object",
-              "description": "SEO meta description in multiple languages.",
-              "properties": {
-                "en": { "type": "string" },
-                "it": { "type": "string" },
-                "ar": { "type": "string" },
-                "fr": { "type": "string" }
-              }
-            },
-            "keywords": {
-              "type": "object",
-              "description": "SEO keywords in multiple languages.",
-              "properties": {
-                "en": { "type": "string" },
-                "it": { "type": "string" },
-                "ar": { "type": "string" },
-                "fr": { "type": "string" }
-              }
             }
-          }
+        },
+        "metaDescription": {
+            "type": "object",
+            "description": "SEO meta description in multiple languages.",
+            "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+            }
+        },
+        "keywords": {
+            "type": "object",
+            "description": "SEO keywords in multiple languages.",
+            "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+            }
         },
         "included": {
             "type": "array",

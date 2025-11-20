@@ -29,7 +29,6 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -67,11 +66,9 @@ const getFormSchema = (locales: string[]) => {
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
-    seo: z.object({
-      title: createOptionalLocalizedStringSchema(locales),
-      metaDescription: createOptionalLocalizedStringSchema(locales),
-      keywords: createOptionalLocalizedStringSchema(locales),
-    }).optional(),
+    metaTitle: createOptionalLocalizedStringSchema(locales).optional(),
+    metaDescription: createOptionalLocalizedStringSchema(locales).optional(),
+    keywords: createOptionalLocalizedStringSchema(locales).optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
   });
@@ -127,79 +124,65 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   }, []);
 
   useEffect(() => {
-    if (loading) return;
-
+    if (loading || !languages.length) return;
+  
     const availableLangs = languages.map(l => l.code);
-    const getEmptyLocalized = (value = '') => availableLangs.reduce((acc, lang) => ({...acc, [lang]: value}), {});
-
+    const getEmptyLocalized = (value: string = '') => availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: value }), {});
+  
     if (tour) {
-        console.log("Raw tour data received by form:", tour);
-
-        let itineraryData: ItineraryItem[] = [];
-        if (tour.itinerary) {
-            try {
-                const parsed = typeof tour.itinerary === 'string'
-                    ? JSON.parse(tour.itinerary)
-                    : tour.itinerary;
-                if (Array.isArray(parsed)) {
-                    itineraryData = parsed;
-                }
-            } catch (e) {
-                console.error("Failed to parse itinerary JSON:", e);
-            }
+      let itineraryData: ItineraryItem[] = [];
+      if (tour.itinerary && typeof tour.itinerary === 'string') {
+        try {
+          itineraryData = JSON.parse(tour.itinerary);
+        } catch (e) {
+          console.error("Failed to parse itinerary JSON:", e);
+          itineraryData = [];
         }
-        
-        const emptySeo = {
-            title: getEmptyLocalized(),
-            metaDescription: getEmptyLocalized(),
-            keywords: getEmptyLocalized(),
-        };
-
-        const resetData: TourFormValues = {
-            title: tour.title || getEmptyLocalized(),
-            slug: tour.slug || '',
-            description: tour.description || getEmptyLocalized(),
-            price: tour.price || undefined,
-            duration_days: tour.duration_days || 0,
-            duration_nights: tour.duration_nights || 0,
-            imageUrl: tour.imageUrl || '',
-            gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : (tour.gallery || ''),
-            itinerary: itineraryData.map(item => ({
-                day: item.day,
-                title: item.title || getEmptyLocalized(),
-                description: item.description || getEmptyLocalized(),
-            })),
-            categoryIds: tour.categoryIds || [],
-            seo: {
-                title: tour.seo?.title || emptySeo.title,
-                metaDescription: tour.seo?.metaDescription || emptySeo.metaDescription,
-                keywords: tour.seo?.keywords || emptySeo.keywords,
-            },
-            included: Array.isArray(tour.included) ? tour.included.join('\n') : (tour.included || ''),
-            notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : (tour.notIncluded || ''),
-        };
-
-        form.reset(resetData);
+      } else if (Array.isArray(tour.itinerary)) {
+        itineraryData = tour.itinerary;
+      }
+  
+      const resetData: TourFormValues = {
+        title: tour.title || getEmptyLocalized(),
+        slug: tour.slug || '',
+        description: tour.description || getEmptyLocalized(),
+        price: tour.price || undefined,
+        duration_days: tour.duration_days || 0,
+        duration_nights: tour.duration_nights || 0,
+        imageUrl: tour.imageUrl || '',
+        gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : (tour.gallery || ''),
+        itinerary: itineraryData.map(item => ({
+          day: item.day,
+          title: item.title || getEmptyLocalized(),
+          description: item.description || getEmptyLocalized(),
+        })),
+        categoryIds: tour.categoryIds || [],
+        metaTitle: tour.metaTitle || getEmptyLocalized(),
+        metaDescription: tour.metaDescription || getEmptyLocalized(),
+        keywords: tour.keywords || getEmptyLocalized(),
+        included: Array.isArray(tour.included) ? tour.included.join('\n') : (tour.included || ''),
+        notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : (tour.notIncluded || ''),
+      };
+      
+      form.reset(resetData);
     } else {
-        form.reset({
-          title: getEmptyLocalized(),
-          slug: '',
-          description: getEmptyLocalized(),
-          price: undefined,
-          duration_days: 0,
-          duration_nights: 0,
-          imageUrl: '',
-          gallery: '',
-          itinerary: [],
-          categoryIds: [],
-          seo: {
-            title: getEmptyLocalized(),
-            metaDescription: getEmptyLocalized(),
-            keywords: getEmptyLocalized(),
-          },
-          included: '',
-          notIncluded: '',
-        });
+      form.reset({
+        title: getEmptyLocalized(),
+        slug: '',
+        description: getEmptyLocalized(),
+        price: undefined,
+        duration_days: 0,
+        duration_nights: 0,
+        imageUrl: '',
+        gallery: '',
+        itinerary: [],
+        categoryIds: [],
+        metaTitle: getEmptyLocalized(),
+        metaDescription: getEmptyLocalized(),
+        keywords: getEmptyLocalized(),
+        included: '',
+        notIncluded: '',
+      });
     }
   }, [tour, languages, loading, form]);
 
@@ -210,8 +193,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
-    console.log("Submitting values:", values);
-    
     setIsSaving(true);
     try {
       await saveTour(values, tour?.id);
@@ -244,7 +225,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   };
 
   const requiredMarker = <span className="text-destructive">*</span>;
-  const seoData = form.watch('seo');
 
   if (loading) {
     return <Skeleton className="w-full h-screen" />;
@@ -579,7 +559,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                         <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                             <FormField
                                 control={form.control}
-                                name={`seo.title.${lang.code}`}
+                                name={`metaTitle.${lang.code}`}
                                 render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>SEO Title ({lang.name})</FormLabel>
@@ -592,7 +572,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                             />
                             <FormField
                                 control={form.control}
-                                name={`seo.metaDescription.${lang.code}`}
+                                name={`metaDescription.${lang.code}`}
                                 render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Meta Description ({lang.name})</FormLabel>
@@ -605,7 +585,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                             />
                             <FormField
                                 control={form.control}
-                                name={`seo.keywords.${lang.code}`}
+                                name={`keywords.${lang.code}`}
                                 render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Keywords ({lang.name})</FormLabel>
@@ -622,14 +602,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                         </TabsContent>
                     ))}
                 </Tabs>
-                {/* --- DEBUGGING SECTION --- */}
-                <div className="mt-6 p-4 border border-dashed border-red-500 bg-red-50 rounded-md">
-                    <h3 className="font-bold text-red-700">Debug Info: Live Form SEO Data</h3>
-                    <pre className="text-xs text-red-900 bg-white p-2 rounded mt-2 overflow-auto">
-                        {JSON.stringify(seoData, null, 2)}
-                    </pre>
-                </div>
-                {/* --- END DEBUGGING SECTION --- */}
             </CardContent>
         </Card>
 
@@ -647,4 +619,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
-
