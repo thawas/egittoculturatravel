@@ -208,6 +208,7 @@
       "type": "object",
       "properties": {
         "siteName": { "type": "string" },
+        "metaDescription": { "type": "string" },
         "displaySiteName": { "type": "boolean" },
         "logoUrl": { "type": "string", "format": "uri" },
         "logoAltText": { "type": "string" },
@@ -355,3 +356,5 @@
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
   }
 }
+
+    

@@ -77,6 +77,7 @@ export interface Testimonial {
 
 export interface SiteSettings {
     siteName?: string;
+    metaDescription?: string;
     displaySiteName?: boolean;
     logoUrl?: string;
     logoAltText?: string;
@@ -155,3 +156,5 @@ export interface Inquiry {
     status: 'new' | 'read' | 'archived';
     createdAt: string; // ISO string
 }
+
+    

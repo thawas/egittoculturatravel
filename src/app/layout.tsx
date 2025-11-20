@@ -1,5 +1,5 @@
 
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -11,10 +11,22 @@ import { getSiteSettings } from "@/lib/data";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "Egitto Cultura Travel",
-  description: "Your expert travel agency for tours in Egypt.",
-};
+export async function generateMetadata(
+  { params }: { params: { lang: string } },
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  
+  const previousImages = (await parent).openGraph?.images || []
+
+  return {
+    title: settings?.siteName || "Egitto Cultura Travel",
+    description: settings?.metaDescription || "Your expert travel agency for tours in Egypt.",
+    openGraph: {
+        images: [settings?.logoUrl || '', ...previousImages]
+    }
+  }
+}
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }));
@@ -84,3 +96,5 @@ export default async function RootLayout({
     </html>
   );
 }
+
+    

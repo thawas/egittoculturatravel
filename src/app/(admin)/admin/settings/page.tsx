@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -23,21 +23,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { SiteSettings, Language, Currency, LocalizationConfig } from '@/lib/definitions';
+import { SiteSettings, Language, Currency } from '@/lib/definitions';
 import { getSiteSettings, saveSiteSettings, getLocalizationConfig } from '@/lib/data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { i18n } from '@/i18n-config';
 import { Textarea } from '@/components/ui/textarea';
 
-const createLocalizedStringSchema = (optional = true) => z.object(
-  i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: optional ? z.string().optional() : z.string().min(1) }), {})
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 );
 
-const formSchema = z.object({
+const getFormSchema = (locales: string[]) => z.object({
     siteName: z.string().optional(),
+    metaDescription: z.string().optional(),
     displaySiteName: z.boolean().optional(),
     logoUrl: z.string().url().or(z.literal('')).optional(),
     logoAltText: z.string().optional(),
@@ -63,21 +63,22 @@ const formSchema = z.object({
     socialYoutube: z.string().url().or(z.literal('')).optional(),
     facebookPixelId: z.string().optional(),
     googleAnalyticsId: z.string().optional(),
-    aiTripTitle: createLocalizedStringSchema().optional(),
-    aiTripDescription: createLocalizedStringSchema().optional(),
+    aiTripTitle: createOptionalLocalizedStringSchema(locales).optional(),
+    aiTripDescription: createOptionalLocalizedStringSchema(locales).optional(),
     aiTripImageUrl: z.string().url().or(z.literal('')).optional(),
 });
 
-
-type SettingsFormValues = z.infer<typeof formSchema>;
-
-const emptyLocalized = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
 export default function AdminSettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
+
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
+  type SettingsFormValues = z.infer<typeof formSchema>;
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
@@ -95,8 +96,11 @@ export default function AdminSettingsPage() {
           getLocalizationConfig(),
       ]);
 
-      setLanguages(localizationConfig?.languages || []);
-      setCurrencies(localizationConfig?.currencies || []);
+      const availableLanguages = localizationConfig?.languages || [];
+      const availableCurrencies = localizationConfig?.currencies || [];
+      
+      setLanguages(availableLanguages);
+      setCurrencies(availableCurrencies);
       
       if (fetchedSettings) {
         form.reset({
@@ -258,6 +262,7 @@ export default function AdminSettingsPage() {
 
   const fieldLabels: Record<keyof Omit<SettingsFormValues, 'aiTripTitle' | 'aiTripDescription' | 'aiTripImageUrl'>, string> = {
     siteName: "Site Name",
+    metaDescription: "Site Meta Description",
     displaySiteName: "Display Site Name in Header",
     logoUrl: "Logo URL",
     logoAltText: "Logo Alt Text",
@@ -308,9 +313,10 @@ export default function AdminSettingsPage() {
           className="space-y-8"
         >
           <Card>
-            <CardHeader><CardTitle>General</CardTitle></CardHeader>
+            <CardHeader><CardTitle>General & SEO</CardTitle></CardHeader>
             <CardContent className="space-y-4">
                 {renderField('siteName', fieldLabels.siteName)}
+                {renderField('metaDescription', fieldLabels.metaDescription, 'textarea')}
                 {renderField('displaySiteName', fieldLabels.displaySiteName, 'switch')}
                 {renderField('logoUrl', fieldLabels.logoUrl, 'url')}
                 {renderField('logoAltText', fieldLabels.logoAltText)}
@@ -358,7 +364,7 @@ export default function AdminSettingsPage() {
                             <FormItem>
                                 <FormLabel>AI Section Title ({lang.name})</FormLabel>
                                 <FormControl>
-                                    <Input {...field} />
+                                    <Input {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -371,7 +377,7 @@ export default function AdminSettingsPage() {
                             <FormItem>
                                 <FormLabel>AI Section Description ({lang.name})</FormLabel>
                                 <FormControl>
-                                    <Textarea {...field} />
+                                    <Textarea {...field} value={field.value || ''}/>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -414,3 +420,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    

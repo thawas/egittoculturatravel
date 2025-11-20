@@ -16,9 +16,10 @@ import {
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
     saveSiteSettings as dbSaveSiteSettings,
-    saveLocalizationConfig as dbSaveLocalizationConfig
+    saveLocalizationConfig as dbSaveLocalizationConfig,
+    getLocalizationConfig
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 
@@ -30,8 +31,11 @@ export async function saveTour(tourData: any, tourId?: string) {
         priceObject[tourData.currency] = Number(tourData.price);
     }
     
+    // Create a new object for saving, excluding the 'currency' field which is not part of the Tour model
+    const { currency, price, ...restOfTourData } = tourData;
+
     const dataToSave: Partial<Tour> = {
-      ...tourData,
+      ...restOfTourData,
       price: priceObject,
       gallery: Array.isArray(tourData.gallery)
         ? tourData.gallery
@@ -46,7 +50,9 @@ export async function saveTour(tourData: any, tourId?: string) {
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
     if (tourData.slug) {
-        i18n.locales.forEach(lang => {
+        const config = await getLocalizationConfig();
+        const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
+        locales.forEach(lang => {
              revalidatePath(`/(main)/${lang}/tours/${tourData.slug}`);
         })
     }
@@ -103,9 +109,11 @@ export async function deleteSlider(sliderId: string) {
 // ========== TESTIMONIAL ACTIONS ==========
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
+    const config = await getLocalizationConfig();
+    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
     const authorName: { [key: string]: string } = {};
     const quote: { [key: string]: string } = {};
-    i18n.locales.forEach(lang => {
+    locales.forEach(lang => {
         authorName[lang] = formData.get(`authorName.${lang}`) as string;
         quote[lang] = formData.get(`quote.${lang}`) as string;
     });
@@ -159,3 +167,5 @@ export async function createOrder(orderData: Partial<Order>) {
     revalidatePath('/admin/orders');
     // Potentially revalidate other paths if orders are displayed publicly
 }
+
+    

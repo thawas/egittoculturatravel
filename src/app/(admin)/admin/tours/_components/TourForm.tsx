@@ -29,6 +29,7 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const createLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
@@ -38,28 +39,22 @@ const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 );
 
-const getFormSchema = (locales: string[], currencies: string[]) => {
+const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
     day: z.number().min(1),
     title: createLocalizedStringSchema(locales),
     description: createLocalizedStringSchema(locales),
   });
 
-  const priceSchema = z.object(
-    currencies.reduce((acc, currency) => {
-      acc[currency] = z.preprocess(
-        (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
-        z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
-      );
-      return acc;
-    }, {} as Record<string, z.ZodTypeAny>)
-  );
-
   return z.object({
     title: createLocalizedStringSchema(locales),
     slug: z.string().min(1, 'Slug is required.'),
     description: createLocalizedStringSchema(locales),
-    price: priceSchema,
+    price: z.preprocess(
+        (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
+        z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
+    ),
+    currency: z.string().optional(),
     duration_days: z.preprocess(
       (a) => a ? parseInt(z.string().parse(a), 10) : 0,
       z.number().min(0, 'Days must be a non-negative number').optional()
@@ -120,24 +115,26 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   }, []);
   
   const locales = languages.map(l => l.code);
-  const currencyCodes = currencies.map(c => c.code);
-  const formSchema = getFormSchema(locales, currencyCodes);
+  const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
 
   const emptyLocalized = locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
-  const emptyPrices = currencyCodes.reduce((acc, currency) => ({...acc, [currency]: undefined }), {});
 
   const defaultSeo = {
       title: emptyLocalized,
       metaDescription: emptyLocalized,
       keywords: emptyLocalized,
   };
+  
+  const tourPrice = tour?.price ? Object.values(tour.price)[0] : undefined;
+  const tourCurrency = tour?.price ? Object.keys(tour.price)[0] : undefined;
 
   const defaultValues: Partial<TourFormValues> = tour ? {
     title: tour.title || emptyLocalized,
     slug: tour.slug || '',
     description: tour.description || emptyLocalized,
-    price: tour.price || emptyPrices,
+    price: tourPrice ?? undefined,
+    currency: tourCurrency,
     duration_days: tour.duration_days,
     duration_nights: tour.duration_nights,
     imageUrl: tour.imageUrl || '',
@@ -154,7 +151,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     title: emptyLocalized,
     slug: '',
     description: emptyLocalized,
-    price: emptyPrices,
+    price: undefined,
+    currency: undefined,
     duration_days: 0,
     duration_nights: 0,
     imageUrl: '',
@@ -171,10 +169,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   useEffect(() => {
     if (!loading) { 
+        const tourPrice = tour?.price ? Object.values(tour.price)[0] : undefined;
+        const tourCurrency = tour?.price ? Object.keys(tour.price)[0] : currencies[0]?.code;
         const tourData = tour ? {
             ...tour,
             gallery: tour.gallery?.join('\n') || '',
-            price: tour.price || emptyPrices
+            price: tourPrice,
+            currency: tourCurrency
         } : defaultValues;
         form.reset(tourData as TourFormValues);
     }
@@ -189,19 +190,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
     setIsSaving(true);
     try {
-      const priceObject: { [key: string]: number | null } = {};
-        Object.entries(values.price).forEach(([currency, price]) => {
-            if (price !== null && price !== undefined) {
-                priceObject[currency] = price;
-            }
-        });
-
-        const dataToSave = {
-            ...values,
-            price: priceObject,
-        };
-      
-      await saveTour(dataToSave, tour?.id);
+      await saveTour(values, tour?.id);
       
       toast({
           title: "Success!",
@@ -298,29 +287,50 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         
         <Card>
             <CardHeader><CardTitle>Pricing</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {currencies.map(currency => (
-                    <FormField
-                        key={currency.code}
-                        control={form.control}
-                        name={`price.${currency.code}`}
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Price ({currency.code.toUpperCase()})</FormLabel>
-                                <FormControl>
-                                    <Input
-                                        type="number"
-                                        step="0.01"
-                                        placeholder={`${currency.symbol} 0.00`}
-                                        {...field}
-                                        value={field.value ?? ''}
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                ))}
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Price</FormLabel>
+                            <FormControl>
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    placeholder="0.00"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="currency"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Currency</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                            <SelectValue placeholder="Select a currency" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {currencies.map((curr) => (
+                            <SelectItem key={curr.code} value={curr.code}>
+                            {curr.code.toUpperCase()} ({curr.symbol})
+                            </SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
             </CardContent>
         </Card>
 
@@ -596,3 +606,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
+
+    

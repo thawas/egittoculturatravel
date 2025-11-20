@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { initializeFirebase } from "@/firebase";
@@ -112,10 +111,6 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
         dataToSave.itinerary = dataToSave.itinerary.map((item: any) => ({ ...item }));
     } else {
         dataToSave.itinerary = [];
-    }
-    
-    if (Array.isArray(dataToSave.gallery)) {
-        dataToSave.gallery = dataToSave.gallery.map((item: any) => ({ ...item }));
     }
 
     try {
