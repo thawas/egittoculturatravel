@@ -24,25 +24,31 @@ function mapDocToData<T>(doc: DocumentData): T {
 }
 
 function mapTourData(doc: DocumentData): Tour {
-    const data = mapDocToData<Tour>(doc);
+    const data = doc.data();
+    const id = doc.id;
 
     // This ensures we don't have both imageUrl and featuredImage, preferring imageUrl
-    if (data.imageUrl && !data.imageUrl) {
-        data.imageUrl = data.imageUrl;
-    }
-    
-    if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
-        try {
-            data.itinerary = JSON.parse(data.itinerary);
-        } catch (e) {
-            console.error("Failed to parse itinerary JSON for tour " + data.id, e);
-            data.itinerary = [];
-        }
-    } else if (!Array.isArray(data.itinerary)) {
-        data.itinerary = [];
+    if (data.imageUrl && !data.featuredImage) {
+        data.featuredImage = data.imageUrl;
     }
 
-    return data;
+    let itinerary = [];
+    if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
+        try {
+            itinerary = JSON.parse(data.itinerary);
+        } catch (e) {
+            console.error("Failed to parse itinerary JSON for tour " + id, e);
+            itinerary = [];
+        }
+    } else if (Array.isArray(data.itinerary)) {
+        itinerary = data.itinerary;
+    }
+
+    return {
+        ...data,
+        id,
+        itinerary,
+    } as Tour;
 }
 
 
@@ -116,17 +122,27 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
     }
     
     if (Array.isArray(dataToSave.itinerary)) {
+        // Convert to plain objects for Firestore
         dataToSave.itinerary = dataToSave.itinerary.map((item: any) => ({ ...item }));
     } else {
         dataToSave.itinerary = [];
     }
+    
+    if (Array.isArray(dataToSave.gallery)) {
+        dataToSave.gallery = dataToSave.gallery.map((item: any) => ({ ...item }));
+    }
 
-    if (id) {
-        const tourDocRef = doc(firestore, "tours", id);
-        await setDoc(tourDocRef, dataToSave, { merge: true });
-    } else {
-        dataToSave.createdAt = new Date();
-        await addDoc(collection(firestore, "tours"), dataToSave);
+    try {
+        if (id) {
+            const tourDocRef = doc(firestore, "tours", id);
+            await setDoc(tourDocRef, dataToSave, { merge: true });
+        } else {
+            dataToSave.createdAt = new Date();
+            await addDoc(collection(firestore, "tours"), dataToSave);
+        }
+    } catch (error) {
+        console.error("Failed to save tour:", error);
+        throw new Error("Database operation failed.");
     }
 }
 
