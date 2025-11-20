@@ -52,33 +52,36 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
               const linkHref = tourSlug === '#' ? '#' : `/${lang}/tours/${tourSlug}`;
 
               return (
-                <Link href={linkHref} key={tour.id}>
-                  <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-                    <div className="relative h-64 w-full">
-                      <Image
-                        src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
-                        alt={tourTitle || 'Tour image'}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover"
-                        priority={index < 3}
-                      />
-                    </div>
+                  <Card key={tour.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                    <Link href={linkHref}>
+                        <div className="relative h-64 w-full">
+                        <Image
+                            src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
+                            alt={tourTitle || 'Tour image'}
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            className="object-cover"
+                            priority={index < 3}
+                        />
+                        </div>
+                    </Link>
                     <CardContent className="p-4 flex-grow flex flex-col">
-                      <CardTitle className="text-xl font-semibold mb-2 h-16">{tourTitle}</CardTitle>
+                      <Link href={linkHref}>
+                        <CardTitle className="text-xl font-semibold mb-2 h-16 hover:text-primary transition-colors">{tourTitle}</CardTitle>
+                      </Link>
                       <p className="text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
-                       <div className="mt-auto pt-2">
+                       <div className="mt-auto pt-4 flex justify-between items-center">
                         {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
-                            <p className="text-lg font-bold">{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
+                            <p className="text-lg font-bold text-primary">{dictionary.tour.price_prefix}: {formatPrice(tour.price[currency]!)}</p>
                         ) : (
-                            <Button variant="secondary" className="w-full">
-                                {dictionary.tour.get_quote}
-                            </Button>
+                           <div></div> // Placeholder for alignment
                         )}
+                        <Button asChild>
+                            <Link href={linkHref}>{dictionary.tour.view_details}</Link>
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
-                </Link>
               )
             })}
           </div>

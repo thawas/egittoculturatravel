@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
 import { Locale, i18n } from "@/i18n-config";
-import { Category, Post, Tour } from "@/lib/definitions";
+import { Category, Post, Tour, SiteSettings } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -13,17 +13,17 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
 
-const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => (
+const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => (
     <div className="bg-gray-50 py-16">
         <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-2 gap-12 items-center">
                 <div>
                     <h2 className="text-3xl font-bold mb-4 flex items-center gap-3">
                         <Bot className="h-8 w-8 text-primary" />
-                        {dictionary.home.ai_trip.title}
+                        {settings?.aiTripTitle?.[lang] || dictionary.home.ai_trip.title}
                     </h2>
                     <div className="w-16 h-1 bg-accent mb-6"></div>
-                    <p className="text-muted-foreground mb-8">{dictionary.home.ai_trip.description}</p>
+                    <p className="text-muted-foreground mb-8">{settings?.aiTripDescription?.[lang] || dictionary.home.ai_trip.description}</p>
                     <form className="space-y-4">
                         <Textarea placeholder={dictionary.home.ai_trip.placeholder} rows={4} />
                         <Button type="submit" size="lg" className="w-full">
@@ -33,7 +33,7 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
                 </div>
                  <div className="relative h-80 md:h-96">
                     <Image
-                        src="https://picsum.photos/seed/ai-bot/600/700"
+                        src={settings?.aiTripImageUrl || "https://picsum.photos/seed/ai-bot/600/700"}
                         alt="AI helping plan a trip"
                         fill
                         className="object-contain"
@@ -64,17 +64,19 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                     {tours.map((tour) => (
                         <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
                            <CardHeader className="p-0">
-                             <div className="relative h-60 w-full">
+                             <Link href={`/${lang}/tours/${tour.slug}`} className="block relative h-60 w-full">
                                 <Image
                                     src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
                                     alt={tour.title?.[lang] || 'Tour image'}
                                     fill
                                     className="object-cover"
                                 />
-                            </div>
+                            </Link>
                            </CardHeader>
                             <CardContent className="p-6 flex-grow">
-                                <CardTitle className="text-xl mb-3">{tour.title?.[lang]}</CardTitle>
+                                <Link href={`/${lang}/tours/${tour.slug}`}>
+                                    <CardTitle className="text-xl mb-3 hover:text-primary transition-colors">{tour.title?.[lang]}</CardTitle>
+                                </Link>
                                 <div className="flex items-center text-muted-foreground text-sm space-x-4">
                                      <div className="flex items-center gap-2">
                                         <Calendar className="h-4 w-4 text-accent" />
@@ -95,11 +97,7 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                                     )}
                                     
                                     <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
-                                        {tour.price?.[currency] !== undefined && tour.price?.[currency] !== null ? (
-                                            <Link href={`/${lang}/tours/${tour.slug}`}>{dictionary.tour.view_details}</Link>
-                                        ) : (
-                                            <Link href={`/${lang}/contact`}>{dictionary.tour.get_quote}</Link>
-                                        )}
+                                        <Link href={`/${lang}/tours/${tour.slug}`}>{dictionary.tour.view_details}</Link>
                                     </Button>
                                 </div>
                             </CardFooter>
@@ -150,7 +148,7 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 )
 
 
-export default function ClientHomePage({ tours, posts, categories, dictionary }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any }) {
+export default function ClientHomePage({ tours, posts, categories, dictionary, settings }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, settings: SiteSettings | null }) {
   const params = useParams();
   const lang = (params.lang || i18n.defaultLocale) as Locale;
 
@@ -158,7 +156,7 @@ export default function ClientHomePage({ tours, posts, categories, dictionary }:
     <>
       <Slider dictionary={dictionary} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
-      <DreamTripAI dictionary={dictionary} lang={lang} />
+      <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
   );

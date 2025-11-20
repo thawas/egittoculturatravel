@@ -54,6 +54,11 @@ export interface Post {
     createdAt?: string; // Should be ISO string
     isPublished?: boolean;
     publishedAt?: string; // Should be ISO string
+    seo?: {
+        title: { [key in (typeof i18n.locales)[number]]?: string };
+        metaDescription: { [key in (typeof i18n.locales)[number]]?: string };
+        keywords: { [key in (typeof i18n.locales)[number]]?: string };
+    };
 }
 
 export interface Category {
@@ -97,6 +102,9 @@ export interface SiteSettings {
     socialYoutube?: string;
     facebookPixelId?: string;
     googleAnalyticsId?: string;
+    aiTripTitle?: { [key in (typeof i18n.locales)[number]]?: string };
+    aiTripDescription?: { [key in (typeof i18n.locales)[number]]?: string };
+    aiTripImageUrl?: string;
 }
 
 export interface LocalizationString {

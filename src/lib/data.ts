@@ -10,18 +10,24 @@ const { firestore } = initializeFirebase();
 
 function mapTourData(docData: DocumentData): Omit<Tour, 'id'> {
     const data: { [key: string]: any } = { ...docData };
-    
+
     if (typeof data.itinerary === 'string' && data.itinerary.trim().startsWith('[')) {
         try {
             data.itinerary = JSON.parse(data.itinerary);
         } catch (e) {
             console.error("Failed to parse itinerary JSON:", e);
-            data.itinerary = []; 
+            data.itinerary = [];
         }
     } else if (!Array.isArray(data.itinerary)) {
         data.itinerary = [];
     }
-    
+
+    // This ensures we don't have both imageUrl and featuredImage
+    if (data.featuredImage && !data.imageUrl) {
+        data.imageUrl = data.featuredImage;
+    }
+    delete data.featuredImage;
+
     return data as Omit<Tour, 'id'>;
 }
 
@@ -97,12 +103,10 @@ export async function saveTour(tour: Partial<Tour>, id?: string) {
     }
     
     if (Array.isArray(dataToSave.itinerary)) {
-        // Ensure itinerary items are plain objects
         dataToSave.itinerary = dataToSave.itinerary.map((item: any) => ({ ...item }));
     } else {
         dataToSave.itinerary = [];
     }
-
 
     if (id) {
         const tourDocRef = doc(firestore, "tours", id);
@@ -148,11 +152,18 @@ export async function getPosts(): Promise<Post[]> {
 export async function savePost(post: Partial<Post>, id?: string) {
     const dataToSave: any = { ...post };
 
+    if (!id) { // Creating a new post
+        dataToSave.createdAt = new Date();
+    }
+
+    if (dataToSave.isPublished && !dataToSave.publishedAt) {
+        dataToSave.publishedAt = new Date();
+    }
+
     if (id) {
         const postDocRef = doc(firestore, "posts", id);
         await setDoc(postDocRef, dataToSave, { merge: true });
     } else {
-        dataToSave.createdAt = new Date();
         await addDoc(collection(firestore, "posts"), dataToSave);
     }
 }
@@ -178,11 +189,12 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function saveCategory(category: Partial<Category>, id?: string) {
+    const dataToSave = { ...category };
     if (id) {
         const categoryDocRef = doc(firestore, "categories", id);
-        await setDoc(categoryDocRef, category, { merge: true });
+        await setDoc(categoryDocRef, dataToSave, { merge: true });
     } else {
-        await addDoc(collection(firestore, "categories"), category);
+        await addDoc(collection(firestore, "categories"), dataToSave);
     }
 }
 
@@ -200,7 +212,6 @@ export async function getSliders(): Promise<Slider[]> {
         return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Slider));
     } catch (e) {
         console.error("Error getting sliders:", e);
-        // Fallback to unordered if ordering fails
         try {
             const fallbackSnapshot = await getDocs(slidersCollection);
             return fallbackSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Slider));
@@ -261,7 +272,6 @@ export async function getLocalizationStrings(): Promise<LocalizationString[]> {
     const localizationsCollection = collection(firestore, "localization");
     try {
         const snapshot = await getDocs(localizationsCollection);
-        // We filter out the 'config' document from the list of localizations
         return snapshot.docs.filter(doc => doc.id !== 'config').map((doc) => ({ id: doc.id, ...doc.data() } as LocalizationString));
     } catch (e) {
         console.error("Error getting localizations:", e);
@@ -322,9 +332,10 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
     }
 }
 
-export async function saveSiteSettings(settings: SiteSettings) {
+export async function saveSiteSettings(settings: Partial<SiteSettings>) {
     const settingsDocRef = doc(firestore, "settings", "site");
-    await setDoc(settingsDocRef, settings, { merge: true });
+    const dataToSave = { ...settings };
+    await setDoc(settingsDocRef, dataToSave, { merge: true });
 }
 
 // Subscribers

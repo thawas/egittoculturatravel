@@ -18,7 +18,7 @@ import {
     saveSiteSettings as dbSaveSiteSettings,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
-    saveLocalizationConfig
+    saveLocalizationConfig as dbSaveLocalizationConfig
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, LocalizationString, SiteSettings, Order, LocalizationConfig } from './definitions';
 import { i18n } from '@/i18n-config';
@@ -27,15 +27,15 @@ import { z } from 'zod';
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: Partial<Tour>, tourId?: string) {
-    const dataToSave = {
+    const dataToSave: Partial<Tour> = {
       ...tourData,
       gallery: Array.isArray(tourData.gallery)
         ? tourData.gallery
-        : (tourData.gallery as any)?.split('\n').filter((url: string) => url.trim() !== '') || [],
+        : ((tourData.gallery as any)?.split('\n') || []).filter((url: string) => url.trim() !== ''),
       duration_days: Number(tourData.duration_days) || 0,
       duration_nights: Number(tourData.duration_nights) || 0,
     };
-    
+
     await dbSaveTour(dataToSave, tourId);
     
     revalidatePath('/admin/tours');
@@ -70,21 +70,7 @@ export async function deleteCategory(categoryId: string) {
 
 // ========== POST ACTIONS ==========
 
-export async function savePost(formData: FormData, postId?: string) {
-    const title: { [key: string]: string } = {};
-    const content: { [key: string]: string } = {};
-    i18n.locales.forEach(lang => {
-        title[lang] = formData.get(`title.${lang}`) as string;
-        content[lang] = formData.get(`content.${lang}`) as string;
-    });
-
-    const postData: Partial<Post> = {
-        title,
-        content,
-        slug: formData.get('slug') as string,
-        featuredImage: formData.get('featuredImage') as string,
-    };
-    
+export async function savePost(postData: Partial<Post>, postId?: string) {
     await dbSavePost(postData, postId);
     revalidatePath('/admin/posts');
 }
@@ -137,38 +123,15 @@ export async function deleteTestimonial(testimonialId: string) {
 
 // ========== LOCALIZATION ACTIONS ==========
 
-export async function saveLocalization(formData: FormData, localizationId?: string) {
-    const translations: { [key: string]: string } = {};
-    i18n.locales.forEach(lang => {
-        translations[lang] = formData.get(`translations.${lang}`) as string;
-    });
-
-    const localizationData: Partial<LocalizationString> = {
-        key: formData.get('key') as string,
-        translations,
-    };
-    
-    await dbSaveLocalizationString(localizationData, localizationData.key);
+export async function saveLocalization(config: LocalizationConfig) {
+    await dbSaveLocalizationConfig(config);
     revalidatePath('/admin/localization');
-    revalidatePath('/', 'layout'); // Revalidate all pages
-}
-
-export async function deleteLocalization(localizationId: string) {
-    await dbDeleteLocalizationString(localizationId);
-    revalidatePath('/admin/localization');
-    revalidatePath('/', 'layout'); // Revalidate all pages
-}
-
-export async function saveLocalizationConfiguration(config: LocalizationConfig) {
-    await saveLocalizationConfig(config);
-    revalidatePath('/admin/localization-config');
     revalidatePath('/', 'layout');
 }
 
-
 // ========== SETTINGS ACTIONS ==========
 
-export async function saveSiteSettings(settings: SiteSettings) {
+export async function saveSiteSettings(settings: Partial<SiteSettings>) {
     await dbSaveSiteSettings(settings);
     revalidatePath('/admin/settings');
     revalidatePath('/', 'layout'); // Revalidate all pages that might use settings

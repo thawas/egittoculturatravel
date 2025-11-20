@@ -15,9 +15,15 @@ export default function AdminSubscribersPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const allItems = await getSubscribers();
-      setItems(allItems);
-      setLoading(false);
+      try {
+        const allItems = await getSubscribers();
+        setItems(allItems);
+      } catch (error) {
+        console.error("Failed to fetch subscribers:", error);
+        setItems([]);
+      } finally {
+        setLoading(false);
+      }
     });
   }
 

@@ -148,9 +148,7 @@
             "fr": { "type": "string" }
           }
         },
-        "slug": {
-          "type": "string"
-        },
+        "slug": { "type": "string" },
         "content": {
           "type": "object",
           "properties": {
@@ -160,13 +158,27 @@
             "fr": { "type": "string" }
           }
         },
-        "featuredImage": {
-          "type": "string",
-          "format": "uri"
-        },
-        "createdAt": {
-            "type": "string",
-            "format": "date-time"
+        "featuredImage": { "type": "string", "format": "uri" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "seo": {
+          "type": "object",
+          "description": "SEO related fields.",
+          "properties": {
+            "title": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "metaDescription": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "keywords": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            }
+          }
         }
       },
       "required": ["title", "slug", "content"]
@@ -185,13 +197,8 @@
             "fr": { "type": "string" }
           }
         },
-        "slug": {
-          "type": "string"
-        },
-        "parentId": {
-          "type": "string",
-          "description": "The ID of the parent category, if any."
-        }
+        "slug": { "type": "string" },
+        "parentId": { "type": "string", "description": "The ID of the parent category, if any." }
       },
       "required": ["name", "slug"]
     },
@@ -225,7 +232,16 @@
         "socialTwitter": { "type": "string", "format": "uri" },
         "socialYoutube": { "type": "string", "format": "uri" },
         "facebookPixelId": { "type": "string" },
-        "googleAnalyticsId": { "type": "string" }
+        "googleAnalyticsId": { "type": "string" },
+        "aiTripTitle": {
+          "type": "object",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
+        "aiTripDescription": {
+          "type": "object",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
+        "aiTripImageUrl": { "type": "string", "format": "uri" }
       }
     },
     "Localization": {
@@ -237,20 +253,14 @@
           "type": "array",
           "items": {
             "type": "object",
-            "properties": {
-              "code": { "type": "string" },
-              "name": { "type": "string" }
-            }
+            "properties": { "code": { "type": "string" }, "name": { "type": "string" } }
           }
         },
         "currencies": {
           "type": "array",
           "items": {
             "type": "object",
-            "properties": {
-              "code": { "type": "string" },
-              "symbol": { "type": "string" }
-            }
+            "properties": { "code": { "type": "string" }, "symbol": { "type": "string" } }
           }
         }
       }
@@ -263,27 +273,14 @@
         "authorName": {
           "type": "object",
           "description": "The name of the person giving the testimonial, in multiple languages.",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
         "quote": {
           "type": "object",
           "description": "The testimonial content/quote, in multiple languages.",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
-        "isVisible": {
-          "type": "boolean",
-          "description": "Whether the testimonial is visible on the public website."
-        }
+        "isVisible": { "type": "boolean", "description": "Whether the testimonial is visible on the public website." }
       },
       "required": ["authorName", "quote", "isVisible"]
     },
@@ -303,20 +300,11 @@
         "type": "object",
         "properties": {
             "order": { "type": "number" },
-            "title": {
-                "type": "object",
-                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
-            "description": {
-                "type": "object",
-                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
+            "title": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
+            "description": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
             "imageUrl": { "type": "string", "format": "uri" },
             "buttonUrl": { "type": "string", "format": "uri" },
-            "buttonText": {
-                "type": "object",
-                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
+            "buttonText": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
             "overlayColor": { "type": "string" },
             "overlayOpacity": { "type": "number" }
         },
@@ -326,10 +314,7 @@
         "title": "Subscriber",
         "description": "A user who subscribed to the newsletter.",
         "type": "object",
-        "properties": {
-            "email": { "type": "string", "format": "email" },
-            "subscribedAt": { "type": "string", "format": "date-time" }
-        },
+        "properties": { "email": { "type": "string", "format": "email" }, "subscribedAt": { "type": "string", "format": "date-time" } },
         "required": ["email", "subscribedAt"]
     },
     "Order": {

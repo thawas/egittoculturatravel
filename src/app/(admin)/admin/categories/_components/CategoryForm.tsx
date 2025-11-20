@@ -29,7 +29,7 @@ const localizedStringSchema = z.string().min(1, 'This field is required');
 const formSchema = z.object({
   name: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})),
   slug: z.string().min(1, 'Slug is required.'),
-  parentId: z.string().optional(),
+  parentId: z.string().optional().nullable(),
 });
 
 type CategoryFormValues = z.infer<typeof formSchema>;
@@ -50,9 +50,8 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
     async function loadCategories() {
       setLoading(true);
       const allCategories = await getCategories();
-      // Filter out the current category if editing, and any categories that are children
       const potentialParents = allCategories.filter(
-        c => (!c.parentId) && c.id !== category?.id
+        c => c.id !== category?.id
       );
       setParentCategories(potentialParents);
       setLoading(false);
@@ -103,11 +102,11 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
   }
   
   const groupedParentCategories = parentCategories.reduce((acc, cat) => {
-    const type = (cat.slug || 'uncategorized').split('-')[0];
-    if (!acc[type]) {
-        acc[type] = [];
+    const group = (cat.slug || 'uncategorized').split('-')[0];
+    if (!acc[group]) {
+        acc[group] = [];
     }
-    acc[type].push(cat);
+    acc[group].push(cat);
     return acc;
   }, {} as Record<string, Category[]>);
 

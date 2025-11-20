@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Badge } from '@/components/ui/badge';
 
 type ColumnsProps = {
   onEdit: (category: Category) => void;
@@ -60,6 +61,15 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Category>[
     {
       accessorKey: 'slug',
       header: 'Slug',
+    },
+    {
+      accessorFn: (row) => (row.slug || '').split('-')[0],
+      id: 'group',
+      header: 'Group',
+      cell: ({ row }) => {
+        const group = (row.original.slug || '').split('-')[0];
+        return <Badge variant="outline" className="capitalize">{group}</Badge>;
+      }
     },
     {
       id: 'actions',
