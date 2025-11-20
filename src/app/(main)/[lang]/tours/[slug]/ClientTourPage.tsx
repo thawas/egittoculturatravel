@@ -17,6 +17,7 @@ import OrderForm from "./_components/OrderForm";
 import { Card, CardContent } from "@/components/ui/card";
 import ReactMarkdown from 'react-markdown';
 import { toast } from "@/hooks/use-toast";
+import { Check, X } from "lucide-react";
 
 export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour, dictionary: any, lang: Locale }) {
   const { getFormattedPrice } = useCurrency();
@@ -27,7 +28,7 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
     setHasMounted(true);
   }, []);
 
-  const priceInfo = getFormattedPrice(tour.price);
+  const priceInfo = getFormattedPrice(tour.price as number);
 
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -112,6 +113,31 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
               </div>
           </div>
       )}
+      
+      <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          <h3 className="text-xl font-semibold mb-4">What's Included</h3>
+          <ul className="space-y-2">
+            {(tour.included || []).map((item, index) => (
+              <li key={index} className="flex items-start">
+                <Check className="h-5 w-5 mr-2 text-green-500 flex-shrink-0 mt-1" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+           <h3 className="text-xl font-semibold mb-4">What's Not Included</h3>
+           <ul className="space-y-2">
+            {(tour.notIncluded || []).map((item, index) => (
+              <li key={index} className="flex items-start">
+                <X className="h-5 w-5 mr-2 text-red-500 flex-shrink-0 mt-1" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
 
 
       {itinerary && itinerary.length > 0 && (

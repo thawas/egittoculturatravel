@@ -31,13 +31,8 @@
           }
         },
         "price": {
-          "type": "object",
-          "description": "The price of the tour in multiple currencies.",
-          "properties": {
-              "usd": { "type": "number" },
-              "eur": { "type": "number" },
-              "egp": { "type": "number" }
-          }
+          "type": "number",
+          "description": "The price of the tour in the default currency."
         },
         "duration_days": {
             "type": "number",
@@ -130,6 +125,20 @@
               }
             }
           }
+        },
+        "included": {
+            "type": "array",
+            "description": "List of items included in the tour package.",
+            "items": { "type": "string" }
+        },
+        "notIncluded": {
+            "type": "array",
+            "description": "List of items not included in the tour package.",
+            "items": { "type": "string" }
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time"
         }
       },
       "required": ["title", "slug", "price", "duration_days", "duration_nights", "imageUrl"]
@@ -208,6 +217,7 @@
       "type": "object",
       "properties": {
         "siteName": { "type": "string" },
+        "metaDescription": { "type": "string" },
         "displaySiteName": { "type": "boolean" },
         "logoUrl": { "type": "string", "format": "uri" },
         "logoAltText": { "type": "string" },
@@ -251,14 +261,7 @@
       "properties": {
         "languages": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "code": { "type": "string" },
-              "name": { "type": "string" }
-            },
-            "required": ["code", "name"]
-          }
+          "items": { "type": "string" }
         },
         "currencies": {
           "type": "array",

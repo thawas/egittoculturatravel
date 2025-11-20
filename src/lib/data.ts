@@ -5,6 +5,7 @@ import { initializeFirebase } from "@/firebase";
 import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
+import { i18n } from "@/i18n-config";
 
 const { firestore } = initializeFirebase();
 
@@ -34,17 +35,6 @@ function mapTourData(doc: DocumentData): Tour {
         } else {
             tourData[key] = data[key];
         }
-    }
-
-    if (typeof tourData.itinerary === 'string' && tourData.itinerary.trim().startsWith('[')) {
-        try {
-            tourData.itinerary = JSON.parse(tourData.itinerary);
-        } catch (e) {
-            console.error("Failed to parse itinerary JSON for tour " + id, e);
-            tourData.itinerary = [];
-        }
-    } else if (!Array.isArray(tourData.itinerary)) {
-        tourData.itinerary = [];
     }
     
     return tourData as Tour;
@@ -107,18 +97,11 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
 export async function saveTour(tour: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tour };
     
-    if (Array.isArray(dataToSave.itinerary)) {
-        dataToSave.itinerary = dataToSave.itinerary.map((item: any) => ({ ...item }));
-    } else {
-        dataToSave.itinerary = [];
-    }
-
     try {
         if (id) {
             const tourDocRef = doc(firestore, "tours", id);
             await setDoc(tourDocRef, dataToSave, { merge: true });
         } else {
-            dataToSave.createdAt = new Date();
             await addDoc(collection(firestore, "tours"), dataToSave);
         }
     } catch (error) {
@@ -146,14 +129,6 @@ export async function getPosts(): Promise<Post[]> {
 
 export async function savePost(post: Partial<Post>, id?: string) {
     const dataToSave: any = { ...post };
-
-    if (!id) { // Creating a new post
-        dataToSave.createdAt = new Date();
-    }
-
-    if (dataToSave.isPublished && !dataToSave.publishedAt) {
-        dataToSave.publishedAt = new Date();
-    }
 
     if (id) {
         const postDocRef = doc(firestore, "posts", id);
@@ -267,9 +242,14 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
         if (docSnap.exists()) {
             const data = docSnap.data();
             const parsedLanguages: Language[] = (data.languages || []).map((langStr: string) => {
-                const parts = langStr.split(',').map(p => p.trim());
-                return { code: parts[0] || '', name: parts[1] || '' };
-            });
+                if (typeof langStr === 'string') {
+                    const parts = langStr.split(',').map(p => p.trim());
+                    if (parts.length === 2) {
+                        return { code: parts[0], name: parts[1] };
+                    }
+                }
+                return null;
+            }).filter((item): item is Language => item !== null);
 
             return {
                 ...data,
@@ -282,7 +262,6 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
         return null;
     }
 }
-
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     const configDocRef = doc(firestore, "localization", "site");

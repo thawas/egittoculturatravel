@@ -54,7 +54,6 @@ const getFormSchema = (locales: string[]) => {
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
     ),
-    currency: z.string().optional(),
     duration_days: z.preprocess(
       (a) => a ? parseInt(z.string().parse(a), 10) : 0,
       z.number().min(0, 'Days must be a non-negative number').optional()
@@ -71,7 +70,9 @@ const getFormSchema = (locales: string[]) => {
       title: createOptionalLocalizedStringSchema(locales),
       metaDescription: createOptionalLocalizedStringSchema(locales),
       keywords: createOptionalLocalizedStringSchema(locales),
-    }).optional()
+    }).optional(),
+    included: z.string().optional(),
+    notIncluded: z.string().optional(),
   });
 }
 
@@ -85,7 +86,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [loading, setLoading] = useState(true);
-  const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
 
@@ -107,7 +107,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       });
 
       setGroupedCategories(groups);
-      setCurrencies(localizationConfig?.currencies || []);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     }
@@ -126,15 +125,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       keywords: emptyLocalized,
   };
   
-  const tourPrice = tour?.price ? Object.values(tour.price)[0] : undefined;
-  const tourCurrency = tour?.price ? Object.keys(tour.price)[0] : undefined;
-
   const defaultValues: Partial<TourFormValues> = tour ? {
     title: tour.title || emptyLocalized,
     slug: tour.slug || '',
     description: tour.description || emptyLocalized,
-    price: tourPrice ?? undefined,
-    currency: tourCurrency,
+    price: tour.price as number | undefined,
     duration_days: tour.duration_days,
     duration_nights: tour.duration_nights,
     imageUrl: tour.imageUrl || '',
@@ -147,12 +142,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     })) : [],
     categoryIds: tour.categoryIds || [],
     seo: tour.seo || defaultSeo,
+    included: tour.included?.join('\n') || '',
+    notIncluded: tour.notIncluded?.join('\n') || '',
   } : {
     title: emptyLocalized,
     slug: '',
     description: emptyLocalized,
     price: undefined,
-    currency: undefined,
     duration_days: 0,
     duration_nights: 0,
     imageUrl: '',
@@ -160,6 +156,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     itinerary: [],
     categoryIds: [],
     seo: defaultSeo,
+    included: '',
+    notIncluded: '',
   };
 
   const form = useForm<TourFormValues>({
@@ -169,9 +167,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   useEffect(() => {
     if (!loading) { 
-        const tourPriceValue = tour?.price ? Object.values(tour.price)[0] : undefined;
-        const tourCurrencyCode = tour?.price ? Object.keys(tour.price)[0] : currencies[0]?.code;
-        
         const currentItinerary = Array.isArray(tour?.itinerary) ? tour?.itinerary.map(item => ({
             ...item,
             day: item.day || 0,
@@ -183,14 +178,15 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             ...defaultValues,
             ...tour,
             gallery: tour.gallery?.join('\n') || '',
-            price: tourPriceValue,
-            currency: tourCurrencyCode,
+            included: tour.included?.join('\n') || '',
+            notIncluded: tour.notIncluded?.join('\n') || '',
+            price: tour.price as number | undefined,
             itinerary: currentItinerary
         } : defaultValues;
 
         form.reset(resetData as TourFormValues);
     }
-  }, [tour, currencies, languages, loading, form]);
+  }, [tour, languages, loading, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -318,32 +314,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                                     value={field.value ?? ''}
                                 />
                             </FormControl>
+                            <FormDescription>Price in your default currency (USD).</FormDescription>
                             <FormMessage />
                         </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="currency"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Currency</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                            <SelectTrigger>
-                            <SelectValue placeholder="Select a currency" />
-                            </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            {currencies.map((curr) => (
-                            <SelectItem key={curr.code} value={curr.code}>
-                            {curr.code.toUpperCase()} ({curr.symbol})
-                            </SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
-                        <FormMessage />
-                    </FormItem>
                     )}
                 />
             </CardContent>
@@ -412,6 +385,37 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             </FormItem>
           )}
         />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="included"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Included</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Enter one item per line" {...field} rows={7} value={field.value ?? ''} />
+                  </FormControl>
+                  <FormDescription>List of items included in the tour price.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="notIncluded"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Not Included</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Enter one item per line" {...field} rows={7} value={field.value ?? ''} />
+                  </FormControl>
+                  <FormDescription>List of items not included in the tour price.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
         
         <Card>
             <CardHeader>

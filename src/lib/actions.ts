@@ -26,23 +26,25 @@ import { z } from 'zod';
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: any, tourId?: string) {
-    const priceObject: { [key: string]: number | null } = {};
-    if (tourData.currency && (tourData.price !== null && tourData.price !== undefined)) {
-        priceObject[tourData.currency] = Number(tourData.price);
-    }
-    
-    // Create a new object for saving, excluding the 'currency' field which is not part of the Tour model
-    const { currency, price, ...restOfTourData } = tourData;
-
     const dataToSave: Partial<Tour> = {
-      ...restOfTourData,
-      price: priceObject,
+      ...tourData,
+      price: Number(tourData.price) || 0,
       gallery: Array.isArray(tourData.gallery)
         ? tourData.gallery
         : ((tourData.gallery as any)?.split('\n') || []).filter((url: string) => url.trim() !== ''),
+      included: Array.isArray(tourData.included)
+        ? tourData.included
+        : ((tourData.included as any)?.split('\n') || []).filter((item: string) => item.trim() !== ''),
+      notIncluded: Array.isArray(tourData.notIncluded)
+        ? tourData.notIncluded
+        : ((tourData.notIncluded as any)?.split('\n') || []).filter((item: string) => item.trim() !== ''),
       duration_days: Number(tourData.duration_days) || 0,
       duration_nights: Number(tourData.duration_nights) || 0,
     };
+
+    if (!tourId) {
+        dataToSave.createdAt = new Date().toISOString();
+    }
 
     await dbSaveTour(dataToSave, tourId);
     
@@ -81,7 +83,20 @@ export async function deleteCategory(categoryId: string) {
 // ========== POST ACTIONS ==========
 
 export async function savePost(postData: Partial<Post>, postId?: string) {
-    await dbSavePost(postData, postId);
+    const dataToSave: any = { ...postData };
+
+    if (!postId) { // Creating a new post
+        dataToSave.createdAt = new Date().toISOString();
+    }
+
+    if (dataToSave.isPublished && !dataToSave.publishedAt) {
+        dataToSave.publishedAt = new Date().toISOString();
+    } else if (!dataToSave.isPublished) {
+        dataToSave.publishedAt = null;
+    }
+
+
+    await dbSavePost(dataToSave, postId);
     revalidatePath('/admin/posts');
     revalidatePath('/(main)/[lang]/blog', 'layout');
 }

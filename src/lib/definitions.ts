@@ -1,5 +1,4 @@
 
-
 import { i18n } from "@/i18n-config";
 
 export type Currency = {
@@ -31,7 +30,7 @@ export interface Tour {
     title: { [key in (typeof i18n.locales)[number]]?: string };
     slug: string;
     description: { [key in (typeof i18n.locales)[number]]?: string };
-    price: { [key: string]: number | null };
+    price?: number;
     duration_days: number;
     duration_nights: number;
     imageUrl?: string;
@@ -43,6 +42,9 @@ export interface Tour {
         metaDescription: { [key in (typeof i18n.locales)[number]]?: string };
         keywords: { [key in (typeof i18n.locales)[number]]?: string };
     };
+    included?: string[];
+    notIncluded?: string[];
+    createdAt?: string;
 }
 
 export interface Post {
@@ -53,7 +55,7 @@ export interface Post {
     featuredImage?: string;
     createdAt?: string; // Should be ISO string
     isPublished?: boolean;
-    publishedAt?: string; // Should be ISO string
+    publishedAt?: string | null; // Should be ISO string or null
     seo?: {
         title: { [key in (typeof i18n.locales)[number]]?: string };
         metaDescription: { [key in (typeof i18n.locales)[number]]?: string };
@@ -156,5 +158,3 @@ export interface Inquiry {
     status: 'new' | 'read' | 'archived';
     createdAt: string; // ISO string
 }
-
-    
