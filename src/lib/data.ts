@@ -92,8 +92,6 @@ export async function saveTour(tourData: Partial<Tour>, id?: string) {
 
     if (dataToSave.itinerary && typeof dataToSave.itinerary === 'object') {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
-    } else if (typeof dataToSave.itinerary !== 'string') {
-        dataToSave.itinerary = "[]";
     }
 
     if (typeof dataToSave.included === 'string') {
@@ -388,3 +386,5 @@ export async function saveOrder(orderData: Partial<Order>) {
     };
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
+
+    

@@ -66,9 +66,9 @@ const getFormSchema = (locales: string[]) => {
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
-    metaTitle: createOptionalLocalizedStringSchema(locales).optional(),
-    metaDescription: createOptionalLocalizedStringSchema(locales).optional(),
-    keywords: createOptionalLocalizedStringSchema(locales).optional(),
+    metaTitle: createOptionalLocalizedStringSchema(locales),
+    metaDescription: createOptionalLocalizedStringSchema(locales),
+    keywords: createOptionalLocalizedStringSchema(locales),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
   });
@@ -127,63 +127,47 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     if (loading || !languages.length) return;
   
     const availableLangs = languages.map(l => l.code);
-    const getEmptyLocalized = (value: string = '') => availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: value }), {});
-  
-    if (tour) {
-      let itineraryData: ItineraryItem[] = [];
-      if (tour.itinerary && typeof tour.itinerary === 'string') {
-        try {
-          itineraryData = JSON.parse(tour.itinerary);
-        } catch (e) {
-          console.error("Failed to parse itinerary JSON:", e);
-          itineraryData = [];
+    const getEmptyLocalized = (value: any = ''): { [key: string]: string } => {
+        const result: { [key: string]: string } = {};
+        for (const lang of availableLangs) {
+            result[lang] = typeof value === 'object' && value !== null && value[lang] ? value[lang] : (typeof value === 'string' ? value : '');
         }
-      } else if (Array.isArray(tour.itinerary)) {
-        itineraryData = tour.itinerary;
-      }
+        return result;
+    };
   
-      const resetData: TourFormValues = {
-        title: tour.title || getEmptyLocalized(),
-        slug: tour.slug || '',
-        description: tour.description || getEmptyLocalized(),
-        price: tour.price || undefined,
-        duration_days: tour.duration_days || 0,
-        duration_nights: tour.duration_nights || 0,
-        imageUrl: tour.imageUrl || '',
-        gallery: Array.isArray(tour.gallery) ? tour.gallery.join('\n') : (tour.gallery || ''),
-        itinerary: itineraryData.map(item => ({
-          day: item.day,
-          title: item.title || getEmptyLocalized(),
-          description: item.description || getEmptyLocalized(),
-        })),
-        categoryIds: tour.categoryIds || [],
-        metaTitle: tour.metaTitle || getEmptyLocalized(),
-        metaDescription: tour.metaDescription || getEmptyLocalized(),
-        keywords: tour.keywords || getEmptyLocalized(),
-        included: Array.isArray(tour.included) ? tour.included.join('\n') : (tour.included || ''),
-        notIncluded: Array.isArray(tour.notIncluded) ? tour.notIncluded.join('\n') : (tour.notIncluded || ''),
-      };
-      
-      form.reset(resetData);
-    } else {
-      form.reset({
-        title: getEmptyLocalized(),
-        slug: '',
-        description: getEmptyLocalized(),
-        price: undefined,
-        duration_days: 0,
-        duration_nights: 0,
-        imageUrl: '',
-        gallery: '',
-        itinerary: [],
-        categoryIds: [],
-        metaTitle: getEmptyLocalized(),
-        metaDescription: getEmptyLocalized(),
-        keywords: getEmptyLocalized(),
-        included: '',
-        notIncluded: '',
-      });
+    let itineraryData: ItineraryItem[] = [];
+    if (tour?.itinerary) {
+        try {
+            itineraryData = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
+        } catch (e) {
+            console.error("Failed to parse itinerary JSON:", e);
+            itineraryData = [];
+        }
     }
+
+    const defaultValues: TourFormValues = {
+        title: tour?.title || getEmptyLocalized(),
+        slug: tour?.slug || '',
+        description: tour?.description || getEmptyLocalized(),
+        price: tour?.price || undefined,
+        duration_days: tour?.duration_days || 0,
+        duration_nights: tour?.duration_nights || 0,
+        imageUrl: tour?.imageUrl || '',
+        gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
+        itinerary: itineraryData.map(item => ({
+            day: item.day,
+            title: item.title || getEmptyLocalized(),
+            description: item.description || getEmptyLocalized(),
+        })),
+        categoryIds: tour?.categoryIds || [],
+        metaTitle: tour?.metaTitle || getEmptyLocalized(),
+        metaDescription: tour?.metaDescription || getEmptyLocalized(),
+        keywords: tour?.keywords || getEmptyLocalized(),
+        included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
+        notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
+    };
+    
+    form.reset(defaultValues);
   }, [tour, languages, loading, form]);
 
 
@@ -619,3 +603,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
+
+    
