@@ -30,10 +30,6 @@ import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 
-const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
-  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
-).optional();
-
 const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string({ required_error: "This field is required." }).min(1, 'This field is required') }), {})
 );
@@ -42,32 +38,32 @@ const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
     day: z.number().min(1),
     title: createRequiredLocalizedStringSchema(locales),
-    description: createOptionalLocalizedStringSchema(locales),
+    description: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
   });
 
   return z.object({
     title: createRequiredLocalizedStringSchema(locales),
     slug: z.string().min(1, 'Slug is required.'),
-    description: createOptionalLocalizedStringSchema(locales),
+    description: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
     ),
     duration_days: z.preprocess(
-      (a) => a ? parseInt(z.string().parse(a), 10) : 0,
+      (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
       z.number().min(0, 'Days must be a non-negative number').optional()
     ),
     duration_nights: z.preprocess(
-      (a) => a ? parseInt(z.string().parse(a), 10) : 0,
+      (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
       z.number().min(0, 'Nights must be a non-negative number').optional()
     ),
     imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
-    metaTitle: createOptionalLocalizedStringSchema(locales),
-    metaDescription: createOptionalLocalizedStringSchema(locales),
-    keywords: createOptionalLocalizedStringSchema(locales),
+    metaTitle: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
+    metaDescription: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
+    keywords: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
   });
@@ -143,11 +139,10 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             return acc;
         }, {} as { [key: string]: string });
     };
-
+    
     let itineraryData: ItineraryItem[] = [];
     if (tour?.itinerary) {
       try {
-        // Itinerary might be a stringified JSON or already an object
         const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
         if (Array.isArray(parsed)) {
             itineraryData = parsed;
@@ -161,9 +156,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         title: getSafeLocalized(tour?.title),
         slug: tour?.slug || '',
         description: getSafeLocalized(tour?.description),
-        price: tour?.price || undefined,
-        duration_days: tour?.duration_days || 0,
-        duration_nights: tour?.duration_nights || 0,
+        price: tour?.price,
+        duration_days: tour?.duration_days,
+        duration_nights: tour?.duration_nights,
         imageUrl: tour?.imageUrl || '',
         gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
         itinerary: itineraryData.map(item => ({
@@ -190,6 +185,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
+    console.log("Data sent to server action:", values);
     try {
       await saveTour(values, tour?.id);
       toast({
@@ -209,6 +205,19 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         setIsSaving(false);
     }
   }
+  
+    const generateErrorMessages = (errors: FieldErrors<TourFormValues>, parentKey: string = ''): string[] => {
+        return Object.entries(errors).flatMap(([key, error]) => {
+            const currentKey = parentKey ? `${parentKey}.${key}` : key;
+            if (error?.message) {
+                return [`${currentKey}: ${error.message}`];
+            }
+            if (typeof error === 'object' && error !== null) {
+                return generateErrorMessages(error as FieldErrors<TourFormValues>, currentKey);
+            }
+            return [];
+        });
+    };
 
   const handleSave = async (stayOnPage: boolean) => {
     const isValid = await form.trigger();
@@ -218,38 +227,30 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             onFormSubmit(stayOnPage);
         }
     } else {
-        const errors: FieldErrors<TourFormValues> = form.formState.errors;
+        const errors = form.formState.errors;
         
-        const getErrorMessages = (obj: any, prefix = ''): string[] => {
-            return Object.entries(obj).flatMap(([key, value]) => {
-                if (value && typeof value === 'object' && 'message' in value) {
-                    return [`${prefix}${key}: ${value.message}`];
-                }
-                if (value && typeof value === 'object' && !('message' in value)) {
-                    return getErrorMessages(value, `${prefix}${key}.`);
-                }
-                return [];
-            });
-        };
-        
-        const errorMessages = getErrorMessages(errors);
+        const errorMessages = generateErrorMessages(errors);
 
         toast({
             variant: "destructive",
             title: "Validation Error",
-            description: "Please fix the following errors: " + errorMessages.join('; '),
+            description: (
+                <div>
+                    <p>Please fix the following errors:</p>
+                    <ul className="list-disc pl-5 mt-2">
+                        {errorMessages.map((msg, i) => <li key={i}>{msg}</li>)}
+                    </ul>
+                </div>
+            )
         });
 
         // Find first error to navigate
         const firstErrorKey = Object.keys(errors)[0] as keyof TourFormValues;
         if (firstErrorKey) {
             const fieldNameParts = firstErrorKey.split('.');
-            if (languages.some(l => l.code === fieldNameParts[0])) { // e.g. title.en
-                const langWithError = fieldNameParts[0] as Locale;
-                setCurrentLang(langWithError);
-            } else if (languages.some(l => l.code === fieldNameParts[1])) { // e.g. itinerary.0.title.en
-                const langWithError = fieldNameParts[1] as Locale;
-                 setCurrentLang(langWithError);
+            const langPart = languages.find(l => fieldNameParts.includes(l.code));
+            if (langPart) {
+                setCurrentLang(langPart.code as Locale);
             }
              setTimeout(() => {
                 const element = formRef.current?.querySelector(`[name="${firstErrorKey}"]`);
@@ -663,4 +664,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
-
