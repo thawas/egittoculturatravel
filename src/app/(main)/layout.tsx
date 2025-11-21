@@ -10,12 +10,12 @@ import { CurrencyProvider } from "@/context/CurrencyContext";
 
 export default async function MainLayout({
   children,
-  params,
+  params: { lang },
 }: {
   children: React.ReactNode;
   params: { lang: Locale };
 }) {
-  const dictionary = await getDictionary(params.lang);
+  const dictionary = await getDictionary(lang);
   const settings = await getSiteSettings();
   const localizationConfig = await getLocalizationConfig();
   const currencies = localizationConfig?.currencies || [];
@@ -24,8 +24,8 @@ export default async function MainLayout({
     <CurrencyProvider currencies={currencies} defaultCurrency={settings?.defaultCurrency || 'usd'}>
         <div className="flex flex-col min-h-screen">
         <div className="sticky top-0 z-50">
-            <Topbar lang={params.lang} settings={settings} dictionary={dictionary} />
-            <Header dictionary={dictionary} lang={params.lang} settings={settings} />
+            <Topbar lang={lang} settings={settings} dictionary={dictionary} />
+            <Header dictionary={dictionary} lang={lang} settings={settings} />
         </div>
         <main className="flex-grow">{children}</main>
         <Footer dictionary={dictionary} settings={settings} />
