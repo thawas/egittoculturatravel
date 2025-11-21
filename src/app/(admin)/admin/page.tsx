@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, DollarSign } from "lucide-react"
+import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, DollarSign, UserCog } from "lucide-react"
 
 const adminSections = [
     { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages." },
@@ -12,6 +12,7 @@ const adminSections = [
     { name: "Manage Testimonials", href: "/admin/testimonials", icon: Star, description: "Curate customer testimonials." },
     { name: "Manage Subscribers", href: "/admin/subscribers", icon: Users, description: "View newsletter subscribers." },
     { name: "Manage Orders", href: "/admin/orders", icon: ShoppingCart, description: "View tour bookings and requests." },
+    { name: "Manage Users", href: "/admin/users", icon: UserCog, description: "Manage user roles and permissions." },
     { name: "Localization", href: "/admin/localization", icon: Languages, description: "Manage site languages and currencies." },
     { name: "Site Settings", href: "/admin/settings", icon: Settings, description: "Configure global site settings." },
 ]

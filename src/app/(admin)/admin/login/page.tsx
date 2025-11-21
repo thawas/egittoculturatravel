@@ -1,11 +1,8 @@
 
 'use client';
 
-import { useEffect, useRef } from 'react';
 import { useFirebase } from '@/firebase/provider';
 import { useRouter } from 'next/navigation';
-import { GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
-import * as firebaseui from 'firebaseui';
 import 'firebaseui/dist/firebaseui.css';
 import {
   Card,
@@ -15,50 +12,24 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEffect } from 'react';
+import dynamic from 'next/dynamic';
 
-const uiConfig: firebaseui.auth.Config = {
-  signInFlow: 'popup',
-  signInOptions: [
-    GoogleAuthProvider.PROVIDER_ID,
-    EmailAuthProvider.PROVIDER_ID,
-  ],
-  callbacks: {
-    signInSuccessWithAuthResult: () => false,
-  },
-};
+const FirebaseUI = dynamic(
+  () => import('../_components/FirebaseUI'),
+  { ssr: false, loading: () => <Skeleton className='h-32 w-full' /> }
+);
+
 
 export default function LoginPage() {
   const { user, auth, loading } = useFirebase();
   const router = useRouter();
-  const uiContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (user) {
       router.push('/admin');
     }
   }, [user, router]);
-
-  useEffect(() => {
-    if (loading || !auth || !uiContainerRef.current) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      if (!uiContainerRef.current) return;
-      
-      // Get or create a new FirebaseUI instance
-      const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
-      
-      // Start the UI
-      ui.start(uiContainerRef.current, uiConfig);
-    }, 0);
-
-    return () => {
-      clearTimeout(timer);
-    };
-
-  }, [loading, auth]);
-
 
   if (loading) {
     return (
@@ -90,7 +61,7 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-             <div ref={uiContainerRef} className="w-full" />
+            {auth ? <FirebaseUI auth={auth} /> : <Skeleton className='h-32 w-full' />}
           </CardContent>
         </Card>
       </div>

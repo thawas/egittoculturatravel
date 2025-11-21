@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -16,6 +17,7 @@ import {
   Globe,
   BookText,
   LogOut,
+  UserCog,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -33,6 +35,7 @@ const navItems = [
   { name: 'Testimonials', href: '/admin/testimonials', icon: Star },
   { name: 'Subscribers', href: '/admin/subscribers', icon: Users },
   { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
+  { name: 'Users', href: '/admin/users', icon: UserCog },
   { name: 'Localization', href: '/admin/localization', icon: Languages },
   { name: 'Settings', href: '/admin/settings', icon: Settings },
 ];

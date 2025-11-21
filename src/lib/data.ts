@@ -2,9 +2,58 @@
 'use server';
 
 import { initializeFirebase } from "@/firebase";
-import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy } from "firebase/firestore";
+import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy, getCountFromServer } from "firebase/firestore";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
+import { firebaseConfig } from '@/firebase/config';
+
+// Admin SDK - Lazy loaded
+let admin: typeof import('firebase-admin') | null = null;
+
+async function loadAdminSDK() {
+    if (!admin) {
+        admin = await import('firebase-admin');
+    }
+    return admin;
+}
+
+
+// =====================================
+// SERVER-SIDE ADMIN INITIALIZATION
+// =====================================
+let adminApp: import('firebase-admin').app.App;
+
+async function initializeFirebaseAdmin() {
+  const adminSDK = await loadAdminSDK();
+  if (!adminSDK.apps.length) {
+    if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+        try {
+            const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+            adminApp = adminSDK.initializeApp({
+                credential: adminSDK.credential.cert(serviceAccount),
+                projectId: firebaseConfig.projectId,
+            });
+        } catch (e) {
+            console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Initializing with default project ID.", e);
+            adminApp = adminSDK.initializeApp({ projectId: firebaseConfig.projectId });
+        }
+    } else {
+      adminApp = adminSDK.initializeApp({ projectId: firebaseConfig.projectId });
+    }
+  } else {
+    adminApp = adminSDK.app();
+  }
+  return adminApp;
+}
+
+export async function getFirebaseAdmin() {
+    const app = await initializeFirebaseAdmin();
+    return {
+        auth: app.auth(),
+        firestore: app.firestore(),
+    };
+}
+
 
 const { firestore } = initializeFirebase();
 
@@ -387,4 +436,14 @@ export async function saveOrder(orderData: Partial<Order>) {
     await addDoc(collection(firestore, "orders"), dataToSave);
 }
 
-    
+// Users
+export async function getUserCount(): Promise<number> {
+    const usersCollection = collection(firestore, "users");
+    const snapshot = await getCountFromServer(usersCollection);
+    return snapshot.data().count;
+}
+
+export async function saveUser(uid: string, data: any) {
+    const userDocRef = doc(firestore, "users", uid);
+    await setDoc(userDocRef, data, { merge: true });
+}

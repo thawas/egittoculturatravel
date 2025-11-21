@@ -22,10 +22,25 @@ import {
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveLocalizationConfig as dbSaveLocalizationConfig,
+    getFirebaseAdmin,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
+
+// ========== AUTH ACTIONS ==========
+
+export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
+  const { auth } = await getFirebaseAdmin();
+  try {
+    await auth.setCustomUserClaims(uid, { role });
+    // Revalidate user-specific data if necessary
+  } catch (error) {
+    console.error(`Failed to set role for UID: ${uid}`, error);
+    throw new Error('Could not set user role.');
+  }
+}
+
 
 // ========== TOUR ACTIONS ==========
 
