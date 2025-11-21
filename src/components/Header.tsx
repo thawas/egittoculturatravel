@@ -1,4 +1,3 @@
-
 'use client';
 import Link from "next/link";
 import Image from "next/image";
@@ -20,15 +19,15 @@ const navLinks = [
 
 export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: Locale, settings: SiteSettings | null }) => {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
     
+    // Check scroll position on mount
     handleScroll();
+
     window.addEventListener('scroll', handleScroll);
     return () => {
       window.removeEventListener('scroll', handleScroll);
@@ -45,20 +44,18 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
   const logoAlt = settings?.logoAltText || "Egitto Cultura Travel Logo";
   const siteName = settings?.siteName || "Egitto Cultura Travel";
 
-  const scrolled = hasMounted && isScrolled;
-
   const headerStyle = {
-    color: scrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))',
+    color: isScrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))',
   };
 
   return (
     <header 
       className={cn(
         "transition-all duration-300",
-        scrolled ? 'bg-background/80 shadow-md backdrop-blur-sm' : 'bg-transparent'
+        isScrolled ? 'bg-background/80 shadow-md backdrop-blur-sm' : 'bg-transparent'
       )}
       style={{
-        backgroundColor: scrolled ? 'hsla(var(--background), 0.8)' : settings?.headerBackgroundColor || 'transparent',
+        backgroundColor: isScrolled ? 'hsla(var(--background), 0.8)' : settings?.headerBackgroundColor || 'transparent',
       }}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -96,7 +93,7 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
             <div className="md:hidden ml-2">
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" style={{color: scrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))'}}>
+                  <Button variant="ghost" size="icon" style={{color: isScrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))'}}>
                     <Menu />
                   </Button>
                 </SheetTrigger>
