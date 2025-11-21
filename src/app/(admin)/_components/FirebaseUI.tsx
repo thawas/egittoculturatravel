@@ -14,16 +14,12 @@ interface FirebaseUIProps {
 
 const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
-  const { firestore, user } = useFirebase();
-
-  console.log('[FirebaseUI] Component rendered.');
+  const { firestore } = useFirebase();
 
   useEffect(() => {
-    console.log('[FirebaseUI] useEffect triggered. Auth ready:', !!auth, 'User present:', !!user);
-    // Do not run the effect if a user is already signed in (they will be redirected)
-    // or if the necessary Firebase services aren't ready.
-    if (user || !auth || !firestore) {
-      console.log('[FirebaseUI] Bailing out of effect. User or services not ready.');
+    // We need auth and firestore to be ready.
+    if (!auth || !firestore) {
+      console.log('[FirebaseUI] Bailing out: auth or firestore not ready.');
       return;
     }
 
@@ -89,7 +85,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
         ui.delete();
     };
 
-  }, [auth, firestore, user]);
+  }, [auth, firestore]);
 
   return <div ref={uiContainerRef} className="w-full min-h-[200px]" />;
 };
