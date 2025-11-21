@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { getPosts, getLocalizationConfig } from '@/lib/data';
 import { Post, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
@@ -20,6 +21,7 @@ export default function AdminPostsPage() {
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Post | null>(null);
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   const fetchData = () => {
     startTransition(async () => {
@@ -51,12 +53,18 @@ export default function AdminPostsPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    fetchData(); 
+    router.refresh(); 
+    fetchData();
   }
   
   const handleBackToList = () => {
       setCurrentView('list');
       setSelectedItem(null);
+  }
+
+  const handleRefetch = () => {
+    router.refresh();
+    fetchData();
   }
 
   if (currentView === 'form') {
@@ -90,7 +98,7 @@ export default function AdminPostsPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: fetchData })}
+        columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."

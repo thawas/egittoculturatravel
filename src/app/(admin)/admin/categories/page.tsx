@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { getCategories, getLocalizationConfig } from '@/lib/data';
 import { Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
@@ -19,6 +20,7 @@ export default function AdminCategoriesPage() {
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Category | null>(null);
+  const router = useRouter();
 
   const [isPending, startTransition] = useTransition();
 
@@ -52,12 +54,18 @@ export default function AdminCategoriesPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    fetchData(); 
+    router.refresh(); 
+    fetchData();
   }
   
   const handleBackToList = () => {
       setCurrentView('list');
       setSelectedItem(null);
+  }
+
+  const handleRefetch = () => {
+    router.refresh();
+    fetchData();
   }
 
   if (loading) {
@@ -103,7 +111,7 @@ export default function AdminCategoriesPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: fetchData })}
+        columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
         filterColumn="name.en"
         filterPlaceholder="Filter by English name..."

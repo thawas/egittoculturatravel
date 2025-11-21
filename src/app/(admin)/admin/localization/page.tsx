@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { getLocalizations, getLocalizationConfig } from '@/lib/data';
 import { LocalizationConfig, LocalizationString, Language } from '@/lib/definitions';
 import { toast } from '@/hooks/use-toast';
@@ -21,6 +22,7 @@ export default function AdminLocalizationPage() {
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<LocalizationString | null>(null);
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   const fetchData = () => {
     startTransition(async () => {
@@ -64,12 +66,18 @@ export default function AdminLocalizationPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    fetchData(); 
+    router.refresh(); 
+    fetchData();
   }
   
   const handleBackToList = () => {
       setCurrentView('list');
       setSelectedItem(null);
+  }
+
+  const handleRefetch = () => {
+    router.refresh();
+    fetchData();
   }
 
   if (currentView === 'form') {
@@ -110,7 +118,7 @@ export default function AdminLocalizationPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: fetchData, languages })}
+        columns={columns({ onEdit: handleEdit, refetch: handleRefetch, languages })}
         data={items}
         filterColumn="key"
         filterPlaceholder="Filter by key..."

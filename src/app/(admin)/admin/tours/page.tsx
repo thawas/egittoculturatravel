@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { getTours, getCategories, getLocalizationConfig } from '@/lib/data';
 import { Tour, Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
@@ -20,6 +21,7 @@ export default function AdminToursPage() {
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
+  const router = useRouter();
 
   const [isPending, startTransition] = useTransition();
 
@@ -59,6 +61,7 @@ export default function AdminToursPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
+    router.refresh();
     fetchData(); 
     if (!stay) {
       setCurrentView('list');
@@ -69,6 +72,11 @@ export default function AdminToursPage() {
   const handleCancel = () => {
       setCurrentView('list');
       setSelectedTour(null);
+  }
+
+  const handleRefetch = () => {
+    router.refresh();
+    fetchData();
   }
   
   if (loading) {
@@ -115,7 +123,7 @@ export default function AdminToursPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: fetchTours })}
+        columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={tours}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
