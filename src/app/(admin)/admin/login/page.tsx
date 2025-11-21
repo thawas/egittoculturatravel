@@ -13,7 +13,17 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect } from 'react';
-import FirebaseUI from '@/app/(admin)/_components/FirebaseUI';
+import dynamic from 'next/dynamic';
+
+// Dynamically import FirebaseUI to ensure it's only loaded on the client side.
+// This prevents server-side rendering issues with the firebaseui library.
+const FirebaseUI = dynamic(
+  () => import('@/app/(admin)/_components/FirebaseUI'),
+  { 
+    ssr: false, 
+    loading: () => <Skeleton className='h-40 w-full' /> 
+  }
+);
 
 
 export default function LoginPage() {
@@ -27,7 +37,7 @@ export default function LoginPage() {
     }
   }, [user, loading, router]);
 
-  // While Firebase is initializing, show a loading skeleton.
+  // While the core Firebase auth state is loading, show a full-page skeleton.
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
@@ -46,7 +56,7 @@ export default function LoginPage() {
     );
   }
 
-  // If we are done loading and the user is not logged in, show the login form.
+  // If we are done loading and the user is not logged in, show the login UI.
   if (!user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
@@ -58,7 +68,8 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {/* We only render FirebaseUI when auth is available. */}
+            {/* The dynamically imported FirebaseUI component will render here.
+                It shows its own loading skeleton until the firebaseui library is ready. */}
             {auth ? <FirebaseUI auth={auth} /> : <Skeleton className='h-40 w-full' />}
           </CardContent>
         </Card>
@@ -66,6 +77,10 @@ export default function LoginPage() {
     );
   }
 
-  // If the user is logged in, we are redirecting, so we can return null.
-  return null;
+  // If the user is logged in, we are redirecting, so we can return null or a loader.
+  return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
+        <p>Redirecting...</p>
+      </div>
+  );
 }
