@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -23,6 +24,7 @@ const getInitials = (name: string | undefined) => {
 export const columns = ({ refetch }: ColumnsProps): ColumnDef<UserProfile>[] => [
   {
     id: 'user',
+    accessorKey: 'email',
     header: 'User',
     cell: ({ row }) => {
       const user = row.original;
