@@ -1,13 +1,12 @@
+
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFirebase } from '@/firebase/provider';
 import { useRouter } from 'next/navigation';
-import {
-  GoogleAuthProvider,
-  EmailAuthProvider,
-  signInWithPopup,
-} from 'firebase/auth';
+import { GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
+import * as firebaseui from 'firebaseui';
+import 'firebaseui/dist/firebaseui.css';
 import {
   Card,
   CardContent,
@@ -15,15 +14,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { getSiteSettings } from '@/lib/data';
-import Image from 'next/image';
 
-// FirebaseUI for React
-import StyledFirebaseAuth from 'react-firebaseui/StyledFirebaseAuth';
-import { auth } from 'firebaseui';
-
-const uiConfig: auth.Config = {
+const uiConfig: firebaseui.auth.Config = {
   signInFlow: 'popup',
   signInOptions: [
     GoogleAuthProvider.PROVIDER_ID,
@@ -38,12 +30,22 @@ const uiConfig: auth.Config = {
 export default function LoginPage() {
   const { user, auth, loading } = useFirebase();
   const router = useRouter();
+  const uiContainerRef = useRef<HTMLDivElement>(null);
+  const uiInstanceRef = useRef<firebaseui.auth.AuthUI | null>(null);
 
   useEffect(() => {
     if (!loading && user) {
       router.push('/admin');
     }
   }, [user, loading, router]);
+
+  useEffect(() => {
+    if (auth && uiContainerRef.current && !uiInstanceRef.current) {
+      // Ensure we only initialize FirebaseUI once.
+      uiInstanceRef.current = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
+      uiInstanceRef.current.start(uiContainerRef.current, uiConfig);
+    }
+  }, [auth]);
 
   if (loading) {
     return (
@@ -64,7 +66,7 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <StyledFirebaseAuth uiConfig={uiConfig} firebaseAuth={auth} />
+            <div ref={uiContainerRef}></div>
           </CardContent>
         </Card>
       </div>
