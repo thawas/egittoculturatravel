@@ -16,18 +16,26 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
   const { firestore, user } = useFirebase();
 
+  console.log('[FirebaseUI] Component rendered.');
+
   useEffect(() => {
+    console.log('[FirebaseUI] useEffect triggered. Auth ready:', !!auth, 'User present:', !!user);
     // Do not run the effect if a user is already signed in (they will be redirected)
     // or if the necessary Firebase services aren't ready.
     if (user || !auth || !firestore) {
+      console.log('[FirebaseUI] Bailing out of effect. User or services not ready.');
       return;
     }
 
     if (!uiContainerRef.current) {
+        console.log('[FirebaseUI] Bailing out because container ref is not set.');
         return;
     }
     
+    console.log('[FirebaseUI] Starting FirebaseUI initialization.');
+
     const handleSignInSuccess = async (authResult: UserCredential, redirectUrl?: string) => {
+        console.log('[FirebaseUI] Sign-in successful.');
         // We only care about new users.
         if (authResult.additionalUserInfo?.isNewUser) {
             try {
@@ -72,10 +80,12 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     
     // Start the UI
     if (uiContainerRef.current) {
+        console.log('[FirebaseUI] Calling ui.start()');
         ui.start(uiContainerRef.current, uiConfig);
     }
     
     return () => {
+        console.log('[FirebaseUI] Cleanup: deleting UI instance.');
         ui.delete();
     };
 
