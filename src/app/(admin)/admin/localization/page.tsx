@@ -5,8 +5,8 @@ import { useEffect, useState, useTransition } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { getLocalizationConfig, saveLocalizationConfig } from '@/lib/data';
-import { LocalizationConfig, Language, Currency } from '@/lib/definitions';
+import { saveLocalizationConfig } from '@/lib/actions';
+import { LocalizationConfig } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getLocalizationConfig as fetchLocalizationConfig } from '@/lib/data';
 
 const languageSchema = z.object({
   code: z.string().min(2, 'Code is required').max(5),
@@ -46,7 +47,7 @@ type LocalizationFormValues = z.infer<typeof formSchema>;
 
 export default function AdminLocalizationPage() {
   const [loading, setLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm<LocalizationFormValues>({
     resolver: zodResolver(formSchema),
@@ -69,7 +70,7 @@ export default function AdminLocalizationPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const config = await getLocalizationConfig();
+      const config = await fetchLocalizationConfig();
       if (config) {
         form.reset({
           languages: config.languages || [],
@@ -82,23 +83,22 @@ export default function AdminLocalizationPage() {
   }, [form]);
 
   const processSubmit = async (values: LocalizationFormValues) => {
-    setIsSaving(true);
-    try {
-      await saveLocalizationConfig(values);
-      toast({
-        title: 'Success!',
-        description: 'Localization settings have been updated.',
-      });
-    } catch (error) {
-      console.error(error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to save settings.',
-      });
-    } finally {
-      setIsSaving(false);
-    }
+    startTransition(async () => {
+        try {
+          await saveLocalizationConfig(values);
+          toast({
+            title: 'Success!',
+            description: 'Localization settings have been updated.',
+          });
+        } catch (error) {
+          console.error(error);
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Failed to save settings.',
+          });
+        }
+    });
   };
 
   if (loading) {
@@ -228,8 +228,8 @@ export default function AdminLocalizationPage() {
             </CardContent>
           </Card>
           
-          <Button type="submit" disabled={isSaving}>
-            {isSaving ? 'Saving...' : 'Save Settings'}
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Saving...' : 'Save Settings'}
           </Button>
         </form>
       </Form>

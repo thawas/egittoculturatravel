@@ -20,32 +20,27 @@ import {
     getPost,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
-    saveLocalizationConfig as dbSaveLocalizationConfig,
     saveUser as dbSaveUser,
-    getUserCount as dbGetUserCount,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
-import { getAuth, createUserWithEmailAndPassword, setCustomUserClaims as setClaims, updateProfile } from 'firebase/auth';
-import { auth } from '@/firebase/client';
-import { collection, getDocs } from 'firebase/firestore';
-import { firestore } from '@/firebase/client';
+import { adminAuth, adminFirestore } from '@/firebase/admin';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 
 // ========== AUTH ACTIONS ==========
 
 export async function setUserRole(uid: string): Promise<boolean> {
-  // This function can't be implemented fully without admin privileges.
-  // We'll optimistically assume it works for the client-side flow.
-  // In a real app, this would be a call to a secure cloud function.
-  console.log(`Request to set role for UID: ${uid}`);
-  const userCount = await dbGetUserCount();
-  if (userCount === 0) {
-      console.log(`First user! Should be admin.`);
-      // Cannot set claims from here. This needs a backend function.
+    const userCountSnapshot = await adminFirestore.collection('users').count().get();
+    const userCount = userCountSnapshot.data().count;
+
+    if (userCount === 0) {
+      console.log(`First user! Setting role to admin for UID: ${uid}`);
+      await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
+      await dbSaveUser(uid, { role: 'admin' });
       return true;
-  }
-  return false;
+    }
+    return false;
 }
 
 const createUserSchema = z.object({
@@ -56,29 +51,58 @@ const createUserSchema = z.object({
 });
 
 export async function createUser(userData: z.infer<typeof createUserSchema>) {
-   // This action can't be securely implemented from the client-side actions.
-   // It's a placeholder for what would require a secure backend environment.
-    console.error("User creation is not securely implemented. This is a placeholder.");
-    throw new Error("User creation via server action is not supported in this architecture. Please use the Firebase Console.");
+    const { email, password, displayName, role } = createUserSchema.parse(userData);
+
+    const userRecord = await adminAuth.createUser({
+        email,
+        password,
+        displayName,
+    });
+
+    await adminAuth.setCustomUserClaims(userRecord.uid, { role });
+
+    await dbSaveUser(userRecord.uid, { 
+        uid: userRecord.uid,
+        email: userRecord.email,
+        displayName: userRecord.displayName,
+        role: role,
+    });
+    
+    revalidatePath('/admin/users');
 }
 
 
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
-    // This action can't be securely implemented from the client-side actions.
-    console.error("User role update is not securely implemented. This is a placeholder.");
+    await adminAuth.setCustomUserClaims(uid, { role });
     await dbSaveUser(uid, { role });
     revalidatePath('/admin/users');
 }
 
 export async function getUsers(): Promise<UserProfile[]> {
-    // This provides a partial list from the Firestore 'users' collection.
-    // It will not have a complete list of all auth users unless they have a corresponding DB entry.
     try {
-        const snapshot = await getDocs(collection(firestore, "users"));
-        if (snapshot.empty) return [];
-        return snapshot.docs.map(doc => doc.data() as UserProfile);
+        const listUsersResult = await adminAuth.listUsers();
+        const authUsers = listUsersResult.users;
+
+        const userProfilesCollection = adminFirestore.collection('users');
+        const userProfilesSnapshot = await userProfilesCollection.get();
+        const rolesMap = new Map<string, 'admin' | 'editor' | 'customer'>();
+
+        userProfilesSnapshot.forEach(doc => {
+            rolesMap.set(doc.id, doc.data().role);
+        });
+
+        const profiles: UserProfile[] = authUsers.map(user => ({
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || '',
+            photoURL: user.photoURL || '',
+            role: rolesMap.get(user.uid) || 'customer',
+        }));
+
+        return profiles;
+
     } catch (error) {
-        console.error("Error fetching users from Firestore:", error);
+        console.error("Error fetching users:", error);
         return [];
     }
 }
@@ -191,10 +215,17 @@ revalidatePath('/(main)/[lang]/testimonials');
 
 // ========== LOCALIZATION ACTIONS ==========
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
-    await dbSaveLocalizationConfig(config);
+    const configDocRef = doc(adminFirestore, "localization/site");
+    // Ensure languages are saved as objects
+    const dataToSave = {
+        ...config,
+        languages: config.languages?.map(lang => ({ code: lang.code, name: lang.name })) || [],
+    };
+    await setDoc(configDocRef, dataToSave, { merge: true });
     revalidatePath('/admin/localization');
     revalidatePath('/', 'layout');
 }
+
 
 export async function saveLocalization(formData: FormData, localizationId?: string) {
     const config = await getLocalizationConfig();
