@@ -13,6 +13,7 @@ import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
 import { getSiteSettings } from "@/lib/data";
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -56,6 +57,11 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
 
 const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) => {
     const { getFormattedPrice } = useCurrency();
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
     
     return (
         <div className="py-16 bg-white">
@@ -64,7 +70,7 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {tours.map((tour) => {
-                        const priceInfo = getFormattedPrice(tour.price);
+                        const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
                         const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
                         return (
                             <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
@@ -95,10 +101,14 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                                 </CardContent>
                                  <CardFooter className="p-6 bg-gray-50/50">
                                     <div className="w-full flex justify-between items-center">
-                                        {priceInfo.price ? (
-                                            <p className="text-xl font-bold text-primary">{priceInfo.price}</p>
+                                        {hasMounted ? (
+                                            priceInfo.price ? (
+                                                <p className="text-xl font-bold text-primary">{priceInfo.price}</p>
+                                            ) : (
+                                                <p></p> 
+                                            )
                                         ) : (
-                                            <p></p> 
+                                            <Skeleton className="h-7 w-24" />
                                         )}
                                         
                                         <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
