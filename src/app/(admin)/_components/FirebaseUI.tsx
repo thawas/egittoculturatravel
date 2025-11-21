@@ -4,9 +4,10 @@ import { useEffect, useRef } from 'react';
 import { Auth, GoogleAuthProvider, EmailAuthProvider, UserCredential } from 'firebase/auth';
 import * as firebaseui from 'firebaseui';
 import { setUserRole } from '@/lib/actions';
-import { getCountFromServer, collection } from 'firebase/firestore';
+import { getCountFromServer, collection, getFirestore } from 'firebase/firestore';
 import { useFirebase } from '@/firebase/provider';
 import { toast } from '@/hooks/use-toast';
+import { app } from '@/firebase/client';
 
 interface FirebaseUIProps {
     auth: Auth;
@@ -14,29 +15,33 @@ interface FirebaseUIProps {
 
 const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
-  const { firestore } = useFirebase();
+  const uiInstanceRef = useRef<firebaseui.auth.AuthUI | null>(null);
 
   useEffect(() => {
-    if (!auth || !firestore) {
+    if (!auth || !uiContainerRef.current) {
       return;
     }
 
-    if (!uiContainerRef.current) {
-        return;
+    // Get or create a new FirebaseUI instance
+    if (!uiInstanceRef.current) {
+        uiInstanceRef.current = new firebaseui.auth.AuthUI(auth);
     }
+    const ui = uiInstanceRef.current;
 
     const handleSignInSuccess = async (authResult: UserCredential) => {
+        // Get firestore instance inside the callback
+        const firestore = getFirestore(app);
         if (authResult.additionalUserInfo?.isNewUser) {
             try {
                 const usersCollection = collection(firestore, 'users');
                 const snapshot = await getCountFromServer(usersCollection);
                 const userCount = snapshot.data().count;
 
-                if (userCount <= 1) {
+                if (userCount === 0) { // Only the very first user
                     await setUserRole(authResult.user.uid, 'admin');
                     toast({
                         title: 'Admin Account Created',
-                        description: 'You have been assigned the admin role.',
+                        description: 'You have been assigned the admin role as the first user.',
                     });
                 }
             } catch (error) {
@@ -48,7 +53,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
                 });
             }
         }
-        return false; // Prevent redirect
+        return false; // Prevent redirect, onAuthStateChanged will handle it
     };
 
     const uiConfig: firebaseui.auth.Config = {
@@ -61,23 +66,17 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
             signInSuccessWithAuthResult: handleSignInSuccess,
         },
     };
-
-    // Get or create a new FirebaseUI instance
-    let ui = firebaseui.auth.AuthUI.getInstance();
-    if (!ui) {
-      ui = new firebaseui.auth.AuthUI(auth);
-    }
     
     // Start the UI
-    if (uiContainerRef.current) {
-        ui.start(uiContainerRef.current, uiConfig);
-    }
+    ui.start(uiContainerRef.current, uiConfig);
     
+    // Cleanup function
     return () => {
-        ui?.delete();
+        // It's better to manage the instance manually to avoid issues
+        // ui.delete(); 
     };
 
-  }, [auth, firestore]); // Depend only on auth and firestore
+  }, [auth]); // Depend only on auth
 
   return <div ref={uiContainerRef} className="w-full min-h-[200px]" />;
 };
