@@ -53,7 +53,7 @@ export default function LoginClientPage() {
            {!loading && !user && auth && (
              <FirebaseUI auth={auth} />
            )}
-            {!loading && !user && !auth && (
+            {!auth && (
                  <div className="text-center p-4 bg-yellow-50 border border-yellow-400">
                     <p className="font-bold text-yellow-800">Auth object not ready</p>
                     <p className="text-sm text-yellow-700">The Firebase Auth service is not available yet.</p>

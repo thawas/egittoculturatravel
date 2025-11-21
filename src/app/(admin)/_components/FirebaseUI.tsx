@@ -71,7 +71,9 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
     
     // Start the UI
-    ui.start(uiContainerRef.current, uiConfig);
+    if (uiContainerRef.current) {
+        ui.start(uiContainerRef.current, uiConfig);
+    }
     
     return () => {
         ui.delete();
