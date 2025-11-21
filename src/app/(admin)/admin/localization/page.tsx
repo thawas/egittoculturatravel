@@ -2,126 +2,237 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-import { getLocalizations, getLocalizationConfig } from '@/lib/data';
-import { LocalizationConfig, LocalizationString, Language } from '@/lib/definitions';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { getLocalizationConfig, saveLocalizationConfig } from '@/lib/data';
+import { LocalizationConfig, Language, Currency } from '@/lib/definitions';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { PlusCircle, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft, PlusCircle } from 'lucide-react';
-import { DataTable } from '@/components/ui/data-table';
-import { columns } from './_components/columns';
-import LocalizationForm from './_components/LocalizationForm';
-import { Button } from '@/components/ui/button';
 
-type View = 'list' | 'form';
+const languageSchema = z.object({
+  code: z.string().min(2, 'Code is required').max(5),
+  name: z.string().min(1, 'Name is required'),
+});
+
+const currencySchema = z.object({
+  code: z.string().min(3, 'Code is required').max(3),
+  symbol: z.string().min(1, 'Symbol is required'),
+  rate: z.preprocess(
+    (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
+    z.number({ invalid_type_error: 'Rate must be a number' }).positive('Rate must be positive')
+  ),
+});
+
+
+const formSchema = z.object({
+  languages: z.array(languageSchema),
+  currencies: z.array(currencySchema),
+});
+
+type LocalizationFormValues = z.infer<typeof formSchema>;
 
 export default function AdminLocalizationPage() {
-  const [items, setItems] = useState<LocalizationString[]>([]);
-  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentView, setCurrentView] = useState<View>('list');
-  const [selectedItem, setSelectedItem] = useState<LocalizationString | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const router = useRouter();
+  const [isSaving, setIsSaving] = useState(false);
 
-  const fetchData = () => {
-    startTransition(async () => {
-      setLoading(true);
-      try {
-        const [allItems, localizationConfig] = await Promise.all([
-            getLocalizations(),
-            getLocalizationConfig()
-        ]);
-        setItems(allItems);
-        setLanguages(localizationConfig?.languages || []);
-      } catch (error) {
-        console.error("Failed to fetch localization data:", error);
-        toast({
-            variant: 'destructive',
-            title: 'Failed to load data',
-            description: (error as Error).message,
-        });
-        setItems([]);
-        setLanguages([]);
-      } finally {
-        setLoading(false);
-      }
-    });
-  }
+  const form = useForm<LocalizationFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      languages: [],
+      currencies: [],
+    },
+  });
+
+  const { fields: languageFields, append: appendLanguage, remove: removeLanguage } = useFieldArray({
+    control: form.control,
+    name: 'languages',
+  });
+
+  const { fields: currencyFields, append: appendCurrency, remove: removeCurrency } = useFieldArray({
+    control: form.control,
+    name: 'currencies',
+  });
 
   useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      const config = await getLocalizationConfig();
+      if (config) {
+        form.reset({
+          languages: config.languages || [],
+          currencies: config.currencies || [],
+        });
+      }
+      setLoading(false);
+    }
     fetchData();
-  }, []);
-  
-  const handleEdit = (item: LocalizationString) => {
-    setSelectedItem(item);
-    setCurrentView('form');
+  }, [form]);
+
+  const processSubmit = async (values: LocalizationFormValues) => {
+    setIsSaving(true);
+    try {
+      await saveLocalizationConfig(values);
+      toast({
+        title: 'Success!',
+        description: 'Localization settings have been updated.',
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to save settings.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
-  
-  const handleAddNew = () => {
-    setSelectedItem(null);
-    setCurrentView('form');
-  }
 
-  const handleFormClose = () => {
-    setCurrentView('list');
-    setSelectedItem(null);
-    fetchData(); // Refetch
-  }
-  
-  const handleBackToList = () => {
-      setCurrentView('list');
-      setSelectedItem(null);
-  }
-
-  const handleRefetch = () => {
-    fetchData();
-  }
-
-  if (currentView === 'form') {
+  if (loading) {
     return (
-        <div className="container mx-auto py-8 w-full">
-             <div className="flex justify-between items-center mb-8">
-                <div>
-                    <Button variant="outline" size="sm" onClick={handleBackToList} className="mb-4">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Strings
-                    </Button>
-                    <h1 className="text-3xl font-bold">{selectedItem ? 'Edit String' : 'Add New String'}</h1>
-                    <p className="text-muted-foreground">
-                        {selectedItem ? 'Update this localization string.' : 'Create a new localization string for the UI.'}
-                    </p>
-                </div>
-            </div>
-            {loading ? <Skeleton className='w-full h-96' /> : (
-                <LocalizationForm 
-                    localizationString={selectedItem} 
-                    languages={languages}
-                    onFormSubmit={handleFormClose} 
-                />
-            )}
-        </div>
-    )
+      <div className="container mx-auto py-8 w-full space-y-8">
+        <Skeleton className="h-10 w-1/2" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
   }
 
   return (
     <div className="container mx-auto py-8 w-full">
       <div className="flex justify-between items-center mb-8">
         <div>
-            <h1 className="text-3xl font-bold">UI Localization Strings</h1>
-            <p className="text-muted-foreground mt-2">Manage the translations for static UI elements across the website.</p>
+          <h1 className="text-3xl font-bold">Localization Settings</h1>
+          <p className="text-muted-foreground mt-2">Manage available languages and currencies for the website.</p>
         </div>
-        <Button onClick={handleAddNew}>
-            <PlusCircle className="mr-2 h-4 w-4" /> Add New String
-        </Button>
       </div>
-      <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: handleRefetch, languages })}
-        data={items}
-        filterColumn="key"
-        filterPlaceholder="Filter by key..."
-        isLoading={loading || isPending}
-      />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Languages</CardTitle>
+              <CardDescription>
+                Define the languages available on your site. The first language is the default.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {languageFields.map((field, index) => (
+                <div key={field.id} className="flex items-end gap-4 p-4 border rounded-md">
+                  <FormField
+                    control={form.control}
+                    name={`languages.${index}.code`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormLabel>Code</FormLabel>
+                        <FormControl>
+                          <Input placeholder="en" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`languages.${index}.name`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="English" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="button" variant="destructive" size="icon" onClick={() => removeLanguage(index)}>
+                    <Trash2 />
+                  </Button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" onClick={() => appendLanguage({ code: '', name: '' })}>
+                <PlusCircle className="mr-2" /> Add Language
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Currencies</CardTitle>
+              <CardDescription>
+                Define the currencies available. The first currency's rate should be 1 (the base currency).
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {currencyFields.map((field, index) => (
+                <div key={field.id} className="flex items-end gap-4 p-4 border rounded-md">
+                  <FormField
+                    control={form.control}
+                    name={`currencies.${index}.code`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Code</FormLabel>
+                        <FormControl>
+                          <Input placeholder="USD" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`currencies.${index}.symbol`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Symbol</FormLabel>
+                        <FormControl>
+                          <Input placeholder="$" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`currencies.${index}.rate`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormLabel>Rate</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="any" placeholder="1" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="button" variant="destructive" size="icon" onClick={() => removeCurrency(index)}>
+                    <Trash2 />
+                  </Button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" onClick={() => appendCurrency({ code: '', symbol: '', rate: 0 })}>
+                <PlusCircle className="mr-2" /> Add Currency
+              </Button>
+            </CardContent>
+          </Card>
+          
+          <Button type="submit" disabled={isSaving}>
+            {isSaving ? 'Saving...' : 'Save Settings'}
+          </Button>
+        </form>
+      </Form>
     </div>
   );
 }

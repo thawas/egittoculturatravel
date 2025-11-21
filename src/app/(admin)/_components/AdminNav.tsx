@@ -15,7 +15,6 @@ import {
   Users,
   ShoppingCart,
   Globe,
-  BookText,
   LogOut,
   UserCog,
 } from 'lucide-react';
