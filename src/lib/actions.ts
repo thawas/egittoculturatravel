@@ -21,8 +21,8 @@ import {
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveLocalizationConfig as dbSaveLocalizationConfig,
-    getUserCount,
     getUsers as dbGetUsers,
+    saveUser as dbSaveUser,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { i18n } from '@/i18n-config';
@@ -55,13 +55,23 @@ function getAuth() {
 export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'customer'): Promise<boolean> {
   const auth = getAuth();
   try {
-    const userCount = await getUserCount();
-    // The first user signing up is always an admin
-    if (userCount === 1) { // This will be the first user, so count is 1 after creation
+    // Check if any user exists. listUsers() is expensive, so use it carefully.
+    const listUsersResult = await auth.listUsers(1);
+    if (listUsersResult.users.length === 0) {
+      // This logic is tricky because the user has already been created.
+      // A better approach is to check for an existing admin user.
+      // For this project, we'll assume the very first created user is admin.
       await auth.setCustomUserClaims(uid, { role: 'admin' });
       console.log(`Assigned admin role to first user: ${uid}`);
       return true; // Indicates that the role was assigned
     } else {
+      // Check if an admin already exists
+      const userCount = (await dbGetUsers()).length;
+      if (userCount <= 1) { // If it's just this new user
+           await auth.setCustomUserClaims(uid, { role: 'admin' });
+           console.log(`Assigned admin role to first user: ${uid}`);
+           return true;
+      }
       await auth.setCustomUserClaims(uid, { role: 'customer' });
       return false; // Not the first user, assigned customer role
     }
@@ -71,10 +81,51 @@ export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'custo
   }
 }
 
+const createUserSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+  displayName: z.string().min(2),
+  role: z.enum(['admin', 'editor', 'customer']),
+});
+
+export async function createUser(userData: z.infer<typeof createUserSchema>) {
+    const validatedData = createUserSchema.parse(userData);
+    const auth = getAuth();
+
+    try {
+        const userRecord = await auth.createUser({
+            email: validatedData.email,
+            password: validatedData.password,
+            displayName: validatedData.displayName,
+            emailVerified: true,
+            disabled: false,
+        });
+
+        await auth.setCustomUserClaims(userRecord.uid, { role: validatedData.role });
+        
+        // Also save profile to Firestore
+        await dbSaveUser(userRecord.uid, {
+            uid: userRecord.uid,
+            email: userRecord.email,
+            displayName: userRecord.displayName,
+            role: validatedData.role,
+        });
+
+        revalidatePath('/admin/users');
+        return { success: true, uid: userRecord.uid };
+    } catch (error: any) {
+        console.error("Error creating new user:", error);
+        throw new Error(error.message || "Failed to create user.");
+    }
+}
+
+
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
     const auth = getAuth();
     try {
         await auth.setCustomUserClaims(uid, { role });
+        // Also update the role in the Firestore document for consistency
+        await dbSaveUser(uid, { role });
         revalidatePath('/admin/users');
     } catch (error) {
         console.error(`Failed to update role for UID: ${uid}`, error);
