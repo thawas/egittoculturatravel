@@ -5,6 +5,7 @@ import { Mail, Phone, Globe, DollarSign, Search, Facebook, Instagram, Twitter, Y
 import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrency } from "@/context/CurrencyContext";
+import React, { useState, useEffect } from 'react';
 
 import {
   DropdownMenu,
@@ -27,6 +28,11 @@ export const Topbar = ({ lang, settings, dictionary }: { lang: Locale, settings:
     const pathname = usePathname();
     const router = useRouter();
     const { currency, setCurrency, currencies } = useCurrency();
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
     
     const handleLanguageChange = (newLocale: Locale) => {
         if (!pathname) return;
@@ -64,47 +70,49 @@ export const Topbar = ({ lang, settings, dictionary }: { lang: Locale, settings:
                         </Link>
                     ))}
                 </div>
-                <div className="flex items-center gap-1 md:gap-2">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                            <Globe className="h-4 w-4 md:mr-1" /> 
-                            <span className="hidden md:inline">{lang?.toUpperCase()}</span>
-                        </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                        {i18n.locales.map((locale) => (
-                            <DropdownMenuItem
-                            key={locale}
-                            onSelect={() => handleLanguageChange(locale)}
-                            disabled={lang === locale}
-                            >
-                            {locale.toUpperCase()}
-                            </DropdownMenuItem>
-                        ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                {hasMounted && (
+                    <div className="flex items-center gap-1 md:gap-2">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
+                                <Globe className="h-4 w-4 md:mr-1" /> 
+                                <span className="hidden md:inline">{lang?.toUpperCase()}</span>
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                            {i18n.locales.map((locale) => (
+                                <DropdownMenuItem
+                                key={locale}
+                                onSelect={() => handleLanguageChange(locale)}
+                                disabled={lang === locale}
+                                >
+                                {locale.toUpperCase()}
+                                </DropdownMenuItem>
+                            ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
 
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                            <DollarSign className="h-4 w-4 md:mr-1" /> 
-                            <span className="hidden md:inline">{currency.toUpperCase()}</span>
-                        </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                        {currencies?.map((c: Currency) => (
-                            <DropdownMenuItem
-                            key={c.code}
-                            onSelect={() => setCurrency(c.code as any)}
-                            disabled={currency === c.code}
-                            >
-                            {c.code.toUpperCase()}
-                            </DropdownMenuItem>
-                        ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
+                                <DollarSign className="h-4 w-4 md:mr-1" /> 
+                                <span className="hidden md:inline">{currency.toUpperCase()}</span>
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                            {currencies?.map((c: Currency) => (
+                                <DropdownMenuItem
+                                key={c.code}
+                                onSelect={() => setCurrency(c.code as any)}
+                                disabled={currency === c.code}
+                                >
+                                {c.code.toUpperCase()}
+                                </DropdownMenuItem>
+                            ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                )}
             </div>
         </div>
     );
