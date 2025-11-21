@@ -16,7 +16,7 @@ import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 
 const FirebaseUI = dynamic(
-  () => import('../_components/FirebaseUI'),
+  () => import('@/app/(admin)/_components/FirebaseUI'),
   { ssr: false, loading: () => <Skeleton className='h-32 w-full' /> }
 );
 
