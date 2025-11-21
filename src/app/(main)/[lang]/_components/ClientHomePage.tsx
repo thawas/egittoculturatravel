@@ -11,8 +11,17 @@ import { Calendar, Clock, Bot } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
+import { getSiteSettings } from "@/lib/data";
+import { useEffect, useState } from "react";
 
-const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => (
+const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
+    const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+    useEffect(() => {
+        getSiteSettings().then(setSettings);
+    }, [])
+
+    return (
     <div className="bg-gray-50 py-16">
         <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-2 gap-12 items-center">
@@ -42,7 +51,7 @@ const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Lo
             </div>
         </div>
     </div>
-);
+)};
 
 
 const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) => {
@@ -145,13 +154,13 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 )
 
 
-export default function ClientHomePage({ tours, posts, categories, dictionary, settings, lang }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, settings: SiteSettings | null, lang: Locale }) {
+export default function ClientHomePage({ tours, posts, categories, dictionary, lang }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, lang: Locale }) {
 
   return (
     <>
       <Slider dictionary={dictionary} lang={lang} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
-      <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
+      <DreamTripAI dictionary={dictionary} lang={lang} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
   );
