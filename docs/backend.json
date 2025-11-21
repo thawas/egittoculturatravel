@@ -31,13 +31,8 @@
           }
         },
         "price": {
-          "type": "object",
-          "description": "The price of the tour in multiple currencies.",
-          "properties": {
-              "usd": { "type": "number" },
-              "eur": { "type": "number" },
-              "egp": { "type": "number" }
-          }
+          "type": "number",
+          "description": "The price of the tour in the default currency."
         },
         "duration_days": {
             "type": "number",
@@ -61,32 +56,8 @@
           }
         },
         "itinerary": {
-          "type": "array",
-          "description": "The day-by-day itinerary of the tour.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "day": { "type": "number" },
-              "title": {
-                "type": "object",
-                "properties": {
-                  "en": { "type": "string" },
-                  "it": { "type": "string" },
-                  "ar": { "type": "string" },
-                  "fr": { "type": "string" }
-                }
-              },
-              "description": {
-                "type": "object",
-                "properties": {
-                  "en": { "type": "string" },
-                  "it": { "type": "string" },
-                  "ar": { "type": "string" },
-                  "fr": { "type": "string" }
-                }
-              }
-            }
-          }
+          "type": "string",
+          "description": "A JSON string of the day-by-day itinerary of the tour."
         },
         "categoryIds": {
             "type": "array",
@@ -95,41 +66,49 @@
                 "type": "string"
             }
         },
-        "seo": {
-          "type": "object",
-          "description": "SEO related fields.",
-          "properties": {
-            "title": {
-              "type": "object",
-              "description": "SEO title in multiple languages.",
-              "properties": {
+        "metaTitle": {
+            "type": "object",
+            "description": "SEO title in multiple languages.",
+            "properties": {
                 "en": { "type": "string" },
                 "it": { "type": "string" },
                 "ar": { "type": "string" },
                 "fr": { "type": "string" }
-              }
-            },
-            "metaDescription": {
-              "type": "object",
-              "description": "SEO meta description in multiple languages.",
-              "properties": {
-                "en": { "type": "string" },
-                "it": { "type": "string" },
-                "ar": { "type": "string" },
-                "fr": { "type": "string" }
-              }
-            },
-            "keywords": {
-              "type": "object",
-              "description": "SEO keywords in multiple languages.",
-              "properties": {
-                "en": { "type": "string" },
-                "it": { "type": "string" },
-                "ar": { "type": "string" },
-                "fr": { "type": "string" }
-              }
             }
-          }
+        },
+        "metaDescription": {
+            "type": "object",
+            "description": "SEO meta description in multiple languages.",
+            "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+            }
+        },
+        "keywords": {
+            "type": "object",
+            "description": "SEO keywords in multiple languages.",
+            "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+            }
+        },
+        "included": {
+            "type": "array",
+            "description": "List of items included in the tour package.",
+            "items": { "type": "string" }
+        },
+        "notIncluded": {
+            "type": "array",
+            "description": "List of items not included in the tour package.",
+            "items": { "type": "string" }
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time"
         }
       },
       "required": ["title", "slug", "price", "duration_days", "duration_nights", "imageUrl"]
@@ -252,7 +231,14 @@
       "properties": {
         "languages": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "name": { "type": "string" }
+            },
+             "required": ["code", "name"]
+          }
         },
         "currencies": {
           "type": "array",
@@ -289,13 +275,16 @@
     },
     "UserProfile": {
       "title": "User Profile",
-      "description": "A user's profile.",
+      "description": "A user's profile, including auth info and custom claims.",
       "type": "object",
       "properties": {
-        "displayName": { "type": "string" },
+        "uid": { "type": "string", "description": "The user's unique ID." },
         "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string", "format": "uri" },
         "role": { "type": "string", "enum": ["admin", "editor", "customer"] }
-      }
+      },
+      "required": ["uid", "email"]
     },
     "Slider": {
         "title": "Slider",
@@ -350,11 +339,9 @@
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Stores customer testimonials." },
     "/settings/site": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Stores all site-wide settings in a single document." },
     "/localization/site": { "schema": { "$ref": "#/entities/LocalizationConfig" }, "description": "Stores the configuration for languages and currencies." },
-    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores public user profile information." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores user data, but roles are managed in Auth claims." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
   }
 }
-
-    

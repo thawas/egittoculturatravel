@@ -269,11 +269,22 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
             const data = docSnap.data() as any;
+
+            // Data migration: Handle old string-based languages
+            const languages = (data.languages || []).map((lang: any) => {
+                if (typeof lang === 'string') {
+                    const [code, name] = lang.split(',');
+                    return { code: code || '', name: name || '' };
+                }
+                return lang;
+            });
+
             return {
-                ...data
+                ...data,
+                languages: languages,
             } as LocalizationConfig;
         }
-        return null;
+        return { languages: [], currencies: [] };
     } catch (e) {
         console.error("Error getting localization config:", e);
         return null;
@@ -283,7 +294,11 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     const configDocRef = doc(firestore, "localization/site");
-    const dataToSave = { ...config };
+    // Ensure languages are saved as objects
+    const dataToSave = {
+        ...config,
+        languages: config.languages?.map(lang => ({ code: lang.code, name: lang.name })) || [],
+    };
     await setDoc(configDocRef, dataToSave, { merge: true });
 }
 
