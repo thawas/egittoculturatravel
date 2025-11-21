@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirebase } from '@/firebase/provider';
@@ -26,7 +27,8 @@ export default function LoginClientPage() {
 
 
   useEffect(() => {
-    // If the user is already logged in, redirect them to the admin dashboard.
+    // If auth is done loading and we have a user, they are logged in.
+    // Redirect them to the admin dashboard.
     if (!loading && user) {
       router.push('/admin');
     }
@@ -41,19 +43,23 @@ export default function LoginClientPage() {
            <CardDescription>Sign in to manage your website</CardDescription>
          </CardHeader>
          <CardContent>
-            {(loading || user) && (
+            {/* Show a loading state until Firebase Auth has been checked */}
+            {(loading) && (
                  <div className="text-center">
                     <p className="text-sm text-muted-foreground mb-4">
-                        {loading ? 'Initializing Firebase Auth...' : 'User is logged in, preparing redirect...'}
+                       Initializing Firebase Auth...
                     </p>
                     <Skeleton className="h-40 w-full" />
                 </div>
             )}
            
+           {/* If not loading, and there's no user, show the login form */}
            {!loading && !user && auth && (
              <FirebaseUI auth={auth} />
            )}
-            {!auth && (
+
+           {/* Show an error if auth object is still not available after loading */}
+            {!loading && !auth && (
                  <div className="text-center p-4 bg-yellow-50 border border-yellow-400">
                     <p className="font-bold text-yellow-800">Auth object not ready</p>
                     <p className="text-sm text-yellow-700">The Firebase Auth service is not available yet.</p>
