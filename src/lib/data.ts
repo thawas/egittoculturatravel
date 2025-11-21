@@ -1,13 +1,12 @@
 
 'use server';
 
-import { getFirestore, Timestamp, FirestoreError } from "firebase-admin/firestore";
-import { getFirebaseAdmin } from "@/firebase/admin";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
+import { Timestamp } from "firebase-admin/firestore";
+import { adminApp, adminFirestore, adminAuth } from "@/firebase/admin";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, ItineraryItem } from "./definitions";
 
-const adminApp = getFirebaseAdmin();
-const firestore = getFirestore(adminApp);
-const auth = adminApp.auth();
+const firestore = adminFirestore;
+const auth = adminAuth;
 
 function mapDocToData<T>(doc: admin.firestore.DocumentSnapshot): T {
   const data = doc.data();
@@ -76,9 +75,15 @@ export async function getTour(id: string): Promise<Tour | null> {
 
 export async function saveTour(tourData: Partial<Tour>, id?: string) {
     const dataToSave = { ...tourData };
-
-    if (dataToSave.itinerary && typeof dataToSave.itinerary === 'object') {
-        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+    
+    // Ensure itinerary is always a string for Firestore
+    if (dataToSave.itinerary && typeof dataToSave.itinerary !== 'string') {
+        try {
+            dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+        } catch (e) {
+            console.error("Could not stringify itinerary:", e);
+            dataToSave.itinerary = "[]"; // Fallback to empty array string
+        }
     }
 
     if (typeof dataToSave.included === 'string') {
@@ -252,17 +257,8 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
         const docSnap = await configDocRef.get();
         if (docSnap.exists) {
             const data = docSnap.data() as any;
-             const parsedLanguages: Language[] = (data.languages || []).map((langObj: any) => {
-                if (typeof langObj === 'string') {
-                    const parts = langObj.split(',').map((p: string) => p.trim());
-                    return parts.length === 2 ? { code: parts[0], name: parts[1] } : { code: langObj, name: langObj };
-                }
-                return langObj;
-            }).filter((item: Language | null): item is Language => item !== null && item.code && item.name);
-
             return {
-                ...data,
-                languages: parsedLanguages,
+                ...data
             } as LocalizationConfig;
         }
         return null;

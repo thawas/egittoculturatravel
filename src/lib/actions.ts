@@ -18,7 +18,6 @@ import {
     saveSiteSettings as dbSaveSiteSettings,
     getLocalizationConfig,
     getPost,
-    getTour,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveLocalizationConfig as dbSaveLocalizationConfig,
@@ -28,13 +27,13 @@ import {
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
-import { getAuth } from '@/firebase/admin';
+import { adminAuth } from '@/firebase/admin';
 
+const auth = adminAuth;
 
 // ========== AUTH ACTIONS ==========
 
-export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'customer'): Promise<boolean> {
-  const auth = getAuth();
+export async function setUserRole(uid: string): Promise<boolean> {
   try {
     const userCount = await dbGetUserCount();
     if (userCount === 0) {
@@ -63,8 +62,7 @@ const createUserSchema = z.object({
 
 export async function createUser(userData: z.infer<typeof createUserSchema>) {
     const validatedData = createUserSchema.parse(userData);
-    const auth = getAuth();
-
+    
     try {
         const userRecord = await auth.createUser({
             email: validatedData.email,
@@ -93,7 +91,6 @@ export async function createUser(userData: z.infer<typeof createUserSchema>) {
 
 
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
-    const auth = getAuth();
     try {
         await auth.setCustomUserClaims(uid, { role });
         await dbSaveUser(uid, { role });

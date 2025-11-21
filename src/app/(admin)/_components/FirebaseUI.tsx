@@ -32,7 +32,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
             try {
                 // Call the server action to securely check if this is the first user
                 // and assign the 'admin' role if so.
-                const isAdmin = await setUserRole(authResult.user.uid, 'admin');
+                const isAdmin = await setUserRole(authResult.user.uid);
                 if (isAdmin) {
                     toast({
                         title: 'Admin Account Created',
