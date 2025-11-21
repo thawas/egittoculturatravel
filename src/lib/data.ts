@@ -1,7 +1,7 @@
 
 'use server';
 
-import { getFirestore, collection, getDocs, doc, getDoc, query, where, FirestoreError, DocumentData, addDoc, updateDoc, deleteDoc, setDoc, Timestamp, orderBy, getCountFromServer } from "firebase-admin/firestore";
+import { getFirestore, Timestamp, FirestoreError } from "firebase-admin/firestore";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString } from "./definitions";
 import { errorEmitter, FirestorePermissionError } from "./errors";
 import { firebaseConfig } from '@/firebase/config';
@@ -11,6 +11,8 @@ import admin from 'firebase-admin';
 // SERVER-SIDE ADMIN INITIALIZATION
 // =====================================
 
+let firestore: admin.firestore.Firestore;
+
 function initializeAdminApp() {
     if (admin.apps.length > 0) {
         return admin.app();
@@ -19,21 +21,25 @@ function initializeAdminApp() {
     try {
         if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
             const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+            console.log("Initializing Firebase Admin SDK with Service Account.");
             return admin.initializeApp({
                 credential: admin.credential.cert(serviceAccount),
-                projectId: firebaseConfig.projectId,
             });
+        } else {
+            console.log("Initializing Firebase Admin SDK with Application Default Credentials.");
+            return admin.initializeApp();
         }
-    } catch (e) {
-        console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Firebase Admin SDK may not work correctly.", e);
+    } catch (e: any) {
+        console.error("Firebase Admin SDK initialization failed:", e.message);
+        throw new Error(`Firebase Admin SDK could not be initialized. Error: ${e.message}`);
     }
-    
-    // Fallback for environments where the key isn't set but ADC might be available.
-    return admin.initializeApp({ projectId: firebaseConfig.projectId });
 }
 
 const adminApp = initializeAdminApp();
-const firestore = getFirestore(adminApp);
+if (adminApp) {
+    firestore = getFirestore(adminApp);
+}
+
 
 export async function getFirebaseAdmin() {
     if (!adminApp) {
@@ -46,10 +52,12 @@ export async function getFirebaseAdmin() {
 }
 
 
-function mapDocToData<T>(doc: DocumentData): T {
+function mapDocToData<T>(doc: admin.firestore.DocumentSnapshot): T {
   const data = doc.data();
   const id = doc.id;
   const result: { [key: string]: any } = { id };
+
+  if (!data) return result as T;
 
   for (const key in data) {
     if (data[key] instanceof Timestamp) {
@@ -76,15 +84,7 @@ export async function getTours(): Promise<Tour[]> {
       .filter((tour: Tour) => tour.title && tour.slug) as Tour[];
 
   } catch (e) {
-    if (e instanceof FirestoreError && e.code === 'permission-denied') {
-        const permissionError = new FirestorePermissionError({
-            path: 'tours',
-            operation: 'list',
-        });
-        errorEmitter.emit('permission-error', permissionError);
-    } else {
-        console.error("Firestore error getting tours:", e);
-    }
+    console.error("Firestore error getting tours:", e);
     return [];
   }
 }
@@ -102,15 +102,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         }
         return null;
     } catch (e) {
-         if (e instanceof FirestoreError && e.code === 'permission-denied') {
-            const permissionError = new FirestorePermissionError({
-                path: 'tours',
-                operation: 'list',
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        } else {
-            console.error(`Firestore error getting tour by slug:`, e);
-        }
+        console.error(`Firestore error getting tour by slug:`, e);
         return null;
     }
 }
@@ -428,7 +420,7 @@ export async function saveOrder(orderData: Partial<Order>) {
 // Users
 export async function getUserCount(): Promise<number> {
     const usersCollection = firestore.collection("users");
-    const snapshot = await usersCollection.count().get();
+    const snapshot = await firestore.collection("users").count().get();
     return snapshot.data().count;
 }
 

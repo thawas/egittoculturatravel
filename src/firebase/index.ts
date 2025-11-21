@@ -1,15 +1,12 @@
 
-
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore'
 
-// This file is largely simplified as initialization is now handled
-// directly and more robustly inside the FirebaseProvider.
-// This avoids race conditions and ensures services are ready.
-
 let firebaseApp: FirebaseApp;
+
+// Ensure initialization is only done once
 if (!getApps().length) {
     firebaseApp = initializeApp(firebaseConfig);
 } else {
