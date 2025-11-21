@@ -14,5 +14,5 @@ export default async function HomePage({ params: { lang } }: { params: { lang: L
   const tours = allTours.slice(0, 3);
   const posts = allPosts.filter(p => p.isPublished).slice(0, 3);
 
-  return <ClientHomePage tours={tours} posts={posts} categories={allCategories} dictionary={dictionary} settings={settings} />;
+  return <ClientHomePage tours={tours} posts={posts} categories={allCategories} dictionary={dictionary} settings={settings} lang={lang} />;
 }

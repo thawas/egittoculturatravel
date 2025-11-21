@@ -6,7 +6,6 @@ import Image from "next/image";
 import { Locale, i18n } from "@/i18n-config";
 import { Category, Post, Tour, SiteSettings } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
-import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Bot } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -146,9 +145,7 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 )
 
 
-export default function ClientHomePage({ tours, posts, categories, dictionary, settings }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, settings: SiteSettings | null }) {
-  const params = useParams();
-  const lang = (params.lang || i18n.defaultLocale) as Locale;
+export default function ClientHomePage({ tours, posts, categories, dictionary, settings, lang }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, settings: SiteSettings | null, lang: Locale }) {
 
   return (
     <>
@@ -159,5 +156,3 @@ export default function ClientHomePage({ tours, posts, categories, dictionary, s
     </>
   );
 }
-
-    
