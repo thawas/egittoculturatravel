@@ -28,7 +28,7 @@ export default async function MainLayout({
             <Header dictionary={dictionary} lang={lang} settings={settings} />
         </div>
         <main className="flex-grow">{children}</main>
-        <Footer dictionary={dictionary} settings={settings} />
+        <Footer footerDict={dictionary.footer} navDict={dictionary.navigation} settings={settings} />
         </div>
     </CurrencyProvider>
   );

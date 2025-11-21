@@ -22,7 +22,7 @@ const formSchema = z.object({
 
 type SubscriberFormValues = z.infer<typeof formSchema>;
 
-export const Footer = ({ dictionary, settings }: { dictionary: any, settings: SiteSettings | null }) => {
+export const Footer = ({ footerDict, navDict, settings }: { footerDict: any, navDict: any, settings: SiteSettings | null }) => {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
@@ -39,15 +39,15 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
       try {
         await saveSubscriber(data.email);
         toast({
-          title: dictionary.footer.newsletter.success_title || "Subscribed!",
-          description: dictionary.footer.newsletter.success_description || "Thank you for subscribing to our newsletter.",
+          title: footerDict.newsletter.success_title || "Subscribed!",
+          description: footerDict.newsletter.success_description || "Thank you for subscribing to our newsletter.",
         });
         form.reset();
       } catch (error) {
         toast({
           variant: "destructive",
-          title: dictionary.footer.newsletter.error_title || "Error",
-          description: dictionary.footer.newsletter.error_description || "Something went wrong. Please try again.",
+          title: footerDict.newsletter.error_title || "Error",
+          description: footerDict.newsletter.error_description || "Something went wrong. Please try again.",
         });
       }
     });
@@ -74,7 +74,7 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
                 <Link href="/" className="inline-block">
                      <Image src={logoUrl} alt={`${siteName} Logo`} width={180} height={63} />
                 </Link>
-                <p>{dictionary.footer.description}</p>
+                <p>{footerDict.description}</p>
                  <div className="flex space-x-2">
                     {socialLinks.map(({ href, Icon }) => (
                         href && <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
@@ -86,19 +86,19 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
 
             {/* Column 2: Links */}
             <div>
-                <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.links.title}</h3>
+                <h3 className="font-bold text-white mb-4 uppercase">{footerDict.links.title}</h3>
                 <ul className="space-y-2">
-                    <li><Link href="/" className="hover:text-white transition-colors">{dictionary.navigation.home}</Link></li>
-                    <li><Link href="/tours" className="hover:text-white transition-colors">{dictionary.navigation.tours}</Link></li>
-                    <li><Link href="/about" className="hover:text-white transition-colors">{dictionary.navigation.about}</Link></li>
-                     <li><Link href="/testimonials" className="hover:text-white transition-colors">{dictionary.navigation.testimonials}</Link></li>
-                    <li><Link href="/contact" className="hover:text-white transition-colors">{dictionary.navigation.contact}</Link></li>
+                    <li><Link href="/" className="hover:text-white transition-colors">{navDict.home}</Link></li>
+                    <li><Link href="/tours" className="hover:text-white transition-colors">{navDict.tours}</Link></li>
+                    <li><Link href="/about" className="hover:text-white transition-colors">{navDict.about}</Link></li>
+                     <li><Link href="/testimonials" className="hover:text-white transition-colors">{navDict.testimonials}</Link></li>
+                    <li><Link href="/contact" className="hover:text-white transition-colors">{navDict.contact}</Link></li>
                 </ul>
             </div>
 
              {/* Column 3: Contact */}
             <div>
-                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.contact.title}</h3>
+                 <h3 className="font-bold text-white mb-4 uppercase">{footerDict.contact.title}</h3>
                  <ul className="space-y-3">
                      {settings?.address && <li className="flex items-start gap-3"><MapPin className="h-4 w-4 mt-1 text-primary shrink-0" /><span>{settings.address}</span></li>}
                      {settings?.contactEmail && <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-primary shrink-0" /><a href={`mailto:${settings.contactEmail}`} className="hover:text-white">{settings.contactEmail}</a></li>}
@@ -108,8 +108,8 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
 
             {/* Column 4: Newsletter */}
             <div>
-                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.newsletter.title}</h3>
-                 <p className="mb-4">{dictionary.footer.newsletter.description}</p>
+                 <h3 className="font-bold text-white mb-4 uppercase">{footerDict.newsletter.title}</h3>
+                 <p className="mb-4">{footerDict.newsletter.description}</p>
                  <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="flex space-x-2">
                       <FormField
@@ -118,7 +118,7 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
                         render={({ field }) => (
                           <FormItem className="flex-grow">
                             <FormControl>
-                              <Input type="email" placeholder={dictionary.footer.newsletter.placeholder} className="bg-white/10 border-white/20 placeholder:text-zinc-400" {...field} />
+                              <Input type="email" placeholder={footerDict.newsletter.placeholder} className="bg-white/10 border-white/20 placeholder:text-zinc-400" {...field} />
                             </FormControl>
                             <FormMessage className="text-red-400 text-xs mt-1" />
                           </FormItem>
@@ -134,11 +134,9 @@ export const Footer = ({ dictionary, settings }: { dictionary: any, settings: Si
       </div>
       <div className="border-t border-white/10">
         <div className="container mx-auto py-4 text-center text-xs">
-            <p>&copy; {new Date().getFullYear()} {siteName}. {dictionary.footer.rights}.</p>
+            <p>&copy; {new Date().getFullYear()} {siteName}. {footerDict.rights}.</p>
         </div>
       </div>
     </footer>
   );
 };
-
-    
