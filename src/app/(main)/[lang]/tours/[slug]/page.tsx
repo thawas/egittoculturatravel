@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import ClientTourPage from "./ClientTourPage";
+import { Tour } from "@/lib/definitions";
 
 export default async function TourPage({ params }: { params: { slug: string, lang: Locale } }) {
   const { slug, lang } = params;
@@ -15,5 +16,5 @@ export default async function TourPage({ params }: { params: { slug: string, lan
     notFound();
   }
 
-  return <ClientTourPage tour={tour} dictionary={dictionary} lang={lang} />;
+  return <ClientTourPage tour={tour as Tour} dictionary={dictionary} lang={lang} />;
 }
