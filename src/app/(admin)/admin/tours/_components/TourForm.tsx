@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -30,13 +30,12 @@ import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 
-
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
-);
+).optional();
 
 const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
-  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string({ required_error: "This field is required." }).min(1, 'This field is required') }), {})
 );
 
 const getFormSchema = (locales: string[]) => {
@@ -62,7 +61,7 @@ const getFormSchema = (locales: string[]) => {
       (a) => a ? parseInt(z.string().parse(a), 10) : 0,
       z.number().min(0, 'Nights must be a non-negative number').optional()
     ),
-    imageUrl: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
+    imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
@@ -86,6 +85,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const [loading, setLoading] = useState(true);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -125,39 +125,41 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     if (loading || !languages.length) return;
     
     const availableLangs = languages.map(l => l.code);
+
     const getEmptyLocalized = (fallbackValue: any = ''): { [key: string]: string } => {
         return availableLangs.reduce((acc, lang) => {
             acc[lang] = fallbackValue;
             return acc;
         }, {} as { [key: string]: string });
     };
-    
-    const getSafeLocalized = (source: any, key: string) => {
+
+    const getSafeLocalized = (source: any) => {
         const fallback = getEmptyLocalized('');
-        if (!source || typeof source[key] !== 'object' || source[key] === null) {
+        if (!source || typeof source !== 'object' || source === null) {
             return fallback;
         }
         return availableLangs.reduce((acc, lang) => {
-            acc[lang] = source[key]?.[lang] || '';
+            acc[lang] = source[lang] || '';
             return acc;
         }, {} as { [key: string]: string });
     };
-    
-    let itineraryData: ItineraryItem[] = [];
-    if (tour?.itinerary && typeof tour.itinerary === 'string') {
-        try {
-            itineraryData = JSON.parse(tour.itinerary);
-        } catch (e) {
-            console.error("Failed to parse itinerary JSON:", e);
-        }
-    } else if (Array.isArray(tour?.itinerary)) {
-        itineraryData = tour.itinerary;
-    }
 
+    let itineraryData: ItineraryItem[] = [];
+    if (tour?.itinerary) {
+      try {
+        const parsed = JSON.parse(tour.itinerary as string);
+        if (Array.isArray(parsed)) {
+            itineraryData = parsed;
+        }
+      } catch (e) {
+          console.error("Failed to parse itinerary JSON:", e);
+      }
+    }
+    
     const defaultValues: TourFormValues = {
-        title: getSafeLocalized(tour, 'title'),
+        title: getSafeLocalized(tour?.title),
         slug: tour?.slug || '',
-        description: getSafeLocalized(tour, 'description'),
+        description: getSafeLocalized(tour?.description),
         price: tour?.price || undefined,
         duration_days: tour?.duration_days || 0,
         duration_nights: tour?.duration_nights || 0,
@@ -165,13 +167,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
         itinerary: itineraryData.map(item => ({
             day: item.day,
-            title: getSafeLocalized(item, 'title'),
-            description: getSafeLocalized(item, 'description'),
+            title: getSafeLocalized(item.title),
+            description: getSafeLocalized(item.description),
         })),
         categoryIds: tour?.categoryIds || [],
-        metaTitle: getSafeLocalized(tour, 'metaTitle'),
-        metaDescription: getSafeLocalized(tour, 'metaDescription'),
-        keywords: getSafeLocalized(tour, 'keywords'),
+        metaTitle: getSafeLocalized(tour?.metaTitle),
+        metaDescription: getSafeLocalized(tour?.metaDescription),
+        keywords: getSafeLocalized(tour?.keywords),
         included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
@@ -187,20 +189,22 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
+    console.log("Submitting values:", values);
     try {
       await saveTour(values, tour?.id);
       toast({
           title: "Success!",
           description: `Tour has been successfully ${tour ? 'updated' : 'created'}.`,
       });
-       return true; // Indicate success
+       return true; 
     } catch (error) {
+        console.error("Save failed in processSubmit:", error);
         toast({
             variant: "destructive",
             title: "Save Failed",
             description: `An unexpected error occurred: ${(error as Error).message}`,
         });
-        return false; // Indicate failure
+        return false;
     } finally {
         setIsSaving(false);
     }
@@ -219,6 +223,19 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             title: "Validation Error",
             description: "Please check the form for errors before saving.",
         });
+        const errors = form.formState.errors;
+        const firstErrorField = Object.keys(errors)[0];
+        if (firstErrorField) {
+            const fieldNameParts = firstErrorField.split('.');
+            if (languages.some(l => l.code === fieldNameParts[1])) {
+                const langWithErrror = fieldNameParts[1] as Locale;
+                setCurrentLang(langWithErrror);
+            }
+             setTimeout(() => {
+                const element = formRef.current?.querySelector(`[name="${firstErrorField}"]`);
+                element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+             }, 100);
+        }
     }
   };
 
@@ -226,8 +243,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const addItineraryDay = () => {
     appendItinerary({
       day: itineraryFields.length + 1,
-      title: createRequiredLocalizedStringSchema(locales).parse({}),
-      description: createOptionalLocalizedStringSchema(locales).parse({}),
+      title: {},
+      description: {},
     });
   };
 
@@ -239,9 +256,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   return (
     <Form {...form}>
-      <form onSubmit={(e) => e.preventDefault()} className="space-y-8 pb-8">
+      <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-8 pb-8">
         
-        <Tabs defaultValue={languages[0]?.code} className="w-full" onValueChange={(val) => setCurrentLang(val as Locale)}>
+        <Tabs value={currentLang} onValueChange={(val) => setCurrentLang(val as Locale)} className="w-full">
             <TabsList>
                 {languages.map(lang => (
                     <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
@@ -357,7 +374,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
           name="imageUrl"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Featured Image URL {requiredMarker}</FormLabel>
+              <FormLabel>Featured Image URL</FormLabel>
               <FormControl>
                 <Input type="url" placeholder="https://example.com/image.jpg" {...field} value={field.value ?? ''} />
               </FormControl>
