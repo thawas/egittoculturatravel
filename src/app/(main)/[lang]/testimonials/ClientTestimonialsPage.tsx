@@ -6,6 +6,7 @@ import { Testimonial } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Locale } from '@/i18n-config';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // The new Client Component receives `lang` as a prop
 export default function ClientTestimonialsPage({ lang }: { lang: Locale }) {
@@ -24,6 +25,10 @@ export default function ClientTestimonialsPage({ lang }: { lang: Locale }) {
 
   const getInitials = (name: string | undefined) => {
     if (!name) return '';
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return (names[0][0] + names[names.length - 1][0]).toUpperCase();
+    }
     return name.charAt(0).toUpperCase();
   }
 
@@ -33,15 +38,15 @@ export default function ClientTestimonialsPage({ lang }: { lang: Locale }) {
       {loading ? (
          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 3 }).map((_, i) => (
-                <Card key={i} className="animate-pulse">
+                <Card key={i}>
                     <CardContent className="p-6">
-                        <div className="bg-gray-200 h-5 w-full mb-4 rounded"></div>
-                        <div className="bg-gray-200 h-5 w-4/5 rounded"></div>
+                        <Skeleton className="h-4 w-full mb-2" />
+                        <Skeleton className="h-4 w-4/5 mb-4" />
+                        <Skeleton className="h-4 w-full" />
                         <div className="flex items-center mt-6">
-                            <div className="w-12 h-12 bg-gray-200 rounded-full mr-4"></div>
+                            <Skeleton className="w-12 h-12 rounded-full mr-4" />
                             <div>
-                                <div className="bg-gray-200 h-4 w-24 mb-1 rounded"></div>
-                                <div className="bg-gray-200 h-3 w-16 rounded"></div>
+                                <Skeleton className="h-4 w-24 mb-1" />
                             </div>
                         </div>
                     </CardContent>
@@ -53,9 +58,9 @@ export default function ClientTestimonialsPage({ lang }: { lang: Locale }) {
           {testimonials.map((testimonial) => {
             const authorName = testimonial.authorName?.[lang] || testimonial.authorName?.['en'];
             return (
-                <Card key={testimonial.id} className="bg-card shadow-lg">
-                <CardContent className="p-6">
-                    <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground">
+                <Card key={testimonial.id} className="bg-card shadow-lg flex flex-col">
+                <CardContent className="p-6 flex flex-col flex-grow">
+                    <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground flex-grow">
                     {testimonial.quote?.[lang] || testimonial.quote?.['en']}
                     </blockquote>
                     <div className="flex items-center mt-6">
