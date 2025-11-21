@@ -27,7 +27,6 @@ import {
     getUserCount as dbGetUserCount,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
-import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 import { getAuth } from '@/firebase/admin';
 
@@ -120,7 +119,7 @@ export async function saveTour(tourData: any, tourId?: string) {
     revalidatePath('/(main)/[lang]/tours', 'layout');
     if (tourData.slug) {
         const config = await getLocalizationConfig();
-        const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
+        const locales = config?.languages.map((l: Language) => l.code) || [];
         locales.forEach(lang => {
              revalidatePath(`/(main)/${lang}/tours/${tourData.slug}`);
         })
@@ -194,7 +193,7 @@ revalidatePath('/(main)/[lang]', 'layout');
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
     const config = await getLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
+    const locales = config?.languages.map((l: Language) => l.code) || [];
     const authorName: { [key: string]: string } = {};
     const quote: { [key: string]: string } = {};
     locales.forEach(lang => {
@@ -228,7 +227,7 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
 
 export async function saveLocalization(formData: FormData, localizationId?: string) {
     const config = await getLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
+    const locales = config?.languages.map((l: Language) => l.code) || [];
     const translations: { [key: string]: string } = {};
     locales.forEach(lang => {
         translations[lang] = formData.get(`translations.${lang}`) as string;
