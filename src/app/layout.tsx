@@ -1,31 +1,30 @@
 
-import type { Metadata, ResolvingMetadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
-import { FirebaseClientProvider } from "@/firebase/client-provider";
-import { i18n } from "@/i18n-config";
-import { DynamicTheme } from "@/components/DynamicTheme";
-import Script from "next/script";
-import { getSiteSettings } from "@/lib/data";
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import { Toaster } from '@/components/ui/toaster';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { i18n } from '@/i18n-config';
+import { getSiteSettings } from '@/lib/data';
+import { DynamicTheme } from '@/components/DynamicTheme';
+import Script from 'next/script';
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] });
 
-export async function generateMetadata(
-  { params }: { params: { lang: string } },
-  parent: ResolvingMetadata
-): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: { lang: string };
+}): Promise<Metadata> {
   const settings = await getSiteSettings();
-  
-  const previousImages = (await parent).openGraph?.images || []
-
   return {
-    title: settings?.siteName || "Egitto Cultura Travel",
-    description: settings?.metaDescription || "Your expert travel agency for tours in Egypt.",
+    title: settings?.siteName || 'Egitto Cultura Travel',
+    description:
+      settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
     openGraph: {
-        images: [settings?.logoUrl || '', ...previousImages]
-    }
-  }
+      images: [settings?.logoUrl || ''],
+    },
+  };
 }
 
 export async function generateStaticParams() {
@@ -39,13 +38,12 @@ export default async function RootLayout({
   children: React.ReactNode;
   params: { lang: string };
 }>) {
-
   const settings = await getSiteSettings();
 
   return (
     <html lang={params.lang} suppressHydrationWarning>
-       <head>
-        <DynamicTheme />
+      <head>
+        <DynamicTheme settings={settings} />
         {settings?.googleAnalyticsId && (
           <>
             <Script
@@ -67,7 +65,7 @@ export default async function RootLayout({
           </>
         )}
         {settings?.facebookPixelId && (
-           <Script
+          <Script
             id="fb-pixel"
             strategy="afterInteractive"
             dangerouslySetInnerHTML={{
@@ -89,8 +87,8 @@ export default async function RootLayout({
       </head>
       <body className={inter.className}>
         <FirebaseClientProvider>
-            {children}
-            <Toaster />
+          {children}
+          <Toaster />
         </FirebaseClientProvider>
       </body>
     </html>
