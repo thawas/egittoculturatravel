@@ -25,15 +25,10 @@ export default function LoginClientPage() {
   const { user, auth, loading } = useFirebase();
   const router = useRouter();
 
-  console.log('[LoginClientPage] Render:', { loading, user: !!user, auth: !!auth });
-
-
   useEffect(() => {
     // If auth is done loading and we have a user, they are logged in.
     // Redirect them to the admin dashboard.
-    console.log('[LoginClientPage] useEffect running. State:', { loading, user: !!user });
     if (!loading && user) {
-        console.log('[LoginClientPage] User found, redirecting to /admin');
       router.push('/admin');
     }
   }, [user, loading, router]);
