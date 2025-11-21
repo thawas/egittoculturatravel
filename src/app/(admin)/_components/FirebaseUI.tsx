@@ -17,7 +17,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const { firestore } = useFirebase();
 
   useEffect(() => {
-    if (!auth || !firestore || !uiContainerRef.current) {
+    if (!auth || !firestore) {
       return;
     }
     
@@ -66,7 +66,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     
     // Start the UI
     if (uiContainerRef.current) {
-        ui.start(uiContainerrRef.current, uiConfig);
+        ui.start(uiContainerRef.current, uiConfig);
     }
 
   }, [auth, firestore]);
