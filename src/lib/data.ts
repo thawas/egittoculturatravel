@@ -89,11 +89,13 @@ export async function getTour(id: string): Promise<Tour | null> {
 
 export async function saveTour(tourData: Partial<Tour>, id?: string) {
     const dataToSave = { ...tourData };
-    
+
     if (dataToSave.itinerary && typeof dataToSave.itinerary === 'object') {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+    } else if (typeof dataToSave.itinerary !== 'string') {
+        dataToSave.itinerary = "[]";
     }
-    
+
     if (typeof dataToSave.included === 'string') {
         dataToSave.included = dataToSave.included.split('\n').filter(s => s.trim());
     }
@@ -295,6 +297,17 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
     };
 
     await setDoc(configDocRef, dataToSave, { merge: true });
+}
+
+export async function getLocalizations(): Promise<LocalizationString[]> {
+    const localizationsCollection = collection(firestore, "localizations");
+    try {
+        const snapshot = await getDocs(localizationsCollection);
+        return snapshot.docs.map((doc) => mapDocToData<LocalizationString>(doc));
+    } catch(e) {
+         console.error("Error getting localizations:", e);
+        return [];
+    }
 }
 
 export async function saveLocalization(localizationData: Partial<LocalizationString>, id?: string) {
