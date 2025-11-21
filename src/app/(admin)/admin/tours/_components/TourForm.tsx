@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useForm, useFieldArray, useFormContext } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tour, Currency, Category, ItineraryItem, Language } from '@/lib/definitions';
+import { Tour, Category, ItineraryItem, Language } from '@/lib/definitions';
 import { saveTour } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -30,6 +30,7 @@ import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 
+
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 );
@@ -37,7 +38,6 @@ const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
 const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
 );
-
 
 const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
@@ -62,7 +62,7 @@ const getFormSchema = (locales: string[]) => {
       (a) => a ? parseInt(z.string().parse(a), 10) : 0,
       z.number().min(0, 'Nights must be a non-negative number').optional()
     ),
-    imageUrl: z.string().url('Must be a valid URL').or(z.literal('')),
+    imageUrl: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
@@ -124,32 +124,29 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
  useEffect(() => {
     if (loading || !languages.length) return;
     
-    console.log("DEBUG: Raw tour data received by form:", tour);
-
     const availableLangs = languages.map(l => l.code);
     const getEmptyLocalized = (fallbackValue: any = ''): { [key: string]: string } => {
-        const result: { [key: string]: string } = {};
-        for (const lang of availableLangs) {
-            result[lang] = fallbackValue;
-        }
-        return result;
-    };
-    
-    const getSafeLocalized = (source: any, key: string, fallback: any = '') => {
-        if (!source || !source[key]) return getEmptyLocalized(fallback);
         return availableLangs.reduce((acc, lang) => {
-            acc[lang] = source[key]?.[lang] || fallback;
+            acc[lang] = fallbackValue;
             return acc;
         }, {} as { [key: string]: string });
     };
-
+    
+    const getSafeLocalized = (source: any, key: string) => {
+        const fallback = getEmptyLocalized('');
+        if (!source || typeof source[key] !== 'object' || source[key] === null) {
+            return fallback;
+        }
+        return availableLangs.reduce((acc, lang) => {
+            acc[lang] = source[key]?.[lang] || '';
+            return acc;
+        }, {} as { [key: string]: string });
+    };
+    
     let itineraryData: ItineraryItem[] = [];
     if (tour?.itinerary && typeof tour.itinerary === 'string') {
         try {
-            const parsed = JSON.parse(tour.itinerary);
-            if (Array.isArray(parsed)) {
-                itineraryData = parsed;
-            }
+            itineraryData = JSON.parse(tour.itinerary);
         } catch (e) {
             console.error("Failed to parse itinerary JSON:", e);
         }
@@ -189,9 +186,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
 
   const processSubmit = async (values: TourFormValues) => {
-    // This function will be called by handleSubmit, we just need to handle the server call
     setIsSaving(true);
-    console.log("DEBUG: Data being sent to server action:", values); // LOG 1
     try {
       await saveTour(values, tour?.id);
       toast({
@@ -200,7 +195,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
       });
        return true; // Indicate success
     } catch (error) {
-        console.error("DEBUG: Error during saveTour action:", error); // LOG 2
         toast({
             variant: "destructive",
             title: "Save Failed",
@@ -632,3 +626,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
+
+    
