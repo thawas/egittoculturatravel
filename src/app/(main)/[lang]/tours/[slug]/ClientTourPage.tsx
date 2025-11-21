@@ -28,7 +28,7 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
     setHasMounted(true);
   }, []);
 
-  const priceInfo = getFormattedPrice(tour.price as number);
+  const priceInfo = hasMounted ? getFormattedPrice(tour.price as number) : { price: null, hasPrice: false };
 
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -86,7 +86,7 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
         <div className="space-y-6">
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           
-          <div className="text-2xl font-semibold text-primary">
+          <div className="text-2xl font-semibold text-primary min-h-[32px]">
              {hasMounted && (priceInfo.price ? (
                 <p>{dictionary.tour.price_prefix}: {priceInfo.price}</p>
             ) : <p>{dictionary.tour.get_quote}</p>)}
@@ -192,5 +192,3 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
     </div>
   );
 }
-
-    
