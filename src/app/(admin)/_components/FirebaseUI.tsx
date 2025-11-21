@@ -21,7 +21,6 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
       return;
     }
     
-    // This function will be called on successful sign-in.
     const handleSignInSuccess = async (authResult: UserCredential, redirectUrl?: string) => {
         // We only care about new users.
         if (authResult.additionalUserInfo?.isNewUser) {
@@ -30,7 +29,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
                 const snapshot = await getCountFromServer(usersCollection);
                 const userCount = snapshot.data().count;
 
-                // If this is the very first user, make them an admin.
+                // If this is the very first user (or the only one so far)
                 if (userCount <= 1) {
                     await setUserRole(authResult.user.uid, 'admin');
                     toast({
@@ -47,7 +46,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
                 });
             }
         }
-        // Do not redirect. The parent component will handle it.
+        // Do not redirect. The parent component will handle redirection.
         return false;
     };
 
@@ -64,13 +63,15 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
 
     // Get or create a new FirebaseUI instance
     const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
+    
     // Start the UI
-    ui.start(uiContainerRef.current, uiConfig);
+    if (uiContainerRef.current) {
+        ui.start(uiContainerrRef.current, uiConfig);
+    }
 
   }, [auth, firestore]);
 
-  return <div ref={uiContainerRef} className="w-full" />;
+  return <div ref={uiContainerRef} className="w-full min-h-[200px]" />;
 };
 
 export default FirebaseUI;
-
