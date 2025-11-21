@@ -50,12 +50,12 @@ const getFormSchema = (locales: string[]) => {
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
     ),
     duration_days: z.preprocess(
-      (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
-      z.number().min(0, 'Days must be a non-negative number').optional()
+      (a) => a === '' ? undefined : (typeof a === 'string' ? parseInt(a, 10) : a),
+      z.number({ invalid_type_error: "Days must be a number." }).min(0, 'Days must be a non-negative number').optional()
     ),
     duration_nights: z.preprocess(
-      (a) => a ? parseInt(z.string().parse(a), 10) : undefined,
-      z.number().min(0, 'Nights must be a non-negative number').optional()
+      (a) => a === '' ? undefined : (typeof a === 'string' ? parseInt(a, 10) : a),
+      z.number({ invalid_type_error: "Nights must be a number." }).min(0, 'Nights must be a non-negative number').optional()
     ),
     imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
     gallery: z.string().optional(),
@@ -74,6 +74,24 @@ type TourFormProps = {
   onFormSubmit: (stay?: boolean) => void;
   onCancel: () => void;
 };
+
+const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
+    return Object.keys(errors).flatMap((key) => {
+        const error = errors[key];
+        const newPath = path ? `${path}.${key}` : key;
+
+        if (error.message) {
+            return [`${newPath}: ${error.message}`];
+        }
+        
+        if (typeof error === 'object' && error !== null) {
+            return generateErrorMessages(error, newPath);
+        }
+
+        return [];
+    });
+};
+
 
 export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
@@ -185,7 +203,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
-    console.log("Data sent to server action:", values);
     try {
       await saveTour(values, tour?.id);
       toast({
@@ -205,19 +222,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         setIsSaving(false);
     }
   }
-  
-    const generateErrorMessages = (errors: FieldErrors<TourFormValues>, parentKey: string = ''): string[] => {
-        return Object.entries(errors).flatMap(([key, error]) => {
-            const currentKey = parentKey ? `${parentKey}.${key}` : key;
-            if (error?.message) {
-                return [`${currentKey}: ${error.message}`];
-            }
-            if (typeof error === 'object' && error !== null) {
-                return generateErrorMessages(error as FieldErrors<TourFormValues>, currentKey);
-            }
-            return [];
-        });
-    };
 
   const handleSave = async (stayOnPage: boolean) => {
     const isValid = await form.trigger();
@@ -228,7 +232,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         }
     } else {
         const errors = form.formState.errors;
-        
         const errorMessages = generateErrorMessages(errors);
 
         toast({
@@ -245,7 +248,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         });
 
         // Find first error to navigate
-        const firstErrorKey = Object.keys(errors)[0] as keyof TourFormValues;
+        const firstErrorKey = errorMessages[0]?.split(':')[0];
         if (firstErrorKey) {
             const fieldNameParts = firstErrorKey.split('.');
             const langPart = languages.find(l => fieldNameParts.includes(l.code));
@@ -664,3 +667,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
+
+    
