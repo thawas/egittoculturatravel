@@ -16,12 +16,12 @@ import {
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
     saveSiteSettings as dbSaveSiteSettings,
-    saveLocalizationConfig as dbSaveLocalizationConfig,
     getLocalizationConfig,
     getPost,
     getTour,
     saveLocalization,
     deleteLocalization,
+    saveLocalizationConfig as dbSaveLocalizationConfig,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';

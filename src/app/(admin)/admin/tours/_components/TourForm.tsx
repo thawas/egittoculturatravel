@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -91,8 +91,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
 
-  const getEmptyLocalized = (value = '') => locales.reduce((acc, lang) => ({...acc, [lang]: value}), {});
-
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {},
@@ -125,33 +123,38 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
  useEffect(() => {
     if (loading || !languages.length) return;
+    
+    console.log("DEBUG: Raw tour data received by form:", tour);
 
     const availableLangs = languages.map(l => l.code);
-    const getEmptyLocalized = (value: any = ''): { [key: string]: string } => {
+    const getEmptyLocalized = (fallbackValue: any = ''): { [key: string]: string } => {
         const result: { [key: string]: string } = {};
         for (const lang of availableLangs) {
-            result[lang] = typeof value === 'object' && value !== null && value[lang] ? value[lang] : (typeof value === 'string' ? value : '');
+            result[lang] = fallbackValue;
         }
         return result;
     };
     
     const getSafeLocalized = (source: any, key: string, fallback: any = '') => {
-      if (!source) return getEmptyLocalized(fallback);
-      return availableLangs.reduce((acc, lang) => {
-        acc[lang] = source[key]?.[lang] || fallback;
-        return acc;
-      }, {} as { [key: string]: string });
+        if (!source || !source[key]) return getEmptyLocalized(fallback);
+        return availableLangs.reduce((acc, lang) => {
+            acc[lang] = source[key]?.[lang] || fallback;
+            return acc;
+        }, {} as { [key: string]: string });
     };
 
     let itineraryData: ItineraryItem[] = [];
-    if (tour?.itinerary) {
+    if (tour?.itinerary && typeof tour.itinerary === 'string') {
         try {
-            itineraryData = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
-            if (!Array.isArray(itineraryData)) itineraryData = [];
+            const parsed = JSON.parse(tour.itinerary);
+            if (Array.isArray(parsed)) {
+                itineraryData = parsed;
+            }
         } catch (e) {
             console.error("Failed to parse itinerary JSON:", e);
-            itineraryData = [];
         }
+    } else if (Array.isArray(tour?.itinerary)) {
+        itineraryData = tour.itinerary;
     }
 
     const defaultValues: TourFormValues = {
@@ -185,36 +188,52 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     name: "itinerary",
   });
 
-  const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
+  const processSubmit = async (values: TourFormValues) => {
+    // This function will be called by handleSubmit, we just need to handle the server call
     setIsSaving(true);
-    console.log("DEBUG: Data being sent to server action:", values);
+    console.log("DEBUG: Data being sent to server action:", values); // LOG 1
     try {
       await saveTour(values, tour?.id);
-      
       toast({
           title: "Success!",
           description: `Tour has been successfully ${tour ? 'updated' : 'created'}.`,
       });
-      if (!stayOnPage) {
-        onFormSubmit();
-      }
+       return true; // Indicate success
     } catch (error) {
-        console.error("DEBUG: Error during saveTour action:", error);
+        console.error("DEBUG: Error during saveTour action:", error); // LOG 2
         toast({
             variant: "destructive",
             title: "Save Failed",
             description: `An unexpected error occurred: ${(error as Error).message}`,
         });
+        return false; // Indicate failure
     } finally {
         setIsSaving(false);
     }
   }
 
+  const handleSave = async (stayOnPage: boolean) => {
+    const isValid = await form.trigger();
+    if (isValid) {
+        const success = await processSubmit(form.getValues());
+        if (success) {
+            onFormSubmit(stayOnPage);
+        }
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Validation Error",
+            description: "Please check the form for errors before saving.",
+        });
+    }
+  };
+
+
   const addItineraryDay = () => {
     appendItinerary({
       day: itineraryFields.length + 1,
-      title: getEmptyLocalized(),
-      description: getEmptyLocalized(),
+      title: createRequiredLocalizedStringSchema(locales).parse({}),
+      description: createOptionalLocalizedStringSchema(locales).parse({}),
     });
   };
 
@@ -601,11 +620,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
 
         <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={onCancel} disabled={isSaving}>Cancel</Button>
-            <Button onClick={form.handleSubmit((values) => processSubmit(values, true))} disabled={isSaving}>
+            <Button variant="outline" type="button" onClick={onCancel} disabled={isSaving}>Cancel</Button>
+            <Button type="button" onClick={() => handleSave(true)} disabled={isSaving}>
                 {isSaving ? 'Saving...' : 'Save & Continue Editing'}
             </Button>
-            <Button onClick={form.handleSubmit((values) => processSubmit(values, false))} disabled={isSaving}>
+            <Button type="button" onClick={() => handleSave(false)} disabled={isSaving}>
                 {isSaving ? 'Saving...' : 'Save and Close'}
             </Button>
         </div>
