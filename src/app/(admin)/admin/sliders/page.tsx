@@ -53,7 +53,6 @@ export default function AdminSlidersPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    router.refresh(); 
     fetchData();
   }
   
@@ -63,7 +62,6 @@ export default function AdminSlidersPage() {
   }
 
   const handleRefetch = () => {
-    router.refresh();
     fetchData();
   }
   

@@ -66,8 +66,7 @@ export default function AdminLocalizationPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    router.refresh(); 
-    fetchData();
+    fetchData(); // Refetch
   }
   
   const handleBackToList = () => {
@@ -76,7 +75,6 @@ export default function AdminLocalizationPage() {
   }
 
   const handleRefetch = () => {
-    router.refresh();
     fetchData();
   }
 

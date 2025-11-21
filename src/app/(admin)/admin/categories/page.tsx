@@ -54,8 +54,7 @@ export default function AdminCategoriesPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    router.refresh(); 
-    fetchData();
+    fetchData(); // Refetch data
   }
   
   const handleBackToList = () => {
@@ -64,7 +63,6 @@ export default function AdminCategoriesPage() {
   }
 
   const handleRefetch = () => {
-    router.refresh();
     fetchData();
   }
 

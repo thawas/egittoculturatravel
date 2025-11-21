@@ -38,8 +38,10 @@ export default function AdminToursPage() {
         setCategories(allCategories);
         setLanguages(localizationConfig?.languages || []);
       } catch (error) {
-        console.error("Failed to fetch tours:", error);
+        console.error("Failed to fetch data:", error);
         setTours([]);
+        setCategories([]);
+        setLanguages([]);
       } finally {
         setLoading(false);
       }
@@ -61,7 +63,6 @@ export default function AdminToursPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    router.refresh();
     fetchData(); 
     if (!stay) {
       setCurrentView('list');
@@ -75,7 +76,6 @@ export default function AdminToursPage() {
   }
 
   const handleRefetch = () => {
-    router.refresh();
     fetchData();
   }
   
