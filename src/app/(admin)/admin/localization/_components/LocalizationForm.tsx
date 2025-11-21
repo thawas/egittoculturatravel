@@ -19,8 +19,6 @@ import { LocalizationString, Language } from '@/lib/definitions';
 import { saveLocalization } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getLocalizationConfig } from '@/lib/data';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const createLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -33,23 +31,12 @@ const getFormSchema = (locales: string[]) => z.object({
 
 type LocalizationFormProps = {
   localizationString?: LocalizationString | null;
+  languages: Language[];
   onFormSubmit: () => void;
 };
 
-export default function LocalizationForm({ localizationString, onFormSubmit }: LocalizationFormProps) {
+export default function LocalizationForm({ localizationString, languages, onFormSubmit }: LocalizationFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [languages, setLanguages] = useState<Language[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchLocales() {
-        setLoading(true);
-        const config = await getLocalizationConfig();
-        setLanguages(config?.languages || []);
-        setLoading(false);
-    }
-    fetchLocales();
-  }, []);
   
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -71,10 +58,8 @@ export default function LocalizationForm({ localizationString, onFormSubmit }: L
   });
 
   useEffect(() => {
-    if (!loading) {
-      form.reset(defaultValues);
-    }
-  }, [loading, localizationString, form, defaultValues]);
+    form.reset(defaultValues);
+  }, [localizationString, form, defaultValues]);
 
   const processSubmit = (values: LocalizationFormValues) => {
     startTransition(async () => {
@@ -104,10 +89,6 @@ export default function LocalizationForm({ localizationString, onFormSubmit }: L
     });
   }
 
-  if (loading) {
-    return <Skeleton className="h-96 w-full" />
-  }
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
@@ -118,7 +99,7 @@ export default function LocalizationForm({ localizationString, onFormSubmit }: L
             <FormItem>
               <FormLabel>Key</FormLabel>
               <FormControl>
-                <Input placeholder='e.g., navigation.home' {...field} />
+                <Input placeholder='e.g., navigation.home' {...field} disabled={!!localizationString} />
               </FormControl>
               <FormMessage />
             </FormItem>

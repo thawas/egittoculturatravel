@@ -21,7 +21,6 @@ import { Tour, Category, ItineraryItem, Language } from '@/lib/definitions';
 import { saveTour } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getCategories, getLocalizationConfig } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,11 +33,10 @@ import { i18n, Locale } from '@/i18n-config';
 const createLocalizedSchema = (locales: string[], isRequired: boolean) => {
     const schema = locales.reduce((acc, lang) => {
         const fieldSchema = z.string();
-        // Only the default locale is required
         if (isRequired && lang === i18n.defaultLocale) {
             return { ...acc, [lang]: fieldSchema.min(1, 'This field is required') };
         }
-        return { ...acc, [lang]: fieldSchema.optional() };
+        return { ...acc, [lang]: fieldSchema.optional().or(z.literal('')) };
     }, {});
     return z.object(schema);
 };
@@ -47,13 +45,13 @@ const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
     day: z.number().min(1),
     title: createLocalizedSchema(locales, true),
-    description: createLocalizedSchema(locales, false).optional(),
+    description: createLocalizedSchema(locales, false),
   });
 
   return z.object({
     title: createLocalizedSchema(locales, true),
     slug: z.string().min(1, 'Slug is required.'),
-    description: createLocalizedSchema(locales, false).optional(),
+    description: createLocalizedSchema(locales, false),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
@@ -70,9 +68,9 @@ const getFormSchema = (locales: string[]) => {
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
-    metaTitle: createLocalizedSchema(locales, false).optional(),
-    metaDescription: createLocalizedSchema(locales, false).optional(),
-    keywords: createLocalizedSchema(locales, false).optional(),
+    metaTitle: createLocalizedSchema(locales, false),
+    metaDescription: createLocalizedSchema(locales, false),
+    keywords: createLocalizedSchema(locales, false),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
   });
@@ -80,33 +78,40 @@ const getFormSchema = (locales: string[]) => {
 
 type TourFormProps = {
   tour?: Tour | null;
+  allCategories: Category[];
+  languages: Language[];
   onFormSubmit: (stay?: boolean) => void;
   onCancel: () => void;
 };
 
 const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
-    return Object.keys(errors).flatMap((key) => {
+    return Object.keys(errors).reduce((acc: string[], key) => {
         const error = errors[key];
         const newPath = path ? `${path}.${key}` : key;
 
-        if (error?.message) {
-            return [`${newPath}: ${error.message}`];
+        if (error) {
+            if (error.message) {
+                acc.push(`${newPath}: ${error.message}`);
+            } else if (typeof error === 'object' && !Array.isArray(error)) {
+                // Recursively call for nested objects (like localized fields)
+                acc.push(...generateErrorMessages(error, newPath));
+            } else if (Array.isArray(error)) {
+                // Handle arrays of errors (like in FieldArray)
+                error.forEach((item, index) => {
+                    if (item) {
+                       acc.push(...generateErrorMessages(item, `${newPath}[${index}]`));
+                    }
+                });
+            }
         }
-        
-        if (typeof error === 'object' && error !== null) {
-            return generateErrorMessages(error, newPath);
-        }
-
-        return [];
-    });
+        return acc;
+    }, []);
 };
 
 
-export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
-  const [loading, setLoading] = useState(true);
-  const [languages, setLanguages] = useState<Language[]>([]);
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -120,32 +125,19 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   });
   
   useEffect(() => {
-    async function fetchData() {
-      setLoading(true);
-      const [cats, localizationConfig] = await Promise.all([
-          getCategories(),
-          getLocalizationConfig()
-      ]);
-      
-      const groups: Record<string, Category[]> = {};
-      cats.forEach(cat => {
-        const groupKey = (cat.slug || '').split('-')[0] || 'uncategorized';
-        if (!groups[groupKey]) {
-          groups[groupKey] = [];
-        }
-        groups[groupKey].push(cat);
-      });
-
-      setGroupedCategories(groups);
-      const activeLanguages = localizationConfig?.languages || [];
-      setLanguages(activeLanguages);
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
+    const groups: Record<string, Category[]> = {};
+    allCategories.forEach(cat => {
+      const groupKey = (cat.slug || '').split('-')[0] || 'uncategorized';
+      if (!groups[groupKey]) {
+        groups[groupKey] = [];
+      }
+      groups[groupKey].push(cat);
+    });
+    setGroupedCategories(groups);
+  }, [allCategories]);
 
  useEffect(() => {
-    if (loading || !languages.length) return;
+    if (!languages.length) return;
     
     const availableLangs = languages.map(l => l.code);
 
@@ -202,7 +194,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     };
     
     form.reset(defaultValues);
-  }, [tour, languages, loading, form]);
+  }, [tour, languages, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -213,7 +205,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
     try {
-      console.log("Saving tour data:", values);
       await saveTour(values, tour?.id);
       toast({
           title: "Success!",
@@ -225,7 +216,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         toast({
             variant: "destructive",
             title: "Save Failed",
-            description: `An unexpected error occurred: ${(error as Error).message}`,
+            description: (
+                <div>
+                    <p>Could not save the tour:</p>
+                    <p className="font-mono text-xs mt-2 p-2 bg-muted rounded">{(error as Error).message}</p>
+                </div>
+            )
         });
         return false;
     } finally {
@@ -250,14 +246,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             description: (
                 <div>
                     <p>Please fix the following errors:</p>
-                    <ul className="list-disc pl-5 mt-2">
+                    <ul className="list-disc pl-5 mt-2 text-xs font-mono">
                         {errorMessages.map((msg, i) => <li key={i}>{msg}</li>)}
                     </ul>
                 </div>
             )
         });
 
-        // Find first error to navigate
         const firstErrorKey = errorMessages[0]?.split(':')[0];
         if (firstErrorKey) {
             const fieldNameParts = firstErrorKey.split('.');
@@ -275,16 +270,21 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
 
   const addItineraryDay = () => {
-    appendItinerary({
+    const newDay = {
       day: itineraryFields.length + 1,
       title: {},
       description: {},
-    });
+    };
+    locales.forEach(lang => {
+        newDay.title[lang] = '';
+        newDay.description[lang] = '';
+    })
+    appendItinerary(newDay as any);
   };
 
   const requiredMarker = <span className="text-destructive">*</span>;
 
-  if (loading) {
+  if (!languages.length) {
     return <Skeleton className="w-full h-screen" />;
   }
 
@@ -340,9 +340,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                 <FormItem>
                 <FormLabel>Slug {requiredMarker}</FormLabel>
                 <FormControl>
-                    <Input placeholder='tour-slug-goes-here' {...field} value={field.value ?? ''} />
+                    <Input placeholder='tour-slug-goes-here' {...field} value={field.value ?? ''} disabled={!!tour} />
                 </FormControl>
-                <FormDescription>Unique URL-friendly identifier for the tour.</FormDescription>
+                <FormDescription>Unique URL-friendly identifier for the tour. Cannot be changed after creation.</FormDescription>
                 <FormMessage />
                 </FormItem>
             )}
@@ -549,55 +549,53 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                 <FormDescription>Select categories for this tour.</FormDescription>
             </CardHeader>
             <CardContent>
-                {loading ? <Skeleton className="h-24 w-full" /> : 
-                    <FormField
-                        control={form.control}
-                        name="categoryIds"
-                        render={() => (
-                            <FormItem className="space-y-4">
-                                {Object.entries(groupedCategories).map(([groupName, cats]) => (
-                                    <div key={groupName}>
-                                        <h3 className="font-semibold capitalize mb-2">{groupName.replace(/([A-Z])/g, ' $1')}</h3>
-                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                            {cats.map(cat => (
-                                                <FormField
-                                                    key={cat.id}
-                                                    control={form.control}
-                                                    name="categoryIds"
-                                                    render={({ field }) => (
-                                                        <FormItem
-                                                            key={cat.id}
-                                                            className="flex flex-row items-start space-x-3 space-y-0"
-                                                        >
-                                                            <FormControl>
-                                                                <Checkbox
-                                                                    checked={field.value?.includes(cat.id)}
-                                                                    onCheckedChange={(checked) => {
-                                                                        return checked
-                                                                            ? field.onChange([...(field.value || []), cat.id])
-                                                                            : field.onChange(
-                                                                                field.value?.filter(
-                                                                                    (value) => value !== cat.id
-                                                                                )
-                                                                            );
-                                                                    }}
-                                                                />
-                                                            </FormControl>
-                                                            <FormLabel className="font-normal">
-                                                                {cat.name?.[currentLang] || cat.name?.[i18n.defaultLocale]}
-                                                            </FormLabel>
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                            ))}
-                                        </div>
+                <FormField
+                    control={form.control}
+                    name="categoryIds"
+                    render={() => (
+                        <FormItem className="space-y-4">
+                            {Object.entries(groupedCategories).map(([groupName, cats]) => (
+                                <div key={groupName}>
+                                    <h3 className="font-semibold capitalize mb-2">{groupName.replace(/([A-Z])/g, ' $1')}</h3>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                        {cats.map(cat => (
+                                            <FormField
+                                                key={cat.id}
+                                                control={form.control}
+                                                name="categoryIds"
+                                                render={({ field }) => (
+                                                    <FormItem
+                                                        key={cat.id}
+                                                        className="flex flex-row items-start space-x-3 space-y-0"
+                                                    >
+                                                        <FormControl>
+                                                            <Checkbox
+                                                                checked={field.value?.includes(cat.id)}
+                                                                onCheckedChange={(checked) => {
+                                                                    return checked
+                                                                        ? field.onChange([...(field.value || []), cat.id])
+                                                                        : field.onChange(
+                                                                            field.value?.filter(
+                                                                                (value) => value !== cat.id
+                                                                            )
+                                                                        );
+                                                                }}
+                                                            />
+                                                        </FormControl>
+                                                        <FormLabel className="font-normal">
+                                                            {cat.name?.[currentLang] || cat.name?.[i18n.defaultLocale]}
+                                                        </FormLabel>
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        ))}
                                     </div>
-                                ))}
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                }
+                                </div>
+                            ))}
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
             </CardContent>
         </Card>
 
@@ -664,7 +662,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         </Card>
 
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 fixed bottom-0 right-0 p-4 bg-background/80 backdrop-blur-sm w-full md:w-[calc(100%-1rem-var(--sidebar-width))] border-t">
             <Button variant="outline" type="button" onClick={onCancel} disabled={isSaving}>Cancel</Button>
             <Button type="button" onClick={() => handleSave(true)} disabled={isSaving}>
                 {isSaving ? 'Saving...' : 'Save & Continue Editing'}
@@ -677,5 +675,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
-
-    

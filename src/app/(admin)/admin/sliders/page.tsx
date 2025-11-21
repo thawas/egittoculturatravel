@@ -2,18 +2,20 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getSliders } from '@/lib/data';
-import { Slider } from '@/lib/definitions';
+import { getSliders, getLocalizationConfig } from '@/lib/data';
+import { Slider, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
 import SliderForm from './_components/SliderForm';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
 export default function AdminSlidersPage() {
   const [items, setItems] = useState<Slider[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Slider | null>(null);
@@ -22,8 +24,12 @@ export default function AdminSlidersPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const allItems = await getSliders();
+      const [allItems, localizationConfig] = await Promise.all([
+          getSliders(),
+          getLocalizationConfig()
+      ]);
       setItems(allItems);
+      setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
@@ -52,6 +58,15 @@ export default function AdminSlidersPage() {
       setCurrentView('list');
       setSelectedItem(null);
   }
+  
+  if (loading) {
+    return (
+        <div className="container mx-auto py-8 w-full">
+            <Skeleton className="h-16 w-full mb-8" />
+            <Skeleton className="h-96 w-full" />
+        </div>
+    )
+  }
 
   if (currentView === 'form') {
     return (
@@ -68,7 +83,7 @@ export default function AdminSlidersPage() {
                     </p>
                 </div>
             </div>
-            <SliderForm slider={selectedItem} onFormSubmit={handleFormClose} />
+            <SliderForm slider={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
         </div>
     )
   }
@@ -86,7 +101,7 @@ export default function AdminSlidersPage() {
         data={items}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
-        isLoading={loading || isPending}
+        isLoading={isPending}
       />
     </div>
   );

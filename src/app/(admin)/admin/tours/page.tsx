@@ -2,30 +2,39 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getTours } from '@/lib/data';
-import { Tour } from '@/lib/definitions';
+import { getTours, getCategories, getLocalizationConfig } from '@/lib/data';
+import { Tour, Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
 import TourForm from './_components/TourForm';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
 export default function AdminToursPage() {
   const [tours, setTours] = useState<Tour[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
 
   const [isPending, startTransition] = useTransition();
 
-  const fetchTours = () => {
+  const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
       try {
-        const allTours = await getTours();
+        const [allTours, allCategories, localizationConfig] = await Promise.all([
+          getTours(),
+          getCategories(),
+          getLocalizationConfig(),
+        ]);
         setTours(allTours);
+        setCategories(allCategories);
+        setLanguages(localizationConfig?.languages || []);
       } catch (error) {
         console.error("Failed to fetch tours:", error);
         setTours([]);
@@ -36,7 +45,7 @@ export default function AdminToursPage() {
   }
 
   useEffect(() => {
-    fetchTours();
+    fetchData();
   }, []);
 
   const handleEdit = (tour: Tour) => {
@@ -50,7 +59,7 @@ export default function AdminToursPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    fetchTours(); 
+    fetchData(); 
     if (!stay) {
       setCurrentView('list');
       setSelectedTour(null);
@@ -60,6 +69,15 @@ export default function AdminToursPage() {
   const handleCancel = () => {
       setCurrentView('list');
       setSelectedTour(null);
+  }
+  
+  if (loading) {
+      return (
+          <div className="container mx-auto py-8 w-full">
+              <Skeleton className="h-16 w-full mb-8" />
+              <Skeleton className="h-96 w-full" />
+          </div>
+      )
   }
 
   if (currentView === 'form') {
@@ -77,7 +95,13 @@ export default function AdminToursPage() {
                     </p>
                 </div>
             </div>
-            <TourForm tour={selectedTour} onFormSubmit={handleFormSubmit} onCancel={handleCancel} />
+            <TourForm 
+                tour={selectedTour} 
+                onFormSubmit={handleFormSubmit} 
+                onCancel={handleCancel}
+                allCategories={categories}
+                languages={languages}
+            />
         </div>
     )
   }
@@ -95,7 +119,7 @@ export default function AdminToursPage() {
         data={tours}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
-        isLoading={loading || isPending}
+        isLoading={isPending}
       />
     </div>
   );

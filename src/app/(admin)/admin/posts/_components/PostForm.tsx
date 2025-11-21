@@ -23,8 +23,6 @@ import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getLocalizationConfig } from '@/lib/data';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const createLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
@@ -50,23 +48,12 @@ const getFormSchema = (locales: string[]) => z.object({
 
 type PostFormProps = {
   post?: Post | null;
+  languages: Language[];
   onFormSubmit: () => void;
 };
 
-export default function PostForm({ post, onFormSubmit }: PostFormProps) {
+export default function PostForm({ post, languages, onFormSubmit }: PostFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [languages, setLanguages] = useState<Language[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchLocales() {
-        setLoading(true);
-        const config = await getLocalizationConfig();
-        setLanguages(config?.languages || []);
-        setLoading(false);
-    }
-    fetchLocales();
-  }, []);
 
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -97,10 +84,8 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
   });
 
    useEffect(() => {
-    if (!loading) {
-      form.reset(defaultValues as PostFormValues);
-    }
-  }, [loading, post, form, defaultValues]);
+    form.reset(defaultValues as PostFormValues);
+  }, [post, form, defaultValues]);
 
 
   const processSubmit = (values: PostFormValues) => {
@@ -121,10 +106,6 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
             });
         }
     });
-  }
-  
-  if (loading) {
-      return <Skeleton className="h-96 w-full" />
   }
 
   return (
@@ -174,7 +155,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder='my-awesome-post' {...field} />
+                <Input placeholder='my-awesome-post' {...field} disabled={!!post} />
               </FormControl>
               <FormMessage />
             </FormItem>

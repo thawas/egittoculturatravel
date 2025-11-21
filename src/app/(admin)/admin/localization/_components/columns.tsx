@@ -2,7 +2,7 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { LocalizationString } from '@/lib/definitions';
+import { Language, LocalizationString } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -26,14 +26,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { i18n } from '@/i18n-config';
 
 type ColumnsProps = {
   onEdit: (item: LocalizationString) => void;
   refetch: () => void;
+  languages: Language[];
 };
 
-export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<LocalizationString>[] => {
+export const columns = ({ onEdit, refetch, languages }: ColumnsProps): ColumnDef<LocalizationString>[] => {
   const handleDelete = async (id: string) => {
     try {
         await deleteLocalization(id);
@@ -59,11 +59,11 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Localizati
     }
   ];
 
-  const langColumns: ColumnDef<LocalizationString>[] = i18n.locales.map(lang => ({
-      accessorKey: `translations.${lang}`,
-      id: `translations-${lang}`,
-      header: lang.toUpperCase(),
-      cell: ({ row }) => row.original.translations?.[lang] || <span className="text-muted-foreground">-</span>
+  const langColumns: ColumnDef<LocalizationString>[] = languages.map(lang => ({
+      accessorKey: `translations.${lang.code}`,
+      id: `translations-${lang.code}`,
+      header: lang.name,
+      cell: ({ row }) => row.original.translations?.[lang.code] || <span className="text-muted-foreground">-</span>
   }));
 
   const actionColumn: ColumnDef<LocalizationString> = {

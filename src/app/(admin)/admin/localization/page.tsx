@@ -2,26 +2,21 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { useForm, useFieldArray, FormProvider } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { LocalizationConfig, LocalizationString } from '@/lib/definitions';
-import { getLocalizations, saveLocalization, deleteLocalization } from '@/lib/data';
+import { getLocalizations, getLocalizationConfig } from '@/lib/data';
+import { LocalizationConfig, LocalizationString, Language } from '@/lib/definitions';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlusCircle, Trash2, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, PlusCircle } from 'lucide-react';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import LocalizationForm from './_components/LocalizationForm';
+import { Button } from '@/components/ui/button';
 
 type View = 'list' | 'form';
 
 export default function AdminLocalizationPage() {
   const [items, setItems] = useState<LocalizationString[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<LocalizationString | null>(null);
@@ -31,11 +26,21 @@ export default function AdminLocalizationPage() {
     startTransition(async () => {
       setLoading(true);
       try {
-        const allItems = await getLocalizations();
+        const [allItems, localizationConfig] = await Promise.all([
+            getLocalizations(),
+            getLocalizationConfig()
+        ]);
         setItems(allItems);
+        setLanguages(localizationConfig?.languages || []);
       } catch (error) {
-        console.error("Failed to fetch localization strings:", error);
+        console.error("Failed to fetch localization data:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Failed to load data',
+            description: (error as Error).message,
+        });
         setItems([]);
+        setLanguages([]);
       } finally {
         setLoading(false);
       }
@@ -82,7 +87,13 @@ export default function AdminLocalizationPage() {
                     </p>
                 </div>
             </div>
-            <LocalizationForm localizationString={selectedItem} onFormSubmit={handleFormClose} />
+            {loading ? <Skeleton className='w-full h-96' /> : (
+                <LocalizationForm 
+                    localizationString={selectedItem} 
+                    languages={languages}
+                    onFormSubmit={handleFormClose} 
+                />
+            )}
         </div>
     )
   }
@@ -99,7 +110,7 @@ export default function AdminLocalizationPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: fetchData })}
+        columns={columns({ onEdit: handleEdit, refetch: fetchData, languages })}
         data={items}
         filterColumn="key"
         filterPlaceholder="Filter by key..."

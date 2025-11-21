@@ -22,8 +22,6 @@ import { saveTestimonial } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
-import { getLocalizationConfig } from '@/lib/data';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const createLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
@@ -37,23 +35,12 @@ const getFormSchema = (locales: string[]) => z.object({
 
 type TestimonialFormProps = {
   testimonial?: Testimonial | null;
+  languages: Language[];
   onFormSubmit: () => void;
 };
 
-export default function TestimonialForm({ testimonial, onFormSubmit }: TestimonialFormProps) {
+export default function TestimonialForm({ testimonial, languages, onFormSubmit }: TestimonialFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [languages, setLanguages] = useState<Language[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchLocales() {
-        setLoading(true);
-        const config = await getLocalizationConfig();
-        setLanguages(config?.languages || []);
-        setLoading(false);
-    }
-    fetchLocales();
-  }, []);
 
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -77,17 +64,15 @@ export default function TestimonialForm({ testimonial, onFormSubmit }: Testimoni
   });
   
   useEffect(() => {
-    if (!loading) {
       form.reset(defaultValues);
-    }
-  }, [loading, testimonial, form, defaultValues]);
+  }, [testimonial, form, defaultValues]);
 
 
   const processSubmit = (values: TestimonialFormValues) => {
     startTransition(async () => {
         const formData = new FormData();
-        Object.entries(values.authorName).forEach(([lang, value]) => formData.append(`authorName.${lang}`, value));
-        Object.entries(values.quote).forEach(([lang, value]) => formData.append(`quote.${lang}`, value));
+        Object.entries(values.authorName).forEach(([lang, value]) => formData.append(`authorName.${lang}`, value || ''));
+        Object.entries(values.quote).forEach(([lang, value]) => formData.append(`quote.${lang}`, value || ''));
         formData.append('isVisible', values.isVisible.toString());
         
         try {
@@ -106,10 +91,6 @@ export default function TestimonialForm({ testimonial, onFormSubmit }: Testimoni
             });
         }
     });
-  }
-  
-  if (loading) {
-    return <Skeleton className="h-96 w-full" />
   }
 
   return (
@@ -130,7 +111,7 @@ export default function TestimonialForm({ testimonial, onFormSubmit }: Testimoni
                   <FormItem>
                     <FormLabel>Author Name ({lang.name})</FormLabel>
                     <FormControl>
-                      <Input placeholder={`Author's name in ${lang.name}`} {...field} />
+                      <Input placeholder={`Author's name in ${lang.name}`} {...field} value={field.value || ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -143,7 +124,7 @@ export default function TestimonialForm({ testimonial, onFormSubmit }: Testimoni
                   <FormItem>
                     <FormLabel>Quote ({lang.name})</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={`Testimonial content in ${lang.name}`} {...field} rows={5} />
+                      <Textarea placeholder={`Testimonial content in ${lang.name}`} {...field} rows={5} value={field.value || ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

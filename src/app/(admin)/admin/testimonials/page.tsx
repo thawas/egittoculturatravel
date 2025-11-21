@@ -2,18 +2,20 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getTestimonials } from '@/lib/data';
-import { Testimonial } from '@/lib/definitions';
+import { getTestimonials, getLocalizationConfig } from '@/lib/data';
+import { Testimonial, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
 import TestimonialForm from './_components/TestimonialForm';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
 export default function AdminTestimonialsPage() {
   const [items, setItems] = useState<Testimonial[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Testimonial | null>(null);
@@ -22,8 +24,12 @@ export default function AdminTestimonialsPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const allItems = await getTestimonials();
+      const [allItems, localizationConfig] = await Promise.all([
+          getTestimonials(),
+          getLocalizationConfig()
+      ]);
       setItems(allItems);
+      setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
@@ -53,6 +59,15 @@ export default function AdminTestimonialsPage() {
       setSelectedItem(null);
   }
 
+  if (loading) {
+    return (
+        <div className="container mx-auto py-8 w-full">
+            <Skeleton className="h-16 w-full mb-8" />
+            <Skeleton className="h-96 w-full" />
+        </div>
+    )
+  }
+
   if (currentView === 'form') {
     return (
         <div className="container mx-auto py-8 w-full">
@@ -68,7 +83,7 @@ export default function AdminTestimonialsPage() {
                     </p>
                 </div>
             </div>
-            <TestimonialForm testimonial={selectedItem} onFormSubmit={handleFormClose} />
+            <TestimonialForm testimonial={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
         </div>
     )
   }
@@ -86,7 +101,7 @@ export default function AdminTestimonialsPage() {
         data={items}
         filterColumn="authorName.en"
         filterPlaceholder="Filter by author name..."
-        isLoading={loading || isPending}
+        isLoading={isPending}
       />
     </div>
   );

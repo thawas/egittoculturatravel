@@ -2,18 +2,20 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getPosts } from '@/lib/data';
-import { Post } from '@/lib/definitions';
+import { getPosts, getLocalizationConfig } from '@/lib/data';
+import { Post, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
 import PostForm from './_components/PostForm';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
 export default function AdminPostsPage() {
   const [items, setItems] = useState<Post[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Post | null>(null);
@@ -22,8 +24,12 @@ export default function AdminPostsPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const allItems = await getPosts();
+      const [allItems, localizationConfig] = await Promise.all([
+          getPosts(),
+          getLocalizationConfig()
+      ]);
       setItems(allItems);
+      setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
@@ -68,7 +74,9 @@ export default function AdminPostsPage() {
                     </p>
                 </div>
             </div>
-            <PostForm post={selectedItem} onFormSubmit={handleFormClose} />
+            {loading ? <Skeleton className='w-full h-screen' /> : (
+              <PostForm post={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+            )}
         </div>
     )
   }

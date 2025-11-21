@@ -15,52 +15,51 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Category } from '@/lib/definitions';
-import { i18n } from '@/i18n-config';
+import { Category, Language } from '@/lib/definitions';
 import { saveCategory } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getCategories } from '@/lib/data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const localizedStringSchema = z.string().min(1, 'This field is required');
+const createLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
+);
 
-const formSchema = z.object({
-  name: z.object(i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: localizedStringSchema }), {})),
+const getFormSchema = (locales: string[]) => z.object({
+  name: createLocalizedStringSchema(locales),
   slug: z.string().min(1, 'Slug is required.'),
   parentId: z.string().optional().nullable(),
 });
 
-type CategoryFormValues = z.infer<typeof formSchema>;
-
 type CategoryFormProps = {
   category?: Category | null;
+  allCategories: Category[];
+  languages: Language[];
   onFormSubmit: () => void;
 };
 
 const NONE_VALUE = "__none__";
 
-export default function CategoryForm({ category, onFormSubmit }: CategoryFormProps) {
+export default function CategoryForm({ category, allCategories, languages, onFormSubmit }: CategoryFormProps) {
   const [isPending, startTransition] = useTransition();
   const [parentCategories, setParentCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
+  type CategoryFormValues = z.infer<typeof formSchema>;
+
   useEffect(() => {
-    async function loadCategories() {
-      setLoading(true);
-      const allCategories = await getCategories();
-      const potentialParents = allCategories.filter(
-        c => c.id !== category?.id
-      );
-      setParentCategories(potentialParents);
-      setLoading(false);
-    }
-    loadCategories();
-  }, [category]);
+    setLoading(true);
+    const potentialParents = allCategories.filter(
+      c => c.id !== category?.id
+    );
+    setParentCategories(potentialParents);
+    setLoading(false);
+  }, [category, allCategories]);
 
-
-  const emptyNames = i18n.locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const emptyNames = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const defaultValues: Partial<CategoryFormValues> = category ? {
     name: category.name || emptyNames,
@@ -76,6 +75,10 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
     resolver: zodResolver(formSchema),
     defaultValues,
   });
+
+  useEffect(() => {
+    form.reset(defaultValues);
+  }, [category, form, defaultValues]);
 
   const processSubmit = (values: CategoryFormValues) => {
     startTransition(async () => {
@@ -113,22 +116,22 @@ export default function CategoryForm({ category, onFormSubmit }: CategoryFormPro
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <Tabs defaultValue={i18n.defaultLocale} className="w-full">
+        <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
           <TabsList>
-            {i18n.locales.map(lang => (
-              <TabsTrigger key={lang} value={lang}>{lang.toUpperCase()}</TabsTrigger>
+            {languages.map(lang => (
+              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
             ))}
           </TabsList>
-          {i18n.locales.map(lang => (
-            <TabsContent key={lang} value={lang}>
+          {languages.map(lang => (
+            <TabsContent key={lang.code} value={lang.code}>
               <FormField
                 control={form.control}
-                name={`name.${lang}`}
+                name={`name.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name ({lang.toUpperCase()})</FormLabel>
+                    <FormLabel>Name ({lang.name})</FormLabel>
                     <FormControl>
-                      <Input placeholder={`Category name in ${lang}`} {...field} />
+                      <Input placeholder={`Category name in ${lang.name}`} {...field} value={field.value || ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

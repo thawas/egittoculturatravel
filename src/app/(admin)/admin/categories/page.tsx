@@ -2,18 +2,20 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getCategories } from '@/lib/data';
-import { Category } from '@/lib/definitions';
+import { getCategories, getLocalizationConfig } from '@/lib/data';
+import { Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
 import CategoryForm from './_components/CategoryForm';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
 export default function AdminCategoriesPage() {
   const [items, setItems] = useState<Category[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Category | null>(null);
@@ -23,8 +25,12 @@ export default function AdminCategoriesPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const allItems = await getCategories();
+      const [allItems, localizationConfig] = await Promise.all([
+          getCategories(),
+          getLocalizationConfig()
+      ]);
       setItems(allItems);
+      setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
@@ -54,6 +60,15 @@ export default function AdminCategoriesPage() {
       setSelectedItem(null);
   }
 
+  if (loading) {
+    return (
+        <div className="container mx-auto py-8 w-full">
+            <Skeleton className="h-16 w-full mb-8" />
+            <Skeleton className="h-96 w-full" />
+        </div>
+    )
+  }
+
   if (currentView === 'form') {
     return (
         <div className="container mx-auto py-8 w-full">
@@ -69,7 +84,12 @@ export default function AdminCategoriesPage() {
                     </p>
                 </div>
             </div>
-            <CategoryForm category={selectedItem} onFormSubmit={handleFormClose} />
+            <CategoryForm 
+                category={selectedItem} 
+                allCategories={items}
+                languages={languages}
+                onFormSubmit={handleFormClose} 
+            />
         </div>
     )
   }
@@ -87,7 +107,7 @@ export default function AdminCategoriesPage() {
         data={items}
         filterColumn="name.en"
         filterPlaceholder="Filter by English name..."
-        isLoading={loading || isPending}
+        isLoading={isPending}
       />
     </div>
   );
