@@ -21,17 +21,31 @@ import {
     getTour,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
-    saveLocalizationConfig as dbSaveLocalizationConfig,
-    getFirebaseAdmin,
+    saveLocalizationConfig as dbSaveLocalizationConfig
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
+import admin from 'firebase-admin';
 
 // ========== AUTH ACTIONS ==========
+function getAuth() {
+    if (admin.apps.length === 0) {
+        if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+            const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+            admin.initializeApp({
+                credential: admin.credential.cert(serviceAccount),
+            });
+        } else {
+            admin.initializeApp();
+        }
+    }
+    return admin.auth();
+}
+
 
 export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
-  const { auth } = await getFirebaseAdmin();
+  const auth = getAuth();
   try {
     await auth.setCustomUserClaims(uid, { role });
     // Revalidate user-specific data if necessary
