@@ -14,11 +14,21 @@ type CurrencyContextType = {
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export const CurrencyProvider = ({ children, currencies, defaultCurrency }: { children: ReactNode, currencies: Currency[], defaultCurrency: string }) => {
-  const [currency, setCurrency] = useState<string>(defaultCurrency);
-  
+  const [currency, setCurrencyState] = useState<string>(defaultCurrency);
+  const [hasMounted, setHasMounted] = useState(false);
+
   useEffect(() => {
-    setCurrency(defaultCurrency);
-  }, [defaultCurrency]);
+    setHasMounted(true);
+    // On mount, you could potentially load a saved currency from localStorage
+    // For now, we just stick to the default to ensure hydration safety.
+  }, []);
+
+  const setCurrency = (newCurrency: string) => {
+    if (hasMounted) {
+      setCurrencyState(newCurrency);
+      // Here you could save to localStorage
+    }
+  };
 
   const getFormattedPrice = useCallback((prices: number | { [key: string]: number | null } | undefined) => {
     let basePrice: number | null | undefined = null;
@@ -26,8 +36,6 @@ export const CurrencyProvider = ({ children, currencies, defaultCurrency }: { ch
     if (typeof prices === 'number') {
         basePrice = prices;
     } else if (typeof prices === 'object' && prices !== null) {
-        // This handles the old multi-currency object format for backward compatibility
-        // The main price should be stored in the default currency (e.g., 'usd')
         const defaultCurrencyCode = defaultCurrency.toLowerCase();
         basePrice = prices[defaultCurrencyCode];
     }
@@ -35,11 +43,13 @@ export const CurrencyProvider = ({ children, currencies, defaultCurrency }: { ch
     if (basePrice === null || basePrice === undefined) {
       return { price: null, hasPrice: false };
     }
-
-    const selectedCurrencyInfo = currencies.find(c => c.code.toLowerCase() === currency.toLowerCase());
+    
+    // During server render or initial client render, always use the default currency
+    const effectiveCurrency = !hasMounted ? defaultCurrency : currency;
+    const selectedCurrencyInfo = currencies.find(c => c.code.toLowerCase() === effectiveCurrency.toLowerCase());
     
     let finalPrice = basePrice;
-    if (selectedCurrencyInfo && currency.toLowerCase() !== defaultCurrency.toLowerCase()) {
+    if (selectedCurrencyInfo && effectiveCurrency.toLowerCase() !== defaultCurrency.toLowerCase()) {
         const conversionRate = selectedCurrencyInfo.rate;
         finalPrice = basePrice * conversionRate;
     }
@@ -47,15 +57,14 @@ export const CurrencyProvider = ({ children, currencies, defaultCurrency }: { ch
     return {
         price: new Intl.NumberFormat('en-US', {
             style: 'currency',
-            currency: currency.toUpperCase(),
+            currency: effectiveCurrency.toUpperCase(),
         }).format(finalPrice),
         hasPrice: true,
     };
-  }, [currency, currencies, defaultCurrency]);
+  }, [currency, currencies, defaultCurrency, hasMounted]);
   
-
   const value = {
-    currency,
+    currency: !hasMounted ? defaultCurrency : currency,
     setCurrency,
     currencies,
     getFormattedPrice,
