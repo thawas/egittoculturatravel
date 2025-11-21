@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -147,7 +147,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     let itineraryData: ItineraryItem[] = [];
     if (tour?.itinerary) {
       try {
-        const parsed = JSON.parse(tour.itinerary as string);
+        // Itinerary might be a stringified JSON or already an object
+        const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
         if (Array.isArray(parsed)) {
             itineraryData = parsed;
         }
@@ -217,30 +218,41 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             onFormSubmit(stayOnPage);
         }
     } else {
-        const errors = form.formState.errors;
-        const errorMessages = Object.entries(errors).map(([key, value]) => {
-          if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
-            const langErrors = Object.entries(value).map(([lang, langError]) => `${key} (${lang}): ${(langError as any).message}`);
-            return langErrors.join(', ');
-          }
-          return `${key}: ${value.message}`;
-        });
+        const errors: FieldErrors<TourFormValues> = form.formState.errors;
         
+        const getErrorMessages = (obj: any, prefix = ''): string[] => {
+            return Object.entries(obj).flatMap(([key, value]) => {
+                if (value && typeof value === 'object' && 'message' in value) {
+                    return [`${prefix}${key}: ${value.message}`];
+                }
+                if (value && typeof value === 'object' && !('message' in value)) {
+                    return getErrorMessages(value, `${prefix}${key}.`);
+                }
+                return [];
+            });
+        };
+        
+        const errorMessages = getErrorMessages(errors);
+
         toast({
             variant: "destructive",
             title: "Validation Error",
             description: "Please fix the following errors: " + errorMessages.join('; '),
         });
 
-        const firstErrorField = Object.keys(errors)[0] as keyof TourFormValues;
-        if (firstErrorField) {
-            const fieldNameParts = firstErrorField.split('.');
-            if (languages.some(l => l.code === fieldNameParts[1])) {
-                const langWithError = fieldNameParts[1] as Locale;
+        // Find first error to navigate
+        const firstErrorKey = Object.keys(errors)[0] as keyof TourFormValues;
+        if (firstErrorKey) {
+            const fieldNameParts = firstErrorKey.split('.');
+            if (languages.some(l => l.code === fieldNameParts[0])) { // e.g. title.en
+                const langWithError = fieldNameParts[0] as Locale;
                 setCurrentLang(langWithError);
+            } else if (languages.some(l => l.code === fieldNameParts[1])) { // e.g. itinerary.0.title.en
+                const langWithError = fieldNameParts[1] as Locale;
+                 setCurrentLang(langWithError);
             }
              setTimeout(() => {
-                const element = formRef.current?.querySelector(`[name="${firstErrorField}"]`);
+                const element = formRef.current?.querySelector(`[name="${firstErrorKey}"]`);
                 element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
              }, 100);
         }
@@ -651,3 +663,4 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
+
