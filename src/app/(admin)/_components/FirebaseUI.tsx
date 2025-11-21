@@ -4,10 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Auth, GoogleAuthProvider, EmailAuthProvider, UserCredential } from 'firebase/auth';
 import * as firebaseui from 'firebaseui';
 import { setUserRole } from '@/lib/actions';
-import { getCountFromServer, collection, getFirestore } from 'firebase/firestore';
-import { useFirebase } from '@/firebase/provider';
 import { toast } from '@/hooks/use-toast';
-import { app } from '@/firebase/client';
 
 interface FirebaseUIProps {
     auth: Auth;
@@ -29,27 +26,21 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     const ui = uiInstanceRef.current;
 
     const handleSignInSuccess = async (authResult: UserCredential) => {
-        // Get firestore instance inside the callback
-        const firestore = getFirestore(app);
         if (authResult.additionalUserInfo?.isNewUser) {
             try {
-                const usersCollection = collection(firestore, 'users');
-                const snapshot = await getCountFromServer(usersCollection);
-                const userCount = snapshot.data().count;
-
-                if (userCount === 0) { // Only the very first user
-                    await setUserRole(authResult.user.uid, 'admin');
+                const success = await setUserRole(authResult.user.uid, 'admin');
+                if (success) {
                     toast({
                         title: 'Admin Account Created',
                         description: 'You have been assigned the admin role as the first user.',
                     });
                 }
             } catch (error) {
-                console.error("Error checking user count or setting role:", error);
+                console.error("Error setting initial admin role:", error);
                  toast({
                     variant: 'destructive',
                     title: 'Error during setup',
-                    description: 'Could not set initial admin role.',
+                    description: (error as Error).message || 'Could not set initial admin role.',
                 });
             }
         }
@@ -68,7 +59,9 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     };
     
     // Start the UI
-    ui.start(uiContainerRef.current, uiConfig);
+    if (uiContainerRef.current) {
+      ui.start(uiContainerRef.current, uiConfig);
+    }
     
     // Cleanup function
     return () => {

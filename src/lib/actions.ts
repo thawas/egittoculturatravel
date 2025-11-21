@@ -21,7 +21,8 @@ import {
     getTour,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
-    saveLocalizationConfig as dbSaveLocalizationConfig
+    saveLocalizationConfig as dbSaveLocalizationConfig,
+    getUserCount
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { i18n } from '@/i18n-config';
@@ -32,11 +33,18 @@ import admin from 'firebase-admin';
 function getAuth() {
     if (admin.apps.length === 0) {
         if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
-            const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
-            admin.initializeApp({
-                credential: admin.credential.cert(serviceAccount),
-            });
+            try {
+                const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+                admin.initializeApp({
+                    credential: admin.credential.cert(serviceAccount),
+                });
+            } catch (e) {
+                console.error("Error parsing FIREBASE_SERVICE_ACCOUNT_KEY:", e);
+                // Fallback to default initialization if parsing fails
+                admin.initializeApp();
+            }
         } else {
+            // This will work in many GCP environments, but may fail locally
             admin.initializeApp();
         }
     }
@@ -44,11 +52,19 @@ function getAuth() {
 }
 
 
-export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
+export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'customer'): Promise<boolean> {
   const auth = getAuth();
   try {
-    await auth.setCustomUserClaims(uid, { role });
-    // Revalidate user-specific data if necessary
+    const userCount = await getUserCount();
+    // The first user signing up is always an admin
+    if (userCount === 0) {
+      await auth.setCustomUserClaims(uid, { role: 'admin' });
+      console.log(`Assigned admin role to first user: ${uid}`);
+      return true; // Indicates that the role was assigned
+    } else {
+      await auth.setCustomUserClaims(uid, { role: 'customer' });
+      return false; // Not the first user, assigned customer role
+    }
   } catch (error) {
     console.error(`Failed to set role for UID: ${uid}`, error);
     throw new Error('Could not set user role.');

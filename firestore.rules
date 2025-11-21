@@ -53,9 +53,10 @@ service cloud.firestore {
         allow read, write: if request.auth != null;
     }
 
-    // User profiles are private
+    // User profiles are private, but listing is allowed for the first user check.
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow get, write: if request.auth != null && request.auth.uid == userId;
+      allow list: if request.auth != null;
     }
   }
 }
