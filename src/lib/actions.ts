@@ -1,4 +1,3 @@
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -22,9 +21,10 @@ import {
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveLocalizationConfig as dbSaveLocalizationConfig,
-    getUserCount
+    getUserCount,
+    getUsers as dbGetUsers,
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { i18n } from '@/i18n-config';
 import { z } from 'zod';
 import admin from 'firebase-admin';
@@ -57,7 +57,7 @@ export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'custo
   try {
     const userCount = await getUserCount();
     // The first user signing up is always an admin
-    if (userCount === 0) {
+    if (userCount === 1) { // This will be the first user, so count is 1 after creation
       await auth.setCustomUserClaims(uid, { role: 'admin' });
       console.log(`Assigned admin role to first user: ${uid}`);
       return true; // Indicates that the role was assigned
@@ -69,6 +69,21 @@ export async function setUserRole(uid: string, role: 'admin' | 'editor' | 'custo
     console.error(`Failed to set role for UID: ${uid}`, error);
     throw new Error('Could not set user role.');
   }
+}
+
+export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
+    const auth = getAuth();
+    try {
+        await auth.setCustomUserClaims(uid, { role });
+        revalidatePath('/admin/users');
+    } catch (error) {
+        console.error(`Failed to update role for UID: ${uid}`, error);
+        throw new Error('Could not update user role.');
+    }
+}
+
+export async function getUsers(): Promise<UserProfile[]> {
+    return dbGetUsers();
 }
 
 

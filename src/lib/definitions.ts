@@ -156,3 +156,12 @@ export interface Inquiry {
     status: 'new' | 'read' | 'archived';
     createdAt: string; // ISO string
 }
+
+
+export interface UserProfile {
+    uid: string;
+    email: string;
+    displayName: string;
+    photoURL?: string;
+    role: 'admin' | 'editor' | 'customer';
+}

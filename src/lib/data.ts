@@ -1,18 +1,35 @@
-
 'use server';
 
 import { getFirestore, Timestamp, FirestoreError } from "firebase-admin/firestore";
-import { adminApp } from "@/firebase"; // Import the initialized admin app
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString } from "./definitions";
-import { errorEmitter } from "./errors";
+import admin from 'firebase-admin';
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 
-// =====================================
-// SERVER-SIDE DATABASE INSTANCE
-// =====================================
+function initializeAdminApp() {
+  if (admin.apps.length > 0) {
+    return admin.app();
+  }
 
-// Get the Firestore database instance from the initialized admin app.
-// This instance is properly authenticated for server-side operations.
+  try {
+    if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+      const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+      console.log("Initializing Firebase Admin SDK with Service Account.");
+      return admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount),
+      });
+    } else {
+      console.warn("FIREBASE_SERVICE_ACCOUNT_KEY not found. Initializing with Application Default Credentials.");
+      return admin.initializeApp();
+    }
+  } catch (e: any) {
+    console.error("Firebase Admin SDK initialization failed:", e.message);
+    throw new Error(`Firebase Admin SDK could not be initialized. Error: ${e.message}`);
+  }
+}
+
+const adminApp = initializeAdminApp();
 const firestore = getFirestore(adminApp);
+const auth = admin.auth(adminApp);
+
 
 function mapDocToData<T>(doc: admin.firestore.DocumentSnapshot): T {
   const data = doc.data();
@@ -380,10 +397,36 @@ export async function saveOrder(orderData: Partial<Order>) {
 
 // Users
 export async function getUserCount(): Promise<number> {
-    const usersCollection = firestore.collection("users");
-    const snapshot = await firestore.collection("users").count().get();
-    return snapshot.data().count;
+    try {
+        const snapshot = await firestore.collection("users").count().get();
+        return snapshot.data().count;
+    } catch(e) {
+        console.error("Error getting user count:", e);
+        return 0;
+    }
 }
+
+export async function getUsers(): Promise<UserProfile[]> {
+    try {
+        const listUsersResult = await auth.listUsers();
+        const users = listUsersResult.users.map(userRecord => {
+            const customClaims = (userRecord.customClaims || {}) as { [key: string]: any };
+            const profile: UserProfile = {
+                uid: userRecord.uid,
+                email: userRecord.email || '',
+                displayName: userRecord.displayName || '',
+                photoURL: userRecord.photoURL || '',
+                role: customClaims.role || 'customer',
+            };
+            return profile;
+        });
+        return users;
+    } catch (error) {
+        console.error('Error listing users:', error);
+        return [];
+    }
+}
+
 
 export async function saveUser(uid: string, data: any) {
     const userDocRef = firestore.doc(`users/${uid}`);

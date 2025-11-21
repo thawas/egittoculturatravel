@@ -268,13 +268,16 @@
     },
     "UserProfile": {
       "title": "User Profile",
-      "description": "A user's profile.",
+      "description": "A user's profile, including auth info and custom claims.",
       "type": "object",
       "properties": {
-        "displayName": { "type": "string" },
+        "uid": { "type": "string", "description": "The user's unique ID." },
         "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string", "format": "uri" },
         "role": { "type": "string", "enum": ["admin", "editor", "customer"] }
-      }
+      },
+      "required": ["uid", "email"]
     },
     "Slider": {
         "title": "Slider",
@@ -329,7 +332,7 @@
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Stores customer testimonials." },
     "/settings/site": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Stores all site-wide settings in a single document." },
     "/localization/site": { "schema": { "$ref": "#/entities/LocalizationConfig" }, "description": "Stores the configuration for languages and currencies." },
-    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores public user profile information." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores user data, but roles are managed in Auth claims." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
