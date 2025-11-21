@@ -30,40 +30,49 @@ import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 
-const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
-  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string({ required_error: "This field is required." }).min(1, 'This field is required') }), {})
-);
+
+const createLocalizedSchema = (locales: string[], isRequired: boolean) => {
+    const schema = locales.reduce((acc, lang) => {
+        const fieldSchema = z.string();
+        // Only the default locale is required
+        if (isRequired && lang === i18n.defaultLocale) {
+            return { ...acc, [lang]: fieldSchema.min(1, 'This field is required') };
+        }
+        return { ...acc, [lang]: fieldSchema.optional() };
+    }, {});
+    return z.object(schema);
+};
 
 const getFormSchema = (locales: string[]) => {
   const ItineraryItemSchema = z.object({
     day: z.number().min(1),
-    title: createRequiredLocalizedStringSchema(locales),
-    description: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
+    title: createLocalizedSchema(locales, true),
+    description: createLocalizedSchema(locales, false).optional(),
   });
 
   return z.object({
-    title: createRequiredLocalizedStringSchema(locales),
+    title: createLocalizedSchema(locales, true),
     slug: z.string().min(1, 'Slug is required.'),
-    description: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
+    description: createLocalizedSchema(locales, false).optional(),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
     ),
     duration_days: z.preprocess(
-      (a) => a === '' ? undefined : (typeof a === 'string' ? parseInt(a, 10) : a),
+      (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
       z.number({ invalid_type_error: "Days must be a number." }).min(0, 'Days must be a non-negative number').optional()
     ),
     duration_nights: z.preprocess(
-      (a) => a === '' ? undefined : (typeof a === 'string' ? parseInt(a, 10) : a),
+      (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
       z.number({ invalid_type_error: "Nights must be a number." }).min(0, 'Nights must be a non-negative number').optional()
     ),
     imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
-    metaTitle: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
-    metaDescription: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
-    keywords: z.object(locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})).optional(),
+    metaTitle: createLocalizedSchema(locales, false).optional(),
+    metaDescription: createLocalizedSchema(locales, false).optional(),
+    keywords: createLocalizedSchema(locales, false).optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
   });
@@ -80,7 +89,7 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
         const error = errors[key];
         const newPath = path ? `${path}.${key}` : key;
 
-        if (error.message) {
+        if (error?.message) {
             return [`${newPath}: ${error.message}`];
         }
         
@@ -204,6 +213,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
     try {
+      console.log("Saving tour data:", values);
       await saveTour(values, tour?.id);
       toast({
           title: "Success!",
@@ -295,7 +305,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                         name={`title.${lang.code}`}
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
+                            <FormLabel>Title ({lang.name}) {lang.code === i18n.defaultLocale && requiredMarker}</FormLabel>
                             <FormControl>
                                 <Input placeholder={`Tour title in ${lang.name}`} {...field} value={field.value ?? ''} />
                             </FormControl>
@@ -499,7 +509,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
                                         name={`itinerary.${index}.title.${lang.code}`}
                                         render={({ field }) => (
                                             <FormItem>
-                                            <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
+                                            <FormLabel>Title ({lang.name}) {lang.code === i18n.defaultLocale && requiredMarker}</FormLabel>
                                             <FormControl>
                                                 <Input placeholder={`Day ${index + 1} title`} {...field} value={field.value ?? ''} />
                                             </FormControl>

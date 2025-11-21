@@ -7,7 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Locale } from "@/i18n-config";
+import { Locale, i18n } from "@/i18n-config";
 import { useState, useEffect } from "react";
 import { ItineraryItem, Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -40,7 +40,8 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
     return dayString || nightString;
   }
   
-  const tourTitle = tour.title?.[lang] || tour.title?.['en'];
+  const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
+  const tourDescription = tour.description?.[lang] || tour.description?.[i18n.defaultLocale] || '';
   const allImages = [tour.imageUrl, ...(tour.gallery || [])].filter(Boolean) as string[];
   const itinerary = (Array.isArray(tour.itinerary) ? tour.itinerary : []) as ItineraryItem[];
 
@@ -95,7 +96,7 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
           <div
             className="prose dark:prose-invert max-w-full"
           >
-            <ReactMarkdown>{tour.description?.[lang] || ''}</ReactMarkdown>
+            <ReactMarkdown>{tourDescription}</ReactMarkdown>
           </div>
 
         </div>
@@ -157,11 +158,11 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
                         </div>
                         <div className="ml-4">
                             <h4 className="font-semibold text-lg">
-                            {day.title?.[lang] || day.title?.['en']}
+                            {day.title?.[lang] || day.title?.[i18n.defaultLocale]}
                             </h4>
                             <div className="text-muted-foreground mt-1 prose dark:prose-invert max-w-full">
                                <ReactMarkdown>
-                                {day.description?.[lang] || day.description?.['en'] || ''}
+                                {day.description?.[lang] || day.description?.[i18n.defaultLocale] || ''}
                                </ReactMarkdown>
                             </div>
                         </div>
@@ -191,3 +192,5 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
     </div>
   );
 }
+
+    

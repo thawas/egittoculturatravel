@@ -57,13 +57,14 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {tours.map((tour) => {
                         const priceInfo = getFormattedPrice(tour.price);
+                        const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
                         return (
                             <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
                                <CardHeader className="p-0">
                                  <Link href={`/${lang}/tours/${tour.slug}`} className="block relative h-60 w-full">
                                     <Image
                                         src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
-                                        alt={tour.title?.[lang] || 'Tour image'}
+                                        alt={tourTitle || 'Tour image'}
                                         fill
                                         className="object-cover"
                                     />
@@ -71,7 +72,7 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                                </CardHeader>
                                 <CardContent className="p-6 flex-grow">
                                     <Link href={`/${lang}/tours/${tour.slug}`}>
-                                        <CardTitle className="text-xl mb-3 hover:text-primary transition-colors">{tour.title?.[lang]}</CardTitle>
+                                        <CardTitle className="text-xl mb-3 hover:text-primary transition-colors">{tourTitle}</CardTitle>
                                     </Link>
                                     <div className="flex items-center text-muted-foreground text-sm space-x-4">
                                          <div className="flex items-center gap-2">
@@ -158,3 +159,5 @@ export default function ClientHomePage({ tours, posts, categories, dictionary, s
     </>
   );
 }
+
+    

@@ -83,3 +83,5 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
       </div>
   );
 }
+
+    
