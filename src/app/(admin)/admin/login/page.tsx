@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef } from 'react';
@@ -30,24 +31,33 @@ export default function LoginPage() {
   const { user, auth, loading } = useFirebase();
   const router = useRouter();
   const uiContainerRef = useRef<HTMLDivElement>(null);
-  const uiInitialized = useRef(false);
 
   useEffect(() => {
-    if (!loading && auth && uiContainerRef.current && !uiInitialized.current) {
-      // Mark as initialized immediately to prevent re-runs
-      uiInitialized.current = true;
-      // Get or create a new FirebaseUI instance
-      const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
-      // Start the UI
-      ui.start(uiContainerRef.current, uiConfig);
-    }
-  }, [loading, auth]);
-  
-  useEffect(() => {
-    if (!loading && user) {
+    if (user) {
       router.push('/admin');
     }
-  }, [user, loading, router]);
+  }, [user, router]);
+
+  useEffect(() => {
+    if (loading || !auth || !uiContainerRef.current) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (!uiContainerRef.current) return;
+      
+      // Get or create a new FirebaseUI instance
+      const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
+      
+      // Start the UI
+      ui.start(uiContainerRef.current, uiConfig);
+    }, 0);
+
+    return () => {
+      clearTimeout(timer);
+    };
+
+  }, [loading, auth]);
 
 
   if (loading) {
