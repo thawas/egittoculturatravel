@@ -14,10 +14,8 @@ import {
 import { getSliders } from '@/lib/data';
 import { Slider as SliderDef } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
-import { useParams } from 'next/navigation';
 import { Skeleton } from './ui/skeleton';
 import { Button } from './ui/button';
-import { Input } from './ui/input';
 
 function hexToRgba(hex: string, opacity: number): string {
     if (!hex || !hex.startsWith('#')) return `rgba(0, 0, 0, ${opacity})`;
@@ -36,15 +34,12 @@ function hexToRgba(hex: string, opacity: number): string {
     return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }
 
-export function Slider({ dictionary }: { dictionary: any }) {
-  const params = useParams();
+// The Slider now receives lang as a prop
+export function Slider({ dictionary, lang }: { dictionary: any, lang: Locale }) {
   const [sliders, setSliders] = React.useState<SliderDef[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const [lang, setLang] = React.useState<Locale>('en');
 
   React.useEffect(() => {
-    const currentLang = (params.lang || 'en') as Locale;
-    setLang(currentLang);
     const fetchSliders = async () => {
       setLoading(true);
       const allSliders = await getSliders();
@@ -52,7 +47,7 @@ export function Slider({ dictionary }: { dictionary: any }) {
       setLoading(false);
     };
     fetchSliders();
-  }, [params]);
+  }, []);
 
   if (loading) {
     return (

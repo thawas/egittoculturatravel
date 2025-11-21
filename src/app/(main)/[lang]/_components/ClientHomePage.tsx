@@ -149,7 +149,7 @@ export default function ClientHomePage({ tours, posts, categories, dictionary, s
 
   return (
     <>
-      <Slider dictionary={dictionary} />
+      <Slider dictionary={dictionary} lang={lang} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
       <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
