@@ -1,14 +1,13 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import { auth, firestore, firebaseApp } from '@/firebase';
 import { Auth, onAuthStateChanged, User } from 'firebase/auth';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
+import { auth, firestore, app } from './client'; // Import initialized services
 
 interface FirebaseContextValue {
-  firebaseApp: FirebaseApp | null;
+  app: FirebaseApp | null;
   auth: Auth | null;
   firestore: Firestore | null;
   user: User | null;
@@ -34,15 +33,19 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children }) 
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // onAuthStateChanged returns an unsubscribe function
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
     });
+
+    // Clean up subscription on unmount
     return () => unsubscribe();
   }, []);
 
+  // Use useMemo to prevent object recreation on every render
   const value = useMemo(() => ({
-    firebaseApp,
+    app,
     auth,
     firestore,
     user,

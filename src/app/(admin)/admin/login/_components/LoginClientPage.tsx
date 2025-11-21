@@ -42,15 +42,8 @@ export default function LoginClientPage() {
            <CardDescription>Sign in to manage your website</CardDescription>
          </CardHeader>
          <CardContent>
-            <div className='p-4 border-dashed border-2 border-red-400 mb-4 text-xs'>
-                <p><strong>DEBUG VIEW</strong></p>
-                <p>Status: {loading ? 'Loading...' : 'Finished'}</p>
-                <p>User Authenticated: {user ? 'Yes' : 'No'}</p>
-                <p>Auth Object Ready: {auth ? 'Yes' : 'No'}</p>
-            </div>
-            
             {/* Show a loading state until Firebase Auth has been checked */}
-            {(loading) && (
+            {loading && (
                  <div className="text-center">
                     <p className="text-sm text-muted-foreground mb-4">
                        Initializing Firebase Auth...
@@ -64,10 +57,11 @@ export default function LoginClientPage() {
              <FirebaseUI auth={auth} />
            )}
 
-            {!loading && !user && !auth && (
+            {/* If there's an issue with the auth object itself */}
+            {!loading && !auth && (
                  <div className="text-center p-4 bg-destructive/10 border border-destructive">
-                    <p className="font-bold text-destructive">Auth object not ready</p>
-                    <p className="text-sm text-destructive-foreground">The Firebase Auth service is not available yet.</p>
+                    <p className="font-bold text-destructive">Firebase Auth Not Available</p>
+                    <p className="text-sm text-destructive-foreground">Could not initialize the authentication service.</p>
                 </div>
             )}
 

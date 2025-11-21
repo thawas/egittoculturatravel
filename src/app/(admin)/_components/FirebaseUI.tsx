@@ -17,29 +17,21 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const { firestore } = useFirebase();
 
   useEffect(() => {
-    // We need auth and firestore to be ready.
     if (!auth || !firestore) {
-      console.log('[FirebaseUI] Bailing out: auth or firestore not ready.');
       return;
     }
 
     if (!uiContainerRef.current) {
-        console.log('[FirebaseUI] Bailing out because container ref is not set.');
         return;
     }
-    
-    console.log('[FirebaseUI] Starting FirebaseUI initialization.');
 
-    const handleSignInSuccess = async (authResult: UserCredential, redirectUrl?: string) => {
-        console.log('[FirebaseUI] Sign-in successful.');
-        // We only care about new users.
+    const handleSignInSuccess = async (authResult: UserCredential) => {
         if (authResult.additionalUserInfo?.isNewUser) {
             try {
                 const usersCollection = collection(firestore, 'users');
                 const snapshot = await getCountFromServer(usersCollection);
                 const userCount = snapshot.data().count;
 
-                // If this is the very first user (or the only one so far)
                 if (userCount <= 1) {
                     await setUserRole(authResult.user.uid, 'admin');
                     toast({
@@ -56,8 +48,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
                 });
             }
         }
-        // Do not redirect. The parent component will handle redirection.
-        return false;
+        return false; // Prevent redirect
     };
 
     const uiConfig: firebaseui.auth.Config = {
@@ -72,20 +63,21 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     };
 
     // Get or create a new FirebaseUI instance
-    const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
+    let ui = firebaseui.auth.AuthUI.getInstance();
+    if (!ui) {
+      ui = new firebaseui.auth.AuthUI(auth);
+    }
     
     // Start the UI
     if (uiContainerRef.current) {
-        console.log('[FirebaseUI] Calling ui.start()');
         ui.start(uiContainerRef.current, uiConfig);
     }
     
     return () => {
-        console.log('[FirebaseUI] Cleanup: deleting UI instance.');
-        ui.delete();
+        ui?.delete();
     };
 
-  }, [auth, firestore]);
+  }, [auth, firestore]); // Depend only on auth and firestore
 
   return <div ref={uiContainerRef} className="w-full min-h-[200px]" />;
 };

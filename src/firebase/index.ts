@@ -1,19 +1,33 @@
+// This file is a barrel file for server-side Firebase Admin SDK.
+// Do not import client-side modules here.
+// For client-side firebase, see `firebase/client.ts`.
 
-import { firebaseConfig } from '@/firebase/config';
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import admin from 'firebase-admin';
 
-let firebaseApp: FirebaseApp;
+function initializeAdminApp() {
+  if (admin.apps.length > 0) {
+    return admin.app();
+  }
 
-// Ensure initialization is only done once
-if (!getApps().length) {
-    firebaseApp = initializeApp(firebaseConfig);
-} else {
-    firebaseApp = getApp();
+  try {
+    if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+      const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+      console.log("Initializing Firebase Admin SDK with Service Account.");
+      return admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount),
+      });
+    } else {
+      console.log("Initializing Firebase Admin SDK with Application Default Credentials.");
+      // This will work in many GCP environments, but may fail locally if `gcloud auth application-default login` has not been run.
+      return admin.initializeApp();
+    }
+  } catch (e: any) {
+    console.error("Firebase Admin SDK initialization failed:", e.message);
+    // We throw here because the server-side logic depends on this.
+    // If this fails, none of the data fetching will work.
+    throw new Error(`Firebase Admin SDK could not be initialized. Error: ${e.message}`);
+  }
 }
 
-const auth = getAuth(firebaseApp);
-const firestore = getFirestore(firebaseApp);
-
-export { firebaseApp, auth, firestore };
+// Export the initialized admin app.
+export const adminApp = initializeAdminApp();
