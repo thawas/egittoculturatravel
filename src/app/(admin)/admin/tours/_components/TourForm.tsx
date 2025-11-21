@@ -189,7 +189,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
-    console.log("Submitting values:", values);
     try {
       await saveTour(values, tour?.id);
       toast({
@@ -218,18 +217,27 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
             onFormSubmit(stayOnPage);
         }
     } else {
+        const errors = form.formState.errors;
+        const errorMessages = Object.entries(errors).map(([key, value]) => {
+          if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
+            const langErrors = Object.entries(value).map(([lang, langError]) => `${key} (${lang}): ${(langError as any).message}`);
+            return langErrors.join(', ');
+          }
+          return `${key}: ${value.message}`;
+        });
+        
         toast({
             variant: "destructive",
             title: "Validation Error",
-            description: "Please check the form for errors before saving.",
+            description: "Please fix the following errors: " + errorMessages.join('; '),
         });
-        const errors = form.formState.errors;
-        const firstErrorField = Object.keys(errors)[0];
+
+        const firstErrorField = Object.keys(errors)[0] as keyof TourFormValues;
         if (firstErrorField) {
             const fieldNameParts = firstErrorField.split('.');
             if (languages.some(l => l.code === fieldNameParts[1])) {
-                const langWithErrror = fieldNameParts[1] as Locale;
-                setCurrentLang(langWithErrror);
+                const langWithError = fieldNameParts[1] as Locale;
+                setCurrentLang(langWithError);
             }
              setTimeout(() => {
                 const element = formRef.current?.querySelector(`[name="${firstErrorField}"]`);
@@ -643,5 +651,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
-
-    
