@@ -16,7 +16,6 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Dynamically import FirebaseUI with SSR turned off.
-// This is the key to ensuring it only runs on the client.
 const FirebaseUI = dynamic(() => import('@/app/(admin)/_components/FirebaseUI'), {
   ssr: false,
   loading: () => <Skeleton className="h-40 w-full" />,
