@@ -15,3 +15,4 @@ export default async function ToursPage({ params: { lang } }: { params: { lang: 
     <ClientToursPage tours={allTours} dictionary={dictionary} lang={lang} />
   );
 }
+

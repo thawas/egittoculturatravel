@@ -16,3 +16,4 @@ export default async function HomePage({ params: { lang } }: { params: { lang: L
 
   return <ClientHomePage tours={tours} posts={posts} categories={allCategories} dictionary={dictionary} settings={settings} lang={lang} />;
 }
+
