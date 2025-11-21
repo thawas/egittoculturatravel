@@ -7,9 +7,16 @@ import { Locale, i18n } from "@/i18n-config";
 import { Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ClientToursPage({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) {
   const { getFormattedPrice } = useCurrency();
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
   
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -43,7 +50,7 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
               const tourSlug = tour.slug || '#';
               const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
               const linkHref = tourSlug === '#' ? '#' : `/${lang}/tours/${tourSlug}`;
-              const priceInfo = getFormattedPrice(tour.price);
+              const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
 
               return (
                   <Card key={tour.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
@@ -64,11 +71,15 @@ export default function ClientToursPage({ tours, dictionary, lang }: { tours: To
                         <CardTitle className="text-xl font-semibold mb-2 h-16 hover:text-primary transition-colors">{tourTitle}</CardTitle>
                       </Link>
                       <p className="text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
-                       <div className="mt-auto pt-4 flex justify-between items-center">
-                        {priceInfo.price ? (
+                       <div className="mt-auto pt-4 flex justify-between items-center min-h-[36px]">
+                        {hasMounted ? (
+                          priceInfo.price ? (
                             <p className="text-lg font-bold text-primary">{dictionary.tour.price_prefix}: {priceInfo.price}</p>
-                        ) : (
+                          ) : (
                            <div></div> // Placeholder for alignment
+                          )
+                        ) : (
+                           <Skeleton className="h-6 w-24" />
                         )}
                         <Button asChild>
                             <Link href={linkHref}>{dictionary.tour.view_details}</Link>
