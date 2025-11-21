@@ -8,4 +8,3 @@ export default function TestimonialsPage({ params: { lang } }: { params: { lang:
   // It passes the lang down as a simple prop
   return <ClientTestimonialsPage lang={lang} />;
 }
-
