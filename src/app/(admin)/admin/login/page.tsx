@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFirebase } from '@/firebase/provider';
 import { useRouter } from 'next/navigation';
-import { GoogleAuthProvider, EmailAuthProvider, Auth } from 'firebase/auth';
+import { GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
 import * as firebaseui from 'firebaseui';
 import 'firebaseui/dist/firebaseui.css';
 import {
@@ -27,26 +27,23 @@ const uiConfig: firebaseui.auth.Config = {
   },
 };
 
-const FirebaseUILogin = ({ auth }: { auth: Auth }) => {
-    const uiContainerRef = useRef<HTMLDivElement>(null);
-    const [uiInstance, setUiInstance] = useState<firebaseui.auth.AuthUI | null>(null);
-
-    useEffect(() => {
-        if (uiInstance === null && uiContainerRef.current) {
-            const instance = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
-            instance.start(uiContainerRef.current, uiConfig);
-            setUiInstance(instance);
-        }
-    }, [auth, uiInstance]);
-
-    return <div ref={uiContainerRef} className="w-full" />;
-};
-
-
 export default function LoginPage() {
   const { user, auth, loading } = useFirebase();
   const router = useRouter();
+  const uiContainerRef = useRef<HTMLDivElement>(null);
+  const [uiInstance, setUiInstance] = useState<firebaseui.auth.AuthUI | null>(null);
 
+  useEffect(() => {
+    if (auth && uiContainerRef.current) {
+      // Ensure we only initialize FirebaseUI once
+      if (!uiInstance) {
+        const newUiInstance = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
+        newUiInstance.start(uiContainerRef.current, uiConfig);
+        setUiInstance(newUiInstance);
+      }
+    }
+  }, [auth, uiInstance]);
+  
   useEffect(() => {
     if (!loading && user) {
       router.push('/admin');
@@ -83,7 +80,7 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-             <FirebaseUILogin auth={auth} />
+             <div ref={uiContainerRef} className="w-full" />
           </CardContent>
         </Card>
       </div>
