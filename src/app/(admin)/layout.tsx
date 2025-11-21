@@ -1,7 +1,7 @@
 'use client';
 
 import { useFirebase } from '@/firebase/provider';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import {
   ResizableHandle,
@@ -18,13 +18,21 @@ export default function AdminLayout({
 }) {
   const { user, loading } = useFirebase();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !user) {
+    // If we're not loading, there's no user, AND we're not on the login page, redirect.
+    if (!loading && !user && pathname !== '/admin/login') {
       router.push('/admin/login');
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, pathname]);
 
+  // If the user is on the login page, just render the children (the login form).
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
+  // If we are on any other admin page and auth is loading or there's no user, show skeleton.
   if (loading || !user) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center">
@@ -38,17 +46,18 @@ export default function AdminLayout({
     );
   }
 
+  // If user is logged in, show the admin dashboard layout.
   return (
     <ResizablePanelGroup
       direction="horizontal"
       className="min-h-screen w-full rounded-lg border"
     >
-      <ResizablePanel defaultSize={20} minSize={15} maxSize={25}>
+      <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto">
         <AdminNav />
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize={80}>
-        <div className="h-full overflow-auto p-6">
+        <div className="h-screen overflow-y-auto">
           {children}
         </div>
       </ResizablePanel>

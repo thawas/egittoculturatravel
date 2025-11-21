@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirebase } from '@/firebase/provider';
@@ -25,18 +24,10 @@ export default function LoginClientPage() {
   const { user, auth, loading } = useFirebase();
   const router = useRouter();
 
-  console.log('LoginClientPage: Rendering. State:', {
-    loading,
-    user: user ? user.uid : 'null',
-    authReady: !!auth,
-  });
-
 
   useEffect(() => {
-    console.log('LoginClientPage: useEffect for redirect check. State:', { loading, user: user ? user.uid : 'null' });
     // If the user is already logged in, redirect them to the admin dashboard.
     if (!loading && user) {
-      console.log('LoginClientPage: User is logged in, redirecting to /admin');
       router.push('/admin');
     }
   }, [user, loading, router]);
@@ -50,14 +41,6 @@ export default function LoginClientPage() {
            <CardDescription>Sign in to manage your website</CardDescription>
          </CardHeader>
          <CardContent>
-            <div className="mb-4 p-4 border-dashed border-2 border-red-500 bg-red-50 text-red-900 text-xs">
-                <h4 className="font-bold">DEBUG VIEW</h4>
-                <p>Status: {loading ? 'Initializing/Loading Auth...' : 'Auth Loaded'}</p>
-                <p>User: {user ? user.uid : 'null'}</p>
-                <p>Auth Object Ready: {auth ? 'Yes' : 'No'}</p>
-                 <p>Condition to show form (loading===false AND user===null): {(!loading && !user) ? 'MET' : 'NOT MET'}</p>
-            </div>
-          
             {(loading || user) && (
                  <div className="text-center">
                     <p className="text-sm text-muted-foreground mb-4">
@@ -68,10 +51,7 @@ export default function LoginClientPage() {
             )}
            
            {!loading && !user && auth && (
-                <>
-                    <p className="text-center text-sm text-green-600 font-bold mb-2">Auth is ready. Rendering FirebaseUI...</p>
-                    <FirebaseUI auth={auth} />
-                </>
+             <FirebaseUI auth={auth} />
            )}
             {!loading && !user && !auth && (
                  <div className="text-center p-4 bg-yellow-50 border border-yellow-400">
