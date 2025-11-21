@@ -123,9 +123,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     fetchData();
   }, []);
 
-  useEffect(() => {
+ useEffect(() => {
     if (loading || !languages.length) return;
-  
+
     const availableLangs = languages.map(l => l.code);
     const getEmptyLocalized = (value: any = ''): { [key: string]: string } => {
         const result: { [key: string]: string } = {};
@@ -134,11 +134,20 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         }
         return result;
     };
-  
+    
+    const getSafeLocalized = (source: any, key: string, fallback: any = '') => {
+      if (!source) return getEmptyLocalized(fallback);
+      return availableLangs.reduce((acc, lang) => {
+        acc[lang] = source[key]?.[lang] || fallback;
+        return acc;
+      }, {} as { [key: string]: string });
+    };
+
     let itineraryData: ItineraryItem[] = [];
     if (tour?.itinerary) {
         try {
             itineraryData = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
+            if (!Array.isArray(itineraryData)) itineraryData = [];
         } catch (e) {
             console.error("Failed to parse itinerary JSON:", e);
             itineraryData = [];
@@ -146,9 +155,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     }
 
     const defaultValues: TourFormValues = {
-        title: tour?.title || getEmptyLocalized(),
+        title: getSafeLocalized(tour, 'title'),
         slug: tour?.slug || '',
-        description: tour?.description || getEmptyLocalized(),
+        description: getSafeLocalized(tour, 'description'),
         price: tour?.price || undefined,
         duration_days: tour?.duration_days || 0,
         duration_nights: tour?.duration_nights || 0,
@@ -156,13 +165,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
         itinerary: itineraryData.map(item => ({
             day: item.day,
-            title: item.title || getEmptyLocalized(),
-            description: item.description || getEmptyLocalized(),
+            title: getSafeLocalized(item, 'title'),
+            description: getSafeLocalized(item, 'description'),
         })),
         categoryIds: tour?.categoryIds || [],
-        metaTitle: tour?.metaTitle || getEmptyLocalized(),
-        metaDescription: tour?.metaDescription || getEmptyLocalized(),
-        keywords: tour?.keywords || getEmptyLocalized(),
+        metaTitle: getSafeLocalized(tour, 'metaTitle'),
+        metaDescription: getSafeLocalized(tour, 'metaDescription'),
+        keywords: getSafeLocalized(tour, 'keywords'),
         included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
@@ -178,6 +187,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
 
   const processSubmit = async (values: TourFormValues, stayOnPage: boolean = false) => {
     setIsSaving(true);
+    console.log("DEBUG: Data being sent to server action:", values);
     try {
       await saveTour(values, tour?.id);
       
@@ -189,10 +199,10 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
         onFormSubmit();
       }
     } catch (error) {
-        console.error(error);
+        console.error("DEBUG: Error during saveTour action:", error);
         toast({
             variant: "destructive",
-            title: "Error Saving Tour",
+            title: "Save Failed",
             description: `An unexpected error occurred: ${(error as Error).message}`,
         });
     } finally {
@@ -603,5 +613,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel }: TourFormProps
     </Form>
   );
 }
-
-    

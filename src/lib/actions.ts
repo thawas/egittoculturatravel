@@ -30,8 +30,7 @@ import { z } from 'zod';
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: any, tourId?: string) {
-    // This function now expects the raw form values.
-    // The database function (dbSaveTour) will handle the final transformation.
+    console.log("DEBUG: Server action 'saveTour' received data:", tourData);
     await dbSaveTour(tourData, tourId);
     
     revalidatePath('/admin/tours');
