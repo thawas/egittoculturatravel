@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFirebase } from '@/firebase/provider';
 import { useRouter } from 'next/navigation';
 import { GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
@@ -31,18 +30,18 @@ export default function LoginPage() {
   const { user, auth, loading } = useFirebase();
   const router = useRouter();
   const uiContainerRef = useRef<HTMLDivElement>(null);
-  const [uiInstance, setUiInstance] = useState<firebaseui.auth.AuthUI | null>(null);
+  const uiInitialized = useRef(false);
 
   useEffect(() => {
-    if (auth && uiContainerRef.current) {
-      // Ensure we only initialize FirebaseUI once
-      if (!uiInstance) {
-        const newUiInstance = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
-        newUiInstance.start(uiContainerRef.current, uiConfig);
-        setUiInstance(newUiInstance);
-      }
+    if (!loading && auth && uiContainerRef.current && !uiInitialized.current) {
+      // Mark as initialized immediately to prevent re-runs
+      uiInitialized.current = true;
+      // Get or create a new FirebaseUI instance
+      const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
+      // Start the UI
+      ui.start(uiContainerRef.current, uiConfig);
     }
-  }, [auth, uiInstance]);
+  }, [loading, auth]);
   
   useEffect(() => {
     if (!loading && user) {
@@ -69,7 +68,8 @@ export default function LoginPage() {
     );
   }
 
-  if (!user && auth) {
+  // If the user is not logged in and Firebase is ready, show the login form.
+  if (!user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
         <Card className="w-full max-w-md">
@@ -87,5 +87,6 @@ export default function LoginPage() {
     );
   }
 
+  // If the user is logged in, this component will redirect, so we can return null.
   return null;
 }
