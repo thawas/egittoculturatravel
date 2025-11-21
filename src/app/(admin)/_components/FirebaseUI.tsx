@@ -13,14 +13,24 @@ interface FirebaseUIProps {
 }
 
 const FirebaseUI = ({ auth }: FirebaseUIProps) => {
+  console.log('FirebaseUI: Rendering component.');
   const uiContainerRef = useRef<HTMLDivElement>(null);
   const { firestore } = useFirebase();
 
   useEffect(() => {
+    console.log('FirebaseUI: useEffect is running.');
     if (!auth || !firestore) {
+      console.error('FirebaseUI: auth or firestore is missing. Cannot start UI.', { hasAuth: !!auth, hasFirestore: !!firestore });
       return;
     }
+
+    if (!uiContainerRef.current) {
+        console.error('FirebaseUI: uiContainerRef is not available. Cannot start UI.');
+        return;
+    }
     
+    console.log('FirebaseUI: All conditions met, preparing to start FirebaseUI.');
+
     const handleSignInSuccess = async (authResult: UserCredential, redirectUrl?: string) => {
         // We only care about new users.
         if (authResult.additionalUserInfo?.isNewUser) {
@@ -65,12 +75,17 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
     
     // Start the UI
-    if (uiContainerRef.current) {
-        ui.start(uiContainerRef.current, uiConfig);
-    }
+    console.log('FirebaseUI: Calling ui.start() on container.', uiContainerRef.current);
+    ui.start(uiContainerRef.current, uiConfig);
+    
+    return () => {
+        console.log('FirebaseUI: Cleanup - calling ui.delete()');
+        ui.delete();
+    };
 
   }, [auth, firestore]);
 
+  console.log('FirebaseUI: Returning JSX.');
   return <div ref={uiContainerRef} className="w-full min-h-[200px]" />;
 };
 

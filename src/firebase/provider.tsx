@@ -8,9 +8,9 @@ import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
 
 interface FirebaseContextValue {
-  firebaseApp: FirebaseApp;
-  auth: Auth;
-  firestore: Firestore;
+  firebaseApp: FirebaseApp | null;
+  auth: Auth | null;
+  firestore: Firestore | null;
   user: User | null;
   loading: boolean;
 }
@@ -30,30 +30,45 @@ interface FirebaseProviderProps {
 }
 
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children }) => {
-  // Initialize Firebase immediately and memoize it. This runs only once.
-  const firebaseInstance = useMemo(() => initializeFirebase(), []);
+  console.log('FirebaseProvider: Rendering.');
+
+  const [firebaseInstance, setFirebaseInstance] = useState<{
+      firebaseApp: FirebaseApp;
+      auth: Auth;
+      firestore: Firestore;
+  } | null>(null);
   
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Auth state listener is the only thing that needs to be in an effect.
-    const unsubscribe = onAuthStateChanged(firebaseInstance.auth, (user) => {
+    console.log('FirebaseProvider: useEffect for initialization is running.');
+    const instance = initializeFirebase();
+    console.log('FirebaseProvider: Firebase initialized.', { hasAuth: !!instance.auth });
+    setFirebaseInstance(instance);
+
+    const unsubscribe = onAuthStateChanged(instance.auth, (user) => {
+      console.log('FirebaseProvider: onAuthStateChanged triggered. User:', user ? user.uid : 'null');
       setUser(user);
-      setLoading(false); // Auth state is now confirmed, stop loading
+      setLoading(false);
+      console.log('FirebaseProvider: Auth state confirmed. Loading set to false.');
     });
 
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
-  }, [firebaseInstance.auth]);
+    return () => {
+        console.log('FirebaseProvider: Cleaning up auth subscription.');
+        unsubscribe();
+    }
+  }, []);
 
-  const value = {
-    firebaseApp: firebaseInstance.firebaseApp,
-    auth: firebaseInstance.auth,
-    firestore: firebaseInstance.firestore,
+  const value = useMemo(() => ({
+    firebaseApp: firebaseInstance?.firebaseApp || null,
+    auth: firebaseInstance?.auth || null,
+    firestore: firebaseInstance?.firestore || null,
     user,
     loading,
-  };
+  }), [firebaseInstance, user, loading]);
+
+  console.log('FirebaseProvider: Value provided to context:', { loading: value.loading, user: value.user?.uid, authReady: !!value.auth });
 
   return <FirebaseContext.Provider value={value}>{children}</FirebaseContext.Provider>;
 };
