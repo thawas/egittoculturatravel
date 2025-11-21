@@ -1,4 +1,5 @@
 
+
 import { getTourBySlug } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { Locale } from "@/i18n-config";

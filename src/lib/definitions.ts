@@ -1,5 +1,4 @@
 
-import { i18n } from "@/i18n-config";
 
 export type Currency = {
   id?: string;
@@ -19,17 +18,20 @@ export type LocalizationConfig = {
   currencies: Currency[];
 }
 
+export type LocalizedString = { [key: string]: string | undefined };
+
+
 export interface ItineraryItem {
     day: number;
-    title: { [key in (typeof i18n.locales)[number]]?: string };
-    description: { [key in (typeof i18n.locales)[number]]?: string };
+    title: LocalizedString;
+    description: LocalizedString;
 }
 
 export interface Tour {
     id: string;
-    title: { [key in (typeof i18n.locales)[number]]?: string };
+    title: LocalizedString;
     slug: string;
-    description: { [key in (typeof i18n.locales)[number]]?: string };
+    description: LocalizedString;
     price?: number;
     duration_days: number;
     duration_nights: number;
@@ -37,9 +39,9 @@ export interface Tour {
     gallery?: string[];
     itinerary?: ItineraryItem[] | string;
     categoryIds?: string[];
-    metaTitle?: { [key in (typeof i18n.locales)[number]]?: string };
-    metaDescription?: { [key in (typeof i18n.locales)[number]]?: string };
-    keywords?: { [key in (typeof i18n.locales)[number]]?: string };
+    metaTitle?: LocalizedString;
+    metaDescription?: LocalizedString;
+    keywords?: LocalizedString;
     included?: string[];
     notIncluded?: string[];
     createdAt?: string;
@@ -47,31 +49,31 @@ export interface Tour {
 
 export interface Post {
     id: string;
-    title: { [key in (typeof i18n.locales)[number]]?: string };
+    title: LocalizedString;
     slug: string;
-    content: { [key in (typeof i18n.locales)[number]]?: string };
+    content: LocalizedString;
     featuredImage?: string;
     createdAt?: string; // Should be ISO string
     isPublished?: boolean;
     publishedAt?: string | null; // Should be ISO string or null
     seo?: {
-        title: { [key in (typeof i18n.locales)[number]]?: string };
-        metaDescription: { [key in (typeof i18n.locales)[number]]?: string };
-        keywords: { [key in (typeof i18n.locales)[number]]?: string };
+        title: LocalizedString;
+        metaDescription: LocalizedString;
+        keywords: LocalizedString;
     };
 }
 
 export interface Category {
     id: string;
-    name: { [key in (typeof i18n.locales)[number]]?: string };
+    name: LocalizedString;
     slug: string;
     parentId?: string | null;
 }
 
 export interface Testimonial {
     id: string;
-    authorName: { [key in (typeof i18n.locales)[number]]?: string };
-    quote: { [key in (typeof i18n.locales)[number]]?: string };
+    authorName: LocalizedString;
+    quote: LocalizedString;
     isVisible: boolean;
 }
 
@@ -103,24 +105,24 @@ export interface SiteSettings {
     socialYoutube?: string;
     facebookPixelId?: string;
     googleAnalyticsId?: string;
-    aiTripTitle?: { [key in (typeof i18n.locales)[number]]?: string };
-    aiTripDescription?: { [key in (typeof i18n.locales)[number]]?: string };
+    aiTripTitle?: LocalizedString;
+    aiTripDescription?: LocalizedString;
     aiTripImageUrl?: string;
 }
 
 export interface LocalizationString {
     id: string;
     key: string;
-    translations: { [key in (typeof i18n.locales)[number]]?: string };
+    translations: LocalizedString;
 }
 
 export interface Slider {
     id: string;
-    title: { [key in (typeof i18n.locales)[number]]?: string };
-    description: { [key in (typeof i18n.locales)[number]]?: string };
+    title: LocalizedString;
+    description: LocalizedString;
     imageUrl: string;
     buttonUrl?: string;
-    buttonText?: { [key in (typeof i18n.locales)[number]]?: string };
+    buttonText?: LocalizedString;
     order?: number;
     overlayColor?: string;
     overlayOpacity?: number;
