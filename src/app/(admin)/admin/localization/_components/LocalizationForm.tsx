@@ -1,209 +1,156 @@
-'use server';
 
-import { revalidatePath } from 'next/cache';
-import { 
-    saveTour as dbSaveTour, 
-    deleteTour as dbDeleteTour,
-    saveCategory as dbSaveCategory,
-    deleteCategory as dbDeleteCategory,
-    savePost as dbSavePost,
-    deletePost as dbDeletePost,
-    saveSlider as dbSaveSlider,
-    deleteSlider as dbDeleteSlider,
-    saveTestimonial as dbSaveTestimonial,
-    deleteTestimonial as dbDeleteTestimonial,
-    saveSubscriber as dbSaveSubscriber,
-    saveOrder as dbSaveOrder,
-    saveSiteSettings as dbSaveSiteSettings,
-    saveLocalizationConfig as dbSaveLocalizationConfig,
-    getLocalizationConfig,
-    getPost,
-    saveLocalization as dbSaveLocalization,
-    deleteLocalization as dbDeleteLocalization,
-    getTour
-} from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
-import { i18n } from '@/i18n-config';
-import { z } from 'zod';
+'use client';
 
-// ========== TOUR ACTIONS ==========
+import { useTransition, useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { LocalizationString, Language } from '@/lib/definitions';
+import { saveLocalization } from '@/lib/actions';
+import { toast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getLocalizationConfig } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export async function saveTour(tourData: any, tourId?: string) {
-    const existingTour = tourId ? await getTour(tourId) : null;
-    
-    const dataToSave: Partial<Tour> = {
-      ...existingTour,
-      ...tourData,
-      price: Number(tourData.price) || 0,
-      gallery: Array.isArray(tourData.gallery)
-        ? tourData.gallery
-        : (tourData.gallery?.split('\n') || []).filter((url: string) => url.trim() !== ''),
-      included: Array.isArray(tourData.included)
-        ? tourData.included
-        : (tourData.included?.split('\n') || []).filter((item: string) => item.trim() !== ''),
-      notIncluded: Array.isArray(tourData.notIncluded)
-        ? tourData.notIncluded
-        : (tourData.notIncluded?.split('\n') || []).filter((item: string) => item.trim() !== ''),
-      duration_days: Number(tourData.duration_days) || 0,
-      duration_nights: Number(tourData.duration_nights) || 0,
-    };
+const createLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
 
-    if (!tourId) {
-        dataToSave.createdAt = new Date().toISOString();
-    }
-    
-    await dbSaveTour(dataToSave, tourId);
-    
-    revalidatePath('/admin/tours');
-    revalidatePath('/(main)/[lang]', 'layout');
-    revalidatePath('/(main)/[lang]/tours', 'layout');
-    if (tourData.slug) {
+const getFormSchema = (locales: string[]) => z.object({
+  key: z.string().min(1, 'Key is required. Use dot notation (e.g., page.title)'),
+  translations: createLocalizedStringSchema(locales),
+});
+
+type LocalizationFormProps = {
+  localizationString?: LocalizationString | null;
+  onFormSubmit: () => void;
+};
+
+export default function LocalizationForm({ localizationString, onFormSubmit }: LocalizationFormProps) {
+  const [isPending, startTransition] = useTransition();
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchLocales() {
+        setLoading(true);
         const config = await getLocalizationConfig();
-        const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
-        locales.forEach(lang => {
-             revalidatePath(`/(main)/${lang}/tours/${tourData.slug}`);
-        })
+        setLanguages(config?.languages || []);
+        setLoading(false);
     }
-}
+    fetchLocales();
+  }, []);
+  
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
+  type LocalizationFormValues = z.infer<typeof formSchema>;
 
-export async function deleteTour(tourId: string) {
-    await dbDeleteTour(tourId);
-    revalidatePath('/admin/tours');
-    revalidatePath('/(main)/[lang]', 'layout');
-    revalidatePath('/(main)/[lang]/tours', 'layout');
-}
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
+  const defaultValues: LocalizationFormValues = localizationString ? {
+    key: localizationString.key,
+    translations: localizationString.translations || emptyLocalized,
+  } : {
+    key: '',
+    translations: emptyLocalized,
+  };
 
-// ========== CATEGORY ACTIONS ==========
+  const form = useForm<LocalizationFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues,
+  });
 
-export async function saveCategory(categoryData: Partial<Category>, categoryId?: string) {
-    await dbSaveCategory(categoryData, categoryId);
-    revalidatePath('/admin/categories');
-}
-
-export async function deleteCategory(categoryId: string) {
-    await dbDeleteCategory(categoryId);
-    revalidatePath('/admin/categories');
-}
-
-// ========== POST ACTIONS ==========
-
-export async function savePost(postData: Partial<Post>, postId?: string) {
-    const dataToSave: any = { ...postData };
-
-    if (!postId) { // Creating a new post
-        dataToSave.createdAt = new Date().toISOString();
+  useEffect(() => {
+    if (!loading) {
+      form.reset(defaultValues);
     }
+  }, [loading, localizationString, form, defaultValues]);
 
-    const existingPost = postId ? await getPost(postId) : null;
-    
-    if (postData.isPublished && !existingPost?.isPublished) {
-        dataToSave.publishedAt = new Date().toISOString();
-    } else if (!postData.isPublished) {
-        dataToSave.publishedAt = null;
-    }
-
-
-    await dbSavePost(dataToSave, postId);
-    revalidatePath('/admin/posts');
-    revalidatePath('/(main)/[lang]/blog', 'layout');
-}
-
-export async function deletePost(postId: string) {
-    await dbDeletePost(postId);
-    revalidatePath('/admin/posts');
-    revalidatePath('/(main)/[lang]/blog', 'layout');
-}
-
-// ========== SLIDER ACTIONS ==========
-
-export async function saveSlider(slider: Partial<Slider>, sliderId?: string) {
-    await dbSaveSlider(slider, sliderId);
-revalidatePath('/admin/sliders');
-revalidatePath('/(main)/[lang]', 'layout');
-}
-
-export async function deleteSlider(sliderId: string) {
-    await dbDeleteSlider(sliderId);
-revalidatePath('/admin/sliders');
-revalidatePath('/(main)/[lang]', 'layout');
-}
-
-// ========== TESTIMONIAL ACTIONS ==========
-
-export async function saveTestimonial(formData: FormData, testimonialId?: string) {
-    const config = await getLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
-    const authorName: { [key: string]: string } = {};
-    const quote: { [key: string]: string } = {};
-    locales.forEach(lang => {
-        authorName[lang] = formData.get(`authorName.${lang}`) as string;
-        quote[lang] = formData.get(`quote.${lang}`) as string;
+  const processSubmit = (values: LocalizationFormValues) => {
+    startTransition(async () => {
+        const formData = new FormData();
+        formData.append('key', values.key);
+        Object.entries(values.translations).forEach(([lang, value]) => {
+            if (value) {
+                formData.append(`translations.${lang}`, value);
+            }
+        });
+        
+        try {
+            await saveLocalization(formData, localizationString?.id);
+            toast({
+                title: "Success",
+                description: `String has been ${localizationString ? 'updated' : 'created'}.`,
+            });
+            onFormSubmit();
+        } catch (error) {
+            console.error(error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: `Failed to save string.`,
+            });
+        }
     });
+  }
 
-    const testimonialData: Partial<Testimonial> = {
-        authorName,
-        quote,
-        isVisible: formData.get('isVisible') === 'true',
-    };
+  if (loading) {
+    return <Skeleton className="h-96 w-full" />
+  }
 
-    await dbSaveTestimonial(testimonialData, testimonialId);
-revalidatePath('/admin/testimonials');
-revalidatePath('/(main)/[lang]/testimonials');
-}
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name='key'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Key</FormLabel>
+              <FormControl>
+                <Input placeholder='e.g., navigation.home' {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Tabs defaultValue={languages[0]?.code} className="w-full">
+          <TabsList>
+            {languages.map(lang => (
+              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
+            ))}
+          </TabsList>
+          {languages.map(lang => (
+            <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
+              <FormField
+                control={form.control}
+                name={`translations.${lang.code}`}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Translation ({lang.name})</FormLabel>
+                    <FormControl>
+                      <Input placeholder={`Text in ${lang.name}`} {...field} value={field.value || ''} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </TabsContent>
+          ))}
+        </Tabs>
 
-export async function deleteTestimonial(testimonialId: string) {
-    await dbDeleteTestimonial(testimonialId);
-revalidatePath('/admin/testimonials');
-revalidatePath('/(main)/[lang]/testimonials');
-}
-
-// ========== LOCALIZATION ACTIONS ==========
-export async function saveLocalization(formData: FormData, localizationId?: string) {
-    const config = await getLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
-    const translations: { [key: string]: string } = {};
-    locales.forEach(lang => {
-        translations[lang] = formData.get(`translations.${lang}`) as string;
-    });
-    
-    const localizationData: Partial<LocalizationString> = {
-        key: formData.get('key') as string,
-        translations
-    }
-    
-    await dbSaveLocalization(localizationData, localizationId);
-    revalidatePath('/admin/localization');
-}
-
-export async function deleteLocalization(localizationId: string) {
-    await dbDeleteLocalization(localizationId);
-    revalidatePath('/admin/localization');
-}
-
-
-// ========== SETTINGS ACTIONS ==========
-
-export async function saveSiteSettings(settings: Partial<SiteSettings>) {
-    await dbSaveSiteSettings(settings);
-    revalidatePath('/admin/settings');
-    revalidatePath('/', 'layout'); // Revalidate all pages that might use settings
-}
-
-// ========== SUBSCRIBER ACTIONS ==========
-
-export async function saveSubscriber(email: string) {
-    const subscriberSchema = z.string().email();
-    const validatedEmail = subscriberSchema.parse(email);
-    
-    await dbSaveSubscriber(validatedEmail);
-    revalidatePath('/admin/subscribers');
-}
-
-// ========== ORDER ACTIONS ==========
-
-export async function createOrder(orderData: Partial<Order>) {
-    await dbSaveOrder(orderData);
-    revalidatePath('/admin/orders');
-    // Potentially revalidate other paths if orders are displayed publicly
+        <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save String'}</Button>
+      </form>
+    </Form>
+  );
 }

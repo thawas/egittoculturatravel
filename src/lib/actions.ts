@@ -19,8 +19,8 @@ import {
     getLocalizationConfig,
     getPost,
     getTour,
-    saveLocalization,
-    deleteLocalization,
+    saveLocalization as dbSaveLocalization,
+    deleteLocalization as dbDeleteLocalization,
     saveLocalizationConfig as dbSaveLocalizationConfig,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
@@ -30,7 +30,6 @@ import { z } from 'zod';
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: any, tourId?: string) {
-    console.log("DEBUG: Server action 'saveTour' received data:", tourData);
     await dbSaveTour(tourData, tourId);
     
     revalidatePath('/admin/tours');
@@ -144,6 +143,27 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
     revalidatePath('/', 'layout');
 }
 
+export async function saveLocalization(formData: FormData, localizationId?: string) {
+    const config = await getLocalizationConfig();
+    const locales = config?.languages.map((l: Language) => l.code) || i18n.locales;
+    const translations: { [key: string]: string } = {};
+    locales.forEach(lang => {
+        translations[lang] = formData.get(`translations.${lang}`) as string;
+    });
+    
+    const localizationData: Partial<LocalizationString> = {
+        key: formData.get('key') as string,
+        translations
+    }
+    
+    await dbSaveLocalization(localizationData, localizationId);
+    revalidatePath('/admin/localization');
+}
+
+export async function deleteLocalization(localizationId: string) {
+    await dbDeleteLocalization(localizationId);
+    revalidatePath('/admin/localization');
+}
 
 
 // ========== SETTINGS ACTIONS ==========
