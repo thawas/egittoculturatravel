@@ -6,6 +6,7 @@ import { Topbar } from "@/components/Topbar";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { getSiteSettings, getLocalizationConfig } from "@/lib/data";
+import { CurrencyProvider } from "@/context/CurrencyContext";
 
 export default async function MainLayout({
   children,
@@ -20,13 +21,15 @@ export default async function MainLayout({
   const currencies = localizationConfig?.currencies || [];
   
   return (
-    <div className="flex flex-col min-h-screen">
-      <div className="sticky top-0 z-50">
-        <Topbar lang={params.lang} settings={settings} dictionary={dictionary} currencies={currencies} />
-        <Header dictionary={dictionary} lang={params.lang} settings={settings} />
-      </div>
-      <main className="flex-grow">{children}</main>
-      <Footer dictionary={dictionary} settings={settings} />
-    </div>
+    <CurrencyProvider currencies={currencies} defaultCurrency={settings?.defaultCurrency || 'usd'}>
+        <div className="flex flex-col min-h-screen">
+        <div className="sticky top-0 z-50">
+            <Topbar lang={params.lang} settings={settings} dictionary={dictionary} />
+            <Header dictionary={dictionary} lang={params.lang} settings={settings} />
+        </div>
+        <main className="flex-grow">{children}</main>
+        <Footer dictionary={dictionary} settings={settings} />
+        </div>
+    </CurrencyProvider>
   );
 }

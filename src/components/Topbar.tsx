@@ -23,10 +23,10 @@ const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-export const Topbar = ({ lang, settings, dictionary, currencies }: { lang: Locale, settings: SiteSettings | null, dictionary: any, currencies: Currency[] }) => {
+export const Topbar = ({ lang, settings, dictionary }: { lang: Locale, settings: SiteSettings | null, dictionary: any }) => {
     const pathname = usePathname();
     const router = useRouter();
-    const { currency, setCurrency } = useCurrency();
+    const { currency, setCurrency, currencies } = useCurrency();
     
     const handleLanguageChange = (newLocale: Locale) => {
         if (!pathname) return;
