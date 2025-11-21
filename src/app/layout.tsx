@@ -4,7 +4,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { getI18nConfig } from '@/i18n-config';
+import { i18n } from '@/i18n-config';
 import { getSiteSettings } from '@/lib/data';
 import { DynamicTheme } from '@/components/DynamicTheme';
 import Script from 'next/script';
@@ -28,7 +28,6 @@ export async function generateMetadata({
 }
 
 export async function generateStaticParams() {
-  const i18n = await getI18nConfig();
   return i18n.locales.map((locale) => ({ lang: locale }));
 }
 

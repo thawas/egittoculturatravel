@@ -2,35 +2,12 @@
 'use server';
 
 import { getFirestore, Timestamp, FirestoreError } from "firebase-admin/firestore";
-import admin from 'firebase-admin';
+import { getFirebaseAdmin } from "@/firebase/admin";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 
-function initializeAdminApp() {
-  if (admin.apps.length > 0) {
-    return admin.app();
-  }
-
-  try {
-    if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
-      const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
-      console.log("Initializing Firebase Admin SDK with Service Account.");
-      return admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
-      });
-    } else {
-      console.warn("FIREBASE_SERVICE_ACCOUNT_KEY not found. Initializing with Application Default Credentials.");
-      return admin.initializeApp();
-    }
-  } catch (e: any) {
-    console.error("Firebase Admin SDK initialization failed:", e.message);
-    throw new Error(`Firebase Admin SDK could not be initialized. Error: ${e.message}`);
-  }
-}
-
-const adminApp = initializeAdminApp();
+const adminApp = getFirebaseAdmin();
 const firestore = getFirestore(adminApp);
-const auth = admin.auth(adminApp);
-
+const auth = adminApp.auth();
 
 function mapDocToData<T>(doc: admin.firestore.DocumentSnapshot): T {
   const data = doc.data();

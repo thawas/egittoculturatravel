@@ -15,21 +15,25 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiInstanceRef = useRef<firebaseui.auth.AuthUI | null>(null);
 
   useEffect(() => {
+    // Only initialize and start UI if auth is ready and the container is mounted.
     if (!auth || !uiContainerRef.current) {
       return;
     }
 
-    // Get or create a new FirebaseUI instance
+    // Get or create a new FirebaseUI instance to prevent re-initialization on re-renders.
     if (!uiInstanceRef.current) {
         uiInstanceRef.current = new firebaseui.auth.AuthUI(auth);
     }
     const ui = uiInstanceRef.current;
 
-    const handleSignInSuccess = async (authResult: UserCredential) => {
+    const handleSignInSuccess = async (authResult: UserCredential, redirectUrl?: string | undefined) => {
+        // This callback runs after a successful sign-in.
         if (authResult.additionalUserInfo?.isNewUser) {
             try {
-                const success = await setUserRole(authResult.user.uid, 'admin');
-                if (success) {
+                // Call the server action to securely check if this is the first user
+                // and assign the 'admin' role if so.
+                const isAdmin = await setUserRole(authResult.user.uid, 'admin');
+                if (isAdmin) {
                     toast({
                         title: 'Admin Account Created',
                         description: 'You have been assigned the admin role as the first user.',
@@ -44,7 +48,9 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
                 });
             }
         }
-        return false; // Prevent redirect, onAuthStateChanged will handle it
+        // Return false to prevent the FirebaseUI widget from automatically redirecting.
+        // The redirect is handled by the onAuthStateChanged listener in the AdminLayout.
+        return false; 
     };
 
     const uiConfig: firebaseui.auth.Config = {
@@ -58,18 +64,20 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
         },
     };
     
-    // Start the UI
+    // Start the FirebaseUI widget.
     if (uiContainerRef.current) {
       ui.start(uiContainerRef.current, uiConfig);
     }
     
-    // Cleanup function
+    // Cleanup function to reset the widget when the component unmounts.
     return () => {
-        // It's better to manage the instance manually to avoid issues
-        // ui.delete(); 
+        if (uiInstanceRef.current) {
+            uiInstanceRef.current.delete();
+            uiInstanceRef.current = null;
+        }
     };
 
-  }, [auth]); // Depend only on auth
+  }, [auth]); // The effect should only re-run if the auth object itself changes.
 
   return <div ref={uiContainerRef} className="w-full min-h-[200px]" />;
 };
