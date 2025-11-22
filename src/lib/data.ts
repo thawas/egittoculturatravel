@@ -317,16 +317,11 @@ export async function deleteLocalization(id: string) {
 // Settings
 export async function getSiteSettings(): Promise<SiteSettings | null> {
     const settingsDocRef = adminFirestore.doc("settings/site");
-    try {
-        const docSnap = await settingsDocRef.get();
-        if (docSnap.exists) {
-            return docSnap.data() as SiteSettings;
-        } else {
-            console.warn("Site settings document not found at /settings/site");
-            return null;
-        }
-    } catch (e) {
-        console.error("Error getting site settings:", e);
+    const docSnap = await settingsDocRef.get();
+    if (docSnap.exists) {
+        return docSnap.data() as SiteSettings;
+    } else {
+        console.warn("Site settings document not found at /settings/site");
         return null;
     }
 }
