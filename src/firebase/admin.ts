@@ -2,6 +2,7 @@
 import * as admin from 'firebase-admin';
 
 // This is a global cache for the Firebase admin app instance.
+// It prevents re-initializing the app on every server-side function call in a serverless environment.
 let app: admin.app.App | null = null;
 
 function initializeFirebaseAdmin(): admin.app.App {
