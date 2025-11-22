@@ -13,7 +13,7 @@ function initializeFirebaseAdmin(): admin.app.App {
   }
   
   // If there are already initialized apps (e.g., due to hot-reloading),
-  // use the first one available.
+  // use the first one available. This is a safeguard.
   if (admin.apps.length > 0) {
     adminApp = admin.apps[0]!;
     return adminApp;
@@ -31,7 +31,7 @@ function initializeFirebaseAdmin(): admin.app.App {
     } else {
       // Fallback to Application Default Credentials if the key isn't set.
       // This is useful for local development with `gcloud auth application-default login`
-      // or in managed Google Cloud environments.
+      // or in managed Google Cloud environments like Cloud Workstations.
       console.log('Initializing Firebase Admin with Application Default Credentials.');
       adminApp = admin.initializeApp({
         credential: admin.credential.applicationDefault(),
