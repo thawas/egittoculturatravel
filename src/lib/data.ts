@@ -249,30 +249,35 @@ export async function deleteTestimonial(id: string) {
 // Localization
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
     const configDocRef = adminFirestore.doc("localization/site");
-    const docSnap = await configDocRef.get();
-    if (docSnap.exists) {
-        const data = docSnap.data() as any;
+    try {
+        const docSnap = await configDocRef.get();
+        if (docSnap.exists) {
+            const data = docSnap.data() as any;
 
-        // Data migration: Handle old string-based languages
-        const languages = (data.languages || []).map((lang: any) => {
-            if (typeof lang === 'string') {
-                // This handles the "en,English" format
-                const parts = lang.split(',');
-                if (parts.length === 2) {
-                    return { code: parts[0], name: parts[1] };
+            // Data migration: Handle old string-based languages
+            const languages = (data.languages || []).map((lang: any) => {
+                if (typeof lang === 'string') {
+                    // This handles the "en,English" format
+                    const parts = lang.split(',');
+                    if (parts.length === 2) {
+                        return { code: parts[0], name: parts[1] };
+                    }
+                    // This handles just "en" format
+                    return { code: lang, name: lang };
                 }
-                // This handles just "en" format
-                return { code: lang, name: lang };
-            }
-            return lang;
-        });
+                return lang;
+            });
 
-        return {
-            ...data,
-            languages: languages,
-        } as LocalizationConfig;
+            return {
+                ...data,
+                languages: languages,
+            } as LocalizationConfig;
+        }
+        return { languages: [], currencies: [] };
+    } catch (e) {
+        console.error("Error fetching localization config, returning default. Error:", e);
+        return { languages: [], currencies: [] };
     }
-    return { languages: [], currencies: [] };
 }
 
 
