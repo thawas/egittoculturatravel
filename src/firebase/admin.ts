@@ -1,3 +1,4 @@
+
 import * as admin from 'firebase-admin';
 
 // This is a robust way to initialize the Firebase Admin SDK in a serverless environment
@@ -20,22 +21,23 @@ function initializeFirebaseAdmin(): admin.app.App {
   }
 
   try {
+    // Check if the service account key is available in environment variables
     const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
     if (serviceAccountKey) {
-      // Initialize with service account key from environment variable
       admin.initializeApp({
         credential: admin.credential.cert(JSON.parse(serviceAccountKey)),
       });
     } else {
-      // Fallback for environments where the key isn't set (like local dev with gcloud auth)
-      // This will use Application Default Credentials.
+      // Fallback to Application Default Credentials if the key isn't set.
+      // This is useful for local development with `gcloud auth application-default login`
+      // or in Google Cloud environments.
       admin.initializeApp({
         credential: admin.credential.applicationDefault(),
       });
     }
   } catch (e: any) {
     // If initialization fails but an app already exists (e.g., in a hot-reload scenario),
-    // we just ignore the error. Otherwise, we log it.
+    // we just ignore the error. Otherwise, we log it for debugging.
     if (e.code !== 'app/duplicate-app') {
       console.error('Firebase admin initialization error', e.stack);
     }
