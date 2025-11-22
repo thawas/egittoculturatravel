@@ -11,7 +11,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { getSliders } from '@/lib/data';
 import { Slider as SliderDef } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from './ui/skeleton';
@@ -34,20 +33,7 @@ function hexToRgba(hex: string, opacity: number): string {
     return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }
 
-// The Slider now receives lang as a prop
-export function Slider({ dictionary, lang }: { dictionary: any, lang: Locale }) {
-  const [sliders, setSliders] = React.useState<SliderDef[]>([]);
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const fetchSliders = async () => {
-      setLoading(true);
-      const allSliders = await getSliders();
-      setSliders(allSliders);
-      setLoading(false);
-    };
-    fetchSliders();
-  }, []);
+export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any, lang: Locale, sliders: SliderDef[], loading: boolean }) {
 
   if (loading) {
     return (

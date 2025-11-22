@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { saveLocalizationConfig } from '@/lib/actions';
+import { saveLocalizationConfig, getLocalizationConfigAction } from '@/lib/actions';
 import { LocalizationConfig } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,7 +21,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getLocalizationConfig as fetchLocalizationConfig } from '@/lib/data';
 
 const languageSchema = z.object({
   code: z.string().min(2, 'Code is required').max(5),
@@ -70,7 +69,7 @@ export default function AdminLocalizationPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const config = await fetchLocalizationConfig();
+      const config = await getLocalizationConfigAction();
       if (config) {
         form.reset({
           languages: config.languages || [],

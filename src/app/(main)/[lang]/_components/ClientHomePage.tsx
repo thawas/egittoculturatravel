@@ -4,23 +4,17 @@ import Link from "next/link";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
 import { Locale, i18n } from "@/i18n-config";
-import { Category, Post, Tour, SiteSettings } from "@/lib/definitions";
+import { Category, Post, Tour, SiteSettings, Slider as SliderDef } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Bot } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
-import { getSiteSettings } from "@/lib/data";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
-    const [settings, setSettings] = useState<SiteSettings | null>(null);
-
-    useEffect(() => {
-        getSiteSettings().then(setSettings);
-    }, [])
+const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
 
     return (
     <div className="bg-gray-50 py-16">
@@ -41,13 +35,17 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
                     </form>
                 </div>
                  <div className="relative h-80 md:h-96">
-                    <Image
-                        src={settings?.aiTripImageUrl || "https://picsum.photos/seed/ai-bot/600/700"}
-                        alt="AI helping plan a trip"
-                        fill
-                        className="object-contain"
-                        data-ai-hint="robot planning travel"
-                    />
+                    {settings?.aiTripImageUrl ? (
+                        <Image
+                            src={settings.aiTripImageUrl}
+                            alt="AI helping plan a trip"
+                            fill
+                            className="object-contain"
+                            data-ai-hint="robot planning travel"
+                        />
+                    ) : (
+                        <Skeleton className="w-full h-full" />
+                    )}
                 </div>
             </div>
         </div>
@@ -164,13 +162,13 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 )
 
 
-export default function ClientHomePage({ tours, posts, categories, dictionary, lang }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, lang: Locale }) {
+export default function ClientHomePage({ tours, posts, categories, dictionary, lang, settings, sliders }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, lang: Locale, settings: SiteSettings | null, sliders: SliderDef[] }) {
 
   return (
     <>
-      <Slider dictionary={dictionary} lang={lang} />
+      <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={false} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
-      <DreamTripAI dictionary={dictionary} lang={lang} />
+      <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
   );

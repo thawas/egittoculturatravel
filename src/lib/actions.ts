@@ -111,14 +111,15 @@ export async function getUsers(): Promise<UserProfile[]> {
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: any, tourId?: string) {
+    const config = await getLocalizationConfig();
+    const locales = config?.languages.map((l: Language) => l.code) || [];
+
     await dbSaveTour(tourData, tourId);
     
     revalidatePath('/admin/tours');
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
     if (tourData.slug) {
-        const config = await getLocalizationConfig();
-        const locales = config?.languages.map((l: Language) => l.code) || [];
         locales.forEach(lang => {
              revalidatePath(`/(main)/${lang}/tours/${tourData.slug}`);
         })
@@ -214,6 +215,10 @@ revalidatePath('/(main)/[lang]/testimonials');
 }
 
 // ========== LOCALIZATION ACTIONS ==========
+export async function getLocalizationConfigAction(): Promise<LocalizationConfig | null> {
+    return await getLocalizationConfig();
+}
+
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     const configDocRef = doc(adminFirestore, "localization/site");
     // Ensure languages are saved as objects
