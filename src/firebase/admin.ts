@@ -45,6 +45,13 @@ function getAdminApp(): App {
   console.log(
     'Initializing Firebase Admin with Application Default Credentials.'
   );
+  // Check if there are any existing apps, and use the default one if it exists.
+  if (getApps().length > 0) {
+    const defaultApp = admin.app();
+    global.__firebase_admin_app__ = defaultApp;
+    return defaultApp;
+  }
+  
   const app = initializeApp();
 
   // Cache the initialized app.
