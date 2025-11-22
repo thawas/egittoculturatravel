@@ -1,53 +1,41 @@
 
 import * as admin from 'firebase-admin';
 
-// This interface is a trick to augment the global object in a type-safe way.
-interface GlobalWithFirebase extends NodeJS.Global {
-  firebaseAdminApp?: admin.app.App;
-}
+let app: admin.app.App;
 
-const getFirebaseAdmin = (): admin.app.App => {
-  const globalWithFirebase = global as GlobalWithFirebase;
-
-  // If the app is already initialized in the global cache, return it.
-  if (globalWithFirebase.firebaseAdminApp) {
-    return globalWithFirebase.firebaseAdminApp;
-  }
-
-  // If admin.apps already has an app, it means it was initialized elsewhere
-  // (e.g., by another part of the serverless function). Use it.
+try {
+  // Check if the app is already initialized
   if (admin.apps.length > 0) {
-    globalWithFirebase.firebaseAdminApp = admin.app();
-    return globalWithFirebase.firebaseAdminApp;
-  }
-  
-  // Otherwise, initialize a new app.
-  const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-  let credential;
+    app = admin.app();
+  } else {
+    const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+    let credential;
 
-  if (serviceAccountKey) {
-    try {
-      const serviceAccount = JSON.parse(serviceAccountKey);
-      credential = admin.credential.cert(serviceAccount);
-    } catch (e) {
-      console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY:", e);
-      // Fallback to default credentials if parsing fails
+    if (serviceAccountKey) {
+      try {
+        const serviceAccount = JSON.parse(serviceAccountKey);
+        credential = admin.credential.cert(serviceAccount);
+      } catch (e) {
+        console.error("FATAL: Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Using application default credentials as a fallback.", e);
+        credential = admin.credential.applicationDefault();
+      }
+    } else {
+      console.warn("WARNING: FIREBASE_SERVICE_ACCOUNT_KEY not set. Using application default credentials. This might fail if not in a properly configured Google Cloud environment.");
       credential = admin.credential.applicationDefault();
     }
-  } else {
-    console.log("Initializing Firebase Admin with Application Default Credentials.");
-    credential = admin.credential.applicationDefault();
+    
+    app = admin.initializeApp({ credential });
   }
+} catch (error) {
+    console.error("FATAL: Firebase Admin SDK initialization failed.", error);
+    // We throw an error here to make it clear that the admin SDK is not available.
+    // This will cause server-side operations to fail, but it provides a clear error message.
+    throw new Error("Could not initialize Firebase Admin SDK. Server-side functionality will not work.");
+}
 
-  const app = admin.initializeApp({ credential });
 
-  // Cache the newly initialized app in the global object.
-  globalWithFirebase.firebaseAdminApp = app;
-  return app;
-};
-
-const adminApp = getFirebaseAdmin();
-const adminFirestore = adminApp.firestore();
-const adminAuth = adminApp.auth();
+const adminApp = app;
+const adminFirestore = admin.firestore(adminApp);
+const adminAuth = admin.auth(adminApp);
 
 export { adminApp, adminFirestore, adminAuth };
