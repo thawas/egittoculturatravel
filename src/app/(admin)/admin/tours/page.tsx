@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { getTours, getCategories, getLocalizationConfig } from '@/lib/data';
+import { getToursPageData } from '@/lib/actions';
 import { Tour, Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -29,11 +29,7 @@ export default function AdminToursPage() {
     startTransition(async () => {
       setLoading(true);
       try {
-        const [allTours, allCategories, localizationConfig] = await Promise.all([
-          getTours(),
-          getCategories(),
-          getLocalizationConfig(),
-        ]);
+        const { allTours, allCategories, localizationConfig } = await getToursPageData();
         setTours(allTours);
         setCategories(allCategories);
         setLanguages(localizationConfig?.languages || []);

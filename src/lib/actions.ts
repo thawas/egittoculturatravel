@@ -3,6 +3,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
+    getTours as dbGetTours,
+    getCategories as dbGetCategories,
     saveTour as dbSaveTour, 
     deleteTour as dbDeleteTour,
     saveCategory as dbSaveCategory,
@@ -108,6 +110,15 @@ export async function getUsers(): Promise<UserProfile[]> {
 
 
 // ========== TOUR ACTIONS ==========
+
+export async function getToursPageData() {
+    const [allTours, allCategories, localizationConfig] = await Promise.all([
+        dbGetTours(),
+        dbGetCategories(),
+        dbGetLocalizationConfig(),
+    ]);
+    return { allTours, allCategories, localizationConfig };
+}
 
 export async function saveTour(tourData: any, tourId?: string) {
     const config = await dbGetLocalizationConfig();
@@ -219,6 +230,10 @@ export async function getLocalizationConfigAction(): Promise<LocalizationConfig 
 }
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
+    await dbSaveSiteSettings({
+        defaultLanguage: config.languages?.[0]?.code,
+        defaultCurrency: config.currencies?.[0]?.code,
+    });
     await dbSaveLocalizationConfig(config);
     revalidatePath('/admin/localization');
     revalidatePath('/', 'layout');
