@@ -25,7 +25,6 @@ import {
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
 import { adminAuth, adminFirestore } from '@/firebase/admin';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 
 // ========== AUTH ACTIONS ==========
@@ -220,13 +219,13 @@ export async function getLocalizationConfigAction(): Promise<LocalizationConfig 
 }
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
-    const configDocRef = doc(adminFirestore, "localization/site");
+    const configDocRef = adminFirestore.collection("localization").doc("site");
     // Ensure languages are saved as objects
     const dataToSave = {
         ...config,
         languages: config.languages?.map(lang => ({ code: lang.code, name: lang.name })) || [],
     };
-    await setDoc(configDocRef, dataToSave, { merge: true });
+    await configDocRef.set(dataToSave, { merge: true });
     revalidatePath('/admin/localization');
     revalidatePath('/', 'layout');
 }

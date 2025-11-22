@@ -1,7 +1,5 @@
 
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
-
-// Use the SERVER-side Firestore instance for data modifications
 import { adminFirestore } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
