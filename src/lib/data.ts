@@ -257,8 +257,13 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
             // Data migration: Handle old string-based languages
             const languages = (data.languages || []).map((lang: any) => {
                 if (typeof lang === 'string') {
-                    const [code, name] = lang.split(',');
-                    return { code: code || '', name: name || '' };
+                    // This handles the "en,English" format
+                    const parts = lang.split(',');
+                    if (parts.length === 2) {
+                        return { code: parts[0], name: parts[1] };
+                    }
+                    // This handles just "en" format
+                    return { code: lang, name: lang };
                 }
                 return lang;
             });

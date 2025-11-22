@@ -23,7 +23,6 @@ const getInitials = (name: string | undefined) => {
 
 export const columns = ({ refetch }: ColumnsProps): ColumnDef<UserProfile>[] => [
   {
-    id: 'email',
     accessorKey: 'email',
     header: 'User',
     cell: ({ row }) => {

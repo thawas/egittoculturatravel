@@ -16,7 +16,7 @@ import {
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
     saveSiteSettings as dbSaveSiteSettings,
-    getLocalizationConfig,
+    getLocalizationConfig as dbGetLocalizationConfig,
     getPost,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
@@ -30,10 +30,10 @@ import { adminAuth, adminFirestore } from '@/firebase/admin';
 // ========== AUTH ACTIONS ==========
 
 export async function setUserRole(uid: string): Promise<boolean> {
-    const userCountSnapshot = await adminFirestore.collection('users').count().get();
-    const userCount = userCountSnapshot.data().count;
+    const usersCollection = adminFirestore.collection('users');
+    const snapshot = await usersCollection.limit(1).get();
 
-    if (userCount === 0) {
+    if (snapshot.empty) {
       console.log(`First user! Setting role to admin for UID: ${uid}`);
       await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
       await dbSaveUser(uid, { role: 'admin' });
@@ -110,7 +110,7 @@ export async function getUsers(): Promise<UserProfile[]> {
 // ========== TOUR ACTIONS ==========
 
 export async function saveTour(tourData: any, tourId?: string) {
-    const config = await getLocalizationConfig();
+    const config = await dbGetLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
 
     await dbSaveTour(tourData, tourId);
@@ -187,7 +187,7 @@ revalidatePath('/(main)/[lang]', 'layout');
 // ========== TESTIMONIAL ACTIONS ==========
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
-    const config = await getLocalizationConfig();
+    const config = await dbGetLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
     const authorName: { [key: string]: string } = {};
     const quote: { [key: string]: string } = {};
@@ -215,24 +215,18 @@ revalidatePath('/(main)/[lang]/testimonials');
 
 // ========== LOCALIZATION ACTIONS ==========
 export async function getLocalizationConfigAction(): Promise<LocalizationConfig | null> {
-    return await getLocalizationConfig();
+    return await dbGetLocalizationConfig();
 }
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
-    const configDocRef = adminFirestore.collection("localization").doc("site");
-    // Ensure languages are saved as objects
-    const dataToSave = {
-        ...config,
-        languages: config.languages?.map(lang => ({ code: lang.code, name: lang.name })) || [],
-    };
-    await configDocRef.set(dataToSave, { merge: true });
+    await dbSaveLocalizationConfig(config);
     revalidatePath('/admin/localization');
     revalidatePath('/', 'layout');
 }
 
 
 export async function saveLocalization(formData: FormData, localizationId?: string) {
-    const config = await getLocalizationConfig();
+    const config = await dbGetLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
     const translations: { [key: string]: string } = {};
     locales.forEach(lang => {
