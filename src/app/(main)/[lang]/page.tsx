@@ -4,7 +4,8 @@ import { getTours, getPosts, getCategories, getSiteSettings, getSliders } from "
 import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
 
-export default async function HomePage({ params: { lang } }: { params: { lang: Locale } }) {
+export default async function HomePage({ params }: { params: { lang: Locale } }) {
+  const { lang } = params;
   const dictionary = await getDictionary(lang);
   const [allTours, allPosts, allCategories, settings, sliders] = await Promise.all([
     getTours(),
