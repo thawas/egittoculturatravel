@@ -5,7 +5,7 @@ import { Header } from '@/components/Header';
 import { Topbar } from '@/components/Topbar';
 import { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
-import { getSiteSettings, getLocalizationConfig } from '@/lib/data';
+import { getLayoutData } from '@/lib/actions';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 
 export default async function MainLayout({
@@ -16,8 +16,7 @@ export default async function MainLayout({
   params: { lang: Locale };
 }) {
   const dictionary = await getDictionary(lang);
-  const settings = await getSiteSettings();
-  const localizationConfig = await getLocalizationConfig();
+  const { settings, localizationConfig } = await getLayoutData();
   const currencies = localizationConfig?.currencies || [];
 
   return (

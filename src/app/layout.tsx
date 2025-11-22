@@ -5,7 +5,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { i18n } from '@/i18n-config';
-import { getSiteSettings } from '@/lib/data';
+import { getLayoutData } from '@/lib/actions';
 import { DynamicTheme } from '@/components/DynamicTheme';
 import Script from 'next/script';
 
@@ -16,7 +16,7 @@ export async function generateMetadata({
 }: {
   params: { lang: string };
 }): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const { settings } = await getLayoutData();
   return {
     title: settings?.siteName || 'Egitto Cultura Travel',
     description:
@@ -38,7 +38,7 @@ export default async function RootLayout({
   children: React.ReactNode;
   params: { lang: string };
 }>) {
-  const settings = await getSiteSettings();
+  const { settings } = await getLayoutData();
 
   return (
     <html lang={params.lang} suppressHydrationWarning>

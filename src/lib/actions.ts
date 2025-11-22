@@ -17,8 +17,10 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
+    getSiteSettings,
     saveSiteSettings as dbSaveSiteSettings,
-    getLocalizationConfig as dbGetLocalizationConfig,
+    getLocalizationConfig,
+    saveLocalizationConfig as dbSaveLocalizationConfig,
     getPost,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
@@ -28,6 +30,16 @@ import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, Localiz
 import { z } from 'zod';
 import { adminAuth, adminFirestore } from '@/firebase/admin';
 
+
+// ========== LAYOUT DATA ACTION ==========
+
+export async function getLayoutData() {
+    const [settings, localizationConfig] = await Promise.all([
+        getSiteSettings(),
+        getLocalizationConfig(),
+    ]);
+    return { settings, localizationConfig };
+}
 
 // ========== AUTH ACTIONS ==========
 
@@ -115,13 +127,13 @@ export async function getToursPageData() {
     const [allTours, allCategories, localizationConfig] = await Promise.all([
         dbGetTours(),
         dbGetCategories(),
-        dbGetLocalizationConfig(),
+        getLocalizationConfig(),
     ]);
     return { allTours, allCategories, localizationConfig };
 }
 
 export async function saveTour(tourData: any, tourId?: string) {
-    const config = await dbGetLocalizationConfig();
+    const config = await getLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
 
     await dbSaveTour(tourData, tourId);
@@ -198,7 +210,7 @@ revalidatePath('/(main)/[lang]', 'layout');
 // ========== TESTIMONIAL ACTIONS ==========
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
-    const config = await dbGetLocalizationConfig();
+    const config = await getLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
     const authorName: { [key: string]: string } = {};
     const quote: { [key: string]: string } = {};
@@ -226,7 +238,7 @@ revalidatePath('/(main)/[lang]/testimonials');
 
 // ========== LOCALIZATION ACTIONS ==========
 export async function getLocalizationConfigAction(): Promise<LocalizationConfig | null> {
-    return await dbGetLocalizationConfig();
+    return await getLocalizationConfig();
 }
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
@@ -241,7 +253,7 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
 
 
 export async function saveLocalization(formData: FormData, localizationId?: string) {
-    const config = await dbGetLocalizationConfig();
+    const config = await getLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
     const translations: { [key: string]: string } = {};
     locales.forEach(lang => {
