@@ -1,4 +1,3 @@
-
 import * as admin from 'firebase-admin';
 
 // This is a robust way to initialize the Firebase Admin SDK in a serverless environment
