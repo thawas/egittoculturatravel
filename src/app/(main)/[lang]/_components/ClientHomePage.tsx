@@ -195,8 +195,9 @@ export default function ClientHomePage({ dictionary, lang, tours, posts, sliders
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    console.log('[ClientHomePage] Received data:', { tours, posts, sliders });
     setLoading(false);
-  }, [])
+  }, [tours, posts, sliders])
   
   return (
     <>

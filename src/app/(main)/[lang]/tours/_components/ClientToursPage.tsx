@@ -15,8 +15,9 @@ export default function ClientToursPage({ dictionary, lang, tours }: { dictionar
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
+    console.log('[ClientToursPage] Received data:', { tours });
     setHasMounted(true);
-  }, []);
+  }, [tours]);
   
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
