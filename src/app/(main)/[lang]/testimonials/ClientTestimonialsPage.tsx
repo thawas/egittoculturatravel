@@ -1,7 +1,7 @@
 
 'use client';
 import { useEffect, useState } from 'react';
-import { getTestimonials } from '@/lib/data';
+import { getTestimonials } from '@/lib/actions';
 import { Testimonial } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
