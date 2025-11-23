@@ -52,6 +52,7 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
     if (href === '/') return `/${currentLang}`;
+    // This was the source of the bug. It should not have a trailing slash.
     return `/${currentLang}${href}`;
   }
 
