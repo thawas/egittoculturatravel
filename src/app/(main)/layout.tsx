@@ -20,7 +20,6 @@ export default async function MainLayout({
   // Components will fetch their own data or use defaults.
 
   return (
-    // The provider will now fetch its own data.
     <CurrencyProvider>
       <div className="flex flex-col min-h-screen">
         <div className="sticky top-0 z-50">

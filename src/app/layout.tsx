@@ -5,36 +5,18 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { i18n } from '@/i18n-config';
-import { getSiteSettings } from '@/lib/data';
+// Removed getSiteSettings import to prevent server-side data fetching in layout
 import { DynamicTheme } from '@/components/DynamicTheme';
 import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'] });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string };
-}): Promise<Metadata> {
-  // This may fail if the server-side auth issue persists, but it's for metadata only
-  // and won't crash the page render itself.
-  try {
-    const settings = await getSiteSettings();
-    return {
-      title: settings?.siteName || 'Egitto Cultura Travel',
-      description:
-        settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
-      openGraph: {
-        images: [settings?.logoUrl || ''],
-      },
-    };
-  } catch (error) {
-    console.error("Failed to generate metadata:", error);
+// Return static metadata to avoid server-side data fetching and prevent crashes.
+export function generateMetadata(): Metadata {
     return {
       title: 'Egitto Cultura Travel',
       description: 'Your expert travel agency for tours in Egypt.',
-    }
-  }
+    };
 }
 
 export async function generateStaticParams() {
