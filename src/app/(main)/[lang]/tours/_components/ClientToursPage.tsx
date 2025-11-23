@@ -75,7 +75,9 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {tours.map((tour, index) => {
               const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
-              const linkHref = `/${lang}/tours/${tour.slug}`;
+              const tourSlug = tour.slug?.[lang] || tour.slug?.[i18n.defaultLocale];
+              if (!tourSlug) return null;
+              const linkHref = `/${lang}/tours/${tourSlug}`;
               const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
 
               return (

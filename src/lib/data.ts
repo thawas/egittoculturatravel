@@ -1,7 +1,7 @@
 
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminFirestore } from '@/firebase/admin';
-import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp, Filter } from 'firebase-admin/firestore';
 
 export function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   const data = doc.data();
@@ -44,18 +44,25 @@ export async function getTours(): Promise<Tour[]> {
 export async function getTourBySlug(slug: string): Promise<Tour | null> {
     if (!slug) return null;
     const toursCollection = adminFirestore.collection("tours");
-    
-    console.log(`[dbGetTourBySlug] Querying Firestore for slug: "${slug}"`);
+    const locales = (await getLocalizationConfig())?.languages.map(l => l.code) || ['en'];
 
-    const q = toursCollection.where('slug', '==', slug);
+    console.log(`[dbGetTourBySlug] Querying Firestore for slug: "${slug}" across locales: ${locales.join(', ')}`);
+
+    const slugQueries = locales.map(locale => {
+        return toursCollection.where(`slug.${locale}`, '==', slug).get();
+    });
+
     try {
-        const snapshot = await q.get();
-        if (!snapshot.empty) {
-            const doc = snapshot.docs[0];
-            console.log(`[dbGetTourBySlug] Found matching document with ID: ${doc.id}`);
-            return mapDocToData<Tour>(doc);
+        const snapshots = await Promise.all(slugQueries);
+        for (const snapshot of snapshots) {
+            if (!snapshot.empty) {
+                const doc = snapshot.docs[0];
+                console.log(`[dbGetTourBySlug] Found matching document with ID: ${doc.id}`);
+                return mapDocToData<Tour>(doc);
+            }
         }
-        console.warn(`[dbGetTourBySlug] No tour found with slug: "${slug}"`);
+
+        console.warn(`[dbGetTourBySlug] No tour found with slug: "${slug}" in any locale.`);
         return null;
     } catch (e) {
         console.error(`Firestore error getting tour by slug:`, e);

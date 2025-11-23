@@ -124,7 +124,9 @@ const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], di
                     {tours.map((tour) => {
                         const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
                         const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
-                        const linkHref = `/${lang}/tours/${tour.slug}`;
+                        const tourSlug = tour.slug?.[lang] || tour.slug?.[i18n.defaultLocale];
+                        if (!tourSlug) return null;
+                        const linkHref = `/${lang}/tours/${tourSlug}`;
                         return (
                             <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
                                <CardHeader className="p-0">

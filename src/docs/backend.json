@@ -17,8 +17,14 @@
           }
         },
         "slug": {
-          "type": "string",
-          "description": "The URL-friendly slug for the tour."
+          "type": "object",
+          "description": "The URL-friendly slug for the tour in multiple languages.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
         },
         "description": {
           "type": "object",
@@ -231,7 +237,14 @@
       "properties": {
         "languages": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "name": { "type": "string" }
+            },
+             "required": ["code", "name"]
+          }
         },
         "currencies": {
           "type": "array",

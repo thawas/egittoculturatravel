@@ -50,7 +50,7 @@ const getFormSchema = (locales: string[]) => {
 
   return z.object({
     title: createLocalizedSchema(locales, true),
-    slug: z.string().min(1, 'Slug is required.'),
+    slug: createLocalizedSchema(locales, true),
     description: createLocalizedSchema(locales, false),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
@@ -173,7 +173,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     
     const defaultValues: TourFormValues = {
         title: getSafeLocalized(tour?.title),
-        slug: tour?.slug || '',
+        slug: getSafeLocalized(tour?.slug),
         description: getSafeLocalized(tour?.description),
         price: tour?.price,
         duration_days: tour?.duration_days,
@@ -314,6 +314,19 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                         )}
                     />
                     <FormField
+                      control={form.control}
+                      name={`slug.${lang.code}`}
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Slug ({lang.name}) {lang.code === i18n.defaultLocale && requiredMarker}</FormLabel>
+                          <FormControl>
+                              <Input placeholder={`tour-slug-in-${lang.name}`} {...field} value={field.value ?? ''} disabled={!!tour} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                    <FormField
                         control={form.control}
                         name={`description.${lang.code}`}
                         render={({ field }) => (
@@ -332,21 +345,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 </TabsContent>
             ))}
         </Tabs>
-
-        <FormField
-            control={form.control}
-            name='slug'
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Slug {requiredMarker}</FormLabel>
-                <FormControl>
-                    <Input placeholder='tour-slug-goes-here' {...field} value={field.value ?? ''} disabled={!!tour} />
-                </FormControl>
-                <FormDescription>Unique URL-friendly identifier for the tour. Cannot be changed after creation.</FormDescription>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
         
         <Card>
             <CardHeader><CardTitle>Pricing</CardTitle></CardHeader>
