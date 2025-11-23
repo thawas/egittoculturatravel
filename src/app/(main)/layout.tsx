@@ -29,6 +29,7 @@ export default async function MainLayout({
         <main className="flex-grow">{children}</main>
         <ClientOnly>
             <Footer
+              lang={lang}
               footerDict={dictionary.footer}
               navDict={dictionary.navigation}
             />

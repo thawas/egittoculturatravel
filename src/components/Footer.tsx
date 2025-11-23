@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTransition, useState, useEffect } from "react";
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
+import { Locale, i18n } from "@/i18n-config";
 
 
 const formSchema = z.object({
@@ -24,7 +25,7 @@ const formSchema = z.object({
 
 type SubscriberFormValues = z.infer<typeof formSchema>;
 
-export const Footer = ({ footerDict, navDict }: { footerDict: any, navDict: any }) => {
+export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict: any, lang: Locale }) => {
   const [isPending, startTransition] = useTransition();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const { toast } = useToast();
@@ -42,6 +43,12 @@ export const Footer = ({ footerDict, navDict }: { footerDict: any, navDict: any 
     };
     fetchSettings();
   }, []);
+
+  const getLinkPath = (href: string) => {
+    const currentLang = lang || i18n.defaultLocale;
+    if (href === '/') return `/${currentLang}`;
+    return `/${currentLang}${href}`;
+  }
 
   const siteName = settings?.siteName || "Egitto Cultura Travel";
   const logoUrl = settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE-White-1024x357.png";
@@ -88,7 +95,7 @@ export const Footer = ({ footerDict, navDict }: { footerDict: any, navDict: any 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Column 1: Logo & Info */}
             <div className="space-y-4 lg:col-span-1">
-                <Link href="/" className="inline-block">
+                <Link href={getLinkPath('/')} className="inline-block">
                      <Image src={logoUrl} alt={`${siteName} Logo`} width={180} height={63} />
                 </Link>
                 <p>{footerDict.description}</p>
@@ -105,11 +112,11 @@ export const Footer = ({ footerDict, navDict }: { footerDict: any, navDict: any 
             <div>
                 <h3 className="font-bold text-white mb-4 uppercase">{footerDict.links.title}</h3>
                 <ul className="space-y-2">
-                    <li><Link href="/" className="hover:text-white transition-colors">{navDict.home}</Link></li>
-                    <li><Link href="/tours" className="hover:text-white transition-colors">{navDict.tours}</Link></li>
-                    <li><Link href="/about" className="hover:text-white transition-colors">{navDict.about}</Link></li>
-                     <li><Link href="/testimonials" className="hover:text-white transition-colors">{navDict.testimonials}</Link></li>
-                    <li><Link href="/contact" className="hover:text-white transition-colors">{navDict.contact}</Link></li>
+                    <li><Link href={getLinkPath('/')} className="hover:text-white transition-colors">{navDict.home}</Link></li>
+                    <li><Link href={getLinkPath('/tours')} className="hover:text-white transition-colors">{navDict.tours}</Link></li>
+                    <li><Link href={getLinkPath('/about')} className="hover:text-white transition-colors">{navDict.about}</Link></li>
+                     <li><Link href={getLinkPath('/testimonials')} className="hover:text-white transition-colors">{navDict.testimonials}</Link></li>
+                    <li><Link href={getLinkPath('/contact')} className="hover:text-white transition-colors">{navDict.contact}</Link></li>
                 </ul>
             </div>
 
