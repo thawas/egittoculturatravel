@@ -45,13 +45,17 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
     if (!slug) return null;
     const toursCollection = adminFirestore.collection("tours");
     
+    console.log(`[dbGetTourBySlug] Querying Firestore for slug: "${slug}"`);
+
     const q = toursCollection.where('slug', '==', slug);
     try {
         const snapshot = await q.get();
         if (!snapshot.empty) {
             const doc = snapshot.docs[0];
+            console.log(`[dbGetTourBySlug] Found matching document with ID: ${doc.id}`);
             return mapDocToData<Tour>(doc);
         }
+        console.warn(`[dbGetTourBySlug] No tour found with slug: "${slug}"`);
         return null;
     } catch (e) {
         console.error(`Firestore error getting tour by slug:`, e);
