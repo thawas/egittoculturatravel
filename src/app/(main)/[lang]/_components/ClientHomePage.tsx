@@ -124,10 +124,11 @@ const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], di
                     {tours.map((tour) => {
                         const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
                         const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
+                        const linkHref = `/${lang}/tours/${tour.slug}`;
                         return (
                             <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
                                <CardHeader className="p-0">
-                                 <Link href={`/${lang}/tours/${tour.slug}`} className="block relative h-60 w-full">
+                                 <Link href={linkHref} className="block relative h-60 w-full">
                                     <Image
                                         src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
                                         alt={tourTitle || 'Tour image'}
@@ -137,7 +138,7 @@ const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], di
                                 </Link>
                                </CardHeader>
                                 <CardContent className="p-6 flex-grow">
-                                    <Link href={`/${lang}/tours/${tour.slug}`}>
+                                    <Link href={linkHref}>
                                         <CardTitle className="text-xl mb-3 hover:text-primary transition-colors">{tourTitle}</CardTitle>
                                     </Link>
                                     <div className="flex items-center text-muted-foreground text-sm space-x-4">
@@ -164,7 +165,7 @@ const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], di
                                         )}
                                         
                                         <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
-                                            <Link href={`/${lang}/tours/${tour.slug}`}>{dictionary.tour.view_details}</Link>
+                                            <Link href={linkHref}>{dictionary.tour.view_details}</Link>
                                         </Button>
                                     </div>
                                 </CardFooter>
