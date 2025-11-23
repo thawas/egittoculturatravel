@@ -87,7 +87,7 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
                     {tours.map((tour) => {
                         const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
                         const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
-                        const tourSlug = tour.slug?.[lang] || tour.slug?.[i18n.defaultLocale];
+                        const tourSlug = tour.slug;
                         if (!tourSlug) return null;
                         const linkHref = `/${lang}/tours/${tourSlug}`;
                         return (
@@ -200,16 +200,6 @@ export default function ClientHomePage({ dictionary, lang, tours, posts, sliders
   
   return (
     <>
-      <div className="bg-yellow-100 p-4 border border-yellow-400">
-        <h2 className="text-lg font-bold text-yellow-800">Debug Data: Home Page</h2>
-        <h3 className="font-semibold mt-2">Tours ({tours.length})</h3>
-        <pre className="text-xs bg-white p-2 rounded max-h-60 overflow-auto">{JSON.stringify(tours, null, 2)}</pre>
-        <h3 className="font-semibold mt-2">Posts ({posts.length})</h3>
-        <pre className="text-xs bg-white p-2 rounded max-h-60 overflow-auto">{JSON.stringify(posts, null, 2)}</pre>
-        <h3 className="font-semibold mt-2">Sliders ({sliders.length})</h3>
-        <pre className="text-xs bg-white p-2 rounded max-h-60 overflow-auto">{JSON.stringify(sliders, null, 2)}</pre>
-      </div>
-
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
       <DreamTripAI dictionary={dictionary} lang={lang} />

@@ -157,33 +157,21 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
       {itinerary && itinerary.length > 0 && (
         <div className="mt-12">
             <h2 className="text-2xl font-bold mb-6">Daily Itinerary</h2>
-            <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
-              <AccordionItem value="item-1">
-                <AccordionTrigger className="text-xl font-medium">
-                  {dictionary.tour.daily_itinerary || 'Daily Itinerary'}
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-6 pl-2 border-l-2 border-primary/20 ml-1">
-                    {itinerary.sort((a,b) => a.day - b.day).map((day) => (
-                      <div key={day.day} className="relative">
-                         <div className="absolute -left-[1.2rem] top-1 h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
-                            {day.day}
-                        </div>
-                        <div className="ml-4">
-                            <h4 className="font-semibold text-lg">
-                            {day.title?.[lang] || day.title?.[i18n.defaultLocale]}
-                            </h4>
-                            <div className="text-muted-foreground mt-1 prose dark:prose-invert max-w-full">
-                               <ReactMarkdown>
-                                {day.description?.[lang] || day.description?.[i18n.defaultLocale] || ''}
-                               </ReactMarkdown>
-                            </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
+            <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+              {itinerary.sort((a,b) => a.day - b.day).map((day, index) => (
+                <AccordionItem value={`item-${index}`} key={day.day}>
+                  <AccordionTrigger className="text-xl font-medium">
+                    {`Day ${day.day}: ${day.title?.[lang] || day.title?.[i18n.defaultLocale]}`}
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="prose dark:prose-invert max-w-full">
+                        <ReactMarkdown>
+                          {day.description?.[lang] || day.description?.[i18n.defaultLocale] || ''}
+                        </ReactMarkdown>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
             </Accordion>
         </div>
       )}

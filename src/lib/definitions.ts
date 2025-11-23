@@ -30,7 +30,7 @@ export interface ItineraryItem {
 export interface Tour {
     id: string;
     title: LocalizedString;
-    slug: LocalizedString;
+    slug: string;
     description: LocalizedString;
     price?: number;
     duration_days: number;

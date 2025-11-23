@@ -17,14 +17,8 @@
           }
         },
         "slug": {
-          "type": "object",
-          "description": "The URL-friendly slug for the tour in multiple languages.",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+          "type": "string",
+          "description": "The URL-friendly slug for the tour."
         },
         "description": {
           "type": "object",
@@ -351,5 +345,3 @@
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
   }
 }
-
-    
