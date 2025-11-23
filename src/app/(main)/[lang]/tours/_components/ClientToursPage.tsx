@@ -9,40 +9,13 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { firestore } from '@/firebase/client';
-import { collection, getDocs, query, DocumentSnapshot } from 'firebase/firestore';
 
-function mapDocToData<T>(doc: DocumentSnapshot): T {
-  const data = doc.data();
-  const id = doc.id;
-  return { ...data, id } as T;
-}
-
-
-export default function ClientToursPage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
+export default function ClientToursPage({ dictionary, lang, tours }: { dictionary: any, lang: Locale, tours: Tour[] }) {
   const { getFormattedPrice } = useCurrency();
   const [hasMounted, setHasMounted] = useState(false);
-  const [tours, setTours] = useState<Tour[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setHasMounted(true);
-    const fetchTours = async () => {
-      setLoading(true);
-      try {
-        const toursQuery = query(collection(firestore, 'tours'));
-        const snapshot = await getDocs(toursQuery);
-        console.log("[ClientToursPage] Fetched tours snapshot:", snapshot.docs.length, "docs");
-        const mappedTours = snapshot.docs.map(doc => mapDocToData<Tour>(doc));
-        console.log("[ClientToursPage] Mapped tours data:", mappedTours);
-        setTours(mappedTours);
-      } catch (error) {
-        console.error("Failed to fetch tours:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTours();
   }, []);
   
   const getDurationString = (days: number, nights: number) => {
@@ -58,22 +31,8 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
   return (
     <div className="container mx-auto py-12 px-4">
         <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i}>
-                <Skeleton className="h-64 w-full rounded-t-lg" />
-                <div className="p-4 border border-t-0 rounded-b-lg">
-                  <Skeleton className="h-6 w-3/4 mb-2 rounded" />
-                  <Skeleton className="h-4 w-1/2 mb-4 rounded" />
-                  <div className="flex justify-between items-center">
-                    <Skeleton className="h-8 w-24 rounded" />
-                    <Skeleton className="h-10 w-28 rounded" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+        {tours.length === 0 ? (
+           <p className="text-center text-muted-foreground">No tours available at the moment. Please check back later.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {tours.map((tour, index) => {

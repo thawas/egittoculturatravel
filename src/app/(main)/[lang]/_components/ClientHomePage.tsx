@@ -14,14 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { firestore } from '@/firebase/client';
-import { collection, getDocs, doc, getDoc, query, where, orderBy, limit, DocumentSnapshot } from 'firebase/firestore';
-
-function mapDocToData<T>(doc: DocumentSnapshot): T {
-  const data = doc.data();
-  const id = doc.id;
-  return { ...data, id } as T;
-}
-
+import { doc, getDoc } from 'firebase/firestore';
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -77,43 +70,13 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
 )};
 
 
-const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], dictionary: any, lang: Locale, loading: boolean }) => {
+const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) => {
     const { getFormattedPrice } = useCurrency();
     const [hasMounted, setHasMounted] = useState(false);
 
     useEffect(() => {
         setHasMounted(true);
     }, []);
-
-    if (loading) {
-        return (
-            <div className="py-16 bg-white">
-                 <div className="container mx-auto px-4">
-                    <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
-                    <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {Array.from({length: 3}).map((_, i) => (
-                             <Card key={i} className="overflow-hidden shadow-lg flex flex-col">
-                               <CardHeader className="p-0">
-                                 <Skeleton className="h-60 w-full" />
-                               </CardHeader>
-                                <CardContent className="p-6 flex-grow">
-                                    <Skeleton className="h-6 w-3/4 mb-3" />
-                                    <Skeleton className="h-4 w-1/2" />
-                                </CardContent>
-                                 <CardFooter className="p-6 bg-gray-50/50">
-                                    <div className="w-full flex justify-between items-center">
-                                        <Skeleton className="h-7 w-24" />
-                                        <Skeleton className="h-10 w-28" />
-                                    </div>
-                                </CardFooter>
-                            </Card>
-                        ))}
-                    </div>
-                 </div>
-            </div>
-        )
-    }
     
     return (
         <div className="py-16 bg-white">
@@ -185,32 +148,7 @@ const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], di
     )
 }
 
-const DiscoverEgypt = ({ posts, dictionary, lang, loading }: { posts: Post[], dictionary: any, lang: Locale, loading: boolean }) => {
-    
-    if (loading) {
-        return (
-             <div className="py-16 bg-gray-50">
-                <div className="container mx-auto px-4">
-                    <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.discover.title}</h2>
-                    <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {Array.from({length: 3}).map((_, i) => (
-                             <Card key={i} className="overflow-hidden shadow-sm">
-                                <Skeleton className="h-56 w-full" />
-                                <CardContent className="p-6">
-                                    <Skeleton className="h-5 w-3/4 mb-2" />
-                                    <Skeleton className="h-4 w-full mb-1" />
-                                    <Skeleton className="h-4 w-full mb-4" />
-                                    <Skeleton className="h-4 w-1/3" />
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        )
-    }
-
+const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary: any, lang: Locale }) => {
     return (
         <div className="py-16 bg-gray-50">
             <div className="container mx-auto px-4">
@@ -245,50 +183,27 @@ const DiscoverEgypt = ({ posts, dictionary, lang, loading }: { posts: Post[], di
     )
 }
 
+interface ClientHomePageProps {
+  dictionary: any;
+  lang: Locale;
+  tours: Tour[];
+  posts: Post[];
+  sliders: SliderDef[];
+}
 
-export default function ClientHomePage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
-  const [tours, setTours] = useState<Tour[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [sliders, setSliders] = useState<SliderDef[]>([]);
+export default function ClientHomePage({ dictionary, lang, tours, posts, sliders }: ClientHomePageProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-        setLoading(true);
-        try {
-            const toursQuery = query(collection(firestore, 'tours'), limit(3));
-            const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), limit(3));
-            const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order'));
-
-            const [toursSnapshot, postsSnapshot, slidersSnapshot] = await Promise.all([
-                getDocs(toursQuery),
-                getDocs(postsQuery),
-                getDocs(slidersQuery)
-            ]);
-
-            console.log("[ClientHomePage] Fetched tours snapshot:", toursSnapshot.docs.length, "docs");
-            const mappedTours = toursSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
-            console.log("[ClientHomePage] Mapped tours data:", mappedTours);
-            setTours(mappedTours);
-
-            setPosts(postsSnapshot.docs.map(doc => mapDocToData<Post>(doc)));
-            setSliders(slidersSnapshot.docs.map(doc => mapDocToData<SliderDef>(doc)));
-            
-        } catch (error) {
-            console.error("Failed to fetch homepage data on client:", error);
-        } finally {
-            setLoading(false);
-        }
-    }
-    fetchData();
-  }, []);
-
+    setLoading(false);
+  }, [])
+  
   return (
     <>
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
-      <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} loading={loading} />
+      <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
       <DreamTripAI dictionary={dictionary} lang={lang} />
-      <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} loading={loading} />
+      <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
   );
 }
