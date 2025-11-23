@@ -16,9 +16,6 @@ export default async function MainLayout({
 }) {
   const dictionary = await getDictionary(lang);
 
-  // Data fetching is removed from here to prevent server crashes.
-  // Components will fetch their own data or use defaults.
-
   return (
     <CurrencyProvider>
       <div className="flex flex-col min-h-screen">

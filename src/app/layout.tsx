@@ -5,7 +5,6 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { i18n } from '@/i18n-config';
-// Removed getSiteSettings import to prevent server-side data fetching in layout
 import { DynamicTheme } from '@/components/DynamicTheme';
 import Script from 'next/script';
 
@@ -34,9 +33,7 @@ export default function RootLayout({
   return (
     <html lang={params.lang} suppressHydrationWarning>
       <head>
-        {/* DynamicTheme will now fetch its own data or use defaults */}
         <DynamicTheme />
-        {/* The script tags below will be handled on a subsequent turn if they rely on settings */}
       </head>
       <body className={inter.className}>
         <FirebaseClientProvider>

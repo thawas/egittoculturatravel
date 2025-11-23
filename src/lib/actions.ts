@@ -3,11 +3,23 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
+    getTour as dbGetTour,
+    getTourBySlug as dbGetTourBySlug,
+    getTours as dbGetTours, 
+    getCategories as dbGetCategories,
+    getPosts as dbGetPosts,
+    getPost as dbGetPost,
+    getSliders as dbGetSliders,
+    getTestimonials as dbGetTestimonials,
+    getSiteSettings as dbGetSiteSettings,
+    getLocalizationConfig as dbGetLocalizationConfig,
+    getSubscribers as dbGetSubscribers,
+    getOrders as dbGetOrders,
+    getUsers as dbGetUsers,
     saveTour as dbSaveTour, 
     deleteTour as dbDeleteTour,
     saveCategory as dbSaveCategory,
     deleteCategory as dbDeleteCategory,
-    getPost,
     savePost as dbSavePost,
     deletePost as dbDeletePost,
     saveSlider as dbSaveSlider,
@@ -17,17 +29,66 @@ import {
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
     saveSiteSettings as dbSaveSiteSettings,
-    getLocalizationConfig as dbGetLocalizationConfig,
     saveLocalizationConfig as dbSaveLocalizationConfig,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
-    getUsers as dbGetUsers,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
 import { adminAuth, adminFirestore } from '@/firebase/admin';
-import { getTours as dbGetTours, getCategories as dbGetCategories, getPosts as dbGetPosts, getSiteSettings as dbGetSiteSettings, getTestimonials as dbGetTestimonials, getSliders as dbGetSliders, getSubscribers as dbGetSubscribers, getOrders as dbGetOrders } from './data';
+
+// ========== READ ACTIONS (for client components) ==========
+export async function getTours() {
+    return await dbGetTours();
+}
+export async function getTour(id: string) {
+    return await dbGetTour(id);
+}
+
+export async function getTourBySlug(slug: string) {
+    return await dbGetTourBySlug(slug);
+}
+
+export async function getCategories() {
+    return await dbGetCategories();
+}
+
+export async function getPosts() {
+    return await dbGetPosts();
+}
+
+export async function getPost(id: string) {
+    return await dbGetPost(id);
+}
+
+export async function getSliders() {
+    return await dbGetSliders();
+}
+
+export async function getTestimonials() {
+    return await dbGetTestimonials();
+}
+
+export async function getSiteSettings() {
+    return await dbGetSiteSettings();
+}
+
+export async function getLocalizationConfig() {
+    return await dbGetLocalizationConfig();
+}
+
+export async function getSubscribers() {
+    return await dbGetSubscribers();
+}
+
+export async function getOrders() {
+    return await dbGetOrders();
+}
+
+export async function getUsers() {
+    return await dbGetUsers();
+}
 
 
 // ========== AUTH ACTIONS ==========
@@ -80,13 +141,6 @@ export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'cu
     revalidatePath('/admin/users');
 }
 
-export async function getUsers() {
-    return dbGetUsers();
-}
-
-
-// ========== TOUR ACTIONS ==========
-
 export async function getToursPageData() {
     const [allTours, allCategories, localizationConfig] = await Promise.all([
         dbGetTours(),
@@ -119,9 +173,6 @@ export async function deleteTour(tourId: string) {
     revalidatePath('/(main)/[lang]/tours', 'layout');
 }
 
-
-// ========== CATEGORY ACTIONS ==========
-
 export async function saveCategory(categoryData: Partial<Category>, categoryId?: string) {
     await dbSaveCategory(categoryData, categoryId);
     revalidatePath('/admin/categories');
@@ -132,12 +183,10 @@ export async function deleteCategory(categoryId: string) {
     revalidatePath('/admin/categories');
 }
 
-// ========== POST ACTIONS ==========
-
 export async function savePost(postData: Partial<Post>, postId?: string) {
     const dataToSave: any = { ...postData };
 
-    const existingPost = postId ? await getPost(postId) : null;
+    const existingPost = postId ? await dbGetPost(postId) : null;
     
     if (postData.isPublished && !existingPost?.isPublished) {
         dataToSave.publishedAt = new Date().toISOString();
@@ -157,21 +206,17 @@ export async function deletePost(postId: string) {
     revalidatePath('/(main)/[lang]/blog', 'layout');
 }
 
-// ========== SLIDER ACTIONS ==========
-
 export async function saveSlider(slider: Partial<Slider>, sliderId?: string) {
     await dbSaveSlider(slider, sliderId);
-revalidatePath('/admin/sliders');
-revalidatePath('/(main)/[lang]', 'layout');
+    revalidatePath('/admin/sliders');
+    revalidatePath('/(main)/[lang]', 'layout');
 }
 
 export async function deleteSlider(sliderId: string) {
     await dbDeleteSlider(sliderId);
-revalidatePath('/admin/sliders');
-revalidatePath('/(main)/[lang]', 'layout');
+    revalidatePath('/admin/sliders');
+    revalidatePath('/(main)/[lang]', 'layout');
 }
-
-// ========== TESTIMONIAL ACTIONS ==========
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
     const config = await dbGetLocalizationConfig();
@@ -190,22 +235,16 @@ export async function saveTestimonial(formData: FormData, testimonialId?: string
     };
 
     await dbSaveTestimonial(testimonialData, testimonialId);
-revalidatePath('/admin/testimonials');
-revalidatePath('/(main)/[lang]/testimonials');
+    revalidatePath('/admin/testimonials');
+    revalidatePath('/(main)/[lang]/testimonials');
 }
 
 export async function deleteTestimonial(testimonialId: string) {
     await dbDeleteTestimonial(testimonialId);
-revalidatePath('/admin/testimonials');
-revalidatePath('/(main)/[lang]/testimonials');
+    revalidatePath('/admin/testimonials');
+    revalidatePath('/(main)/[lang]/testimonials');
 }
 
-export async function getTestimonials() {
-    return dbGetTestimonials();
-}
-
-
-// ========== LOCALIZATION ACTIONS ==========
 export async function getLocalizationConfigAction(): Promise<LocalizationConfig | null> {
     return await dbGetLocalizationConfig();
 }
@@ -216,8 +255,8 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
         defaultCurrency: config.currencies?.[0]?.code,
     });
     await dbSaveLocalizationConfig(config);
-revalidatePath('/admin/localization');
-revalidatePath('/', 'layout');
+    revalidatePath('/admin/localization');
+    revalidatePath('/', 'layout');
 }
 
 
@@ -243,21 +282,11 @@ export async function deleteLocalization(localizationId: string) {
     revalidatePath('/admin/localization');
 }
 
-
-// ========== SETTINGS ACTIONS ==========
-
-export async function getSiteSettings() {
-    return dbGetSiteSettings();
-}
-
-
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {
     await dbSaveSiteSettings(settings);
     revalidatePath('/admin/settings');
     revalidatePath('/', 'layout'); // Revalidate all pages that might use settings
 }
-
-// ========== SUBSCRIBER ACTIONS ==========
 
 export async function saveSubscriber(email: string) {
     const subscriberSchema = z.string().email();
@@ -267,20 +296,7 @@ export async function saveSubscriber(email: string) {
     revalidatePath('/admin/subscribers');
 }
 
-// ========== ORDER ACTIONS ==========
-
 export async function createOrder(orderData: Partial<Order>) {
     await dbSaveOrder(orderData);
     revalidatePath('/admin/orders');
-    // Potentially revalidate other paths if orders are displayed publicly
 }
-
-// Re-exporting GET actions to be used in client components
-export { dbGetTours as getTours };
-export { dbGetCategories as getCategories };
-export { dbGetPosts as getPosts };
-export { dbGetSliders as getSliders };
-export { dbGetSubscribers as getSubscribers };
-export { dbGetOrders as getOrders };
-export { dbGetLocalizationConfig as getLocalizationConfig };
-
