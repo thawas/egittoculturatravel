@@ -1,7 +1,7 @@
 
 
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
-import { getAdminFirestore } from '@/firebase/admin';
+import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp, Filter } from 'firebase-admin/firestore';
 
 export function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
@@ -24,7 +24,7 @@ export function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
 
 
 export async function getTours(): Promise<Tour[]> {
-  const adminFirestore = getAdminFirestore();
+  const adminFirestore = adminDb;
   const toursCollection = adminFirestore.collection("tours");
   try {
     const snapshot = await toursCollection.get();
@@ -39,14 +39,14 @@ export async function getTours(): Promise<Tour[]> {
     return allTours;
 
   } catch (e) {
-    console.error("[data.ts getTours] Firestore error getting tours:", e);
+    console.error("[data.ts] Firestore error getting tours:", e);
     return [];
   }
 }
 
 export async function getTourBySlug(slug: string): Promise<Tour | null> {
     if (!slug) return null;
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const toursCollection = adminFirestore.collection("tours");
 
     try {
@@ -64,7 +64,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
 }
 
 export async function getTour(id: string): Promise<Tour | null> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const tourDocRef = adminFirestore.doc(`tours/${id}`);
     const docSnap = await tourDocRef.get();
     if (docSnap.exists) {
@@ -75,7 +75,7 @@ export async function getTour(id: string): Promise<Tour | null> {
 }
 
 export async function saveTour(tourData: Partial<Tour>, id?: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const dataToSave: any = { ...tourData };
     
     if (dataToSave.itinerary && typeof dataToSave.itinerary !== 'string') {
@@ -112,14 +112,14 @@ export async function saveTour(tourData: Partial<Tour>, id?: string) {
 }
 
 export async function deleteTour(id: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const tourDocRef = adminFirestore.doc(`tours/${id}`);
     await tourDocRef.delete();
 }
 
 // Posts
 export async function getPosts(): Promise<Post[]> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const postsCollection = adminFirestore.collection("posts");
     try {
         const q = postsCollection.orderBy("createdAt", "desc");
@@ -137,7 +137,7 @@ export async function getPosts(): Promise<Post[]> {
     }
 }
 export async function getPost(id: string): Promise<Post | null> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const postDocRef = adminFirestore.doc(`posts/${id}`);
     const docSnap = await postDocRef.get();
     if (docSnap.exists) {
@@ -148,7 +148,7 @@ export async function getPost(id: string): Promise<Post | null> {
 }
 
 export async function savePost(post: Partial<Post>, id?: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const dataToSave: any = { ...post };
 
     if (id) {
@@ -161,14 +161,14 @@ export async function savePost(post: Partial<Post>, id?: string) {
 }
 
 export async function deletePost(id: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const postDocRef = adminFirestore.doc(`posts/${id}`);
     await postDocRef.delete();
 }
 
 // Categories
 export async function getCategories(): Promise<Category[]> {
-  const adminFirestore = getAdminFirestore();
+  const adminFirestore = adminDb;
   const categoriesCollection = adminFirestore.collection("categories");
   try {
     const snapshot = await categoriesCollection.get();
@@ -180,7 +180,7 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function saveCategory(category: Partial<Category>, id?: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const dataToSave = { ...category };
     if (id) {
         const categoryDocRef = adminFirestore.doc(`categories/${id}`);
@@ -191,14 +191,14 @@ export async function saveCategory(category: Partial<Category>, id?: string) {
 }
 
 export async function deleteCategory(id: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const categoryDocRef = adminFirestore.doc(`categories/${id}`);
     await categoryDocRef.delete();
 }
 
 // Sliders
 export async function getSliders(): Promise<Slider[]> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const slidersCollection = adminFirestore.collection("sliders");
     const q = slidersCollection.orderBy("order", "asc");
     try {
@@ -217,7 +217,7 @@ export async function getSliders(): Promise<Slider[]> {
 }
 
 export async function saveSlider(slider: Partial<Slider>, id?: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const dataToSave = {
         ...slider,
         order: Number(slider.order) || 0,
@@ -232,14 +232,14 @@ export async function saveSlider(slider: Partial<Slider>, id?: string) {
 }
 
 export async function deleteSlider(id: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const sliderDocRef = adminFirestore.doc(`sliders/${id}`);
     await sliderDocRef.delete();
 }
 
 // Testimonials
 export async function getTestimonials(): Promise<Testimonial[]> {
-  const adminFirestore = getAdminFirestore();
+  const adminFirestore = adminDb;
   const testimonialsCollection = adminFirestore.collection("testimonials");
   try {
     const snapshot = await testimonialsCollection.get();
@@ -251,7 +251,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 }
 
 export async function saveTestimonial(testimonial: Partial<Testimonial>, id?: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     if (id) {
         const testimonialDocRef = adminFirestore.doc(`testimonials/${id}`);
         await testimonialDocRef.set(testimonial, { merge: true });
@@ -261,14 +261,14 @@ export async function saveTestimonial(testimonial: Partial<Testimonial>, id?: st
 }
 
 export async function deleteTestimonial(id: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const testimonialDocRef = adminFirestore.doc(`testimonials/${id}`);
     await testimonialDocRef.delete();
 }
 
 // Localization
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const configDocRef = adminFirestore.doc("localization/site");
     try {
         const docSnap = await configDocRef.get();
@@ -303,7 +303,7 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
 
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const configDocRef = adminFirestore.doc("localization/site");
     const dataToSave = {
         ...config,
@@ -313,7 +313,7 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
 }
 
 export async function getLocalizations(): Promise<LocalizationString[]> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const localizationsCollection = adminFirestore.collection("localizations");
     try {
         const snapshot = await localizationsCollection.get();
@@ -325,7 +325,7 @@ export async function getLocalizations(): Promise<LocalizationString[]> {
 }
 
 export async function saveLocalization(localizationData: Partial<LocalizationString>, id?: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     if (id) {
         await adminFirestore.doc(`localizations/${id}`).set(localizationData, { merge: true });
     } else {
@@ -334,14 +334,14 @@ export async function saveLocalization(localizationData: Partial<LocalizationStr
 }
 
 export async function deleteLocalization(id: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     await adminFirestore.doc(`localizations/${id}`).delete();
 }
 
 
 // Settings
 export async function getSiteSettings(): Promise<SiteSettings | null> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const settingsDocRef = adminFirestore.doc("settings/site");
     const docSnap = await settingsDocRef.get();
     if (docSnap.exists) {
@@ -353,7 +353,7 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
 }
 
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const settingsDocRef = adminFirestore.doc("settings/site");
     const dataToSave = { ...settings };
     await settingsDocRef.set(dataToSave, { merge: true });
@@ -361,7 +361,7 @@ export async function saveSiteSettings(settings: Partial<SiteSettings>) {
 
 // Subscribers
 export async function getSubscribers(): Promise<Subscriber[]> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const subscribersCollection = adminFirestore.collection("subscribers");
     const q = subscribersCollection.orderBy("subscribedAt", "desc");
     try {
@@ -374,7 +374,7 @@ export async function getSubscribers(): Promise<Subscriber[]> {
 }
 
 export async function saveSubscriber(email: string) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const subscriberData = {
         email,
         subscribedAt: FieldValue.serverTimestamp(),
@@ -384,7 +384,7 @@ export async function saveSubscriber(email: string) {
 
 // Orders
 export async function getOrders(): Promise<Order[]> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const ordersCollection = adminFirestore.collection("orders");
     const q = ordersCollection.orderBy("createdAt", "desc");
     try {
@@ -397,7 +397,7 @@ export async function getOrders(): Promise<Order[]> {
 }
 
 export async function saveOrder(orderData: Partial<Order>) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const dataToSave = {
         ...orderData,
         createdAt: FieldValue.serverTimestamp(),
@@ -408,7 +408,7 @@ export async function saveOrder(orderData: Partial<Order>) {
 
 // Users
 export async function getUsers(): Promise<UserProfile[]> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const usersCollection = adminFirestore.collection("users");
     try {
         const snapshot = await usersCollection.get();
@@ -421,7 +421,7 @@ export async function getUsers(): Promise<UserProfile[]> {
 
 
 export async function getUserCount(): Promise<number> {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     try {
         const snapshot = await adminFirestore.collection("users").count().get();
         return snapshot.data().count;
@@ -432,7 +432,7 @@ export async function getUserCount(): Promise<number> {
 }
 
 export async function saveUser(uid: string, data: Partial<UserProfile>) {
-    const adminFirestore = getAdminFirestore();
+    const adminFirestore = adminDb;
     const userDocRef = adminFirestore.doc(`users/${uid}`);
     await userDocRef.set(data, { merge: true });
 }
