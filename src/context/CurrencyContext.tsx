@@ -10,7 +10,7 @@ import { doc, getDoc } from 'firebase/firestore';
 type CurrencyContextType = {
   currency: string;
   setCurrency: (currency: string) => void;
-  getFormattedPrice: (prices: number | { [key: string]: number | null } | undefined) => { price: string | null; hasPrice: boolean };
+  getFormattedPrice: (priceValue: number | undefined | null) => { price: string | null; hasPrice: boolean };
   currencies: Currency[];
 };
 
@@ -60,17 +60,8 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const getFormattedPrice = useCallback((prices: number | { [key: string]: number | null } | undefined) => {
-    let basePrice: number | null | undefined = null;
-
-    if (typeof prices === 'number') {
-        basePrice = prices;
-    } else if (typeof prices === 'object' && prices !== null) {
-        const defaultCurrencyCode = defaultCurrency.toLowerCase();
-        basePrice = prices[defaultCurrencyCode];
-    }
-
-    if (basePrice === null || basePrice === undefined) {
+  const getFormattedPrice = useCallback((basePrice: number | undefined | null) => {
+    if (basePrice === null || basePrice === undefined || basePrice <= 0) {
       return { price: null, hasPrice: false };
     }
     

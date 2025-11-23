@@ -154,10 +154,10 @@ const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], di
                                  <CardFooter className="p-6 bg-gray-50/50">
                                     <div className="w-full flex justify-between items-center">
                                         {hasMounted ? (
-                                            priceInfo.price ? (
+                                            priceInfo.hasPrice ? (
                                                 <p className="text-xl font-bold text-primary">{priceInfo.price}</p>
                                             ) : (
-                                                <p></p> 
+                                                <p className="text-sm font-semibold text-secondary-foreground">{dictionary.tour.get_quote}</p>
                                             )
                                         ) : (
                                             <Skeleton className="h-7 w-24" />
