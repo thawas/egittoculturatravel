@@ -6,7 +6,6 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { i18n, Locale } from '@/i18n-config';
 import { DynamicTheme } from '@/components/DynamicTheme';
-import Script from 'next/script';
 import { getDictionary } from '@/lib/get-dictionary';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import { ClientOnly } from '@/components/ClientOnly';
