@@ -15,7 +15,6 @@ export default function ClientToursPage({ dictionary, lang, tours }: { dictionar
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    console.log('[ClientToursPage] Received data:', { tours });
     setHasMounted(true);
   }, [tours]);
   
@@ -31,6 +30,12 @@ export default function ClientToursPage({ dictionary, lang, tours }: { dictionar
 
   return (
     <div className="container mx-auto py-12 px-4">
+        <div className="bg-yellow-100 p-4 border border-yellow-400 mb-8">
+            <h2 className="text-lg font-bold text-yellow-800">Debug Data: Tours Page</h2>
+            <h3 className="font-semibold mt-2">Tours ({tours.length})</h3>
+            <pre className="text-xs bg-white p-2 rounded max-h-96 overflow-auto">{JSON.stringify(tours, null, 2)}</pre>
+        </div>
+
         <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
         {tours.length === 0 ? (
            <p className="text-center text-muted-foreground">No tours available at the moment. Please check back later.</p>

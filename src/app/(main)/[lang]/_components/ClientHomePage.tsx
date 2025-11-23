@@ -195,12 +195,21 @@ export default function ClientHomePage({ dictionary, lang, tours, posts, sliders
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log('[ClientHomePage] Received data:', { tours, posts, sliders });
     setLoading(false);
   }, [tours, posts, sliders])
   
   return (
     <>
+      <div className="bg-yellow-100 p-4 border border-yellow-400">
+        <h2 className="text-lg font-bold text-yellow-800">Debug Data: Home Page</h2>
+        <h3 className="font-semibold mt-2">Tours ({tours.length})</h3>
+        <pre className="text-xs bg-white p-2 rounded max-h-60 overflow-auto">{JSON.stringify(tours, null, 2)}</pre>
+        <h3 className="font-semibold mt-2">Posts ({posts.length})</h3>
+        <pre className="text-xs bg-white p-2 rounded max-h-60 overflow-auto">{JSON.stringify(posts, null, 2)}</pre>
+        <h3 className="font-semibold mt-2">Sliders ({sliders.length})</h3>
+        <pre className="text-xs bg-white p-2 rounded max-h-60 overflow-auto">{JSON.stringify(sliders, null, 2)}</pre>
+      </div>
+
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
       <DreamTripAI dictionary={dictionary} lang={lang} />
