@@ -9,14 +9,50 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { firestore } from "@/firebase/client";
+import { collection, getDocs, DocumentSnapshot, Timestamp } from "firebase/firestore";
 
-export default function ClientToursPage({ dictionary, lang, tours }: { dictionary: any, lang: Locale, tours: Tour[] }) {
+function mapDocToData<T>(doc: DocumentSnapshot): T {
+  const data = doc.data();
+  const id = doc.id;
+  const result: { [key: string]: any } = { id };
+
+  if (!data) return result as T;
+
+  for (const key in data) {
+    const value = data[key];
+    if (value instanceof Timestamp) {
+      result[key] = value.toDate().toISOString();
+    } else {
+      result[key] = value;
+    }
+  }
+  return result as T;
+}
+
+export default function ClientToursPage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
   const { getFormattedPrice } = useCurrency();
   const [hasMounted, setHasMounted] = useState(false);
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setHasMounted(true);
-  }, [tours]);
+    const fetchTours = async () => {
+        setLoading(true);
+        try {
+            const toursCollection = collection(firestore, "tours");
+            const tourSnapshot = await getDocs(toursCollection);
+            const tourList = tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
+            setTours(tourList);
+        } catch (error) {
+            console.error("Failed to fetch tours:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+    fetchTours();
+  }, []);
   
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -28,9 +64,33 @@ export default function ClientToursPage({ dictionary, lang, tours }: { dictionar
     return dayString || nightString;
   }
 
+  if (loading) {
+    return (
+        <div className="container mx-auto py-12 px-4">
+            <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {Array.from({length: 6}).map((_, index) => (
+                    <Card key={index} className="overflow-hidden h-full flex flex-col">
+                        <Skeleton className="h-64 w-full" />
+                        <CardContent className="p-4 flex-grow flex flex-col">
+                            <Skeleton className="h-6 w-3/4 mb-2" />
+                            <Skeleton className="h-4 w-1/2 mb-4" />
+                             <div className="mt-auto pt-4 flex justify-between items-center">
+                                <Skeleton className="h-6 w-24" />
+                                <Skeleton className="h-10 w-28" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+        </div>
+    )
+  }
+
   return (
     <div className="container mx-auto py-12 px-4">
         <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
+        
         {tours.length === 0 ? (
            <p className="text-center text-muted-foreground">No tours available at the moment. Please check back later.</p>
         ) : (
@@ -84,3 +144,5 @@ export default function ClientToursPage({ dictionary, lang, tours }: { dictionar
       </div>
   );
 }
+
+    

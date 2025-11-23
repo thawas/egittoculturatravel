@@ -7,12 +7,24 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
 import { firestore } from '@/firebase/client';
-import { collection, getDocs, query, where, DocumentSnapshot } from 'firebase/firestore';
+import { collection, getDocs, query, where, DocumentSnapshot, Timestamp } from 'firebase/firestore';
 
 function mapDocToData<T>(doc: DocumentSnapshot): T {
   const data = doc.data();
   const id = doc.id;
-  return { ...data, id } as T;
+  const result: { [key: string]: any } = { id };
+
+  if (!data) return result as T;
+
+  for (const key in data) {
+    const value = data[key];
+    if (value instanceof Timestamp) {
+      result[key] = value.toDate().toISOString();
+    } else {
+      result[key] = value;
+    }
+  }
+  return result as T;
 }
 
 

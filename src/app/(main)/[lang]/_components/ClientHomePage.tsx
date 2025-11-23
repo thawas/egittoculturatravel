@@ -14,7 +14,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { firestore } from '@/firebase/client';
-import { doc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, orderBy, limit, DocumentSnapshot, Timestamp } from 'firebase/firestore';
+
+function mapDocToData<T>(doc: DocumentSnapshot): T {
+  const data = doc.data();
+  const id = doc.id;
+  const result: { [key: string]: any } = { id };
+
+  if (!data) return result as T;
+
+  for (const key in data) {
+    const value = data[key];
+    if (value instanceof Timestamp) {
+      result[key] = value.toDate().toISOString();
+    } else {
+      result[key] = value;
+    }
+  }
+  return result as T;
+}
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -186,17 +204,40 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 interface ClientHomePageProps {
   dictionary: any;
   lang: Locale;
-  tours: Tour[];
-  posts: Post[];
-  sliders: SliderDef[];
 }
 
-export default function ClientHomePage({ dictionary, lang, tours, posts, sliders }: ClientHomePageProps) {
+export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps) {
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [sliders, setSliders] = useState<SliderDef[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(false);
-  }, [tours, posts, sliders])
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const toursQuery = query(collection(firestore, 'tours'), limit(3));
+        const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), orderBy('createdAt', 'desc'), limit(3));
+        const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order', 'asc'));
+
+        const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
+          getDocs(toursQuery),
+          getDocs(postsQuery),
+          getDocs(slidersQuery)
+        ]);
+
+        setTours(tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc)));
+        setPosts(postSnapshot.docs.map(doc => mapDocToData<Post>(doc)));
+        setSliders(sliderSnapshot.docs.map(doc => mapDocToData<SliderDef>(doc)));
+
+      } catch (error) {
+        console.error("Failed to fetch data for home page:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [lang]);
   
   return (
     <>
@@ -207,3 +248,5 @@ export default function ClientHomePage({ dictionary, lang, tours, posts, sliders
     </>
   );
 }
+
+    
