@@ -17,6 +17,13 @@ function getAdminApp(): App {
     return globalThis.__firebase_admin_app__;
   }
 
+  // If the apps are already initialized, return the default app.
+  if (getApps().length > 0) {
+    const app = admin.app();
+    globalThis.__firebase_admin_app__ = app;
+    return app;
+  }
+  
   const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
   let credential;
 
@@ -32,6 +39,7 @@ function getAdminApp(): App {
       credential = admin.credential.applicationDefault();
     }
   } else {
+    console.log("Service account key not found, using Application Default Credentials.");
     credential = admin.credential.applicationDefault();
   }
 
