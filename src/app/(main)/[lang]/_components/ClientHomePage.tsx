@@ -13,7 +13,7 @@ import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSiteSettings } from "@/lib/actions";
+import { getSiteSettings, getTours, getPosts, getCategories, getSliders } from "@/lib/actions";
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -67,13 +67,43 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
 )};
 
 
-const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary: any, lang: Locale }) => {
+const FeaturedTours = ({ tours, dictionary, lang, loading }: { tours: Tour[], dictionary: any, lang: Locale, loading: boolean }) => {
     const { getFormattedPrice } = useCurrency();
     const [hasMounted, setHasMounted] = useState(false);
 
     useEffect(() => {
         setHasMounted(true);
     }, []);
+
+    if (loading) {
+        return (
+            <div className="py-16 bg-white">
+                 <div className="container mx-auto px-4">
+                    <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
+                    <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {Array.from({length: 3}).map((_, i) => (
+                             <Card key={i} className="overflow-hidden shadow-lg flex flex-col">
+                               <CardHeader className="p-0">
+                                 <Skeleton className="h-60 w-full" />
+                               </CardHeader>
+                                <CardContent className="p-6 flex-grow">
+                                    <Skeleton className="h-6 w-3/4 mb-3" />
+                                    <Skeleton className="h-4 w-1/2" />
+                                </CardContent>
+                                 <CardFooter className="p-6 bg-gray-50/50">
+                                    <div className="w-full flex justify-between items-center">
+                                        <Skeleton className="h-7 w-24" />
+                                        <Skeleton className="h-10 w-28" />
+                                    </div>
+                                </CardFooter>
+                            </Card>
+                        ))}
+                    </div>
+                 </div>
+            </div>
+        )
+    }
     
     return (
         <div className="py-16 bg-white">
@@ -142,48 +172,100 @@ const FeaturedTours = ({ tours, dictionary, lang }: { tours: Tour[], dictionary:
     )
 }
 
-const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary: any, lang: Locale }) => (
-    <div className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.discover.title}</h2>
-            <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {posts.map(post => (
-                    <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
-                        <div className="relative h-56 w-full">
-                             <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={post.title?.[lang] || ''} fill className="object-cover" />
-                             <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
-                                {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
-                             </div>
-                        </div>
-                        <CardContent className="p-6">
-                            <h3 className="font-bold text-lg mb-2">{post.title?.[lang]}</h3>
-                            <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{post.content?.[lang]}</p>
-                             <div className="flex items-center text-primary font-semibold text-sm">
-                                <span>{dictionary.home.discover.read_more}</span>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
-             </div>
-              <div className="text-center mt-12">
-                    <Button asChild variant="outline" size="lg" className="border-primary text-primary hover:bg-primary hover:text-white">
-                        <Link href={`/${lang}/blog`}>{dictionary.home.discover.view_all_button}</Link>
-                    </Button>
+const DiscoverEgypt = ({ posts, dictionary, lang, loading }: { posts: Post[], dictionary: any, lang: Locale, loading: boolean }) => {
+    
+    if (loading) {
+        return (
+             <div className="py-16 bg-gray-50">
+                <div className="container mx-auto px-4">
+                    <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.discover.title}</h2>
+                    <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {Array.from({length: 3}).map((_, i) => (
+                             <Card key={i} className="overflow-hidden shadow-sm">
+                                <Skeleton className="h-56 w-full" />
+                                <CardContent className="p-6">
+                                    <Skeleton className="h-5 w-3/4 mb-2" />
+                                    <Skeleton className="h-4 w-full mb-1" />
+                                    <Skeleton className="h-4 w-full mb-4" />
+                                    <Skeleton className="h-4 w-1/3" />
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
                 </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="py-16 bg-gray-50">
+            <div className="container mx-auto px-4">
+                <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.discover.title}</h2>
+                <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {posts.map(post => (
+                        <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
+                            <div className="relative h-56 w-full">
+                                 <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={post.title?.[lang] || ''} fill className="object-cover" />
+                                 <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
+                                    {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
+                                 </div>
+                            </div>
+                            <CardContent className="p-6">
+                                <h3 className="font-bold text-lg mb-2">{post.title?.[lang]}</h3>
+                                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{post.content?.[lang]}</p>
+                                 <div className="flex items-center text-primary font-semibold text-sm">
+                                    <span>{dictionary.home.discover.read_more}</span>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                 </div>
+                  <div className="text-center mt-12">
+                        <Button asChild variant="outline" size="lg" className="border-primary text-primary hover:bg-primary hover:text-white">
+                            <Link href={`/${lang}/blog`}>{dictionary.home.discover.view_all_button}</Link>
+                        </Button>
+                    </div>
+            </div>
         </div>
-    </div>
-)
+    )
+}
 
 
-export default function ClientHomePage({ tours, posts, categories, dictionary, lang, sliders }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, lang: Locale, sliders: SliderDef[] }) {
+export default function ClientHomePage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [sliders, setSliders] = useState<SliderDef[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+        setLoading(true);
+        try {
+            const [allTours, allPosts, allSliders] = await Promise.all([
+                getTours(),
+                getPosts(),
+                getSliders()
+            ]);
+            setTours(allTours.slice(0, 3));
+            setPosts(allPosts.filter(p => p.isPublished).slice(0, 3));
+            setSliders(allSliders);
+        } catch (error) {
+            console.error("Failed to fetch homepage data on client:", error);
+        } finally {
+            setLoading(false);
+        }
+    }
+    fetchData();
+  }, []);
 
   return (
     <>
-      <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={false} />
-      <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
+      <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
+      <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} loading={loading} />
       <DreamTripAI dictionary={dictionary} lang={lang} />
-      <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
+      <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} loading={loading} />
     </>
   );
 }
