@@ -3,6 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { Currency } from '@/lib/definitions';
+import { getLocalizationConfig, getSiteSettings } from '@/lib/data';
 
 type CurrencyContextType = {
   currency: string;
@@ -13,20 +14,40 @@ type CurrencyContextType = {
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
-export const CurrencyProvider = ({ children, currencies, defaultCurrency }: { children: ReactNode, currencies: Currency[], defaultCurrency: string }) => {
-  const [currency, setCurrencyState] = useState<string>(defaultCurrency);
+export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
+  const [currency, setCurrencyState] = useState<string>('usd');
+  const [defaultCurrency, setDefaultCurrency] = useState('usd');
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true);
-    // On mount, you could potentially load a saved currency from localStorage
-    // For now, we just stick to the default to ensure hydration safety.
+    const fetchData = async () => {
+        try {
+            const [localizationConfig, siteSettings] = await Promise.all([
+                getLocalizationConfig(),
+                getSiteSettings()
+            ]);
+
+            const fetchedCurrencies = localizationConfig?.currencies || [];
+            const fetchedDefaultCurrency = siteSettings?.defaultCurrency || 'usd';
+
+            setCurrencies(fetchedCurrencies);
+            setDefaultCurrency(fetchedDefaultCurrency);
+            setCurrencyState(fetchedDefaultCurrency);
+
+        } catch (error) {
+            console.error("Failed to fetch currency/settings config:", error);
+        } finally {
+            setHasMounted(true);
+        }
+    };
+
+    fetchData();
   }, []);
 
   const setCurrency = (newCurrency: string) => {
     if (hasMounted) {
       setCurrencyState(newCurrency);
-      // Here you could save to localStorage
     }
   };
 
@@ -44,7 +65,6 @@ export const CurrencyProvider = ({ children, currencies, defaultCurrency }: { ch
       return { price: null, hasPrice: false };
     }
     
-    // During server render or initial client render, always use the default currency
     const effectiveCurrency = !hasMounted ? defaultCurrency : currency;
     const selectedCurrencyInfo = currencies.find(c => c.code.toLowerCase() === effectiveCurrency.toLowerCase());
     

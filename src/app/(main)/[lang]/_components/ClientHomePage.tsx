@@ -13,8 +13,22 @@ import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getSiteSettings } from "@/lib/data";
 
-const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
+const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
+    const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+    useEffect(() => {
+        const fetchSettings = async () => {
+            try {
+                const fetchedSettings = await getSiteSettings();
+                setSettings(fetchedSettings);
+            } catch (error) {
+                console.error("Failed to fetch settings for AI section:", error);
+            }
+        };
+        fetchSettings();
+    }, []);
 
     return (
     <div className="bg-gray-50 py-16">
@@ -162,13 +176,13 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 )
 
 
-export default function ClientHomePage({ tours, posts, categories, dictionary, lang, settings, sliders }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, lang: Locale, settings: SiteSettings | null, sliders: SliderDef[] }) {
+export default function ClientHomePage({ tours, posts, categories, dictionary, lang, sliders }: { tours: Tour[], posts: Post[], categories: Category[], dictionary: any, lang: Locale, sliders: SliderDef[] }) {
 
   return (
     <>
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={false} />
       <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
-      <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
+      <DreamTripAI dictionary={dictionary} lang={lang} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
   );

@@ -5,7 +5,6 @@ import { Header } from '@/components/Header';
 import { Topbar } from '@/components/Topbar';
 import { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
-import { getLayoutData } from '@/lib/actions';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 
 export default async function MainLayout({
@@ -16,24 +15,22 @@ export default async function MainLayout({
   params: { lang: Locale };
 }) {
   const dictionary = await getDictionary(lang);
-  const { settings, localizationConfig } = await getLayoutData();
-  const currencies = localizationConfig?.currencies || [];
+
+  // Data fetching is removed from here to prevent server crashes.
+  // Components will fetch their own data or use defaults.
 
   return (
-    <CurrencyProvider
-      currencies={currencies}
-      defaultCurrency={settings?.defaultCurrency || 'usd'}
-    >
+    // The provider will now fetch its own data.
+    <CurrencyProvider>
       <div className="flex flex-col min-h-screen">
         <div className="sticky top-0 z-50">
-          <Topbar lang={lang} settings={settings} dictionary={dictionary} />
-          <Header dictionary={dictionary} lang={lang} settings={settings} />
+          <Topbar lang={lang} dictionary={dictionary} />
+          <Header dictionary={dictionary} lang={lang} />
         </div>
         <main className="flex-grow">{children}</main>
         <Footer
           footerDict={dictionary.footer}
           navDict={dictionary.navigation}
-          settings={settings}
         />
       </div>
     </CurrencyProvider>

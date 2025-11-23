@@ -1,5 +1,8 @@
 
+'use client';
 import { SiteSettings } from '@/lib/definitions';
+import { getSiteSettings } from '@/lib/data';
+import { useEffect, useState } from 'react';
 
 function hexToHsl(hex: string): string | null {
   if (!hex || !hex.startsWith('#')) return null;
@@ -52,7 +55,22 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${s}% ${l}%`;
 }
 
-export const DynamicTheme = ({ settings }: { settings: SiteSettings | null }) => {
+export const DynamicTheme = () => {
+    const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+    useEffect(() => {
+        const fetchSettings = async () => {
+            try {
+                const fetchedSettings = await getSiteSettings();
+                setSettings(fetchedSettings);
+            } catch (error) {
+                console.error("Failed to fetch site settings for theme:", error);
+            }
+        };
+        fetchSettings();
+    }, []);
+
+
   const styles: Record<string, string | null> = {
     '--background': hexToHsl(settings?.backgroundColor || '#FFFFFF'),
     '--foreground': hexToHsl(settings?.foregroundColor || '#1A2B48'),

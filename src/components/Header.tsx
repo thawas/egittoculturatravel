@@ -1,3 +1,4 @@
+
 'use client';
 import Link from "next/link";
 import Image from "next/image";
@@ -8,6 +9,7 @@ import { Locale, i18n } from "@/i18n-config";
 import { SiteSettings } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { getSiteSettings } from "@/lib/data";
 
 const navLinks = [
   { href: "/", label: "home" },
@@ -17,7 +19,8 @@ const navLinks = [
   { href: "/contact", label: "contact" },
 ];
 
-export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: Locale, settings: SiteSettings | null }) => {
+export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) => {
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -25,7 +28,16 @@ export const Header = ({ dictionary, lang, settings }: { dictionary: any; lang: 
       setIsScrolled(window.scrollY > 10);
     };
     
-    // Check scroll position on mount
+    const fetchSettings = async () => {
+        try {
+            const fetchedSettings = await getSiteSettings();
+            setSettings(fetchedSettings);
+        } catch (error) {
+            console.error("Failed to fetch settings for header:", error);
+        }
+    };
+
+    fetchSettings();
     handleScroll();
 
     window.addEventListener('scroll', handleScroll);

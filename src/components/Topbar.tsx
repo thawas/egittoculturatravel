@@ -1,11 +1,12 @@
 
 'use client';
 import { SiteSettings, Currency, Language } from "@/lib/definitions";
-import { Mail, Phone, Globe, DollarSign, Search, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { Globe, DollarSign, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrency } from "@/context/CurrencyContext";
 import React, { useState, useEffect } from 'react';
+import { getSiteSettings } from "@/lib/data";
 
 import {
   DropdownMenu,
@@ -14,9 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 
 const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -24,14 +23,24 @@ const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-export const Topbar = ({ lang, settings, dictionary }: { lang: Locale, settings: SiteSettings | null, dictionary: any }) => {
+export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) => {
     const pathname = usePathname();
     const router = useRouter();
     const { currency, setCurrency, currencies } = useCurrency();
+    const [settings, setSettings] = useState<SiteSettings | null>(null);
     const [hasMounted, setHasMounted] = useState(false);
 
     useEffect(() => {
         setHasMounted(true);
+        const fetchSettings = async () => {
+            try {
+                const fetchedSettings = await getSiteSettings();
+                setSettings(fetchedSettings);
+            } catch (error) {
+                console.error("Failed to fetch settings for topbar:", error);
+            }
+        };
+        fetchSettings();
     }, []);
     
     const handleLanguageChange = (newLocale: Locale) => {

@@ -13,7 +13,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
 import { saveSubscriber } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
-import { useTransition } from "react";
+import { useTransition, useState, useEffect } from "react";
+import { getSiteSettings } from "@/lib/data";
 
 
 const formSchema = z.object({
@@ -22,9 +23,22 @@ const formSchema = z.object({
 
 type SubscriberFormValues = z.infer<typeof formSchema>;
 
-export const Footer = ({ footerDict, navDict, settings }: { footerDict: any, navDict: any, settings: SiteSettings | null }) => {
+export const Footer = ({ footerDict, navDict }: { footerDict: any, navDict: any }) => {
   const [isPending, startTransition] = useTransition();
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+        try {
+            const fetchedSettings = await getSiteSettings();
+            setSettings(fetchedSettings);
+        } catch (error) {
+            console.error("Failed to fetch settings for footer:", error);
+        }
+    };
+    fetchSettings();
+  }, []);
 
   const siteName = settings?.siteName || "Egitto Cultura Travel";
   const logoUrl = settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE-White-1024x357.png";
