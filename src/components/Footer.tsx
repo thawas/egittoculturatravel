@@ -14,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
 import { saveSubscriber } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { useTransition, useState, useEffect } from "react";
-import { getSiteSettings } from "@/lib/data";
+import { getSiteSettings } from "@/lib/actions";
 
 
 const formSchema = z.object({

@@ -377,6 +377,18 @@ export async function saveOrder(orderData: Partial<Order>) {
 }
 
 // Users
+export async function getUsers(): Promise<UserProfile[]> {
+    const usersCollection = adminFirestore.collection("users");
+    try {
+        const snapshot = await usersCollection.get();
+        return snapshot.docs.map(doc => mapDocToData<UserProfile>(doc));
+    } catch (e) {
+        console.error("Error getting users:", e);
+        return [];
+    }
+}
+
+
 export async function getUserCount(): Promise<number> {
     try {
         const snapshot = await adminFirestore.collection("users").count().get();

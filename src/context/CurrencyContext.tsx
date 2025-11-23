@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { Currency } from '@/lib/definitions';
-import { getLocalizationConfig, getSiteSettings } from '@/lib/data';
+import { getLocalizationConfig, getSiteSettings } from '@/lib/actions';
 
 type CurrencyContextType = {
   currency: string;

@@ -6,7 +6,7 @@ import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrency } from "@/context/CurrencyContext";
 import React, { useState, useEffect } from 'react';
-import { getSiteSettings } from "@/lib/data";
+import { getSiteSettings } from "@/lib/actions";
 
 import {
   DropdownMenu,

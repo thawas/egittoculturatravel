@@ -17,26 +17,73 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
-    getSiteSettings,
+    getSiteSettings as dbGetSiteSettings,
     saveSiteSettings as dbSaveSiteSettings,
-    getLocalizationConfig,
+    getLocalizationConfig as dbGetLocalizationConfig,
     saveLocalizationConfig as dbSaveLocalizationConfig,
     getPost,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
+    getUsers as dbGetUsers,
+    getTestimonials as dbGetTestimonials,
+    getPosts as dbGetPosts,
+    getSliders as dbGetSliders,
+    getSubscribers as dbGetSubscribers,
+    getOrders as dbGetOrders,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
 import { adminAuth, adminFirestore } from '@/firebase/admin';
 
 
+// ========== Re-exporting GET actions to be used in client components ==========
+export async function getSiteSettings() {
+    return dbGetSiteSettings();
+}
+
+export async function getLocalizationConfig() {
+    return dbGetLocalizationConfig();
+}
+
+export async function getTours() {
+    return dbGetTours();
+}
+
+export async function getUsers() {
+    return dbGetUsers();
+}
+
+export async function getTestimonials() {
+    return dbGetTestimonials();
+}
+
+export async function getPosts() {
+    return dbGetPosts();
+}
+
+export async function getSliders() {
+    return dbGetSliders();
+}
+
+export async function getCategories() {
+    return dbGetCategories();
+}
+
+export async function getSubscribers() {
+    return dbGetSubscribers();
+}
+
+export async function getOrders() {
+    return dbGetOrders();
+}
+
 // ========== LAYOUT DATA ACTION ==========
 
 export async function getLayoutData() {
     const [settings, localizationConfig] = await Promise.all([
-        getSiteSettings(),
-        getLocalizationConfig(),
+        dbGetSiteSettings(),
+        dbGetLocalizationConfig(),
     ]);
     return { settings, localizationConfig };
 }
@@ -91,35 +138,6 @@ export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'cu
     revalidatePath('/admin/users');
 }
 
-export async function getUsers(): Promise<UserProfile[]> {
-    try {
-        const listUsersResult = await adminAuth.listUsers();
-        const authUsers = listUsersResult.users;
-
-        const userProfilesCollection = adminFirestore.collection('users');
-        const userProfilesSnapshot = await userProfilesCollection.get();
-        const rolesMap = new Map<string, 'admin' | 'editor' | 'customer'>();
-
-        userProfilesSnapshot.forEach(doc => {
-            rolesMap.set(doc.id, doc.data().role);
-        });
-
-        const profiles: UserProfile[] = authUsers.map(user => ({
-            uid: user.uid,
-            email: user.email || '',
-            displayName: user.displayName || '',
-            photoURL: user.photoURL || '',
-            role: rolesMap.get(user.uid) || 'customer',
-        }));
-
-        return profiles;
-
-    } catch (error) {
-        console.error("Error fetching users:", error);
-        return [];
-    }
-}
-
 
 // ========== TOUR ACTIONS ==========
 
@@ -127,13 +145,13 @@ export async function getToursPageData() {
     const [allTours, allCategories, localizationConfig] = await Promise.all([
         dbGetTours(),
         dbGetCategories(),
-        getLocalizationConfig(),
+        dbGetLocalizationConfig(),
     ]);
     return { allTours, allCategories, localizationConfig };
 }
 
 export async function saveTour(tourData: any, tourId?: string) {
-    const config = await getLocalizationConfig();
+    const config = await dbGetLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
 
     await dbSaveTour(tourData, tourId);
@@ -210,7 +228,7 @@ revalidatePath('/(main)/[lang]', 'layout');
 // ========== TESTIMONIAL ACTIONS ==========
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
-    const config = await getLocalizationConfig();
+    const config = await dbGetLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
     const authorName: { [key: string]: string } = {};
     const quote: { [key: string]: string } = {};
@@ -238,7 +256,7 @@ revalidatePath('/(main)/[lang]/testimonials');
 
 // ========== LOCALIZATION ACTIONS ==========
 export async function getLocalizationConfigAction(): Promise<LocalizationConfig | null> {
-    return await getLocalizationConfig();
+    return await dbGetLocalizationConfig();
 }
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
@@ -247,13 +265,13 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
         defaultCurrency: config.currencies?.[0]?.code,
     });
     await dbSaveLocalizationConfig(config);
-    revalidatePath('/admin/localization');
-    revalidatePath('/', 'layout');
+revalidatePath('/admin/localization');
+revalidatePath('/', 'layout');
 }
 
 
 export async function saveLocalization(formData: FormData, localizationId?: string) {
-    const config = await getLocalizationConfig();
+    const config = await dbGetLocalizationConfig();
     const locales = config?.languages.map((l: Language) => l.code) || [];
     const translations: { [key: string]: string } = {};
     locales.forEach(lang => {

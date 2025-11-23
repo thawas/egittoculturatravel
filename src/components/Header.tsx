@@ -9,7 +9,7 @@ import { Locale, i18n } from "@/i18n-config";
 import { SiteSettings } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { getSiteSettings } from "@/lib/data";
+import { getSiteSettings } from "@/lib/actions";
 
 const navLinks = [
   { href: "/", label: "home" },

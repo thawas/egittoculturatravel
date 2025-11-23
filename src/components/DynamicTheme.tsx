@@ -1,7 +1,7 @@
 
 'use client';
 import { SiteSettings } from '@/lib/definitions';
-import { getSiteSettings } from '@/lib/data';
+import { getSiteSettings } from '@/lib/actions';
 import { useEffect, useState } from 'react';
 
 function hexToHsl(hex: string): string | null {
