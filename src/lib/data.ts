@@ -24,25 +24,32 @@ export function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
 
 
 export async function getTours(): Promise<Tour[]> {
+  console.log('[data.ts getTours] Attempting to fetch tours...');
   const adminFirestore = getAdminFirestore();
   const toursCollection = adminFirestore.collection("tours");
   try {
     const snapshot = await toursCollection.get();
+    console.log(`[data.ts getTours] Firestore snapshot received. Found ${snapshot.size} documents.`);
     
     if (snapshot.empty) {
-      console.log('[data.ts] No tour documents found in Firestore.');
+      console.log('[data.ts getTours] No tour documents found in Firestore.');
       return [];
     }
 
     const allTours = snapshot.docs.map(mapDocToData);
 
+    if (allTours.length > 0) {
+      console.log('[data.ts getTours] Data of first tour after mapping:', JSON.stringify(allTours[0], null, 2));
+    }
+
     const filteredTours = allTours
       .filter((tour: Tour) => tour.title && tour.title.en) as Tour[];
     
+    console.log(`[data.ts getTours] Returning ${filteredTours.length} tours after filtering.`);
     return filteredTours;
 
   } catch (e) {
-    console.error("[data.ts] Firestore error getting tours:", e);
+    console.error("[data.ts getTours] Firestore error getting tours:", e);
     return [];
   }
 }
