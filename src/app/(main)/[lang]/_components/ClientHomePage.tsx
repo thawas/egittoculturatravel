@@ -266,7 +266,11 @@ export default function ClientHomePage({ dictionary, lang }: { dictionary: any, 
                 getDocs(slidersQuery)
             ]);
 
-            setTours(toursSnapshot.docs.map(doc => mapDocToData<Tour>(doc)));
+            console.log("[ClientHomePage] Fetched tours snapshot:", toursSnapshot.docs.length, "docs");
+            const mappedTours = toursSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
+            console.log("[ClientHomePage] Mapped tours data:", mappedTours);
+            setTours(mappedTours);
+
             setPosts(postsSnapshot.docs.map(doc => mapDocToData<Post>(doc)));
             setSliders(slidersSnapshot.docs.map(doc => mapDocToData<SliderDef>(doc)));
             

@@ -32,7 +32,10 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
       try {
         const toursQuery = query(collection(firestore, 'tours'));
         const snapshot = await getDocs(toursQuery);
-        setTours(snapshot.docs.map(doc => mapDocToData<Tour>(doc)));
+        console.log("[ClientToursPage] Fetched tours snapshot:", snapshot.docs.length, "docs");
+        const mappedTours = snapshot.docs.map(doc => mapDocToData<Tour>(doc));
+        console.log("[ClientToursPage] Mapped tours data:", mappedTours);
+        setTours(mappedTours);
       } catch (error) {
         console.error("Failed to fetch tours:", error);
       } finally {
