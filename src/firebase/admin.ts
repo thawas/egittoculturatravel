@@ -16,34 +16,17 @@ function getAdminApp(): App {
     return globalThis.__firebase_admin_app__;
   }
 
-  const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-  let credential;
-
-  if (serviceAccountKey) {
-    try {
-      const serviceAccount = JSON.parse(serviceAccountKey);
-      credential = cert(serviceAccount);
-    } catch (error) {
-      console.error(
-        'Error parsing service account key. Falling back to Application Default Credentials.',
-        error
-      );
-      credential = admin.credential.applicationDefault();
-    }
-  } else {
-    console.log("Service account key not found, using Application Default Credentials.");
-    credential = admin.credential.applicationDefault();
-  }
-
   // If the apps are already initialized (e.g. by another module), return the default app.
-  // This is a fallback, the globalThis check should be the primary one.
   if (getApps().length > 0) {
       const app = admin.app();
       globalThis.__firebase_admin_app__ = app;
       return app;
   }
   
-  const app = initializeApp({ credential });
+  // Use Application Default Credentials. This is the recommended way in Google Cloud environments.
+  const app = initializeApp({
+    credential: admin.credential.applicationDefault(),
+  });
   
   globalThis.__firebase_admin_app__ = app;
 

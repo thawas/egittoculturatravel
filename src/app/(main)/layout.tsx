@@ -22,9 +22,7 @@ export default async function MainLayout({
           <Topbar lang={lang} dictionary={dictionary} />
           <Header dictionary={dictionary} lang={lang} />
         </div>
-      </ClientOnly>
-      <main className="flex-grow">{children}</main>
-      <ClientOnly>
+        <main className="flex-grow">{children}</main>
         <Footer
           lang={lang}
           footerDict={dictionary.footer}
