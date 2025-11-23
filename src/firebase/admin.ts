@@ -5,57 +5,40 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 
 // A robust singleton pattern for Firebase Admin SDK initialization in a serverless environment.
+// We cache the app instance on `globalThis` to prevent re-initialization on hot reloads.
 
-// Extend the NodeJS.Global interface to declare a cached admin app instance.
 declare global {
   // eslint-disable-next-line no-var
   var __firebase_admin_app__: App | undefined;
 }
 
 function getAdminApp(): App {
-  // If the app is already initialized and cached, return it.
-  if (global.__firebase_admin_app__) {
-    return global.__firebase_admin_app__;
+  if (globalThis.__firebase_admin_app__) {
+    return globalThis.__firebase_admin_app__;
   }
 
   const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+  let credential;
 
   if (serviceAccountKey) {
     try {
-      // Attempt to initialize with a service account key if it exists.
       const serviceAccount = JSON.parse(serviceAccountKey);
-      console.log('Initializing Firebase Admin with explicit Service Account.');
-      const app = initializeApp({
-        credential: cert(serviceAccount),
-      });
-      // Cache the initialized app.
-      global.__firebase_admin_app__ = app;
-      return app;
+      credential = cert(serviceAccount);
     } catch (error) {
       console.error(
         'Error parsing service account key. Falling back to Application Default Credentials.',
         error
       );
-      // Fall through to ADC if parsing fails.
+      credential = admin.credential.applicationDefault();
     }
+  } else {
+    credential = admin.credential.applicationDefault();
   }
 
-  // If no service account key is available, or if it failed, use Application Default Credentials.
-  // This is the standard for environments like Cloud Run, Cloud Functions, etc.
-  console.log(
-    'Initializing Firebase Admin with Application Default Credentials.'
-  );
-  // Check if there are any existing apps, and use the default one if it exists.
-  if (getApps().length > 0) {
-    const defaultApp = admin.app();
-    global.__firebase_admin_app__ = defaultApp;
-    return defaultApp;
-  }
+  const app = initializeApp({ credential });
   
-  const app = initializeApp();
+  globalThis.__firebase_admin_app__ = app;
 
-  // Cache the initialized app.
-  global.__firebase_admin_app__ = app;
   return app;
 }
 
