@@ -1,3 +1,4 @@
+
 'use client';
 import Link from "next/link";
 import Image from "next/image";
@@ -50,9 +51,9 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
-    if (href === '/') return `/${currentLang}`;
-    // This was the source of the bug. It should not have a trailing slash.
-    return `/${currentLang}${href}`;
+    const path = href === '/' ? `/${currentLang}` : `/${currentLang}${href}`;
+    console.log(`[Header.tsx] Generating link for href "${href}": ${path}`);
+    return path;
   }
 
   const logoUrl = settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE.png";

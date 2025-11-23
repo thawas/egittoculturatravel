@@ -1,4 +1,5 @@
 
+
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminFirestore } from '@/firebase/admin';
 import { FieldValue, Timestamp, Filter } from 'firebase-admin/firestore';
@@ -28,16 +29,22 @@ export async function getTours(): Promise<Tour[]> {
     const snapshot = await toursCollection.get();
     
     if (snapshot.empty) {
+      console.log('[data.ts] No tour documents found in Firestore.');
       return [];
     }
-    
-    // Filter tours to ensure they have at least a title in the default language ('en')
-    return snapshot.docs
-      .map(mapDocToData)
+
+    const allTours = snapshot.docs.map(mapDocToData);
+    console.log('[data.ts] Raw tours fetched from DB:', JSON.stringify(allTours, null, 2));
+
+    const filteredTours = allTours
       .filter((tour: Tour) => tour.title && tour.title.en) as Tour[];
+    
+    console.log('[data.ts] Tours after filtering for title.en:', JSON.stringify(filteredTours, null, 2));
+
+    return filteredTours;
 
   } catch (e) {
-    console.error("Firestore error getting tours:", e);
+    console.error("[data.ts] Firestore error getting tours:", e);
     return [];
   }
 }
@@ -46,6 +53,8 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
     if (!slug) return null;
     const toursCollection = adminFirestore.collection("tours");
     const locales = (await getLocalizationConfig())?.languages.map(l => l.code) || ['en'];
+    console.log(`[data.ts getTourBySlug] Searching for slug: "${slug}" in locales: ${locales.join(', ')}`);
+
 
     const slugQueries = locales.map(locale => {
         return toursCollection.where(`slug.${locale}`, '==', slug).limit(1).get();
@@ -53,15 +62,17 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
 
     try {
         const snapshots = await Promise.all(slugQueries);
-        for (const snapshot of snapshots) {
+        for (const [index, snapshot] of snapshots.entries()) {
             if (!snapshot.empty) {
                 const doc = snapshot.docs[0];
+                 console.log(`[data.ts getTourBySlug] Found tour with slug "${slug}" in locale "${locales[index]}"`);
                 return mapDocToData<Tour>(doc);
             }
         }
+        console.warn(`[data.ts getTourBySlug] Tour with slug "${slug}" not found in any locale.`);
         return null;
     } catch (e) {
-        console.error(`Firestore error getting tour by slug:`, e);
+        console.error(`[data.ts getTourBySlug] Firestore error getting tour by slug:`, e);
         return null;
     }
 }

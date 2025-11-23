@@ -1,3 +1,4 @@
+
 'use client'
 
 import { SiteSettings } from "@/lib/definitions";
@@ -45,8 +46,7 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
-    if (href === '/') return `/${currentLang}`;
-    return `/${currentLang}${href}`;
+    return href === '/' ? `/${currentLang}` : `/${currentLang}${href}`;
   }
 
   const siteName = settings?.siteName || "Egitto Cultura Travel";
