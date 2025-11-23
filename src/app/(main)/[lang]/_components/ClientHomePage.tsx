@@ -260,7 +260,7 @@ export default function ClientHomePage({ dictionary, lang }: { dictionary: any, 
             const [toursSnapshot, postsSnapshot, slidersSnapshot] = await Promise.all([
                 getDocs(toursQuery),
                 getDocs(postsQuery),
-                getDocs(slidersSnapshot)
+                getDocs(slidersQuery)
             ]);
 
             setTours(toursSnapshot.docs.map(doc => mapDocToData<Tour>(doc)));
@@ -285,6 +285,3 @@ export default function ClientHomePage({ dictionary, lang }: { dictionary: any, 
     </>
   );
 }
-
-
-    
