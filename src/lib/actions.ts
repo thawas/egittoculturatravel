@@ -3,12 +3,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
-    getTours as dbGetTours,
-    getCategories as dbGetCategories,
     saveTour as dbSaveTour, 
     deleteTour as dbDeleteTour,
     saveCategory as dbSaveCategory,
     deleteCategory as dbDeleteCategory,
+    getPost,
     savePost as dbSavePost,
     deletePost as dbDeletePost,
     saveSlider as dbSaveSlider,
@@ -17,76 +16,19 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
-    getSiteSettings as dbGetSiteSettings,
     saveSiteSettings as dbSaveSiteSettings,
     getLocalizationConfig as dbGetLocalizationConfig,
     saveLocalizationConfig as dbSaveLocalizationConfig,
-    getPost,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
     getUsers as dbGetUsers,
-    getTestimonials as dbGetTestimonials,
-    getPosts as dbGetPosts,
-    getSliders as dbGetSliders,
-    getSubscribers as dbGetSubscribers,
-    getOrders as dbGetOrders,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
 import { adminAuth, adminFirestore } from '@/firebase/admin';
+import { getTours as dbGetTours, getCategories as dbGetCategories, getPosts as dbGetPosts, getSiteSettings as dbGetSiteSettings, getTestimonials as dbGetTestimonials, getSliders as dbGetSliders, getSubscribers as dbGetSubscribers, getOrders as dbGetOrders } from './data';
 
-
-// ========== Re-exporting GET actions to be used in client components ==========
-export async function getSiteSettings() {
-    return dbGetSiteSettings();
-}
-
-export async function getLocalizationConfig() {
-    return dbGetLocalizationConfig();
-}
-
-export async function getTours() {
-    return dbGetTours();
-}
-
-export async function getUsers() {
-    return dbGetUsers();
-}
-
-export async function getTestimonials() {
-    return dbGetTestimonials();
-}
-
-export async function getPosts() {
-    return dbGetPosts();
-}
-
-export async function getSliders() {
-    return dbGetSliders();
-}
-
-export async function getCategories() {
-    return dbGetCategories();
-}
-
-export async function getSubscribers() {
-    return dbGetSubscribers();
-}
-
-export async function getOrders() {
-    return dbGetOrders();
-}
-
-// ========== LAYOUT DATA ACTION ==========
-
-export async function getLayoutData() {
-    const [settings, localizationConfig] = await Promise.all([
-        dbGetSiteSettings(),
-        dbGetLocalizationConfig(),
-    ]);
-    return { settings, localizationConfig };
-}
 
 // ========== AUTH ACTIONS ==========
 
@@ -136,6 +78,10 @@ export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'cu
     await adminAuth.setCustomUserClaims(uid, { role });
     await dbSaveUser(uid, { role });
     revalidatePath('/admin/users');
+}
+
+export async function getUsers() {
+    return dbGetUsers();
 }
 
 
@@ -254,6 +200,11 @@ revalidatePath('/admin/testimonials');
 revalidatePath('/(main)/[lang]/testimonials');
 }
 
+export async function getTestimonials() {
+    return dbGetTestimonials();
+}
+
+
 // ========== LOCALIZATION ACTIONS ==========
 export async function getLocalizationConfigAction(): Promise<LocalizationConfig | null> {
     return await dbGetLocalizationConfig();
@@ -295,6 +246,11 @@ export async function deleteLocalization(localizationId: string) {
 
 // ========== SETTINGS ACTIONS ==========
 
+export async function getSiteSettings() {
+    return dbGetSiteSettings();
+}
+
+
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {
     await dbSaveSiteSettings(settings);
     revalidatePath('/admin/settings');
@@ -318,3 +274,13 @@ export async function createOrder(orderData: Partial<Order>) {
     revalidatePath('/admin/orders');
     // Potentially revalidate other paths if orders are displayed publicly
 }
+
+// Re-exporting GET actions to be used in client components
+export { dbGetTours as getTours };
+export { dbGetCategories as getCategories };
+export { dbGetPosts as getPosts };
+export { dbGetSliders as getSliders };
+export { dbGetSubscribers as getSubscribers };
+export { dbGetOrders as getOrders };
+export { dbGetLocalizationConfig as getLocalizationConfig };
+
