@@ -3,19 +3,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
-    getTour as dbGetTour,
     getTourBySlug as dbGetTourBySlug,
-    getTours as dbGetTours, 
-    getCategories as dbGetCategories,
-    getPosts as dbGetPosts,
-    getPost as dbGetPost,
-    getSliders as dbGetSliders,
-    getTestimonials as dbGetTestimonials,
-    getSiteSettings as dbGetSiteSettings,
-    getLocalizationConfig as dbGetLocalizationConfig,
-    getSubscribers as dbGetSubscribers,
-    getOrders as dbGetOrders,
-    getUsers as dbGetUsers,
     saveTour as dbSaveTour, 
     deleteTour as dbDeleteTour,
     saveCategory as dbSaveCategory,
@@ -28,71 +16,33 @@ import {
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
+    getSiteSettings as dbGetSiteSettings,
     saveSiteSettings as dbSaveSiteSettings,
+    getLocalizationConfig as dbGetLocalizationConfig,
     saveLocalizationConfig as dbSaveLocalizationConfig,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
+    getUsers as dbGetUsers,
+    getPost as dbGetPost,
+    getTours as dbGetTours,
+    getCategories as dbGetCategories,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
 import { adminAuth, adminFirestore } from '@/firebase/admin';
 
 // ========== READ ACTIONS (for client components) ==========
-export async function getTours() {
-    return await dbGetTours();
-}
-export async function getTour(id: string) {
-    return await dbGetTour(id);
-}
-
 export async function getTourBySlug(slug: string) {
     return await dbGetTourBySlug(slug);
 }
 
-export async function getCategories() {
-    return await dbGetCategories();
-}
-
-export async function getPosts() {
-    return await dbGetPosts();
-}
-
-export async function getPost(id: string) {
-    return await dbGetPost(id);
-}
-
-export async function getSliders() {
-    return await dbGetSliders();
-}
-
-export async function getTestimonials() {
-    return await dbGetTestimonials();
-}
-
-export async function getSiteSettings() {
+export async function getSiteSettings(): Promise<SiteSettings | null> {
     return await dbGetSiteSettings();
-}
-
-export async function getLocalizationConfig() {
-    return await dbGetLocalizationConfig();
-}
-
-export async function getSubscribers() {
-    return await dbGetSubscribers();
-}
-
-export async function getOrders() {
-    return await dbGetOrders();
-}
-
-export async function getUsers() {
-    return await dbGetUsers();
 }
 
 
 // ========== AUTH ACTIONS ==========
-
 export async function setUserRole(uid: string): Promise<boolean> {
     const usersCollection = adminFirestore.collection('users');
     const snapshot = await usersCollection.limit(1).get();
@@ -299,4 +249,9 @@ export async function saveSubscriber(email: string) {
 export async function createOrder(orderData: Partial<Order>) {
     await dbSaveOrder(orderData);
     revalidatePath('/admin/orders');
+}
+
+// This function now uses the admin SDK and is safe for server-only use.
+export async function getUsers() {
+    return await dbGetUsers();
 }

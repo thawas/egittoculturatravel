@@ -1,24 +1,37 @@
 
 'use client';
 import { useEffect, useState } from 'react';
-import { getTestimonials } from '@/lib/actions';
 import { Testimonial } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
+import { firestore } from '@/firebase/client';
+import { collection, getDocs, query, where, DocumentSnapshot } from 'firebase/firestore';
 
-// The new Client Component receives `lang` as a prop
-export default function ClientTestimonialsPage({ lang }: { lang: Locale }) {
+function mapDocToData<T>(doc: DocumentSnapshot): T {
+  const data = doc.data();
+  const id = doc.id;
+  return { ...data, id } as T;
+}
+
+
+export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Locale; dictionary: any }) {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchTestimonials = async () => {
       setLoading(true);
-      const allTestimonials = await getTestimonials();
-      setTestimonials(allTestimonials.filter(t => t.isVisible));
-      setLoading(false);
+      try {
+        const testimonialsQuery = query(collection(firestore, 'testimonials'), where('isVisible', '==', true));
+        const snapshot = await getDocs(testimonialsQuery);
+        setTestimonials(snapshot.docs.map(doc => mapDocToData<Testimonial>(doc)));
+      } catch (error) {
+        console.error("Failed to fetch testimonials:", error);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchTestimonials();
   }, []);
@@ -80,3 +93,5 @@ export default function ClientTestimonialsPage({ lang }: { lang: Locale }) {
     </div>
   );
 }
+
+    

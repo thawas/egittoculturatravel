@@ -13,7 +13,15 @@ import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSiteSettings, getTours, getPosts, getCategories, getSliders } from "@/lib/actions";
+import { firestore } from '@/firebase/client';
+import { collection, getDocs, doc, getDoc, query, where, orderBy, limit, DocumentSnapshot } from 'firebase/firestore';
+
+function mapDocToData<T>(doc: DocumentSnapshot): T {
+  const data = doc.data();
+  const id = doc.id;
+  return { ...data, id } as T;
+}
+
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -21,8 +29,10 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const fetchedSettings = await getSiteSettings();
-                setSettings(fetchedSettings);
+                const settingsDoc = await getDoc(doc(firestore, "settings/site"));
+                if (settingsDoc.exists()) {
+                    setSettings(settingsDoc.data() as SiteSettings);
+                }
             } catch (error) {
                 console.error("Failed to fetch settings for AI section:", error);
             }
@@ -243,14 +253,20 @@ export default function ClientHomePage({ dictionary, lang }: { dictionary: any, 
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [allTours, allPosts, allSliders] = await Promise.all([
-                getTours(),
-                getPosts(),
-                getSliders()
+            const toursQuery = query(collection(firestore, 'tours'), limit(3));
+            const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), limit(3));
+            const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order'));
+
+            const [toursSnapshot, postsSnapshot, slidersSnapshot] = await Promise.all([
+                getDocs(toursQuery),
+                getDocs(postsQuery),
+                getDocs(slidersSnapshot)
             ]);
-            setTours(allTours.slice(0, 3));
-            setPosts(allPosts.filter(p => p.isPublished).slice(0, 3));
-            setSliders(allSliders);
+
+            setTours(toursSnapshot.docs.map(doc => mapDocToData<Tour>(doc)));
+            setPosts(postsSnapshot.docs.map(doc => mapDocToData<Post>(doc)));
+            setSliders(slidersSnapshot.docs.map(doc => mapDocToData<SliderDef>(doc)));
+            
         } catch (error) {
             console.error("Failed to fetch homepage data on client:", error);
         } finally {
@@ -269,3 +285,6 @@ export default function ClientHomePage({ dictionary, lang }: { dictionary: any, 
     </>
   );
 }
+
+
+    

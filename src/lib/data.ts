@@ -1,10 +1,9 @@
 
-
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminFirestore } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
-function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
+export function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   const data = doc.data();
   const id = doc.id;
   const result: { [key: string]: any } = { id };
