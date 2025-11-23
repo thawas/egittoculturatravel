@@ -6,12 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { i18n, Locale } from '@/i18n-config';
 import { DynamicTheme } from '@/components/DynamicTheme';
-import { getDictionary } from '@/lib/get-dictionary';
 import { CurrencyProvider } from '@/context/CurrencyContext';
-import { ClientOnly } from '@/components/ClientOnly';
-import { Topbar } from '@/components/Topbar';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
 import React from 'react';
 
 
@@ -37,8 +32,6 @@ export default async function RootLayout({
   params: { lang: Locale };
 }>) {
 
-  const dictionary = await getDictionary(params.lang);
-
   return (
     <html lang={params.lang} suppressHydrationWarning>
       <head>
@@ -47,22 +40,7 @@ export default async function RootLayout({
       <body className={inter.className}>
         <FirebaseClientProvider>
            <CurrencyProvider>
-            <div className="flex flex-col min-h-screen">
-              <ClientOnly>
-                <div className="sticky top-0 z-50">
-                  <Topbar lang={params.lang} dictionary={dictionary} />
-                  <Header dictionary={dictionary} lang={params.lang} />
-                </div>
-              </ClientOnly>
-              <main className="flex-grow">{children}</main>
-              <ClientOnly>
-                  <Footer
-                    lang={params.lang}
-                    footerDict={dictionary.footer}
-                    navDict={dictionary.navigation}
-                  />
-              </ClientOnly>
-            </div>
+             {children}
           </CurrencyProvider>
           <Toaster />
         </FirebaseClientProvider>
