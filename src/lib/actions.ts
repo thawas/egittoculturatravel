@@ -3,7 +3,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
-    saveTour as dbSaveTour, 
+    getTours as dbGetTours,
     deleteTour as dbDeleteTour,
     getTourBySlug as dbGetTourBySlug,
     saveCategory as dbSaveCategory,
@@ -24,13 +24,12 @@ import {
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
     getPost as dbGetPost,
-    getTours as dbGetTours,
     getCategories as dbGetCategories,
     getUsers as dbGetUsers,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
-import { adminAuth } from '@/firebase/admin';
+import { adminAuth, adminDb } from '@/firebase/admin';
 
 
 // ========== AUTH ACTIONS ==========
@@ -250,3 +249,5 @@ export async function createOrder(orderData: Partial<Order>) {
 export async function getUsers() {
     return await dbGetUsers();
 }
+
+export { dbGetTours, dbGetCategories };
