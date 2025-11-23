@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { 
     saveTour as dbSaveTour, 
     deleteTour as dbDeleteTour,
+    getTourBySlug as dbGetTourBySlug,
     saveCategory as dbSaveCategory,
     deleteCategory as dbDeleteCategory,
     savePost as dbSavePost,
@@ -88,6 +89,10 @@ export async function getToursPageData() {
         dbGetLocalizationConfig(),
     ]);
     return { allTours, allCategories, localizationConfig };
+}
+
+export async function getTourBySlug(slug: string) {
+    return await dbGetTourBySlug(slug);
 }
 
 export async function saveTour(tourData: any, tourId?: string) {

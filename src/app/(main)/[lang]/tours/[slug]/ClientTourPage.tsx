@@ -44,7 +44,19 @@ export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour,
   const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
   const tourDescription = tour.description?.[lang] || tour.description?.[i18n.defaultLocale] || '';
   const allImages = [tour.imageUrl, ...(tour.gallery || [])].filter(Boolean) as string[];
-  const itinerary = (Array.isArray(tour.itinerary) ? tour.itinerary : []) as ItineraryItem[];
+  
+  let itinerary: ItineraryItem[] = [];
+  if (tour.itinerary) {
+      try {
+        const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
+        if (Array.isArray(parsed)) {
+            itinerary = parsed;
+        }
+      } catch (e) {
+          console.error("Failed to parse itinerary JSON:", e);
+      }
+  }
+
 
   return (
     <div className="container mx-auto py-12 px-4">
