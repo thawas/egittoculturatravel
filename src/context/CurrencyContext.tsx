@@ -33,7 +33,14 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
 
             setCurrencies(fetchedCurrencies);
             setDefaultCurrency(fetchedDefaultCurrency);
-            setCurrencyState(fetchedDefaultCurrency);
+            
+            // Check for stored currency in localStorage, otherwise use default
+            const storedCurrency = localStorage.getItem('currency');
+            if(storedCurrency && fetchedCurrencies.some(c => c.code === storedCurrency)) {
+                 setCurrencyState(storedCurrency);
+            } else {
+                 setCurrencyState(fetchedDefaultCurrency);
+            }
 
         } catch (error) {
             console.error("Failed to fetch currency/settings config:", error);
@@ -47,6 +54,7 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
 
   const setCurrency = (newCurrency: string) => {
     if (hasMounted) {
+      localStorage.setItem('currency', newCurrency);
       setCurrencyState(newCurrency);
     }
   };
