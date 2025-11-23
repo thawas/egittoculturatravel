@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { getTestimonials, getLocalizationConfig } from '@/lib/data';
+import { getTestimonialsPageData } from '@/lib/actions';
 import { Testimonial, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -26,11 +26,8 @@ export default function AdminTestimonialsPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const [allItems, localizationConfig] = await Promise.all([
-          getTestimonials(),
-          getLocalizationConfig()
-      ]);
-      setItems(allItems);
+      const { allTestimonials, localizationConfig } = await getTestimonialsPageData();
+      setItems(allTestimonials);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });

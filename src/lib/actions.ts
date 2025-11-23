@@ -6,12 +6,16 @@ import {
     getTours as dbGetTours,
     deleteTour as dbDeleteTour,
     getTourBySlug as dbGetTourBySlug,
+    saveTour as dbSaveTour,
     saveCategory as dbSaveCategory,
     deleteCategory as dbDeleteCategory,
+    getPosts as dbGetPosts,
     savePost as dbSavePost,
     deletePost as dbDeletePost,
+    getSliders as dbGetSliders,
     saveSlider as dbSaveSlider,
     deleteSlider as dbDeleteSlider,
+    getTestimonials as dbGetTestimonials,
     saveTestimonial as dbSaveTestimonial,
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
@@ -90,6 +94,38 @@ export async function getToursPageData() {
     return { allTours, allCategories, localizationConfig };
 }
 
+export async function getPostsPageData() {
+    const [allPosts, localizationConfig] = await Promise.all([
+        dbGetPosts(),
+        dbGetLocalizationConfig(),
+    ]);
+    return { allPosts, localizationConfig };
+}
+
+export async function getCategoriesPageData() {
+    const [allCategories, localizationConfig] = await Promise.all([
+        dbGetCategories(),
+        dbGetLocalizationConfig(),
+    ]);
+    return { allCategories, localizationConfig };
+}
+
+export async function getSlidersPageData() {
+    const [allSliders, localizationConfig] = await Promise.all([
+        dbGetSliders(),
+        dbGetLocalizationConfig(),
+    ]);
+    return { allSliders, localizationConfig };
+}
+
+export async function getTestimonialsPageData() {
+    const [allTestimonials, localizationConfig] = await Promise.all([
+        dbGetTestimonials(),
+        dbGetLocalizationConfig(),
+    ]);
+    return { allTestimonials, localizationConfig };
+}
+
 export async function getTourBySlug(slug: string) {
     return await dbGetTourBySlug(slug);
 }
@@ -104,9 +140,7 @@ export async function saveTour(tourData: any, tourId?: string) {
     revalidatePath('/(main)/[lang]', 'layout');
     revalidatePath('/(main)/[lang]/tours', 'layout');
     if (tourData.slug) {
-        locales.forEach(lang => {
-             revalidatePath(`/(main)/${lang}/tours/${tourData.slug[lang]}`);
-        })
+         revalidatePath(`/(main)/en/tours/${tourData.slug}`);
     }
 }
 
@@ -249,5 +283,3 @@ export async function createOrder(orderData: Partial<Order>) {
 export async function getUsers() {
     return await dbGetUsers();
 }
-
-export { dbGetTours, dbGetCategories };

@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { getSliders, getLocalizationConfig } from '@/lib/data';
+import { getSlidersPageData } from '@/lib/actions';
 import { Slider, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -26,11 +26,8 @@ export default function AdminSlidersPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const [allItems, localizationConfig] = await Promise.all([
-          getSliders(),
-          getLocalizationConfig()
-      ]);
-      setItems(allItems);
+      const { allSliders, localizationConfig } = await getSlidersPageData();
+      setItems(allSliders);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });

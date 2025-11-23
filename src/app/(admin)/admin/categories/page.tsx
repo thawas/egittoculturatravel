@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { getCategories, getLocalizationConfig } from '@/lib/data';
+import { getCategoriesPageData } from '@/lib/actions';
 import { Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -27,11 +27,8 @@ export default function AdminCategoriesPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const [allItems, localizationConfig] = await Promise.all([
-          getCategories(),
-          getLocalizationConfig()
-      ]);
-      setItems(allItems);
+      const { allCategories, localizationConfig } = await getCategoriesPageData();
+      setItems(allCategories);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });

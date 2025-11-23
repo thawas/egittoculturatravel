@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { getPosts, getLocalizationConfig } from '@/lib/data';
+import { getPostsPageData } from '@/lib/actions';
 import { Post, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -26,11 +26,8 @@ export default function AdminPostsPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const [allItems, localizationConfig] = await Promise.all([
-          getPosts(),
-          getLocalizationConfig()
-      ]);
-      setItems(allItems);
+      const { allPosts, localizationConfig } = await getPostsPageData();
+      setItems(allPosts);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
