@@ -9,7 +9,8 @@ import { Locale, i18n } from "@/i18n-config";
 import { SiteSettings } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { getSiteSettings } from "@/lib/actions";
+import { firestore } from '@/firebase/client';
+import { doc, getDoc } from 'firebase/firestore';
 
 const navLinks = [
   { href: "/", label: "home" },
@@ -30,8 +31,10 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
     
     const fetchSettings = async () => {
         try {
-            const fetchedSettings = await getSiteSettings();
-            setSettings(fetchedSettings);
+            const settingsDoc = await getDoc(doc(firestore, "settings/site"));
+            if (settingsDoc.exists()) {
+                setSettings(settingsDoc.data() as SiteSettings);
+            }
         } catch (error) {
             console.error("Failed to fetch settings for header:", error);
         }

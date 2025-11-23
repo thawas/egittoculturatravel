@@ -2,8 +2,10 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
-import { Currency } from '@/lib/definitions';
-import { getLocalizationConfigAction, getSiteSettings } from '@/lib/actions';
+import { Currency, SiteSettings, LocalizationConfig } from '@/lib/definitions';
+import { firestore } from '@/firebase/client';
+import { doc, getDoc } from 'firebase/firestore';
+
 
 type CurrencyContextType = {
   currency: string;
@@ -23,18 +25,17 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchData = async () => {
         try {
-            const [localizationConfig, siteSettings] = await Promise.all([
-                getLocalizationConfigAction(),
-                getSiteSettings()
-            ]);
+            const localizationDoc = getDoc(doc(firestore, "localization/site"));
+            const settingsDoc = getDoc(doc(firestore, "settings/site"));
 
-            const fetchedCurrencies = localizationConfig?.currencies || [];
-            const fetchedDefaultCurrency = siteSettings?.defaultCurrency || 'usd';
+            const [localizationSnap, settingsSnap] = await Promise.all([localizationDoc, settingsDoc]);
+
+            const fetchedCurrencies = (localizationSnap.exists() ? (localizationSnap.data() as LocalizationConfig).currencies : []) || [];
+            const fetchedDefaultCurrency = (settingsSnap.exists() ? (settingsSnap.data() as SiteSettings).defaultCurrency : 'usd') || 'usd';
 
             setCurrencies(fetchedCurrencies);
             setDefaultCurrency(fetchedDefaultCurrency);
             
-            // Check for stored currency in localStorage, otherwise use default
             const storedCurrency = localStorage.getItem('currency');
             if(storedCurrency && fetchedCurrencies.some(c => c.code === storedCurrency)) {
                  setCurrencyState(storedCurrency);

@@ -1,8 +1,9 @@
 
 'use client';
 import { SiteSettings } from '@/lib/definitions';
-import { getSiteSettings } from '@/lib/actions';
 import { useEffect, useState } from 'react';
+import { firestore } from '@/firebase/client';
+import { doc, getDoc } from 'firebase/firestore';
 
 function hexToHsl(hex: string): string | null {
   if (!hex || !hex.startsWith('#')) return null;
@@ -61,8 +62,10 @@ export const DynamicTheme = () => {
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const fetchedSettings = await getSiteSettings();
-                setSettings(fetchedSettings);
+                const settingsDoc = await getDoc(doc(firestore, "settings/site"));
+                if (settingsDoc.exists()) {
+                    setSettings(settingsDoc.data() as SiteSettings);
+                }
             } catch (error) {
                 console.error("Failed to fetch site settings for theme:", error);
             }

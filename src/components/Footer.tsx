@@ -14,7 +14,8 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
 import { saveSubscriber } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { useTransition, useState, useEffect } from "react";
-import { getSiteSettings } from "@/lib/actions";
+import { firestore } from '@/firebase/client';
+import { doc, getDoc } from 'firebase/firestore';
 
 
 const formSchema = z.object({
@@ -31,8 +32,10 @@ export const Footer = ({ footerDict, navDict }: { footerDict: any, navDict: any 
   useEffect(() => {
     const fetchSettings = async () => {
         try {
-            const fetchedSettings = await getSiteSettings();
-            setSettings(fetchedSettings);
+            const settingsDoc = await getDoc(doc(firestore, "settings/site"));
+            if (settingsDoc.exists()) {
+                setSettings(settingsDoc.data() as SiteSettings);
+            }
         } catch (error) {
             console.error("Failed to fetch settings for footer:", error);
         }

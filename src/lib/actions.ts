@@ -3,7 +3,6 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
-    getTourBySlug as dbGetTourBySlug,
     saveTour as dbSaveTour, 
     deleteTour as dbDeleteTour,
     saveCategory as dbSaveCategory,
@@ -23,23 +22,14 @@ import {
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
-    getUsers as dbGetUsers,
     getPost as dbGetPost,
     getTours as dbGetTours,
     getCategories as dbGetCategories,
+    getUsers as dbGetUsers,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
 import { adminAuth, adminFirestore } from '@/firebase/admin';
-
-// ========== READ ACTIONS (for client components) ==========
-export async function getTourBySlug(slug: string) {
-    return await dbGetTourBySlug(slug);
-}
-
-export async function getSiteSettings(): Promise<SiteSettings | null> {
-    return await dbGetSiteSettings();
-}
 
 
 // ========== AUTH ACTIONS ==========

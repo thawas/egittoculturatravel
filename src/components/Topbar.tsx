@@ -6,7 +6,8 @@ import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrency } from "@/context/CurrencyContext";
 import React, { useState, useEffect } from 'react';
-import { getSiteSettings } from "@/lib/actions";
+import { firestore } from '@/firebase/client';
+import { doc, getDoc } from 'firebase/firestore';
 
 import {
   DropdownMenu,
@@ -34,8 +35,10 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
         setHasMounted(true);
         const fetchSettings = async () => {
             try {
-                const fetchedSettings = await getSiteSettings();
-                setSettings(fetchedSettings);
+                const settingsDoc = await getDoc(doc(firestore, "settings/site"));
+                if (settingsDoc.exists()) {
+                    setSettings(settingsDoc.data() as SiteSettings);
+                }
             } catch (error) {
                 console.error("Failed to fetch settings for topbar:", error);
             }
@@ -92,7 +95,7 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
                             {i18n.locales.map((locale) => (
                                 <DropdownMenuItem
                                 key={locale}
-                                onSelect={() => handleLanguageChange(locale)}
+                                onSelect={() => handleLanguageChange(locale as Locale)}
                                 disabled={lang === locale}
                                 >
                                 {locale.toUpperCase()}
