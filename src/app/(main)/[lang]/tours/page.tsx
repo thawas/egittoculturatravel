@@ -6,6 +6,6 @@ import ClientToursPage from "./_components/ClientToursPage";
 export default async function ToursPage({ params: { lang } }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(lang);
 
-  // This component no longer fetches data. It just renders the client component.
+  // Pass the lang prop to the client component
   return <ClientToursPage dictionary={dictionary} lang={lang} />;
 }
