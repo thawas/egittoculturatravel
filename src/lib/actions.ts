@@ -30,11 +30,13 @@ import {
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
-import { adminAuth, adminFirestore } from '@/firebase/admin';
+import { getAdminAuth, getAdminFirestore } from '@/firebase/admin';
 
 
 // ========== AUTH ACTIONS ==========
 export async function setUserRole(uid: string): Promise<boolean> {
+    const adminFirestore = getAdminFirestore();
+    const adminAuth = getAdminAuth();
     const usersCollection = adminFirestore.collection('users');
     const snapshot = await usersCollection.limit(1).get();
 
@@ -55,6 +57,7 @@ const createUserSchema = z.object({
 });
 
 export async function createUser(userData: z.infer<typeof createUserSchema>) {
+    const adminAuth = getAdminAuth();
     const { email, password, displayName, role } = createUserSchema.parse(userData);
 
     const userRecord = await adminAuth.createUser({
@@ -77,6 +80,7 @@ export async function createUser(userData: z.infer<typeof createUserSchema>) {
 
 
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
+    const adminAuth = getAdminAuth();
     await adminAuth.setCustomUserClaims(uid, { role });
     await dbSaveUser(uid, { role });
     revalidatePath('/admin/users');
@@ -106,7 +110,7 @@ export async function saveTour(tourData: any, tourId?: string) {
     revalidatePath('/(main)/[lang]/tours', 'layout');
     if (tourData.slug) {
         locales.forEach(lang => {
-             revalidatePath(`/(main)/${lang}/tours/${tourData.slug}`);
+             revalidatePath(`/(main)/${lang}/tours/${tourData.slug[lang]}`);
         })
     }
 }
