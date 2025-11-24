@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -56,6 +56,7 @@ const getInitialValues = (post: Post | null | undefined, languages: Language[], 
     const getSafeLocalized = (source: any): LocalizedString => {
         const fallback = { ...emptyLocalized };
         if (typeof source === 'string') {
+            // This is the migration logic. If we get a simple string, assume it's for the default locale.
             return { ...fallback, [defaultLocale]: source };
         }
         if (source && typeof source === 'object') {
@@ -107,7 +108,6 @@ type PostFormProps = {
 };
 
 export default function PostForm({ post, languages, onFormSubmit }: PostFormProps) {
-  const [isPending, startTransition] = useTransition();
   const defaultLocale = languages.find(l => l.code === 'en') ? 'en' : (languages[0]?.code || 'en');
   
   const formSchema = getFormSchema(languages.map(l => l.code), defaultLocale);
@@ -120,8 +120,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
 
   console.log('[DEBUG] PostForm rendered. Post ID:', post?.id);
 
-  const processSubmit = (values: PostFormValues) => {
-    startTransition(async () => {
+  const processSubmit = async (values: PostFormValues) => {
         try {
             await savePost(values, post?.id);
             toast({
@@ -137,7 +136,6 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
                 description: `Failed to save post. ${(error as Error).message}`,
             });
         }
-    });
   }
 
   return (
@@ -303,7 +301,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
             </CardContent>
         </Card>
 
-        <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Post'}</Button>
+        <Button type="submit">Save Post</Button>
       </form>
     </Form>
   );
