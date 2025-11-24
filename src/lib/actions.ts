@@ -24,17 +24,24 @@ import {
     mapDocToData,
     saveSubscriber as dbSaveSubscriber,
     getUsers as dbGetUsers,
-    getSubscribers as dbGetSubscribers
+    getSubscribers as dbGetSubscribers,
+    getUserCount,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber } from './definitions';
 import { z } from 'zod';
-import { adminAuth, adminDb } from '@/firebase/admin';
+import { adminAuth } from '@/firebase/admin';
 
 
-// ========== AUTH ACTIONS (Simplified for public admin) ==========
+// ========== AUTH ACTIONS ==========
 export async function setUserRole(uid: string): Promise<boolean> {
-    // This function is now a no-op as roles are not being used.
-    console.log("setUserRole called, but authentication is disabled.");
+    const userCount = await getUserCount();
+    // If this is the first user, make them an admin.
+    if (userCount === 1) {
+        await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
+        await saveUser(uid, { role: 'admin' });
+        return true;
+    }
+    await saveUser(uid, { role: 'customer' });
     return false;
 }
 
@@ -46,15 +53,27 @@ const createUserSchema = z.object({
 });
 
 export async function createUser(userData: z.infer<typeof createUserSchema>) {
-    // This function is now a no-op as roles are not being used.
-    console.log("createUser called, but authentication is disabled.");
+    const userRecord = await adminAuth.createUser({
+        email: userData.email,
+        password: userData.password,
+        displayName: userData.displayName,
+    });
+    
+    await adminAuth.setCustomUserClaims(userRecord.uid, { role: userData.role });
+    await saveUser(userRecord.uid, {
+        email: userRecord.email!,
+        displayName: userRecord.displayName!,
+        uid: userRecord.uid,
+        role: userData.role
+    });
+
     revalidatePath('/admin/users');
 }
 
 
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
-    // This function is now a no-op as roles are not being used.
-    console.log("updateUserRole called, but authentication is disabled.");
+    await adminAuth.setCustomUserClaims(uid, { role });
+    await saveUser(uid, { role });
     revalidatePath('/admin/users');
 }
 

@@ -1,54 +1,25 @@
 
 'use client';
 import { useEffect, useRef } from 'react';
-import { Auth, GoogleAuthProvider, EmailAuthProvider, UserCredential } from 'firebase/auth';
+import { Auth, GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
 import * as firebaseui from 'firebaseui';
-import { setUserRole } from '@/lib/actions';
-import { toast } from '@/hooks/use-toast';
+import 'firebaseui/dist/firebaseui.css'; // Import the CSS
 
+// This component is safe to be a client component because firebaseui is designed for the client.
 interface FirebaseUIProps {
     auth: Auth;
 }
 
 const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
-  // No need for a separate ref for the instance, as getInstance() handles it.
 
   useEffect(() => {
     if (!auth || !uiContainerRef.current) {
       return;
     }
 
-    // Get the singleton AuthUI instance, or create it if it doesn't exist.
-    // This is the recommended way to prevent the "instance already exists" error.
+    // Get or create a new FirebaseUI instance
     const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
-
-    const handleSignInSuccess = async (authResult: UserCredential, redirectUrl?: string | undefined) => {
-        // This callback runs after a successful sign-in.
-        if (authResult.additionalUserInfo?.isNewUser) {
-            try {
-                // Call the server action to securely check if this is the first user
-                // and assign the 'admin' role if so.
-                const isAdmin = await setUserRole(authResult.user.uid);
-                if (isAdmin) {
-                    toast({
-                        title: 'Admin Account Created',
-                        description: 'You have been assigned the admin role as the first user.',
-                    });
-                }
-            } catch (error) {
-                console.error("Error setting initial admin role:", error);
-                 toast({
-                    variant: 'destructive',
-                    title: 'Error during setup',
-                    description: (error as Error).message || 'Could not set initial admin role.',
-                });
-            }
-        }
-        // Return false to prevent the FirebaseUI widget from automatically redirecting.
-        // The redirect is handled by the onAuthStateChanged listener in the AdminLayout.
-        return false; 
-    };
 
     const uiConfig: firebaseui.auth.Config = {
         signInFlow: 'popup',
@@ -56,9 +27,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
             GoogleAuthProvider.PROVIDER_ID,
             EmailAuthProvider.PROVIDER_ID,
         ],
-        callbacks: {
-            signInSuccessWithAuthResult: handleSignInSuccess,
-        },
+        signInSuccessUrl: '/admin', // Redirect to admin dashboard on success
     };
     
     // Start the FirebaseUI widget.
@@ -66,12 +35,16 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     
     // Cleanup function to reset the widget when the component unmounts.
     return () => {
-        ui.reset();
+        try {
+            ui.reset();
+        } catch (e) {
+            console.error("Error resetting FirebaseUI", e);
+        }
     };
 
-  }, [auth]); // The effect should only re-run if the auth object itself changes.
+  }, [auth]);
 
-  return <div ref={uiContainerRef} className="w-full min-h-[200px]" />;
+  return <div ref={uiContainerRef} className="w-full" />;
 };
 
 export default FirebaseUI;

@@ -1,21 +1,55 @@
 
 'use client';
 
+import { useFirebase } from '@/firebase';
+import { useRouter, usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
 import { AdminNav } from './_components/AdminNav';
+import { Loader } from 'lucide-react';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { user, loading } = useFirebase();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  // User and loading checks removed, admin is now public
+  useEffect(() => {
+    if (!loading && !user && pathname !== '/admin/login') {
+      router.replace('/admin/login');
+    }
+  }, [user, loading, router, pathname]);
+
+  if (loading && pathname !== '/admin/login') {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader className="animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user && pathname !== '/admin/login') {
+    // While redirecting, show a loader
+    return (
+       <div className="flex h-screen w-full items-center justify-center">
+        <Loader className="animate-spin" />
+      </div>
+    );
+  }
+
+  // Render the login page without the layout
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
   
+  // Render layout for authenticated users
   return (
     <ResizablePanelGroup
       direction="horizontal"

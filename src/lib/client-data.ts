@@ -149,46 +149,6 @@ export async function getCategoriesClient(): Promise<Category[]> {
   }
 }
 
-export async function getToursPageDataClient() {
-    const [allTours, allCategories, localizationConfig] = await Promise.all([
-        getToursClient(true),
-        getCategoriesClient(),
-        getLocalizationConfigClient()
-    ]);
-    return { allTours, allCategories, localizationConfig };
-}
-
-export async function getPostsPageDataClient() {
-    const [allPosts, localizationConfig] = await Promise.all([
-        getPostsClient(),
-        getLocalizationConfigClient()
-    ]);
-    return { allPosts, localizationConfig };
-}
-
-export async function getCategoriesPageDataClient() {
-    const [allCategories, localizationConfig] = await Promise.all([
-        getCategoriesClient(),
-        getLocalizationConfigClient()
-    ]);
-    return { allCategories, localizationConfig };
-}
-
-export async function getSlidersPageDataClient() {
-    const [allSliders, localizationConfig] = await Promise.all([
-        getSlidersClient(),
-        getLocalizationConfigClient()
-    ]);
-    return { allSliders, localizationConfig };
-}
-
-export async function getTestimonialsPageDataClient() {
-    const [allTestimonials, localizationConfig] = await Promise.all([
-        getTestimonialsClient(true),
-        getLocalizationConfigClient()
-    ]);
-    return { allTestimonials, localizationConfig };
-}
 
 export async function getUsersClient(): Promise<UserProfile[]> {
     const usersCollection = collection(firestore, "users");
