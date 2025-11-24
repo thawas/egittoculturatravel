@@ -335,18 +335,6 @@ export async function saveSiteSettings(settings: Partial<SiteSettings>) {
 }
 
 // Subscribers
-export async function getSubscribers(): Promise<Subscriber[]> {
-    const subscribersCollection = adminDb.collection("subscribers");
-    const q = subscribersCollection.orderBy("subscribedAt", "desc");
-    try {
-        const snapshot = await q.get();
-        return snapshot.docs.map(doc => mapDocToData<Subscriber>(doc));
-    } catch (e) {
-        console.error("Error getting subscribers:", e);
-        return [];
-    }
-}
-
 export async function saveSubscriber(email: string) {
     const subscriberData = {
         email,
@@ -377,19 +365,6 @@ export async function saveOrder(orderData: Partial<Order>) {
     await adminDb.collection("orders").add(dataToSave);
 }
 
-// Users
-export async function getUsers(): Promise<UserProfile[]> {
-    const usersCollection = adminDb.collection("users");
-    try {
-        const snapshot = await usersCollection.get();
-        return snapshot.docs.map(doc => mapDocToData<UserProfile>(doc));
-    } catch (e) {
-        console.error("Error getting users:", e);
-        return [];
-    }
-}
-
-
 export async function getUserCount(): Promise<number> {
     try {
         const snapshot = await adminDb.collection("users").count().get();
@@ -404,7 +379,6 @@ export async function saveUser(uid: string, data: Partial<UserProfile>) {
     const userDocRef = adminDb.doc(`users/${uid}`);
     await userDocRef.set(data, { merge: true });
 }
-
 
 export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
     const toursQuery = adminDb.collection('tours').limit(3);

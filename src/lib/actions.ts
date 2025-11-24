@@ -21,8 +21,8 @@ import {
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
     getPost as dbGetPost,
-    getUsers as dbGetUsers,
-    getLocalizationConfig as dbGetLocalizationConfig
+    getLocalizationConfig as dbGetLocalizationConfig,
+    mapDocToData,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
@@ -226,5 +226,25 @@ export async function createOrder(orderData: Partial<Order>) {
 }
 
 export async function getUsers(): Promise<UserProfile[]> {
-    return await dbGetUsers();
+    const usersCollection = adminDb.collection("users");
+    try {
+        const snapshot = await usersCollection.get();
+        return snapshot.docs.map(doc => mapDocToData<UserProfile>(doc));
+    } catch (e) {
+        console.error("Error getting users:", e);
+        return [];
+    }
+}
+
+
+export async function getSubscribers(): Promise<Subscriber[]> {
+    const subscribersCollection = adminDb.collection("subscribers");
+    const q = subscribersCollection.orderBy("subscribedAt", "desc");
+    try {
+        const snapshot = await q.get();
+        return snapshot.docs.map(doc => mapDocToData<Subscriber>(doc));
+    } catch (e) {
+        console.error("Error getting subscribers:", e);
+        return [];
+    }
 }
