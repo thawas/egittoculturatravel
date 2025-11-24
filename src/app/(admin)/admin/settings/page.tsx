@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -94,7 +95,7 @@ export default function AdminSettingsPage() {
       setLoading(true);
       const { settings: fetchedSettings, localizationConfig } = await getSettingsPageDataClient();
 
-      const availableLanguages = localizationConfig?.languages || [];
+      const availableLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
       const availableCurrencies = localizationConfig?.currencies || [];
       
       setLanguages(availableLanguages);
