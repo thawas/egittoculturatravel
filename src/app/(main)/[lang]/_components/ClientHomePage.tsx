@@ -248,3 +248,5 @@ export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps
     </>
   );
 }
+
+    
