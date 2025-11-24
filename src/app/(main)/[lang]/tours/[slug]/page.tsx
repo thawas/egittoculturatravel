@@ -1,20 +1,9 @@
 import { Locale, i18n } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { getTours } from "@/lib/data"; // Using server-side fetch for generating params
 import ClientTourPage from "./ClientTourPage";
 
-export async function generateStaticParams() {
-  const tours = await getTours();
-  
-  const params = i18n.locales.flatMap((locale) => 
-    tours.map((tour) => ({
-      lang: locale,
-      slug: tour.slug,
-    }))
-  );
-
-  return params;
-}
+// The page is now fully dynamic and data is fetched on the client.
+// generateStaticParams has been removed to prevent build-time errors.
 
 export default async function TourPage({ params }: { params: { slug: string, lang: Locale } }) {
   const { slug, lang } = params;
