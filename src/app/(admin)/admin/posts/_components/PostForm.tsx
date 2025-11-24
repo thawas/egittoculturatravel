@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition, useState, useEffect } from 'react';
+import { useTransition, useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -59,34 +59,11 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
   const formSchema = getFormSchema(locales);
   type PostFormValues = z.infer<typeof formSchema>;
 
-  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
-  const defaultSeo = { title: emptyLocalized, metaDescription: emptyLocalized, keywords: emptyLocalized };
-
-  const defaultValues: Partial<PostFormValues> = post ? {
-    title: post.title || emptyLocalized,
-    slug: post.slug,
-    content: post.content || emptyLocalized,
-    featuredImage: post.featuredImage || '',
-    isPublished: post.isPublished || false,
-    seo: post.seo || defaultSeo,
-  } : {
-    title: emptyLocalized,
-    slug: '',
-    content: emptyLocalized,
-    featuredImage: '',
-    isPublished: false,
-    seo: defaultSeo
-  };
-
-  const form = useForm<PostFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues,
-  });
-
-   useEffect(() => {
+  const defaultValues = useMemo(() => {
     const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
     const defaultSeo = { title: emptyLocalized, metaDescription: emptyLocalized, keywords: emptyLocalized };
-    const values: Partial<PostFormValues> = post ? {
+
+    return post ? {
         title: post.title || emptyLocalized,
         slug: post.slug,
         content: post.content || emptyLocalized,
@@ -101,8 +78,17 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
         isPublished: false,
         seo: defaultSeo
     };
-    form.reset(values as PostFormValues);
-  }, [post, form.reset, locales]);
+  }, [post, locales]);
+  
+
+  const form = useForm<PostFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues,
+  });
+
+   useEffect(() => {
+    form.reset(defaultValues);
+  }, [defaultValues, form.reset]);
 
 
   const processSubmit = (values: PostFormValues) => {
