@@ -60,15 +60,6 @@ export default function AdminTestimonialsClientPage() {
     fetchData();
   }
 
-  if (loading) {
-    return (
-        <div className="container mx-auto py-8 w-full">
-            <Skeleton className="h-16 w-full mb-8" />
-            <Skeleton className="h-96 w-full" />
-        </div>
-    )
-  }
-
   if (currentView === 'form') {
     return (
         <div className="container mx-auto py-8 w-full">
@@ -84,7 +75,11 @@ export default function AdminTestimonialsClientPage() {
                     </p>
                 </div>
             </div>
-            <TestimonialForm testimonial={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+            {loading ? (
+                <Skeleton className="h-96 w-full" />
+            ) : (
+                <TestimonialForm testimonial={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+            )}
         </div>
     )
   }
@@ -102,7 +97,7 @@ export default function AdminTestimonialsClientPage() {
         data={items}
         filterColumn="authorName.en"
         filterPlaceholder="Filter by author name..."
-        isLoading={isPending}
+        isLoading={loading || isPending}
       />
     </div>
   );
