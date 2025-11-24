@@ -1,3 +1,4 @@
+
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy } from 'firebase/firestore';
@@ -48,31 +49,5 @@ export async function getSiteSettingsClient(): Promise<SiteSettings | null> {
     } else {
         console.warn("Site settings document not found at /settings/site");
         return null;
-    }
-}
-
-export async function getHomePageDataClient() {
-    try {
-        const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order'));
-        const toursQuery = collection(firestore, 'tours');
-        const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), orderBy('createdAt', 'desc'), limit(3));
-        const settingsDoc = doc(firestore, "settings/site");
-
-        const [sliderSnap, tourSnap, postSnap, settingsSnap] = await Promise.all([
-            getDocs(slidersQuery),
-            getDocs(toursQuery),
-            getDocs(postsQuery),
-            getDoc(settingsDoc)
-        ]);
-
-        const sliders = sliderSnap.docs.map(mapDocToData<Slider>);
-        const tours = tourSnap.docs.map(mapDocToData<Tour>);
-        const posts = postSnap.docs.map(mapDocToData<Post>);
-        const settings = settingsSnap.exists() ? settingsSnap.data() as SiteSettings : null;
-
-        return { sliders, tours, posts, settings };
-    } catch (error) {
-        console.error("Error fetching home page data on client:", error);
-        return { sliders: [], tours: [], posts: [], settings: null };
     }
 }

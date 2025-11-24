@@ -1,3 +1,4 @@
+
 'use client';
 import Link from "next/link";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,6 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getToursClient } from "@/lib/client-data";
 
 function ToursPageSkeleton() {
     return (
@@ -33,22 +33,15 @@ function ToursPageSkeleton() {
     )
 }
 
-export default function ClientToursPage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
+export default function ClientToursPage({ dictionary, lang, tours }: { dictionary: any, lang: Locale, tours: Tour[] }) {
   const { getFormattedPrice } = useCurrency();
   const [hasMounted, setHasMounted] = useState(false);
-  const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     setHasMounted(true);
-    const fetchTours = async () => {
-        setLoading(true);
-        const fetchedTours = await getToursClient();
-        setTours(fetchedTours);
-        setLoading(false);
-    }
-    fetchTours();
-  }, [lang]);
+    setLoading(false);
+  }, []);
 
   if (loading) {
       return <ToursPageSkeleton />

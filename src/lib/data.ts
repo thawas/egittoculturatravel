@@ -1,3 +1,4 @@
+
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
@@ -97,7 +98,7 @@ export async function getPosts(limit?: number): Promise<Post[]> {
     const postsCollection = adminDb.collection("posts");
     try {
         let q: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = postsCollection;
-        q = q.orderBy("createdAt", "desc");
+        q = q.where('isPublished', '==', true).orderBy("createdAt", "desc");
         if (limit) {
             q = q.limit(limit);
         }
@@ -106,7 +107,7 @@ export async function getPosts(limit?: number): Promise<Post[]> {
     } catch (e) {
         try {
             console.warn("Error getting posts with ordering, trying without:", e);
-            const snapshot = await postsCollection.get();
+            const snapshot = await postsCollection.where('isPublished', '==', true).get();
             return snapshot.docs.map(doc => mapDocToData<Post>(doc));
         } catch(fallbackError) {
              console.error("Error getting posts:", fallbackError);

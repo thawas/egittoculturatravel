@@ -1,8 +1,10 @@
+
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getHomePageData } from "@/lib/data";
 
 function HomePageSkeleton() {
   return (
@@ -27,6 +29,7 @@ export default async function HomePage({
   params: { lang: Locale };
 }) {
   const dictionary = await getDictionary(lang);
+  const { sliders, tours, posts, settings } = await getHomePageData();
 
   return (
     <div>
@@ -34,6 +37,10 @@ export default async function HomePage({
         <ClientHomePage 
           dictionary={dictionary} 
           lang={lang}
+          sliders={sliders}
+          tours={tours}
+          posts={posts}
+          settings={settings}
         />
       </Suspense>
     </div>
