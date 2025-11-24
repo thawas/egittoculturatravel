@@ -109,14 +109,12 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
 };
 
 
-export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages: initialLanguages }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
   
-  const languages = initialLanguages.filter(Boolean);
-
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
@@ -189,7 +187,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\\n') : (tour?.notIncluded || ''),
     };
     
-    console.log("Setting form default values:", defaultValues);
     form.reset(defaultValues as unknown as TourFormValues);
   }, [tour, languages, form]);
 
@@ -281,7 +278,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const requiredMarker = <span className="text-destructive">*</span>;
 
-  if (!languages.length) {
+  if (!languages.length || !allCategories.length) {
     return <Skeleton className="w-full h-screen" />;
   }
   

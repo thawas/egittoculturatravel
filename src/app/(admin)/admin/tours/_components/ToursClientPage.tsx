@@ -18,7 +18,6 @@ export default function AdminToursClientPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isFormLoading, setIsFormLoading] = useState(false);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
 
@@ -64,10 +63,10 @@ export default function AdminToursClientPage() {
     } else if (selectedTour) {
         // If staying, we need to get the latest version of the tour to update the form
         startTransition(async () => {
-            setIsFormLoading(true);
+            setLoading(true);
             const latestTour = await getToursClient(true).then(tours => tours.find(t => t.id === selectedTour.id) || null);
             setSelectedTour(latestTour);
-            setIsFormLoading(false);
+            setLoading(false);
         });
     }
   }
@@ -96,17 +95,13 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-             {isFormLoading || languages.length === 0 ? (
-                <Skeleton className="w-full h-screen" />
-             ) : (
-                <TourForm 
-                    tour={selectedTour} 
-                    onFormSubmit={handleFormSubmit} 
-                    onCancel={handleCancel}
-                    allCategories={categories}
-                    languages={languages}
-                />
-             )}
+            <TourForm 
+                tour={selectedTour} 
+                onFormSubmit={handleFormSubmit} 
+                onCancel={handleCancel}
+                allCategories={categories}
+                languages={languages}
+            />
         </div>
     )
   }
