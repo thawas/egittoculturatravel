@@ -34,7 +34,7 @@ const createLocalizedSchema = (locales: string[], isRequired: boolean) => {
     const schema = locales.reduce((acc, lang) => {
         const fieldSchema = z.string().optional().or(z.literal(''));
         if (isRequired && lang === i18n.defaultLocale) {
-            return { ...acc, [lang]: z.string().min(1, 'This field is required') };
+            return { ...acc, [lang]: z.string().min(1, `This field in ${lang.toUpperCase()} is required`) };
         }
         return { ...acc, [lang]: fieldSchema };
     }, {});
@@ -118,7 +118,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   if (!languages || !languages.length) {
     return <Skeleton className="w-full h-screen" />;
   }
-
+  
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
@@ -177,7 +177,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         duration_days: tour?.duration_days,
         duration_nights: tour?.duration_nights,
         imageUrl: tour?.imageUrl || '',
-        gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
+        gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\\n') : (tour?.gallery || ''),
         itinerary: itineraryData.map(item => ({
             day: item.day,
             title: getSafeLocalized(item.title),
@@ -187,11 +187,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         metaTitle: getSafeLocalized(tour?.metaTitle),
         metaDescription: getSafeLocalized(tour?.metaDescription),
         keywords: getSafeLocalized(tour?.keywords),
-        included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
-        notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
+        included: Array.isArray(tour?.included) ? tour.included.join('\\n') : (tour?.included || ''),
+        notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\\n') : (tour?.notIncluded || ''),
     };
     
-    form.reset(defaultValues as TourFormValues);
+    console.log("Setting form default values:", defaultValues);
+    form.reset(defaultValues as unknown as TourFormValues);
   }, [tour, languages, form]);
 
 
@@ -673,5 +674,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 }
 
 
+
+    
 
     
