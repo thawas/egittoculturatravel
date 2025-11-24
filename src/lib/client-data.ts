@@ -1,3 +1,4 @@
+
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
@@ -115,7 +116,13 @@ export async function getLocalizationConfigClient(): Promise<LocalizationConfig 
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
-            return docSnap.data() as LocalizationConfig;
+            const data = docSnap.data() as LocalizationConfig;
+            // Ensure languages is an array and filter out any invalid entries
+            const validLanguages = (data?.languages || []).filter(lang => lang && lang.code && lang.name);
+            return {
+                ...data,
+                languages: validLanguages,
+            };
         }
         return { languages: [], currencies: [] };
     } catch (e) {
