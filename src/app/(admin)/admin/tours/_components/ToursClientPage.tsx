@@ -27,7 +27,7 @@ export default function AdminToursClientPage() {
     startTransition(async () => {
       setLoading(true);
       const [allTours, allCategories, localizationConfig] = await Promise.all([
-        getToursClient(true),
+        getToursClient(true), // Fetch ALL tours for admin
         getCategoriesClient(),
         getLocalizationConfigClient()
       ]);
@@ -63,10 +63,9 @@ export default function AdminToursClientPage() {
     } else if (selectedTour) {
         // If staying, we need to get the latest version of the tour to update the form
         startTransition(async () => {
-            setLoading(true);
-            const latestTour = await getToursClient(true).then(tours => tours.find(t => t.id === selectedTour.id) || null);
+            const latestTours = await getToursClient(true);
+            const latestTour = latestTours.find(t => t.id === selectedTour.id) || null
             setSelectedTour(latestTour);
-            setLoading(false);
         });
     }
   }
@@ -95,13 +94,15 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-            <TourForm 
-                tour={selectedTour} 
-                onFormSubmit={handleFormSubmit} 
-                onCancel={handleCancel}
-                allCategories={categories}
-                languages={languages}
-            />
+            {loading && !selectedTour ? <Skeleton className="w-full h-screen" /> : (
+              <TourForm 
+                  tour={selectedTour} 
+                  onFormSubmit={handleFormSubmit} 
+                  onCancel={handleCancel}
+                  allCategories={categories}
+                  languages={languages}
+              />
+            )}
         </div>
     )
   }

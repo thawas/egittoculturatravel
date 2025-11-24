@@ -115,7 +115,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
   
-  const locales = languages.map(l => l.code);
+  const validLanguages = languages.filter(Boolean);
+  const locales = validLanguages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
 
@@ -137,9 +138,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  useEffect(() => {
-    if (!languages.length) return;
+    if (!validLanguages.length) return;
     
-    const availableLangs = languages.map(l => l.code);
+    const availableLangs = validLanguages.map(l => l.code);
 
     const getSafeLocalized = (source: any) => {
         const fallback = availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
@@ -173,7 +174,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         duration_days: tour?.duration_days,
         duration_nights: tour?.duration_nights,
         imageUrl: tour?.imageUrl || '',
-        gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\\n') : (tour?.gallery || ''),
+        gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
         itinerary: itineraryData.map(item => ({
             day: item.day,
             title: getSafeLocalized(item.title),
@@ -183,12 +184,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         metaTitle: getSafeLocalized(tour?.metaTitle),
         metaDescription: getSafeLocalized(tour?.metaDescription),
         keywords: getSafeLocalized(tour?.keywords),
-        included: Array.isArray(tour?.included) ? tour.included.join('\\n') : (tour?.included || ''),
-        notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\\n') : (tour?.notIncluded || ''),
+        included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
+        notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
     
     form.reset(defaultValues as unknown as TourFormValues);
-  }, [tour, languages, form]);
+  }, [tour, validLanguages, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -233,7 +234,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     } else {
         const errors = form.formState.errors;
         const errorMessages = generateErrorMessages(errors);
-
+        console.log('Validation Errors:', JSON.stringify(errors, null, 2));
         toast({
             variant: "destructive",
             title: "Validation Error",
@@ -250,7 +251,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         const firstErrorKey = errorMessages[0]?.split(':')[0];
         if (firstErrorKey) {
             const fieldNameParts = firstErrorKey.split('.');
-            const langPart = languages.find(l => fieldNameParts.includes(l.code));
+            const langPart = validLanguages.find(l => fieldNameParts.includes(l.code));
             if (langPart) {
                 setCurrentLang(langPart.code as Locale);
             }
@@ -278,7 +279,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const requiredMarker = <span className="text-destructive">*</span>;
 
-  if (!languages.length || !allCategories.length) {
+  if (!validLanguages.length || !allCategories.length) {
     return <Skeleton className="w-full h-screen" />;
   }
   
@@ -288,11 +289,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         
         <Tabs value={currentLang} onValueChange={(val) => setCurrentLang(val as Locale)} className="w-full">
             <TabsList>
-                {languages.map(lang => (
+                {validLanguages.map(lang => (
                     <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                 ))}
             </TabsList>
-            {languages.map(lang => (
+            {validLanguages.map(lang => (
                 <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                     <FormField
                         control={form.control}
@@ -492,13 +493,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                             </FormItem>
                             )}
                         />
-                         <Tabs defaultValue={languages[0]?.code} className="w-full">
+                         <Tabs defaultValue={validLanguages[0]?.code} className="w-full">
                             <TabsList>
-                                {languages.map(lang => (
+                                {validLanguages.map(lang => (
                                     <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                                 ))}
                             </TabsList>
-                            {languages.map(lang => (
+                            {validLanguages.map(lang => (
                                 <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                                      <FormField
                                         control={form.control}
@@ -601,13 +602,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <FormDescription>Fill in the SEO details for better search engine visibility.</FormDescription>
             </CardHeader>
             <CardContent>
-                <Tabs defaultValue={languages[0]?.code} className="w-full">
+                <Tabs defaultValue={validLanguages[0]?.code} className="w-full">
                     <TabsList>
-                        {languages.map(lang => (
+                        {validLanguages.map(lang => (
                             <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                         ))}
                     </TabsList>
-                    {languages.map(lang => (
+                    {validLanguages.map(lang => (
                         <TabsContent key={`seo-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
                             <FormField
                                 control={form.control}

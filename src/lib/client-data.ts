@@ -26,8 +26,12 @@ export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
 
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
+  // The query should be adapted based on whether we want all tours or just published ones.
+  // For the admin panel, we'll want all of them. For the public site, likely not.
+  // Currently, no "isPublished" flag exists on tours, so this is a placeholder for future logic.
+  const toursQuery = query(toursCollection);
   try {
-    const snapshot = await getDocs(toursCollection);
+    const snapshot = await getDocs(toursQuery);
     if (snapshot.empty) {
       return [];
     }
@@ -39,7 +43,7 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
 }
 
 export async function getPostsClient(limitNum?: number): Promise<Post[]> {
-  let postsQuery = query(collection(firestore, "posts"), orderBy("createdAt", "desc"));
+  let postsQuery = query(collection(firestore, "posts"), where('isPublished', '==', true), orderBy("createdAt", "desc"));
   if (limitNum) {
     postsQuery = query(postsQuery, limit(limitNum));
   }
@@ -182,5 +186,57 @@ export async function getOrdersClient(): Promise<Order[]> {
     } catch (e) {
         console.error("Error getting orders:", e);
         return [];
+    }
+}
+
+export async function getCategoriesPageDataClient() {
+    try {
+        const [allCategories, localizationConfig] = await Promise.all([
+            getCategoriesClient(),
+            getLocalizationConfigClient()
+        ]);
+        return { allCategories, localizationConfig };
+    } catch (error) {
+        console.error("Error fetching categories page data:", error);
+        return { allCategories: [], localizationConfig: null };
+    }
+}
+
+export async function getPostsPageDataClient() {
+    try {
+        const [allPosts, localizationConfig] = await Promise.all([
+            getPostsClient(),
+            getLocalizationConfigClient()
+        ]);
+        return { allPosts, localizationConfig };
+    } catch (error) {
+        console.error("Error fetching posts page data:", error);
+        return { allPosts: [], localizationConfig: null };
+    }
+}
+
+export async function getSlidersPageDataClient() {
+    try {
+        const [allSliders, localizationConfig] = await Promise.all([
+            getSlidersClient(),
+            getLocalizationConfigClient()
+        ]);
+        return { allSliders, localizationConfig };
+    } catch (error) {
+        console.error("Error fetching sliders page data:", error);
+        return { allSliders: [], localizationConfig: null };
+    }
+}
+
+export async function getTestimonialsPageDataClient() {
+    try {
+        const [allTestimonials, localizationConfig] = await Promise.all([
+            getTestimonialsClient(true),
+            getLocalizationConfigClient()
+        ]);
+        return { allTestimonials, localizationConfig };
+    } catch (error) {
+        console.error("Error fetching testimonials page data:", error);
+        return { allTestimonials: [], localizationConfig: null };
     }
 }
