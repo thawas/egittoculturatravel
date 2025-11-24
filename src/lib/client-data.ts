@@ -116,13 +116,27 @@ export async function getLocalizationConfigClient(): Promise<LocalizationConfig 
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
-            const data = docSnap.data() as LocalizationConfig;
-            // Ensure languages is an array and filter out any invalid entries
-            const validLanguages = (data?.languages || []).filter(lang => lang && lang.code && lang.name);
+            const data = docSnap.data() as any;
+
+            // Data migration: Handle old string-based languages
+            const languages = (data.languages || []).map((lang: any) => {
+                if (typeof lang === 'string') {
+                    // This handles the "en,English" format
+                    const parts = lang.split(',');
+                    if (parts.length === 2) {
+                        return { code: parts[0], name: parts[1] };
+                    }
+                    // This handles just "en" format
+                    return { code: lang, name: lang };
+                }
+                return lang;
+            }).filter((lang: Language) => lang && lang.code && lang.name); // Ensure objects are valid
+
             return {
                 ...data,
-                languages: validLanguages,
-            };
+                languages: languages,
+                currencies: data.currencies || [],
+            } as LocalizationConfig;
         }
         return { languages: [], currencies: [] };
     } catch (e) {
