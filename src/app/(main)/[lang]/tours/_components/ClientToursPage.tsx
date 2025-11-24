@@ -48,7 +48,7 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
         setLoading(false);
     }
     fetchTours();
-  }, []);
+  }, [lang]);
 
   if (loading) {
       return <ToursPageSkeleton />

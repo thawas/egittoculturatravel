@@ -133,7 +133,7 @@ export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps
       setLoading(false);
     }
     fetchData();
-  }, [])
+  }, [lang])
   
   if (loading) {
     return <HomePageSkeleton />;
