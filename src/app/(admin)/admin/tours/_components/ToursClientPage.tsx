@@ -18,6 +18,7 @@ export default function AdminToursClientPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
+  const [formLoading, setFormLoading] = useState(false);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
 
@@ -43,11 +44,13 @@ export default function AdminToursClientPage() {
   }, []);
 
   const handleEdit = (tour: Tour) => {
+    setFormLoading(true);
     setSelectedTour(tour);
     setCurrentView('form');
   };
   
   const handleAddNew = () => {
+    setFormLoading(true);
     setSelectedTour(null);
     setCurrentView('form');
   }
@@ -84,18 +87,19 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-            {loading || !languages.length ? (
-                <Skeleton className="w-full h-[500px]" />
-            ) : (
+             {loading ? (
+                <Skeleton className="w-full h-screen" />
+             ) : (
                 <TourForm 
                     tour={selectedTour} 
                     onFormSubmit={handleFormSubmit} 
                     onCancel={handleCancel}
                     allCategories={categories}
                     languages={languages}
-                    loading={loading}
+                    loading={formLoading}
+                    onFormReady={() => setFormLoading(false)}
                 />
-            )}
+             )}
         </div>
     )
   }
@@ -118,4 +122,3 @@ export default function AdminToursClientPage() {
     </div>
   );
 }
-
