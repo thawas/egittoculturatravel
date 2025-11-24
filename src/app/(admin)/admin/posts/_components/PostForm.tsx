@@ -61,19 +61,23 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
 
   const defaultValues = useMemo(() => {
     const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
-    const defaultSeo = { title: emptyLocalized, metaDescription: emptyLocalized, keywords: emptyLocalized };
-
+    const defaultSeo = { title: { ...emptyLocalized }, metaDescription: { ...emptyLocalized }, keywords: { ...emptyLocalized } };
+  
     return post ? {
-        title: post.title || emptyLocalized,
+        title: post.title || { ...emptyLocalized },
         slug: post.slug,
-        content: post.content || emptyLocalized,
+        content: post.content || { ...emptyLocalized },
         featuredImage: post.featuredImage || '',
         isPublished: post.isPublished || false,
-        seo: post.seo || defaultSeo,
+        seo: post.seo ? {
+          title: post.seo.title || { ...emptyLocalized },
+          metaDescription: post.seo.metaDescription || { ...emptyLocalized },
+          keywords: post.seo.keywords || { ...emptyLocalized },
+        } : defaultSeo,
     } : {
-        title: emptyLocalized,
+        title: { ...emptyLocalized },
         slug: '',
-        content: emptyLocalized,
+        content: { ...emptyLocalized },
         featuredImage: '',
         isPublished: false,
         seo: defaultSeo
