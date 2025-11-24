@@ -21,7 +21,6 @@ function HomePageSkeleton() {
   );
 }
 
-// Data fetching is now done on the client
 export default async function HomePage({
   params: { lang },
 }: {
@@ -34,7 +33,7 @@ export default async function HomePage({
       <Suspense fallback={<HomePageSkeleton />}>
         <ClientHomePage 
           dictionary={dictionary} 
-          lang={lang} 
+          lang={lang}
         />
       </Suspense>
     </div>

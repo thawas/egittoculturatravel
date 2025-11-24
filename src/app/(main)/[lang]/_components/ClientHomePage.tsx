@@ -8,25 +8,12 @@ import { Bot } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/Slider";
 import { useEffect, useState } from "react";
-import { getSiteSettingsClient } from "@/lib/client-data";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import FeaturedTours from "./FeaturedTours";
+import { getHomePageDataClient } from "@/lib/client-data";
 
-const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
-    const [settings, setSettings] = useState<SiteSettings | null>(null);
-
-    useEffect(() => {
-        const fetchSettings = async () => {
-            try {
-                const settingsData = await getSiteSettingsClient();
-                setSettings(settingsData);
-            } catch (error) {
-                console.error("Failed to fetch settings for AI section:", error);
-            }
-        };
-        fetchSettings();
-    }, []);
+const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
 
     return (
     <div className="bg-gray-50 py-16">
@@ -68,6 +55,7 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
 
 
 const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary: any, lang: Locale }) => {
+    if (!posts || posts.length === 0) return null;
     return (
         <div className="py-16 bg-gray-50">
             <div className="container mx-auto px-4">
@@ -104,55 +92,58 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
     )
 }
 
+function HomePageSkeleton() {
+  return (
+    <div className="space-y-8">
+      <Skeleton className="h-[70vh] w-full" />
+      <div className="container mx-auto py-12 px-4 space-y-4">
+        <Skeleton className="h-8 w-1/4 mx-auto" />
+        <Skeleton className="h-6 w-1/2 mx-auto" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
+          <Skeleton className="h-96 w-full" />
+          <Skeleton className="h-96 w-full" />
+          <Skeleton className="h-96 w-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 interface ClientHomePageProps {
   dictionary: any;
   lang: Locale;
 }
 
 export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps) {
+  const [loading, setLoading] = useState(true);
   const [sliders, setSliders] = useState<SliderDef[]>([]);
   const [tours, setTours] = useState<Tour[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        const { getSlidersClient, getToursClient, getPostsClient } = await import('@/lib/client-data');
-        const [slidersData, toursData, postsData] = await Promise.all([
-          getSlidersClient(),
-          getToursClient(3),
-          getPostsClient(3)
-        ]);
-        setSliders(slidersData);
-        setTours(toursData);
-        setPosts(postsData);
-      } catch (error) {
-        console.error("Failed to fetch home page data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+      setLoading(true);
+      const { sliders, tours, posts, settings } = await getHomePageDataClient();
+      setSliders(sliders);
+      setTours(tours);
+      setPosts(posts);
+      setSettings(settings);
+      setLoading(false);
+    }
     fetchData();
-  }, []);
-
+  }, [])
+  
+  if (loading) {
+    return <HomePageSkeleton />;
+  }
+  
   return (
     <>
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
-      {loading ? (
-        <div className="container mx-auto py-12 px-4 space-y-4">
-            <Skeleton className="h-8 w-1/4 mx-auto" />
-            <Skeleton className="h-6 w-1/2 mx-auto" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
-              <Skeleton className="h-96 w-full" />
-              <Skeleton className="h-96 w-full" />
-              <Skeleton className="h-96 w-full" />
-            </div>
-        </div>
-      ) : (
-        <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
-      )}
-      <DreamTripAI dictionary={dictionary} lang={lang} />
+      <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
+      <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
   );

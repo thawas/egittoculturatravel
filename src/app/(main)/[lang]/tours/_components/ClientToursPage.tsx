@@ -10,27 +10,49 @@ import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getToursClient } from "@/lib/client-data";
 
+function ToursPageSkeleton() {
+    return (
+         <div className="container mx-auto py-12 px-4">
+             <Skeleton className="h-10 w-1/3 mx-auto mb-12" />
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                 {Array.from({ length: 6 }).map((_, i) => (
+                    <Card key={i} className="overflow-hidden h-full flex flex-col">
+                         <Skeleton className="h-64 w-full" />
+                         <CardContent className="p-4 flex-grow flex flex-col">
+                             <Skeleton className="h-6 w-3/4 mb-2" />
+                             <Skeleton className="h-4 w-1/2 mb-4" />
+                             <div className="mt-auto pt-4 flex justify-between items-center">
+                                 <Skeleton className="h-6 w-24" />
+                                 <Skeleton className="h-10 w-28" />
+                             </div>
+                         </CardContent>
+                    </Card>
+                 ))}
+             </div>
+         </div>
+    )
+}
+
 export default function ClientToursPage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
   const { getFormattedPrice } = useCurrency();
   const [hasMounted, setHasMounted] = useState(false);
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
-
+  
   useEffect(() => {
     setHasMounted(true);
     const fetchTours = async () => {
         setLoading(true);
-        try {
-            const tourList = await getToursClient();
-            setTours(tourList);
-        } catch (error) {
-            console.error("Failed to fetch tours:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
+        const fetchedTours = await getToursClient();
+        setTours(fetchedTours);
+        setLoading(false);
+    }
     fetchTours();
   }, []);
+
+  if (loading) {
+      return <ToursPageSkeleton />
+  }
   
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -40,29 +62,6 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
       return `${dayString}, ${nightString}`;
     }
     return dayString || nightString;
-  }
-
-  if (loading) {
-    return (
-        <div className="container mx-auto py-12 px-4">
-            <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {Array.from({length: 6}).map((_, index) => (
-                    <Card key={index} className="overflow-hidden h-full flex flex-col">
-                        <Skeleton className="h-64 w-full" />
-                        <CardContent className="p-4 flex-grow flex flex-col">
-                            <Skeleton className="h-6 w-3/4 mb-2" />
-                            <Skeleton className="h-4 w-1/2 mb-4" />
-                             <div className="mt-auto pt-4 flex justify-between items-center">
-                                <Skeleton className="h-6 w-24" />
-                                <Skeleton className="h-10 w-28" />
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
-        </div>
-    )
   }
 
   return (

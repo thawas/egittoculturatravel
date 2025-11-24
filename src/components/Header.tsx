@@ -22,6 +22,7 @@ const navLinks = [
 export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) => {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,6 +30,8 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
     };
     
     const fetchSettings = async () => {
+        if (hasFetched) return;
+        setHasFetched(true);
         try {
             const settingsDoc = await getDoc(doc(firestore, "settings/site"));
             if (settingsDoc.exists()) {
@@ -46,12 +49,11 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [hasFetched]);
 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
     const path = href === '/' ? `/${currentLang}` : `/${currentLang}${href}`;
-    console.log(`[Header.tsx] Generating link for href "${href}": ${path}`);
     return path;
   }
 

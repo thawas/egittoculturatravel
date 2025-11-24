@@ -1,4 +1,3 @@
-
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
@@ -94,10 +93,14 @@ export async function deleteTour(id: string) {
 }
 
 // Posts
-export async function getPosts(): Promise<Post[]> {
+export async function getPosts(limit?: number): Promise<Post[]> {
     const postsCollection = adminDb.collection("posts");
     try {
-        const q = postsCollection.orderBy("createdAt", "desc");
+        let q: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = postsCollection;
+        q = q.orderBy("createdAt", "desc");
+        if (limit) {
+            q = q.limit(limit);
+        }
         const snapshot = await q.get();
         return snapshot.docs.map(doc => mapDocToData<Post>(doc));
     } catch (e) {
@@ -169,7 +172,7 @@ export async function deleteCategory(id: string) {
 export async function getSliders(): Promise<Slider[]> {
     const slidersCollection = adminDb.collection("sliders");
     try {
-        const snapshot = await slidersCollection.get();
+        const snapshot = await slidersCollection.orderBy('order').get();
         const sliders = snapshot.docs.map((doc) => mapDocToData<Slider>(doc));
         return sliders;
     } catch (e) {
@@ -421,5 +424,20 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
     } catch (e) {
         console.error(`[data.ts getTourBySlug] Firestore error getting tour by slug:`, e);
         return null;
+    }
+}
+
+export async function getHomePageData() {
+    try {
+        const [sliders, tours, posts, settings] = await Promise.all([
+            getSliders(),
+            getTours(),
+            getPosts(3),
+            getSiteSettings()
+        ]);
+        return { sliders, tours, posts, settings };
+    } catch (error) {
+        console.error("Error fetching home page data:", error);
+        return { sliders: [], tours: [], posts: [], settings: null };
     }
 }

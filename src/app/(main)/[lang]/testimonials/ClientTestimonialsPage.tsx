@@ -1,32 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
 import { Testimonial } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Locale } from '@/i18n-config';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getTestimonialsClient } from '@/lib/client-data';
 
-
-export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Locale; dictionary: any }) {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchTestimonials = async () => {
-      setLoading(true);
-      try {
-        const testimonialsData = await getTestimonialsClient();
-        setTestimonials(testimonialsData);
-      } catch (error) {
-        console.error("Failed to fetch testimonials:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTestimonials();
-  }, []);
-
+export default function ClientTestimonialsPage({ testimonials, lang }: { testimonials: Testimonial[], lang: Locale }) {
   const getInitials = (name: string | undefined) => {
     if (!name) return '';
     const names = name.split(' ');
@@ -39,25 +17,6 @@ export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Loc
   return (
     <div className="container mx-auto py-12 px-4">
       <h1 className="text-4xl font-bold text-center mb-12">What Our Travelers Say</h1>
-      {loading ? (
-         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {Array.from({ length: 3 }).map((_, i) => (
-                <Card key={i}>
-                    <CardContent className="p-6">
-                        <Skeleton className="h-4 w-full mb-2" />
-                        <Skeleton className="h-4 w-4/5 mb-4" />
-                        <Skeleton className="h-4 w-full" />
-                        <div className="flex items-center mt-6">
-                            <Skeleton className="w-12 h-12 rounded-full mr-4" />
-                            <div>
-                                <Skeleton className="h-4 w-24 mb-1" />
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            ))}
-         </div>
-      ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {testimonials.map((testimonial) => {
             const authorName = testimonial.authorName?.[lang] || testimonial.authorName?.['en'];
@@ -80,7 +39,6 @@ export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Loc
             )
           })}
         </div>
-      )}
     </div>
   );
 }

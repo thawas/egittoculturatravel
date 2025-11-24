@@ -1,17 +1,18 @@
-import { Locale, i18n } from "@/i18n-config";
+import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
+import { getTourBySlug } from "@/lib/data";
 import ClientTourPage from "./ClientTourPage";
+import { notFound } from "next/navigation";
 
-// The page is now fully dynamic and data is fetched on the client.
-// generateStaticParams has been removed to prevent build-time errors.
-
+// The page is now server-side rendered again for stability.
 export default async function TourPage({ params }: { params: { slug: string, lang: Locale } }) {
   const { slug, lang } = params;
   const dictionary = await getDictionary(lang);
+  const tour = await getTourBySlug(slug);
 
-  // We are no longer fetching the specific tour here.
-  // The client component will handle its own data fetching.
-  // We just pass the slug and dictionary to it.
+  if (!tour) {
+    notFound();
+  }
 
-  return <ClientTourPage slug={slug} dictionary={dictionary} lang={lang} />;
+  return <ClientTourPage tour={tour} dictionary={dictionary} lang={lang} />;
 }
