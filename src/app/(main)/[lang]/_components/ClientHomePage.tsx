@@ -144,7 +144,18 @@ export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps
   return (
     <>
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
-      <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
+        <div className="py-16 bg-white">
+            <div className="container mx-auto px-4">
+                <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
+                <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
+                <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
+                <div className="text-center mt-12">
+                    <Button asChild variant="outline" size="lg" className="border-accent text-accent hover:bg-accent hover:text-white">
+                        <Link href={`/${lang}/tours`}>{dictionary.home.featured_tours.view_all_button}</Link>
+                    </Button>
+                </div>
+            </div>
+        </div>
       <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>
