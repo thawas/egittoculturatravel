@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getOrders } from '@/lib/data';
+import { getOrdersClient } from '@/lib/client-data';
 import { Order } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -15,7 +15,7 @@ export default function AdminOrdersPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const allItems = await getOrders();
+      const allItems = await getOrdersClient();
       setItems(allItems);
       setLoading(false);
     });
