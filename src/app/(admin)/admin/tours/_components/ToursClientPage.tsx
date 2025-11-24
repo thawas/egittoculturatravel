@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -56,13 +55,11 @@ export default function AdminToursClientPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    fetchData(); // Refetch list data for the background
+    fetchData(); 
     if (!stay) {
       setCurrentView('list');
       setSelectedTour(null);
     }
-    // If staying, we just let the form keep its current state.
-    // The parent list is updated in the background.
   }
   
   const handleCancel = () => {
@@ -89,12 +86,13 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-            {loading && !selectedTour ? (
+            {(loading && !selectedTour) || !languages.length || !categories.length ? (
               <Skeleton className="w-full h-screen" />
             ) : (
               <TourForm 
                   tour={selectedTour} 
-                  onFormSubmit={handleFormSubmit} 
+                  onFormSubmit={handleFormSubmit}
+                  onCancel={handleCancel}
                   allCategories={categories}
                   languages={languages}
               />

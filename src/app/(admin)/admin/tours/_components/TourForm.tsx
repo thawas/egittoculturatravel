@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { useForm, useFieldArray, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -81,6 +80,7 @@ type TourFormProps = {
   allCategories: Category[];
   languages: Language[];
   onFormSubmit: (stay?: boolean) => void;
+  onCancel: () => void;
 };
 
 const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
@@ -92,10 +92,8 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
             if (error.message) {
                 acc.push(`${newPath}: ${error.message}`);
             } else if (typeof error === 'object' && !Array.isArray(error)) {
-                // Recursively call for nested objects (like localized fields)
                 acc.push(...generateErrorMessages(error, newPath));
             } else if (Array.isArray(error)) {
-                // Handle arrays of errors (like in FieldArray)
                 error.forEach((item, index) => {
                     if (item) {
                        acc.push(...generateErrorMessages(item, `${newPath}[${index}]`));
@@ -108,21 +106,15 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
 };
 
 
-export default function TourForm({ tour, onFormSubmit, allCategories, languages }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
   
-  const validLanguages = languages.filter(Boolean);
-  const locales = validLanguages.map(l => l.code);
+  const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
-
-  const form = useForm<TourFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {},
-  });
   
   useEffect(() => {
     const groups: Record<string, Category[]> = {};
@@ -136,11 +128,10 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
     setGroupedCategories(groups);
   }, [allCategories]);
 
- useEffect(() => {
-    if (!validLanguages.length) return;
-    
-    const availableLangs = validLanguages.map(l => l.code);
+ const defaultValues = useMemo(() => {
+    if (!languages.length) return {};
 
+    const availableLangs = languages.map(l => l.code);
     const getSafeLocalized = (source: any) => {
         const fallback = availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
         if (!source || typeof source !== 'object') return fallback;
@@ -165,7 +156,7 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
       }
     }
     
-    const defaultValues = {
+    return {
         title: getSafeLocalized(tour?.title),
         slug: tour?.slug || '',
         description: getSafeLocalized(tour?.description),
@@ -186,9 +177,18 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
         included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
-    
-    form.reset(defaultValues as unknown as TourFormValues);
-  }, [tour, validLanguages, form]);
+  }, [tour, languages]);
+
+
+  const form = useForm<TourFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: defaultValues,
+  });
+  
+  // This effect will run ONLY when the memoized defaultValues change, which happens only when the `tour` prop changes.
+  useEffect(() => {
+    form.reset(defaultValues as TourFormValues);
+  }, [defaultValues, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -250,7 +250,7 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
         const firstErrorKey = errorMessages[0]?.split(':')[0];
         if (firstErrorKey) {
             const fieldNameParts = firstErrorKey.split('.');
-            const langPart = validLanguages.find(l => fieldNameParts.includes(l.code));
+            const langPart = languages.find(l => fieldNameParts.includes(l.code));
             if (langPart) {
                 setCurrentLang(langPart.code as Locale);
             }
@@ -278,7 +278,7 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
 
   const requiredMarker = <span className="text-destructive">*</span>;
 
-  if (!validLanguages.length || !allCategories.length) {
+  if (!languages.length || !allCategories.length) {
     return <Skeleton className="w-full h-screen" />;
   }
   
@@ -288,11 +288,11 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
         
         <Tabs value={currentLang} onValueChange={(val) => setCurrentLang(val as Locale)} className="w-full">
             <TabsList>
-                {validLanguages.map(lang => (
+                {languages.map(lang => (
                     <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                 ))}
             </TabsList>
-            {validLanguages.map(lang => (
+            {languages.map(lang => (
                 <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                     <FormField
                         control={form.control}
@@ -492,13 +492,13 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
                             </FormItem>
                             )}
                         />
-                         <Tabs defaultValue={validLanguages[0]?.code} className="w-full">
+                         <Tabs defaultValue={languages[0]?.code} className="w-full">
                             <TabsList>
-                                {validLanguages.map(lang => (
+                                {languages.map(lang => (
                                     <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                                 ))}
                             </TabsList>
-                            {validLanguages.map(lang => (
+                            {languages.map(lang => (
                                 <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                                      <FormField
                                         control={form.control}
@@ -601,13 +601,13 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
                 <FormDescription>Fill in the SEO details for better search engine visibility.</FormDescription>
             </CardHeader>
             <CardContent>
-                <Tabs defaultValue={validLanguages[0]?.code} className="w-full">
+                <Tabs defaultValue={languages[0]?.code} className="w-full">
                     <TabsList>
-                        {validLanguages.map(lang => (
+                        {languages.map(lang => (
                             <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                         ))}
                     </TabsList>
-                    {validLanguages.map(lang => (
+                    {languages.map(lang => (
                         <TabsContent key={`seo-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
                             <FormField
                                 control={form.control}
@@ -659,7 +659,7 @@ export default function TourForm({ tour, onFormSubmit, allCategories, languages 
 
 
         <div className="flex justify-end gap-2 fixed bottom-0 right-0 p-4 bg-background/80 backdrop-blur-sm w-full md:w-[calc(100vw_-_var(--sidebar-width)_-_1rem)] border-t">
-            <Button variant="outline" type="button" onClick={() => onFormSubmit(false)} disabled={isSaving}>Cancel</Button>
+            <Button variant="outline" type="button" onClick={onCancel} disabled={isSaving}>Cancel</Button>
             <Button type="button" onClick={() => handleSave(true)} disabled={isSaving}>
                 {isSaving ? 'Saving...' : 'Save & Continue Editing'}
             </Button>
