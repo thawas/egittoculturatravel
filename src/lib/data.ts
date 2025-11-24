@@ -1,5 +1,4 @@
 
-
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
@@ -41,24 +40,6 @@ export async function getTours(): Promise<Tour[]> {
     console.error("[data.ts] Firestore error getting tours:", e);
     return [];
   }
-}
-
-export async function getTourBySlug(slug: string): Promise<Tour | null> {
-    if (!slug) return null;
-    const toursCollection = adminDb.collection("tours");
-
-    try {
-        const snapshot = await toursCollection.where('slug', '==', slug).limit(1).get();
-        if (!snapshot.empty) {
-            const doc = snapshot.docs[0];
-            return mapDocToData<Tour>(doc);
-        }
-        console.warn(`[data.ts getTourBySlug] Tour with slug "${slug}" not found.`);
-        return null;
-    } catch (e) {
-        console.error(`[data.ts getTourBySlug] Firestore error getting tour by slug:`, e);
-        return null;
-    }
 }
 
 export async function getTour(id: string): Promise<Tour | null> {

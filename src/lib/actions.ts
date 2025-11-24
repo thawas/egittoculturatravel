@@ -248,3 +248,21 @@ export async function getSubscribers(): Promise<Subscriber[]> {
         return [];
     }
 }
+
+export async function getTourBySlug(slug: string): Promise<Tour | null> {
+    if (!slug) return null;
+    const toursCollection = adminDb.collection("tours");
+
+    try {
+        const snapshot = await toursCollection.where('slug', '==', slug).limit(1).get();
+        if (!snapshot.empty) {
+            const doc = snapshot.docs[0];
+            return mapDocToData<Tour>(doc);
+        }
+        console.warn(`[data.ts getTourBySlug] Tour with slug "${slug}" not found.`);
+        return null;
+    } catch (e) {
+        console.error(`[data.ts getTourBySlug] Firestore error getting tour by slug:`, e);
+        return null;
+    }
+}

@@ -24,7 +24,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SiteSettings, Language, Currency } from '@/lib/definitions';
-import { getSiteSettings, saveSiteSettings, getLocalizationConfig } from '@/lib/data';
+import { getSiteSettings, saveSiteSettings } from '@/lib/data';
+import { getLocalizationConfigAction } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -93,7 +94,7 @@ export default function AdminSettingsPage() {
       setLoading(true);
       const [fetchedSettings, localizationConfig] = await Promise.all([
           getSiteSettings(),
-          getLocalizationConfig(),
+          getLocalizationConfigAction(),
       ]);
 
       const availableLanguages = localizationConfig?.languages || [];
@@ -420,5 +421,3 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
-
-    
