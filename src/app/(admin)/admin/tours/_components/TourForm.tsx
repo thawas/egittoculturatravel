@@ -82,6 +82,7 @@ type TourFormProps = {
   languages: Language[];
   onFormSubmit: (stay?: boolean) => void;
   onCancel: () => void;
+  loading: boolean;
 };
 
 const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
@@ -109,7 +110,7 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
 };
 
 
-export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages, loading }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
@@ -137,26 +138,14 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  useEffect(() => {
-    if (!languages.length) return;
+    if (loading || !languages.length) return;
     
     const availableLangs = languages.map(l => l.code);
 
-    const getEmptyLocalized = (fallbackValue: any = ''): { [key: string]: string } => {
-        return availableLangs.reduce((acc, lang) => {
-            acc[lang] = fallbackValue;
-            return acc;
-        }, {} as { [key: string]: string });
-    };
-
     const getSafeLocalized = (source: any) => {
-        const fallback = getEmptyLocalized('');
-        if (!source || typeof source !== 'object' || source === null) {
-            return fallback;
-        }
-        return availableLangs.reduce((acc, lang) => {
-            acc[lang] = source[lang] || '';
-            return acc;
-        }, {} as { [key: string]: string });
+        const fallback = availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+        if (!source || typeof source !== 'object') return fallback;
+        return { ...fallback, ...source };
     };
     
     let itineraryData: ItineraryItem[] = [];
@@ -194,7 +183,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     };
     
     form.reset(defaultValues);
-  }, [tour, languages, form]);
+  }, [tour, languages, form, loading]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -284,7 +273,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const requiredMarker = <span className="text-destructive">*</span>;
   
-  if (!languages.length) {
+  if (loading || !languages.length) {
     return <Skeleton className="w-full h-screen" />;
   }
 
@@ -677,3 +666,4 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
+
