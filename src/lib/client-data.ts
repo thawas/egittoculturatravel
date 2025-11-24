@@ -3,7 +3,7 @@
 
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, orderBy, limit, DocumentSnapshot, Timestamp } from 'firebase/firestore';
-import { Tour, Post, Slider, Testimonial } from './definitions';
+import { Tour, Post, Slider, Testimonial, SiteSettings } from './definitions';
 
 // This is a client-safe data mapping utility.
 // It can be safely imported into Client Components.
@@ -33,7 +33,7 @@ export async function getToursClient(): Promise<Tour[]> {
 
 export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
     const toursQuery = query(collection(firestore, 'tours'), limit(3));
-    const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), limit(3));
+    const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), orderBy('createdAt', 'desc'), limit(3));
     const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order', 'asc'));
 
     const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
@@ -54,3 +54,16 @@ export async function getTestimonialsClient(): Promise<Testimonial[]> {
     const snapshot = await getDocs(testimonialsQuery);
     return snapshot.docs.map(doc => mapDocToData<Testimonial>(doc));
 }
+
+export async function getSiteSettingsClient(): Promise<SiteSettings | null> {
+    const settingsDocRef = doc(firestore, "settings/site");
+    const docSnap = await getDoc(settingsDocRef);
+    if (docSnap.exists()) {
+        return docSnap.data() as SiteSettings;
+    } else {
+        console.warn("Site settings document not found at /settings/site");
+        return null;
+    }
+}
+
+    

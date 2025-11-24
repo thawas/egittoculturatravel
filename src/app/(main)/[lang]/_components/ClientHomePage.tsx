@@ -13,7 +13,7 @@ import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getHomePageData } from "@/lib/client-data";
+import { getHomePageData, getSiteSettingsClient } from "@/lib/client-data";
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -21,14 +21,13 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                // This is a placeholder, you'd fetch this from your client-data layer
-                // const settingsData = await getSiteSettingsClient();
-                // setSettings(settingsData);
+                const settingsData = await getSiteSettingsClient();
+                setSettings(settingsData);
             } catch (error) {
                 console.error("Failed to fetch settings for AI section:", error);
             }
         };
-        // fetchSettings(); // Disabled for now
+        fetchSettings();
     }, []);
 
     return (
@@ -220,3 +219,5 @@ export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps
     </>
   );
 }
+
+    

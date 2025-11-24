@@ -123,3 +123,5 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
       </div>
   );
 }
+
+    
