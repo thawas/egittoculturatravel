@@ -48,24 +48,31 @@ export default function TestimonialForm({ testimonial, languages, onFormSubmit }
   
   const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
-  const defaultValues: TestimonialFormValues = testimonial ? {
-    authorName: testimonial.authorName || emptyLocalized,
-    quote: testimonial.quote || emptyLocalized,
-    isVisible: testimonial.isVisible || false,
-  } : {
-    authorName: emptyLocalized,
-    quote: emptyLocalized,
-    isVisible: true,
-  };
-
   const form = useForm<TestimonialFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues,
+    defaultValues: testimonial ? {
+      authorName: testimonial.authorName || emptyLocalized,
+      quote: testimonial.quote || emptyLocalized,
+      isVisible: testimonial.isVisible || false,
+    } : {
+      authorName: emptyLocalized,
+      quote: emptyLocalized,
+      isVisible: true,
+    },
   });
   
   useEffect(() => {
-      form.reset(defaultValues);
-  }, [testimonial, form, defaultValues]);
+    const defaultValues: TestimonialFormValues = testimonial ? {
+      authorName: testimonial.authorName || emptyLocalized,
+      quote: testimonial.quote || emptyLocalized,
+      isVisible: testimonial.isVisible || false,
+    } : {
+      authorName: emptyLocalized,
+      quote: emptyLocalized,
+      isVisible: true,
+    };
+    form.reset(defaultValues);
+  }, [testimonial, form, emptyLocalized]);
 
 
   const processSubmit = (values: TestimonialFormValues) => {
