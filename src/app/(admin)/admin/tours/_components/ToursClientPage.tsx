@@ -84,15 +84,14 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-             {(loading || !languages.length) ? <Skeleton className="w-full h-screen" /> : (
-                <TourForm 
-                    tour={selectedTour} 
-                    onFormSubmit={handleFormSubmit} 
-                    onCancel={handleCancel}
-                    allCategories={categories}
-                    languages={languages}
-                />
-            )}
+            <TourForm 
+                tour={selectedTour} 
+                onFormSubmit={handleFormSubmit} 
+                onCancel={handleCancel}
+                allCategories={categories}
+                languages={languages}
+                loading={loading}
+            />
         </div>
     )
   }
@@ -115,3 +114,4 @@ export default function AdminToursClientPage() {
     </div>
   );
 }
+

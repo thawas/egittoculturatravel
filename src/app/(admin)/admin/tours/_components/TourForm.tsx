@@ -82,6 +82,7 @@ type TourFormProps = {
   languages: Language[];
   onFormSubmit: (stay?: boolean) => void;
   onCancel: () => void;
+  loading?: boolean;
 };
 
 const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
@@ -109,7 +110,7 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
 };
 
 
-export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages, loading }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
@@ -137,7 +138,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  useEffect(() => {
-    if (!languages.length) return;
+    if (loading || !languages.length) return;
     
     const availableLangs = languages.map(l => l.code);
 
@@ -194,7 +195,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     };
     
     form.reset(defaultValues);
-  }, [tour, languages, form]);
+  }, [tour, languages, form, loading]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -283,6 +284,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   };
 
   const requiredMarker = <span className="text-destructive">*</span>;
+  
+  if (loading || !languages.length) {
+    return <Skeleton className="w-full h-screen" />;
+  }
+
 
   return (
     <Form {...form}>
@@ -676,3 +682,4 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     
 
     
+
