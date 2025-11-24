@@ -36,6 +36,8 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   
   if (!includeAll) {
       postsQuery = query(postsQuery, where('isPublished', '==', true), orderBy("createdAt", "desc"));
+  } else {
+    postsQuery = query(postsQuery, orderBy("createdAt", "desc"));
   }
   
   if (limitNum) {
@@ -43,7 +45,13 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   }
   try {
     const snapshot = await getDocs(postsQuery);
-    return snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
+    return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            ...data
+        } as Post;
+    });
   } catch (e) {
     console.error("[client-data.ts] Firestore error getting posts:", e);
     return [];
@@ -273,7 +281,15 @@ export async function getContentClient(): Promise<Content[]> {
     const contentCollection = collection(firestore, "content");
     try {
         const snapshot = await getDocs(contentCollection);
-        return snapshot.docs.map(doc => mapDocToData<Content>(doc as any));
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                slug: data.slug,
+                title: data.title,
+                body: data.body,
+            } as Content;
+        });
     } catch (e) {
         console.error("Error getting content:", e);
         return [];
@@ -292,3 +308,4 @@ export async function getContentPageDataClient() {
         return { allContent: [], localizationConfig: null };
     }
 }
+
