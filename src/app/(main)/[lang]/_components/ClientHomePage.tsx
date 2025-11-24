@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
@@ -11,6 +12,7 @@ import { useEffect, useState } from "react";
 import { getSiteSettingsClient } from "@/lib/client-data";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
+import FeaturedTours from "./FeaturedTours";
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
