@@ -26,8 +26,10 @@ import {
     getUsers as dbGetUsers,
     getSubscribers as dbGetSubscribers,
     getUserCount,
+    saveContent as dbSaveContent,
+    deleteContent as dbDeleteContent,
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber, Content } from './definitions';
 import { z } from 'zod';
 import { adminAuth } from '@/firebase/admin';
 
@@ -220,4 +222,14 @@ export async function getUsers(): Promise<UserProfile[]> {
 
 export async function getSubscribers(): Promise<Subscriber[]> {
     return await dbGetSubscribers();
+}
+
+export async function saveContentAction(data: Partial<Content>, id?: string) {
+    await dbSaveContent(data, id);
+    revalidatePath('/admin/content');
+}
+
+export async function deleteContentAction(id: string) {
+    await dbDeleteContent(id);
+    revalidatePath('/admin/content');
 }

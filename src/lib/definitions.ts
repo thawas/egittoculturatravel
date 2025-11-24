@@ -167,3 +167,10 @@ export interface UserProfile {
     photoURL?: string;
     role: 'admin' | 'editor' | 'customer';
 }
+
+export interface Content {
+    id: string;
+    slug: string;
+    title: LocalizedString;
+    body: LocalizedString;
+}

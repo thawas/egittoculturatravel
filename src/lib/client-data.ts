@@ -2,7 +2,7 @@
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 
 // This function is safe for both client and server, so it's placed here.
 export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
@@ -42,8 +42,13 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
   }
 }
 
-export async function getPostsClient(limitNum?: number): Promise<Post[]> {
-  let postsQuery = query(collection(firestore, "posts"), where('isPublished', '==', true), orderBy("createdAt", "desc"));
+export async function getPostsClient(includeAll: boolean = false, limitNum?: number): Promise<Post[]> {
+  let postsQuery = query(collection(firestore, "posts"), orderBy("createdAt", "desc"));
+  
+  if (!includeAll) {
+      postsQuery = query(postsQuery, where('isPublished', '==', true));
+  }
+  
   if (limitNum) {
     postsQuery = query(postsQuery, limit(limitNum));
   }
@@ -151,7 +156,7 @@ export async function getHomePageDataClient() {
         const [sliders, tours, posts, settings] = await Promise.all([
             getSlidersClient(),
             getToursClient(),
-            getPostsClient(3),
+            getPostsClient(false, 3),
             getSiteSettingsClient()
         ]);
         return { sliders, tours, posts, settings };
@@ -225,7 +230,7 @@ export async function getCategoriesPageDataClient() {
 export async function getPostsPageDataClient() {
     try {
         const [allPosts, localizationConfig] = await Promise.all([
-            getPostsClient(),
+            getPostsClient(true),
             getLocalizationConfigClient()
         ]);
         return { allPosts, localizationConfig };
@@ -271,5 +276,29 @@ export async function getSettingsPageDataClient() {
     } catch (error) {
         console.error("Error fetching settings page data:", error);
         return { settings: null, localizationConfig: null };
+    }
+}
+
+export async function getContentClient(): Promise<Content[]> {
+    const contentCollection = collection(firestore, "content");
+    try {
+        const snapshot = await getDocs(contentCollection);
+        return snapshot.docs.map(doc => mapDocToData<Content>(doc as any));
+    } catch (e) {
+        console.error("Error getting content:", e);
+        return [];
+    }
+}
+
+export async function getContentPageDataClient() {
+    try {
+        const [allContent, localizationConfig] = await Promise.all([
+            getContentClient(),
+            getLocalizationConfigClient()
+        ]);
+        return { allContent, localizationConfig };
+    } catch (error) {
+        console.error("Error fetching content page data:", error);
+        return { allContent: [], localizationConfig: null };
     }
 }

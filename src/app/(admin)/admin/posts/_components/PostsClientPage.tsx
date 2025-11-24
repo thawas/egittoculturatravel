@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { getPostsClient, getLocalizationConfigClient } from '@/lib/client-data';
+import { getPostsPageDataClient } from '@/lib/client-data';
 import { Post, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
@@ -24,10 +24,7 @@ export default function AdminPostsClientPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const [allPosts, localizationConfig] = await Promise.all([
-        getPostsClient(),
-        getLocalizationConfigClient()
-      ]);
+      const { allPosts, localizationConfig } = await getPostsPageDataClient();
       setItems(allPosts);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
