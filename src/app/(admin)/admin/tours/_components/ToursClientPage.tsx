@@ -84,7 +84,7 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-             {loading ? <Skeleton className="w-full h-screen" /> : (
+             {(loading || !languages.length) ? <Skeleton className="w-full h-screen" /> : (
                 <TourForm 
                     tour={selectedTour} 
                     onFormSubmit={handleFormSubmit} 
