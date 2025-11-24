@@ -117,7 +117,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   
   const languages = initialLanguages.filter(Boolean);
 
-  if (!languages || !languages.length) {
+  if (!languages.length) {
     return <Skeleton className="w-full h-screen" />;
   }
   
@@ -680,3 +680,4 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     
 
     
+
