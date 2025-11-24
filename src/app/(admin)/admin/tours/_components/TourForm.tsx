@@ -32,11 +32,11 @@ import { i18n, Locale } from '@/i18n-config';
 
 const createLocalizedSchema = (locales: string[], isRequired: boolean) => {
     const schema = locales.reduce((acc, lang) => {
-        const fieldSchema = z.string();
+        const fieldSchema = z.string().optional().or(z.literal(''));
         if (isRequired && lang === i18n.defaultLocale) {
-            return { ...acc, [lang]: fieldSchema.min(1, 'This field is required') };
+            return { ...acc, [lang]: z.string().min(1, 'This field is required') };
         }
-        return { ...acc, [lang]: fieldSchema.optional().or(z.literal('')) };
+        return { ...acc, [lang]: fieldSchema };
     }, {});
     return z.object(schema);
 };
@@ -68,9 +68,9 @@ const getFormSchema = (locales: string[]) => {
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
-    metaTitle: createLocalizedSchema(locales, false),
-    metaDescription: createLocalizedSchema(locales, false),
-    keywords: createLocalizedSchema(locales, false),
+    metaTitle: createLocalizedSchema(locales, false).optional(),
+    metaDescription: createLocalizedSchema(locales, false).optional(),
+    keywords: createLocalizedSchema(locales, false).optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
   });
@@ -82,7 +82,7 @@ type TourFormProps = {
   languages: Language[];
   onFormSubmit: (stay?: boolean) => void;
   onCancel: () => void;
-  loading: boolean;
+  loading?: boolean;
 };
 
 const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
@@ -138,14 +138,20 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  useEffect(() => {
-    if (loading || !languages.length) return;
+    if (!languages.length) return;
     
     const availableLangs = languages.map(l => l.code);
 
     const getSafeLocalized = (source: any) => {
         const fallback = availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
         if (!source || typeof source !== 'object') return fallback;
-        return { ...fallback, ...source };
+        const result = { ...fallback };
+         for (const lang of availableLangs) {
+            if(source[lang]) {
+                result[lang] = source[lang];
+            }
+        }
+        return result;
     };
     
     let itineraryData: ItineraryItem[] = [];
@@ -160,7 +166,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
       }
     }
     
-    const defaultValues: TourFormValues = {
+    const defaultValues = {
         title: getSafeLocalized(tour?.title),
         slug: tour?.slug || '',
         description: getSafeLocalized(tour?.description),
@@ -182,8 +188,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
     
-    form.reset(defaultValues);
-  }, [tour, languages, form, loading]);
+    form.reset(defaultValues as TourFormValues);
+  }, [tour, languages, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -259,7 +265,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
 
   const addItineraryDay = () => {
-    const newDay = {
+    const newDay: { day: number, title: any, description: any } = {
       day: itineraryFields.length + 1,
       title: {},
       description: {},
@@ -268,12 +274,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         newDay.title[lang] = '';
         newDay.description[lang] = '';
     })
-    appendItinerary(newDay as any);
+    appendItinerary(newDay);
   };
 
   const requiredMarker = <span className="text-destructive">*</span>;
   
-  if (loading || !languages.length) {
+  if (!languages.length) {
     return <Skeleton className="w-full h-screen" />;
   }
 

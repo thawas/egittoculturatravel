@@ -57,6 +57,11 @@ export default function AdminToursClientPage() {
     if (!stay) {
       setCurrentView('list');
       setSelectedTour(null);
+    } else {
+        // If staying on the page, we might need to refetch the tour being edited
+        // to get the latest version (e.g. for a newly created tour's ID)
+        const updatedTour = tours.find(t => t.slug === selectedTour?.slug);
+        if(updatedTour) setSelectedTour(updatedTour);
     }
   }
   
@@ -84,7 +89,7 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-             {loading ? (
+             {(loading && !selectedTour) ? (
                 <Skeleton className="w-full h-screen" />
              ) : (
                 <TourForm 
