@@ -62,38 +62,37 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
 
   type PostFormValues = z.infer<typeof formSchema>;
   
-  const getSafeLocalized = (source: any, defaultLocaleCode: string): LocalizedString => {
-      const fallback = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
-      if (typeof source === 'string') {
-        return { ...fallback, [defaultLocaleCode]: source };
-      }
-      if (source && typeof source === 'object') {
-          const result = { ...fallback };
-          for (const lang of locales) {
-              if (source[lang]) {
-                  result[lang] = source[lang];
-              }
-          }
-          return result;
-      }
-      return fallback;
-  };
-
-
   const defaultValues = useMemo(() => {
     const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
     
+    const getSafeLocalized = (source: any): LocalizedString => {
+        const fallback = { ...emptyLocalized };
+        if (typeof source === 'string') {
+            return { ...fallback, [defaultLocale]: source };
+        }
+        if (source && typeof source === 'object') {
+            const result = { ...fallback };
+            for (const lang of locales) {
+                if (source[lang]) {
+                    result[lang] = source[lang];
+                }
+            }
+            return result;
+        }
+        return fallback;
+    };
+    
     return post ? {
-        title: getSafeLocalized(post.title, defaultLocale),
+        title: getSafeLocalized(post.title),
         slug: post.slug,
-        content: getSafeLocalized(post.content, defaultLocale),
+        content: getSafeLocalized(post.content),
         imageUrl: post.imageUrl || '',
         isPublished: post.isPublished || false,
         author: post.author || '',
         seo: {
-          metaTitle: getSafeLocalized(post.seo?.metaTitle, defaultLocale),
-          metaDescription: getSafeLocalized(post.seo?.metaDescription, defaultLocale),
-          keywords: getSafeLocalized(post.seo?.keywords, defaultLocale),
+          metaTitle: getSafeLocalized(post.seo?.metaTitle),
+          metaDescription: getSafeLocalized(post.seo?.metaDescription),
+          keywords: getSafeLocalized(post.seo?.keywords),
         },
     } : {
         title: emptyLocalized,
@@ -108,7 +107,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
             keywords: emptyLocalized,
         }
     };
-  }, [post, defaultLocale, locales]);
+  }, [post, languages, defaultLocale, locales]);
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
@@ -308,3 +307,5 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
     </Form>
   );
 }
+
+    
