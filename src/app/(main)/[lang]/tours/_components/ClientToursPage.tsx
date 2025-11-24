@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getToursClient } from "@/lib/client-data";
+import { useParams } from "next/navigation";
 
 function ToursPageSkeleton() {
     return (
@@ -34,14 +35,14 @@ function ToursPageSkeleton() {
     )
 }
 
-export default function ClientToursPage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
+export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   const { getFormattedPrice } = useCurrency();
   const [tours, setTours] = useState<Tour[]>([]);
-  const [hasMounted, setHasMounted] = useState(false);
   const [loading, setLoading] = useState(true);
+  const params = useParams();
+  const lang = params.lang as Locale;
   
   useEffect(() => {
-    setHasMounted(true);
     const fetchTours = async () => {
         setLoading(true);
         const tourData = await getToursClient();
@@ -49,11 +50,7 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
         setLoading(false);
     }
     fetchTours();
-  }, [lang]); // Ensure lang is in dependency array
-
-  if (loading) {
-      return <ToursPageSkeleton />
-  }
+  }, []); 
   
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -63,6 +60,10 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
       return `${dayString}, ${nightString}`;
     }
     return dayString || nightString;
+  }
+
+  if (loading) {
+      return <ToursPageSkeleton />
   }
 
   return (
@@ -78,7 +79,7 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
               const tourSlug = tour.slug;
               if (!tourSlug) return null;
               const linkHref = `/${lang}/tours/${tourSlug}`;
-              const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
+              const priceInfo = getFormattedPrice(tour.price);
 
               return (
                   <Card key={tour.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
@@ -100,15 +101,13 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
                       </Link>
                       <p className="text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
                        <div className="mt-auto pt-4 flex justify-between items-center min-h-[36px]">
-                        {hasMounted ? (
+                        {
                           priceInfo.price ? (
                             <p className="text-lg font-bold text-primary">{dictionary.tour.price_prefix}: {priceInfo.price}</p>
                           ) : (
                            <div></div> // Placeholder for alignment
                           )
-                        ) : (
-                           <Skeleton className="h-6 w-24" />
-                        )}
+                        }
                         <Button asChild>
                             <Link href={linkHref}>{dictionary.tour.view_details}</Link>
                         </Button>
