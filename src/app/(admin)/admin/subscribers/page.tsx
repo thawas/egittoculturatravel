@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getSubscribers } from '@/lib/actions';
+import { getSubscribersClient } from '@/lib/client-data';
 import { Subscriber } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -16,7 +16,7 @@ export default function AdminSubscribersPage() {
     startTransition(async () => {
       setLoading(true);
       try {
-        const allItems = await getSubscribers();
+        const allItems = await getSubscribersClient();
         setItems(allItems);
       } catch (error) {
         console.error("Failed to fetch subscribers:", error);
