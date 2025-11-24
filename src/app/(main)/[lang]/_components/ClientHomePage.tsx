@@ -13,6 +13,7 @@ import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import FeaturedTours from "./FeaturedTours";
 import { getHomePageDataClient } from "@/lib/client-data";
+import { useParams } from 'next/navigation';
 
 
 const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
@@ -114,15 +115,18 @@ function HomePageSkeleton() {
 
 interface ClientHomePageProps {
   dictionary: any;
-  lang: Locale;
+  lang: Locale; // Keep for initial render and dictionary
 }
 
-export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps) {
+export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
   const [loading, setLoading] = useState(true);
   const [sliders, setSliders] = useState<SliderDef[]>([]);
   const [tours, setTours] = useState<Tour[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  
+  const params = useParams();
+  const lang = params.lang as Locale;
   
   useEffect(() => {
     const fetchData = async () => {
@@ -135,7 +139,7 @@ export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps
       setLoading(false);
     }
     fetchData();
-  }, [lang]);
+  }, []);
   
   if (loading) {
     return <HomePageSkeleton />;
