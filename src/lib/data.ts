@@ -1,8 +1,9 @@
 
+
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { mapDocToData } from './client-data'; // Import from client-safe location
+import { mapDocToData } from './client-data';
 
 export { mapDocToData };
 
