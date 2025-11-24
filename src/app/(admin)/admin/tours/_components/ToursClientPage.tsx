@@ -31,9 +31,12 @@ export default function AdminToursClientPage() {
         getCategoriesClient(),
         getLocalizationConfigClient()
       ]);
+      
+      const validLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
+
       setTours(allTours);
       setCategories(allCategories);
-      setLanguages(localizationConfig?.languages || []);
+      setLanguages(validLanguages);
       setLoading(false);
     });
   }
@@ -58,8 +61,6 @@ export default function AdminToursClientPage() {
       setCurrentView('list');
       setSelectedTour(null);
     } else {
-        // If staying on the page, we might need to refetch the tour being edited
-        // to get the latest version (e.g. for a newly created tour's ID)
         const updatedTour = tours.find(t => t.slug === selectedTour?.slug);
         if(updatedTour) setSelectedTour(updatedTour);
     }
