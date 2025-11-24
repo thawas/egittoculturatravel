@@ -1,6 +1,4 @@
 
-'use server';
-
 import * as admin from 'firebase-admin';
 
 // This is the correct way to initialize the Firebase Admin SDK in a Next.js server environment.
