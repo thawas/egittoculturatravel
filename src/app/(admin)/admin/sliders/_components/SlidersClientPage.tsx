@@ -5,10 +5,10 @@ import { useState, useTransition, useEffect } from 'react';
 import { getSlidersPageDataClient } from '@/lib/client-data';
 import { Slider, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
-import { columns } from './_components/columns';
+import { columns } from './columns';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
-import SliderForm from './_components/SliderForm';
+import SliderForm from './SliderForm';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';

@@ -5,10 +5,10 @@ import { useState, useTransition, useEffect } from 'react';
 import { getTestimonialsPageDataClient } from '@/lib/client-data';
 import { Testimonial, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
-import { columns } from './_components/columns';
+import { columns } from './columns';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
-import TestimonialForm from './_components/TestimonialForm';
+import TestimonialForm from './TestimonialForm';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
