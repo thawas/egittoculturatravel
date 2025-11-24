@@ -15,12 +15,15 @@ import {
   Users,
   ShoppingCart,
   Globe,
+  LogOut,
+  UserCog,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { useFirebase } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
-// Login/logout functionality removed
 const navItems = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Tours', href: '/admin/tours', icon: ShipWheel },
@@ -30,13 +33,22 @@ const navItems = [
   { name: 'Testimonials', href: '/admin/testimonials', icon: Star },
   { name: 'Subscribers', href: '/admin/subscribers', icon: Users },
   { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-  // { name: 'Users', href: '/admin/users', icon: UserCog }, // Removed Users link
+  { name: 'Users', href: '/admin/users', icon: UserCog },
   { name: 'Localization', href: '/admin/localization', icon: Languages },
   { name: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
 export function AdminNav() {
   const pathname = usePathname();
+  const { auth } = useFirebase();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    if (auth) {
+      await auth.signOut();
+      router.push('/admin/login');
+    }
+  };
 
   return (
     <nav className="grid items-start gap-2 p-4 text-sm font-medium">
@@ -71,7 +83,10 @@ export function AdminNav() {
           {item.name}
         </Link>
       ))}
-      {/* Sign out button removed */}
+       <Button variant="ghost" size="sm" className="justify-start mt-4" onClick={handleSignOut}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign Out
+        </Button>
     </nav>
   );
 }
