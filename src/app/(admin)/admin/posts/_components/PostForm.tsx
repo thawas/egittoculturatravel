@@ -22,17 +22,28 @@ import { savePost } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const formSchema = z.object({
-  title: z.string().min(1, 'Title is required.'),
+
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
+
+const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
+);
+
+
+const getFormSchema = (locales: string[]) => z.object({
+  title: createRequiredLocalizedStringSchema(locales),
   slug: z.string().min(1, 'Slug is required.'),
-  content: z.string().min(1, 'Content is required.'),
+  content: createRequiredLocalizedStringSchema(locales),
   featuredImage: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   isPublished: z.boolean().default(false),
   seo: z.object({
-    title: z.string().optional(),
-    metaDescription: z.string().optional(),
-    keywords: z.string().optional(),
+    title: createOptionalLocalizedStringSchema(locales),
+    metaDescription: createOptionalLocalizedStringSchema(locales),
+    keywords: createOptionalLocalizedStringSchema(locales),
   }).optional()
 });
 
@@ -45,29 +56,33 @@ type PostFormProps = {
 export default function PostForm({ post, languages, onFormSubmit }: PostFormProps) {
   const [isPending, startTransition] = useTransition();
 
+  const locales = languages.map(l => l.code);
+  const formSchema = getFormSchema(locales);
   type PostFormValues = z.infer<typeof formSchema>;
+  
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const defaultValues = useMemo(() => {
     return post ? {
-        title: post.title as string || '',
+        title: post.title || emptyLocalized,
         slug: post.slug,
-        content: post.content as string || '',
+        content: post.content || emptyLocalized,
         featuredImage: post.featuredImage || '',
         isPublished: post.isPublished || false,
         seo: post.seo ? {
-          title: post.seo.title as string || '',
-          metaDescription: post.seo.metaDescription as string || '',
-          keywords: post.seo.keywords as string || '',
-        } : { title: '', metaDescription: '', keywords: '' },
+          title: post.seo.title || emptyLocalized,
+          metaDescription: post.seo.metaDescription || emptyLocalized,
+          keywords: post.seo.keywords || emptyLocalized,
+        } : { title: emptyLocalized, metaDescription: emptyLocalized, keywords: emptyLocalized },
     } : {
-        title: '',
+        title: emptyLocalized,
         slug: '',
-        content: '',
+        content: emptyLocalized,
         featuredImage: '',
         isPublished: false,
-        seo: { title: '', metaDescription: '', keywords: '' }
+        seo: { title: emptyLocalized, metaDescription: emptyLocalized, keywords: emptyLocalized }
     };
-  }, [post]);
+  }, [post, emptyLocalized]);
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
@@ -76,7 +91,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
 
    useEffect(() => {
     form.reset(defaultValues);
-  }, [defaultValues, form]);
+  }, [post, defaultValues, form]);
 
 
   const processSubmit = (values: PostFormValues) => {
@@ -102,32 +117,45 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <FormField
-          control={form.control}
-          name='title'
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Title</FormLabel>
-              <FormControl>
-                <Input placeholder='Post title' {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name='content'
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Content</FormLabel>
-              <FormControl>
-                <Textarea placeholder='Write your post content here' {...field} rows={10} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+
+        <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
+            <TabsList>
+                {languages.map(lang => (
+                    <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
+                ))}
+            </TabsList>
+            {languages.map(lang => (
+                <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
+                    <FormField
+                        control={form.control}
+                        name={`title.${lang.code}`}
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Title ({lang.name})</FormLabel>
+                            <FormControl>
+                                <Input placeholder={`Post title in ${lang.name}`} {...field} value={field.value || ''} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name={`content.${lang.code}`}
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Content ({lang.name})</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder={`Write your post content here in ${lang.name}`} {...field} rows={10} value={field.value || ''} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </TabsContent>
+            ))}
+        </Tabs>
+        
         <FormField
           control={form.control}
           name='slug'
@@ -148,7 +176,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
             <FormItem>
               <FormLabel>Featured Image URL</FormLabel>
               <FormControl>
-                <Input type="url" placeholder='https://example.com/image.jpg' {...field} />
+                <Input type="url" placeholder='https://example.com/image.jpg' {...field} value={field.value || ''}/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -180,49 +208,60 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
                 <CardTitle>SEO Details</CardTitle>
                 <FormDescription>Fill in the SEO details for better search engine visibility.</FormDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <FormField
-                    control={form.control}
-                    name='seo.title'
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>SEO Title</FormLabel>
-                        <FormControl>
-                            <Input placeholder='SEO title' {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name='seo.metaDescription'
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Meta Description</FormLabel>
-                        <FormControl>
-                            <Textarea placeholder='Meta description' {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name='seo.keywords'
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Keywords</FormLabel>
-                        <FormControl>
-                            <Input placeholder='keyword1, keyword2, ...' {...field} />
-                        </FormControl>
-                        <FormDescription>
-                            Comma-separated keywords.
-                        </FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+            <CardContent>
+                 <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
+                    <TabsList>
+                        {languages.map(lang => (
+                            <TabsTrigger key={`seo-tab-${lang.code}`} value={lang.code}>{lang.name}</TabsTrigger>
+                        ))}
+                    </TabsList>
+                    {languages.map(lang => (
+                        <TabsContent key={`seo-content-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
+                            <FormField
+                                control={form.control}
+                                name={`seo.title.${lang.code}`}
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>SEO Title ({lang.name})</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={`SEO title in ${lang.name}`} {...field} value={field.value || ''} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name={`seo.metaDescription.${lang.code}`}
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Meta Description ({lang.name})</FormLabel>
+                                    <FormControl>
+                                        <Textarea placeholder={`Meta description in ${lang.name}`} {...field} value={field.value || ''} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name={`seo.keywords.${lang.code}`}
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Keywords ({lang.name})</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={`keyword1, keyword2, ...`} {...field} value={field.value || ''} />
+                                    </FormControl>
+                                    <FormDescription>
+                                        Comma-separated keywords.
+                                    </FormDescription>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </TabsContent>
+                    ))}
+                </Tabs>
             </CardContent>
         </Card>
 
@@ -231,3 +270,5 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
     </Form>
   );
 }
+
+    

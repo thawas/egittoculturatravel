@@ -118,9 +118,25 @@
       "description": "A blog post.",
       "type": "object",
       "properties": {
-        "title": { "type": "string" },
+        "title": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
         "slug": { "type": "string" },
-        "content": { "type": "string" },
+        "content": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
         "featuredImage": { "type": "string", "format": "uri" },
         "isPublished": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -129,9 +145,18 @@
           "type": "object",
           "description": "SEO related fields.",
           "properties": {
-            "title": { "type": "string" },
-            "metaDescription": { "type": "string" },
-            "keywords": { "type": "string" }
+            "title": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "metaDescription": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "keywords": {
+              "type": "object",
+              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            }
           }
         }
       },
@@ -348,3 +373,5 @@
     "/content/{contentId}": { "schema": { "$ref": "#/entities/Content" }, "description": "Stores generic content pages." }
   }
 }
+
+    
