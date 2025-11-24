@@ -93,8 +93,8 @@ export default function AdminPostsClientPage() {
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
-        filterColumn="title.en"
-        filterPlaceholder="Filter by English title..."
+        filterColumn="title"
+        filterPlaceholder="Filter by title..."
         isLoading={loading || isPending}
       />
     </div>
