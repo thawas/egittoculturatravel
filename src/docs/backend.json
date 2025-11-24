@@ -118,15 +118,9 @@
       "description": "A blog post.",
       "type": "object",
       "properties": {
-        "title": {
-          "type": "object",
-          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-        },
+        "title": { "type": "string" },
         "slug": { "type": "string" },
-        "content": {
-          "type": "object",
-          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-        },
+        "content": { "type": "string" },
         "imageUrl": { "type": "string", "format": "uri" },
         "author": { "type": "string" },
         "isPublished": { "type": "boolean" },
@@ -136,18 +130,9 @@
           "type": "object",
           "description": "SEO related fields.",
           "properties": {
-            "metaTitle": {
-              "type": "object",
-              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
-            "metaDescription": {
-              "type": "object",
-              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            },
-            "keywords": {
-              "type": "object",
-              "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
-            }
+            "metaTitle": { "type": "string" },
+            "metaDescription": { "type": "string" },
+            "keywords": { "type": "string" }
           }
         }
       },

@@ -15,7 +15,6 @@ type View = 'list' | 'form';
 
 export default function AdminPostsClientPage() {
   const [items, setItems] = useState<Post[]>([]);
-  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Post | null>(null);
@@ -24,10 +23,8 @@ export default function AdminPostsClientPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const { allPosts, localizationConfig } = await getPostsPageDataClient();
-      console.log('[DEBUG] Fetched posts in PostsClientPage:', allPosts.length);
+      const { allPosts } = await getPostsPageDataClient();
       setItems(allPosts);
-      setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
@@ -37,13 +34,11 @@ export default function AdminPostsClientPage() {
   }, []);
 
   const handleEdit = (item: Post) => {
-    console.log('[DEBUG] Handle Edit - Setting selected post:', item);
     setSelectedItem(item);
     setCurrentView('form');
   };
   
   const handleAddNew = () => {
-    console.log('[DEBUG] Handle Add New - Clearing selected post.');
     setSelectedItem(null);
     setCurrentView('form');
   }
@@ -78,13 +73,11 @@ export default function AdminPostsClientPage() {
                     </p>
                 </div>
             </div>
-            {loading && !selectedItem ? <Skeleton className='w-full h-screen' /> : (
-              <PostForm 
+            <PostForm 
                 key={selectedItem?.id || 'new'}
                 post={selectedItem} 
-                languages={languages} 
-                onFormSubmit={handleFormClose} />
-            )}
+                onFormSubmit={handleFormClose} 
+            />
         </div>
     )
   }
@@ -100,8 +93,8 @@ export default function AdminPostsClientPage() {
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
-        filterColumn="title.en"
-        filterPlaceholder="Filter by English title..."
+        filterColumn="title"
+        filterPlaceholder="Filter by title..."
         isLoading={loading || isPending}
       />
     </div>
