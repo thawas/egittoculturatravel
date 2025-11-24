@@ -33,7 +33,7 @@ export async function getToursClient(): Promise<Tour[]> {
 
 export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
     const toursQuery = query(collection(firestore, 'tours'), limit(3));
-    const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), orderBy('createdAt', 'desc'), limit(3));
+    const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), limit(3));
     const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order', 'asc'));
 
     const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
@@ -65,5 +65,3 @@ export async function getSiteSettingsClient(): Promise<SiteSettings | null> {
         return null;
     }
 }
-
-    
