@@ -17,6 +17,7 @@ import {
   Globe,
   LogOut,
   UserCog,
+  FileText,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -28,6 +29,7 @@ const navItems = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Tours', href: '/admin/tours', icon: ShipWheel },
   { name: 'Posts', href: '/admin/posts', icon: Newspaper },
+  { name: 'Content', href: '/admin/content', icon: FileText },
   { name: 'Categories', href: '/admin/categories', icon: Palette },
   { name: 'Sliders', href: '/admin/sliders', icon: Image },
   { name: 'Testimonials', href: '/admin/testimonials', icon: Star },

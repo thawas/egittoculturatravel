@@ -327,6 +327,33 @@
             "createdAt": { "type": "string", "format": "date-time" }
         },
         "required": ["tourId", "customerName", "customerEmail", "travelDate", "status", "createdAt"]
+    },
+    "Content": {
+      "title": "Content",
+      "description": "Generic content pages like About Us, Contact, etc.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string" },
+        "title": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        }
+      },
+      "required": ["slug", "title", "body"]
     }
   },
   "auth": {
@@ -342,6 +369,7 @@
     "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores user data, but roles are managed in Auth claims." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
-    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." }
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." },
+    "/content/{contentId}": { "schema": { "$ref": "#/entities/Content" }, "description": "Stores generic content pages." }
   }
 }
