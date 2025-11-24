@@ -1,4 +1,3 @@
-
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
@@ -238,5 +237,18 @@ export async function getTestimonialsPageDataClient() {
     } catch (error) {
         console.error("Error fetching testimonials page data:", error);
         return { allTestimonials: [], localizationConfig: null };
+    }
+}
+
+export async function getSettingsPageDataClient() {
+    try {
+        const [settings, localizationConfig] = await Promise.all([
+            getSiteSettingsClient(),
+            getLocalizationConfigClient(),
+        ]);
+        return { settings, localizationConfig };
+    } catch (error) {
+        console.error("Error fetching settings page data:", error);
+        return { settings: null, localizationConfig: null };
     }
 }

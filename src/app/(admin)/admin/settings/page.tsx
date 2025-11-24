@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -24,7 +23,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SiteSettings, Language, Currency } from '@/lib/definitions';
-import { getSettingsPageData, saveSettingsAction } from './_actions';
+import { saveSettingsAction } from './_actions';
+import { getSettingsPageDataClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -74,6 +74,7 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
+  const [isPending, startTransition] = useTransition();
 
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -89,9 +90,9 @@ export default function AdminSettingsPage() {
   });
 
   useEffect(() => {
-    async function fetchData() {
+    startTransition(async () => {
       setLoading(true);
-      const { settings: fetchedSettings, localizationConfig } = await getSettingsPageData();
+      const { settings: fetchedSettings, localizationConfig } = await getSettingsPageDataClient();
 
       const availableLanguages = localizationConfig?.languages || [];
       const availableCurrencies = localizationConfig?.currencies || [];
@@ -107,28 +108,26 @@ export default function AdminSettingsPage() {
         });
       }
       setLoading(false);
-    }
-    fetchData();
+    });
   }, [form]);
 
   const processSubmit = async (values: SettingsFormValues) => {
-    setIsSaving(true);
-    try {
-      await saveSettingsAction(values);
-      toast({
-        title: 'Success',
-        description: 'Settings have been updated.',
-      });
-    } catch (error) {
-      console.error(error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to save settings.',
-      });
-    } finally {
-      setIsSaving(false);
-    }
+    startTransition(async () => {
+        try {
+          await saveSettingsAction(values);
+          toast({
+            title: 'Success',
+            description: 'Settings have been updated.',
+          });
+        } catch (error) {
+          console.error(error);
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Failed to save settings.',
+          });
+        }
+    });
   };
 
   const renderField = (name: keyof SettingsFormValues, label: string, type: string = 'text', description?: string) => {
@@ -409,8 +408,8 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
 
-          <Button type="submit" disabled={isSaving}>
-            {isSaving ? 'Saving...' : 'Save All Settings'}
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Saving...' : 'Save All Settings'}
           </Button>
         </form>
       </Form>
