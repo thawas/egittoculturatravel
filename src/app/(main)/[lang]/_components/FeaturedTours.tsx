@@ -1,0 +1,98 @@
+'use client';
+import Link from "next/link";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import Image from "next/image";
+import { Locale, i18n } from "@/i18n-config";
+import { Tour } from "@/lib/definitions";
+import { useCurrency } from "@/context/CurrencyContext";
+import { Button } from "@/components/ui/button";
+import { Calendar, Clock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface FeaturedToursProps {
+    tours: Tour[];
+    dictionary: any;
+    lang: Locale;
+}
+
+export default function FeaturedTours({ tours, dictionary, lang }: FeaturedToursProps) {
+    const { getFormattedPrice } = useCurrency();
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
+    
+    return (
+        <div className="py-16 bg-white">
+            <div className="container mx-auto px-4">
+                <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
+                <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {tours.map((tour) => {
+                        const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
+                        const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
+                        const tourSlug = tour.slug;
+                        
+                        if (!tourSlug || !lang) return null;
+
+                        const linkHref = `/${lang}/tours/${tourSlug}`;
+
+                        return (
+                            <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
+                               <CardHeader className="p-0">
+                                 <Link href={linkHref} className="block relative h-60 w-full">
+                                    <Image
+                                        src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
+                                        alt={tourTitle || 'Tour image'}
+                                        fill
+                                        className="object-cover"
+                                    />
+                                </Link>
+                               </CardHeader>
+                                <CardContent className="p-6 flex-grow">
+                                    <Link href={linkHref}>
+                                        <CardTitle className="text-xl mb-3 hover:text-primary transition-colors">{tourTitle}</CardTitle>
+                                    </Link>
+                                    <div className="flex items-center text-muted-foreground text-sm space-x-4">
+                                         <div className="flex items-center gap-2">
+                                            <Calendar className="h-4 w-4 text-accent" />
+                                            <span>{tour.duration_days} {dictionary.tour.days}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <Clock className="h-4 w-4 text-accent" />
+                                            <span>{tour.duration_nights} {dictionary.tour.nights}</span>
+                                        </div>
+                                    </div>
+                                </CardContent>
+                                 <CardFooter className="p-6 bg-gray-50/50">
+                                    <div className="w-full flex justify-between items-center">
+                                        {hasMounted ? (
+                                            priceInfo.hasPrice ? (
+                                                <p className="text-xl font-bold text-primary">{priceInfo.price}</p>
+                                            ) : (
+                                                <p className="text-sm font-semibold text-secondary-foreground">{dictionary.tour.get_quote}</p>
+                                            )
+                                        ) : (
+                                            <Skeleton className="h-7 w-24" />
+                                        )}
+                                        
+                                        <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
+                                            <Link href={linkHref}>{dictionary.tour.view_details}</Link>
+                                        </Button>
+                                    </div>
+                                </CardFooter>
+                            </Card>
+                        )
+                    })}
+                </div>
+                <div className="text-center mt-12">
+                    <Button asChild variant="outline" size="lg" className="border-accent text-accent hover:bg-accent hover:text-white">
+                        <Link href={`/${lang}/tours`}>{dictionary.home.featured_tours.view_all_button}</Link>
+                    </Button>
+                </div>
+            </div>
+        </div>
+    )
+}
