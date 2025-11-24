@@ -1,3 +1,4 @@
+
 'use client';
 import Image from "next/image";
 import {
@@ -17,22 +18,67 @@ import { Card, CardContent } from "@/components/ui/card";
 import ReactMarkdown from 'react-markdown';
 import { toast } from "@/hooks/use-toast";
 import { Check, X } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
+import { getTourBySlugClient } from "@/lib/client-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour | null, dictionary: any, lang: Locale }) {
+function TourPageSkeleton() {
+    return (
+        <div className="container mx-auto py-12 px-4">
+            <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
+                <div>
+                    <Skeleton className="h-[400px] md:h-[500px] rounded-lg mb-4" />
+                    <div className="grid grid-cols-4 gap-2">
+                        <Skeleton className="h-24 rounded-md" />
+                        <Skeleton className="h-24 rounded-md" />
+                        <Skeleton className="h-24 rounded-md" />
+                        <Skeleton className="h-24 rounded-md" />
+                    </div>
+                </div>
+                <div className="space-y-6">
+                    <Skeleton className="h-10 w-3/4" />
+                    <Skeleton className="h-8 w-1/4" />
+                    <Skeleton className="h-6 w-1/2" />
+                    <Skeleton className="h-24 w-full" />
+                </div>
+            </div>
+            <div className="mt-12">
+                 <Skeleton className="h-96 w-full" />
+            </div>
+        </div>
+    );
+}
+
+
+export default function ClientTourPage({ slug, dictionary, lang }: { slug: string, dictionary: any, lang: Locale }) {
+  const [tour, setTour] = useState<Tour | null>(null);
+  const [loading, setLoading] = useState(true);
   const { getFormattedPrice } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
-    if (tour) {
-      setSelectedImage(tour.imageUrl || (tour.gallery && tour.gallery[0]) || '');
-    }
-  }, [tour]);
+    const fetchTour = async () => {
+        setLoading(true);
+        const tourData = await getTourBySlugClient(slug);
+        if (!tourData) {
+            notFound();
+        }
+        setTour(tourData);
+        setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
+        setLoading(false);
+    };
+    fetchTour();
+  }, [slug]);
   
+  if (loading) {
+    return <TourPageSkeleton />;
+  }
+
   if (!tour) {
-    notFound();
+    // This will be caught by the notFound() in useEffect, but as a fallback:
+    return <TourPageSkeleton />;
   }
 
   const priceInfo = hasMounted ? getFormattedPrice(tour.price as number) : { price: null, hasPrice: false };

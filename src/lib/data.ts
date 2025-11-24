@@ -2,24 +2,9 @@
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { mapDocToData } from './client-data'; // Import from client-safe location
 
-export function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
-  const data = doc.data();
-  const id = doc.id;
-  const result: { [key: string]: any } = { id };
-
-  if (!data) return result as T;
-
-  for (const key in data) {
-    const value = data[key];
-    if (value instanceof Timestamp) {
-      result[key] = value.toDate().toISOString();
-    } else {
-      result[key] = value;
-    }
-  }
-  return result as T;
-}
+export { mapDocToData };
 
 
 export async function getTours(): Promise<Tour[]> {
@@ -425,20 +410,5 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
     } catch (e) {
         console.error(`[data.ts getTourBySlug] Firestore error getting tour by slug:`, e);
         return null;
-    }
-}
-
-export async function getHomePageData() {
-    try {
-        const [sliders, tours, posts, settings] = await Promise.all([
-            getSliders(),
-            getTours(),
-            getPosts(3),
-            getSiteSettings()
-        ]);
-        return { sliders, tours, posts, settings };
-    } catch (error) {
-        console.error("Error fetching home page data:", error);
-        return { sliders: [], tours: [], posts: [], settings: null };
     }
 }

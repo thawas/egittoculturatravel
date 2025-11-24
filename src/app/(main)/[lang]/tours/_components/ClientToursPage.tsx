@@ -9,6 +9,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getToursClient } from "@/lib/client-data";
 
 function ToursPageSkeleton() {
     return (
@@ -33,15 +34,22 @@ function ToursPageSkeleton() {
     )
 }
 
-export default function ClientToursPage({ dictionary, lang, tours }: { dictionary: any, lang: Locale, tours: Tour[] }) {
+export default function ClientToursPage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
   const { getFormattedPrice } = useCurrency();
+  const [tours, setTours] = useState<Tour[]>([]);
   const [hasMounted, setHasMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     setHasMounted(true);
-    setLoading(false);
-  }, []);
+    const fetchTours = async () => {
+        setLoading(true);
+        const tourData = await getToursClient();
+        setTours(tourData);
+        setLoading(false);
+    }
+    fetchTours();
+  }, [lang]); // Ensure lang is in dependency array
 
   if (loading) {
       return <ToursPageSkeleton />

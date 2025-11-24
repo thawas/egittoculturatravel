@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import FeaturedTours from "./FeaturedTours";
+import { getHomePageDataClient } from "@/lib/client-data";
 
 
 const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
@@ -114,14 +115,27 @@ function HomePageSkeleton() {
 interface ClientHomePageProps {
   dictionary: any;
   lang: Locale;
-  sliders: SliderDef[];
-  tours: Tour[];
-  posts: Post[];
-  settings: SiteSettings | null;
 }
 
-export default function ClientHomePage({ dictionary, lang, sliders, tours, posts, settings }: ClientHomePageProps) {
-  const [loading, setLoading] = useState(false);
+export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps) {
+  const [loading, setLoading] = useState(true);
+  const [sliders, setSliders] = useState<SliderDef[]>([]);
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+  
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      const { sliders, tours, posts, settings } = await getHomePageDataClient();
+      setSliders(sliders);
+      setTours(tours);
+      setPosts(posts);
+      setSettings(settings);
+      setLoading(false);
+    }
+    fetchData();
+  }, [lang]);
   
   if (loading) {
     return <HomePageSkeleton />;
