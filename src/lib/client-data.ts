@@ -33,6 +33,7 @@ export async function getToursClient(): Promise<Tour[]> {
 
 export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
     const toursQuery = query(collection(firestore, 'tours'), limit(3));
+    // Removed orderBy to prevent index error. The query still filters for published posts.
     const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), limit(3));
     const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order', 'asc'));
 

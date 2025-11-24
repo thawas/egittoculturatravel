@@ -11,6 +11,7 @@ if (!admin.apps.length) {
     admin.initializeApp({
       credential: admin.credential.applicationDefault(),
     });
+    console.log('Firebase Admin SDK initialized successfully.');
   } catch (error) {
     console.error('Firebase admin initialization error', error);
   }

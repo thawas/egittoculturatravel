@@ -2,7 +2,7 @@
 
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminDb } from '@/firebase/admin';
-import { FieldValue, Timestamp, Filter } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
 export function mapDocToData<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   const data = doc.data();
