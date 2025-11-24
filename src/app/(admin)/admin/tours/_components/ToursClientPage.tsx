@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { getToursClient, getCategoriesClient, getLocalizationConfigClient } from '@/lib/client-data';
-import { Tour, Category, Language } from '@/lib/definitions';
+import { Tour, Category, Language, ItineraryItem } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
 import { Button } from '@/components/ui/button';
@@ -46,15 +46,16 @@ export default function AdminToursClientPage() {
   }, []);
 
   const handleEdit = (tour: Tour) => {
-    let parsedItinerary: any[] = [];
+    let parsedItinerary: ItineraryItem[] = [];
     if (tour.itinerary) {
         try {
+            // Ensure itinerary is parsed if it's a string
             parsedItinerary = typeof tour.itinerary === 'string' 
                 ? JSON.parse(tour.itinerary) 
                 : tour.itinerary;
         } catch (e) {
             console.error("Failed to parse itinerary in handleEdit:", e);
-            // Itinerary will be an empty array if parsing fails
+            parsedItinerary = []; // Default to empty array on parsing failure
         }
     }
     
@@ -68,22 +69,25 @@ export default function AdminToursClientPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    fetchData();
-    if (stay && selectedTour) {
-      // If staying, we need to get the latest version of the tour to update the form
+    fetchData(); // Always refetch the list
+    if (stay && selectedTour?.id) {
+      // If staying on the page, we need to refetch the *latest* data for that specific tour
+      // to ensure the form is up-to-date after saving.
       startTransition(async () => {
         const latestTours = await getToursClient(true);
-        const latestTour = latestTours.find(t => t.id === selectedTour.id) || null
-        if (latestTour) {
-            handleEdit(latestTour); // Use handleEdit to ensure data is parsed correctly
+        const updatedTour = latestTours.find(t => t.id === selectedTour.id) || null;
+        if (updatedTour) {
+          handleEdit(updatedTour); // Use handleEdit to re-run parsing logic
         } else {
-            setCurrentView('list'); // Fallback if tour not found
-            setSelectedTour(null);
+          // If for some reason the tour is gone, go back to the list.
+          setCurrentView('list');
+          setSelectedTour(null);
         }
       });
     } else {
-       setCurrentView('list');
-       setSelectedTour(null);
+      // If not staying, or if it was a new tour, go back to the list.
+      setCurrentView('list');
+      setSelectedTour(null);
     }
   }
   
