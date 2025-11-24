@@ -56,7 +56,6 @@ const getInitialValues = (post: Post | null | undefined, languages: Language[], 
     const getSafeLocalized = (source: any): LocalizedString => {
         const fallback = { ...emptyLocalized };
         if (typeof source === 'string') {
-            // This is the migration logic. If we get a simple string, assume it's for the default locale.
             return { ...fallback, [defaultLocale]: source };
         }
         if (source && typeof source === 'object') {
