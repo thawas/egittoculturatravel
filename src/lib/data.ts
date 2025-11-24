@@ -168,19 +168,12 @@ export async function deleteCategory(id: string) {
 // Sliders
 export async function getSliders(): Promise<Slider[]> {
     const slidersCollection = adminDb.collection("sliders");
-    const q = slidersCollection.orderBy("order", "asc");
     try {
-        const snapshot = await q.get();
+        const snapshot = await slidersCollection.get();
         return snapshot.docs.map((doc) => mapDocToData<Slider>(doc));
     } catch (e) {
         console.error("Error getting sliders:", e);
-        try {
-            const fallbackSnapshot = await slidersCollection.get();
-            return fallbackSnapshot.docs.map((doc) => mapDocToData<Slider>(doc));
-        } catch (fallbackError) {
-             console.error("Fallback error getting sliders:", fallbackError);
-             return [];
-        }
+        return [];
     }
 }
 
@@ -316,11 +309,19 @@ export async function saveSiteSettings(settings: Partial<SiteSettings>) {
 }
 
 // Subscribers
-export async function saveSubscriber(email: string) {
-    const subscriberData = {
-        email,
-        subscribedAt: FieldValue.serverTimestamp(),
-    };
+export async function getSubscribers(): Promise<Subscriber[]> {
+    const subscribersCollection = adminDb.collection("subscribers");
+    const q = subscribersCollection.orderBy("subscribedAt", "desc");
+    try {
+        const snapshot = await q.get();
+        return snapshot.docs.map(doc => mapDocToData<Subscriber>(doc));
+    } catch (e) {
+        console.error("Error getting subscribers:", e);
+        return [];
+    }
+}
+
+export async function saveSubscriber(subscriberData: Partial<Subscriber>) {
     await adminDb.collection("subscribers").add(subscriberData);
 }
 
@@ -364,7 +365,7 @@ export async function saveUser(uid: string, data: Partial<UserProfile>) {
 export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
     const toursQuery = adminDb.collection('tours').limit(3);
     const postsQuery = adminDb.collection('posts').where('isPublished', '==', true).limit(3);
-    const slidersQuery = adminDb.collection('sliders').orderBy('order', 'asc');
+    const slidersQuery = adminDb.collection('sliders');
 
     const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
       toursQuery.get(),
@@ -429,5 +430,3 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
         return null;
     }
 }
-
-    
