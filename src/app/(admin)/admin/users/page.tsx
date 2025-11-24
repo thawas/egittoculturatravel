@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getUsers } from '@/lib/actions';
+import { getUsersClient } from '@/lib/client-data';
 import { UserProfile } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -23,7 +23,7 @@ export default function AdminUsersPage() {
     startTransition(async () => {
       setLoading(true);
       try {
-        const allUsers = await getUsers();
+        const allUsers = await getUsersClient();
         setUsers(allUsers);
       } catch (error) {
         toast({
