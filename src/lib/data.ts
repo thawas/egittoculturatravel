@@ -170,7 +170,8 @@ export async function getSliders(): Promise<Slider[]> {
     const slidersCollection = adminDb.collection("sliders");
     try {
         const snapshot = await slidersCollection.get();
-        return snapshot.docs.map((doc) => mapDocToData<Slider>(doc));
+        const sliders = snapshot.docs.map((doc) => mapDocToData<Slider>(doc));
+        return sliders.sort((a, b) => (a.order || 0) - (b.order || 0));
     } catch (e) {
         console.error("Error getting sliders:", e);
         return [];
@@ -367,15 +368,14 @@ export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[],
     const postsQuery = adminDb.collection('posts').where('isPublished', '==', true).limit(3);
     const slidersQuery = adminDb.collection('sliders');
 
-    const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
-      toursQuery.get(),
-      postsQuery.get(),
-      slidersQuery.get()
-    ]);
-
+    const tourSnapshot = await toursQuery.get();
     const tours = tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
+    
+    const postSnapshot = await postsQuery.get();
     const posts = postSnapshot.docs.map(doc => mapDocToData<Post>(doc));
-    const sliders = sliderSnapshot.docs.map(doc => mapDocToData<Slider>(doc));
+
+    const sliderSnapshot = await slidersQuery.get();
+    const sliders = sliderSnapshot.docs.map(doc => mapDocToData<Slider>(doc)).sort((a, b) => (a.order || 0) - (b.order || 0));
 
     return { tours, posts, sliders };
 }
@@ -392,7 +392,7 @@ export function getToursPageData() {
 export function getPostsPageData() {
     const allPosts = getPosts();
     const localizationConfig = getLocalizationConfig();
-    return Promise.all([allPosts, localizationConfig]).then(([allPosts, localizationConfig]) => ({ allPosts, localizationConfig }));
+    return Promise.all([allPosts, localizationConfig]).then(([allPosts, allCategories, localizationConfig]) => ({ allPosts, localizationConfig }));
 }
 
 export function getCategoriesPageData() {
