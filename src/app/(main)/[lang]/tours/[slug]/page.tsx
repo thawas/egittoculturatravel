@@ -1,5 +1,5 @@
 
-import { getTourBySlug } from "@/lib/actions";
+import { getTourBySlug } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";

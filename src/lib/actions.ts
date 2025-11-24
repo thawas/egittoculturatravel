@@ -22,9 +22,11 @@ import {
     getPost as dbGetPost,
     getLocalizationConfig as dbGetLocalizationConfig,
     mapDocToData,
-    saveSubscriber as dbSaveSubscriber
+    saveSubscriber as dbSaveSubscriber,
+    getUsers as dbGetUsers,
+    getSubscribers as dbGetSubscribers
 } from './data';
-import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
+import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber } from './definitions';
 import { z } from 'zod';
 import { adminAuth, adminDb } from '@/firebase/admin';
 
@@ -216,7 +218,7 @@ export async function saveSubscriber(email: string) {
     const subscriberSchema = z.string().email();
     const validatedEmail = subscriberSchema.parse(email);
     
-    await dbSaveSubscriber(validatedEmail);
+    await dbSaveSubscriber({ email: validatedEmail, subscribedAt: new Date().toISOString() });
     revalidatePath('/admin/subscribers');
 }
 
@@ -226,43 +228,9 @@ export async function createOrder(orderData: Partial<Order>) {
 }
 
 export async function getUsers(): Promise<UserProfile[]> {
-    const usersCollection = adminDb.collection("users");
-    try {
-        const snapshot = await usersCollection.get();
-        return snapshot.docs.map(doc => mapDocToData<UserProfile>(doc));
-    } catch (e) {
-        console.error("Error getting users:", e);
-        return [];
-    }
+    return await dbGetUsers();
 }
-
 
 export async function getSubscribers(): Promise<Subscriber[]> {
-    const subscribersCollection = adminDb.collection("subscribers");
-    const q = subscribersCollection.orderBy("subscribedAt", "desc");
-    try {
-        const snapshot = await q.get();
-        return snapshot.docs.map(doc => mapDocToData<Subscriber>(doc));
-    } catch (e) {
-        console.error("Error getting subscribers:", e);
-        return [];
-    }
-}
-
-export async function getTourBySlug(slug: string): Promise<Tour | null> {
-    if (!slug) return null;
-    const toursCollection = adminDb.collection("tours");
-
-    try {
-        const snapshot = await toursCollection.where('slug', '==', slug).limit(1).get();
-        if (!snapshot.empty) {
-            const doc = snapshot.docs[0];
-            return mapDocToData<Tour>(doc);
-        }
-        console.warn(`[data.ts getTourBySlug] Tour with slug "${slug}" not found.`);
-        return null;
-    } catch (e) {
-        console.error(`[data.ts getTourBySlug] Firestore error getting tour by slug:`, e);
-        return null;
-    }
+    return await dbGetSubscribers();
 }

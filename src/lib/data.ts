@@ -363,6 +363,18 @@ export async function saveUser(uid: string, data: Partial<UserProfile>) {
     await userDocRef.set(data, { merge: true });
 }
 
+export async function getUsers(): Promise<UserProfile[]> {
+    const usersCollection = adminDb.collection("users");
+    try {
+        const snapshot = await usersCollection.get();
+        return snapshot.docs.map(doc => mapDocToData<UserProfile>(doc));
+    } catch (e) {
+        console.error("Error getting users:", e);
+        return [];
+    }
+}
+
+
 export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
     const toursQuery = adminDb.collection('tours').limit(3);
     const postsQuery = adminDb.collection('posts').where('isPublished', '==', true).limit(3);
@@ -392,7 +404,7 @@ export function getToursPageData() {
 export function getPostsPageData() {
     const allPosts = getPosts();
     const localizationConfig = getLocalizationConfig();
-    return Promise.all([allPosts, localizationConfig]).then(([allPosts, allCategories, localizationConfig]) => ({ allPosts, localizationConfig }));
+    return Promise.all([allPosts, localizationConfig]).then(([allPosts, localizationConfig]) => ({ allPosts, localizationConfig }));
 }
 
 export function getCategoriesPageData() {
