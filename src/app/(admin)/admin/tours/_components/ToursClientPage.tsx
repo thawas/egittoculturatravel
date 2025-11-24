@@ -56,18 +56,13 @@ export default function AdminToursClientPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    fetchData(); // Refetch list data
+    fetchData(); // Refetch list data for the background
     if (!stay) {
       setCurrentView('list');
       setSelectedTour(null);
-    } else if (selectedTour) {
-        // If staying, we need to get the latest version of the tour to update the form
-        startTransition(async () => {
-            const latestTours = await getToursClient(true);
-            const latestTour = latestTours.find(t => t.id === selectedTour.id) || null
-            setSelectedTour(latestTour);
-        });
     }
+    // If staying, we just let the form keep its current state.
+    // The parent list is updated in the background.
   }
   
   const handleCancel = () => {
@@ -94,11 +89,12 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-            {loading && !selectedTour ? <Skeleton className="w-full h-screen" /> : (
+            {loading && !selectedTour ? (
+              <Skeleton className="w-full h-screen" />
+            ) : (
               <TourForm 
                   tour={selectedTour} 
                   onFormSubmit={handleFormSubmit} 
-                  onCancel={handleCancel}
                   allCategories={categories}
                   languages={languages}
               />

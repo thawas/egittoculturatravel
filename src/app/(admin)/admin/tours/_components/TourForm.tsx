@@ -81,7 +81,6 @@ type TourFormProps = {
   allCategories: Category[];
   languages: Language[];
   onFormSubmit: (stay?: boolean) => void;
-  onCancel: () => void;
 };
 
 const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
@@ -109,7 +108,7 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
 };
 
 
-export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
@@ -660,7 +659,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
 
         <div className="flex justify-end gap-2 fixed bottom-0 right-0 p-4 bg-background/80 backdrop-blur-sm w-full md:w-[calc(100vw_-_var(--sidebar-width)_-_1rem)] border-t">
-            <Button variant="outline" type="button" onClick={onCancel} disabled={isSaving}>Cancel</Button>
+            <Button variant="outline" type="button" onClick={() => onFormSubmit(false)} disabled={isSaving}>Cancel</Button>
             <Button type="button" onClick={() => handleSave(true)} disabled={isSaving}>
                 {isSaving ? 'Saving...' : 'Save & Continue Editing'}
             </Button>
