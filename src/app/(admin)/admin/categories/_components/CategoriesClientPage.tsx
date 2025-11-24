@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
-import { getCategoriesPageData } from '@/lib/data';
+import { useState, useTransition, useEffect } from 'react';
+import { getCategoriesPageDataClient } from '@/lib/client-data';
 import { Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
@@ -13,15 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
-interface AdminCategoriesClientPageProps {
-  initialCategories: Category[];
-  initialLanguages: Language[];
-}
-
-export default function AdminCategoriesClientPage({ initialCategories, initialLanguages }: AdminCategoriesClientPageProps) {
-  const [items, setItems] = useState<Category[]>(initialCategories);
-  const [languages, setLanguages] = useState<Language[]>(initialLanguages);
-  const [loading, setLoading] = useState(false);
+export default function AdminCategoriesClientPage() {
+  const [items, setItems] = useState<Category[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Category | null>(null);
 
@@ -30,12 +25,16 @@ export default function AdminCategoriesClientPage({ initialCategories, initialLa
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const { allCategories, localizationConfig } = await getCategoriesPageData();
+      const { allCategories, localizationConfig } = await getCategoriesPageDataClient();
       setItems(allCategories);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
+
+  useEffect(() => {
+    fetchData();
+  }, [])
 
   const handleEdit = (item: Category) => {
     setSelectedItem(item);

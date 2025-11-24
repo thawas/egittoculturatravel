@@ -1,32 +1,10 @@
 
-
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { mapDocToData } from './client-data';
 
 export { mapDocToData };
-
-
-export async function getTours(): Promise<Tour[]> {
-  const toursCollection = adminDb.collection("tours");
-  try {
-    const snapshot = await toursCollection.get();
-    
-    if (snapshot.empty) {
-      console.log('[data.ts getTours] No tour documents found in Firestore.');
-      return [];
-    }
-
-    const allTours = snapshot.docs.map(mapDocToData) as Tour[];
-
-    return allTours;
-
-  } catch (e) {
-    console.error("[data.ts] Firestore error getting tours:", e);
-    return [];
-  }
-}
 
 export async function getTour(id: string): Promise<Tour | null> {
     const tourDocRef = adminDb.doc(`tours/${id}`);
@@ -79,28 +57,6 @@ export async function deleteTour(id: string) {
     await tourDocRef.delete();
 }
 
-// Posts
-export async function getPosts(limit?: number): Promise<Post[]> {
-    const postsCollection = adminDb.collection("posts");
-    try {
-        let q: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = postsCollection;
-        q = q.where('isPublished', '==', true).orderBy("createdAt", "desc");
-        if (limit) {
-            q = q.limit(limit);
-        }
-        const snapshot = await q.get();
-        return snapshot.docs.map(doc => mapDocToData<Post>(doc));
-    } catch (e) {
-        try {
-            console.warn("Error getting posts with ordering, trying without:", e);
-            const snapshot = await postsCollection.where('isPublished', '==', true).get();
-            return snapshot.docs.map(doc => mapDocToData<Post>(doc));
-        } catch(fallbackError) {
-             console.error("Error getting posts:", fallbackError);
-            return [];
-        }
-    }
-}
 export async function getPost(id: string): Promise<Post | null> {
     const postDocRef = adminDb.doc(`posts/${id}`);
     const docSnap = await postDocRef.get();
@@ -128,18 +84,6 @@ export async function deletePost(id: string) {
     await postDocRef.delete();
 }
 
-// Categories
-export async function getCategories(): Promise<Category[]> {
-  const categoriesCollection = adminDb.collection("categories");
-  try {
-    const snapshot = await categoriesCollection.get();
-    return snapshot.docs.map((doc) => mapDocToData<Category>(doc));
-  } catch (e) {
-    console.error("Error getting categories:", e)
-    return [];
-  }
-}
-
 export async function saveCategory(category: Partial<Category>, id?: string) {
     const dataToSave = { ...category };
     if (id) {
@@ -153,19 +97,6 @@ export async function saveCategory(category: Partial<Category>, id?: string) {
 export async function deleteCategory(id: string) {
     const categoryDocRef = adminDb.doc(`categories/${id}`);
     await categoryDocRef.delete();
-}
-
-// Sliders
-export async function getSliders(): Promise<Slider[]> {
-    const slidersCollection = adminDb.collection("sliders");
-    try {
-        const snapshot = await slidersCollection.orderBy('order').get();
-        const sliders = snapshot.docs.map((doc) => mapDocToData<Slider>(doc));
-        return sliders;
-    } catch (e) {
-        console.error("Error getting sliders:", e);
-        return [];
-    }
 }
 
 export async function saveSlider(slider: Partial<Slider>, id?: string) {
@@ -187,18 +118,6 @@ export async function deleteSlider(id: string) {
     await sliderDocRef.delete();
 }
 
-// Testimonials
-export async function getTestimonials(): Promise<Testimonial[]> {
-  const testimonialsCollection = adminDb.collection("testimonials");
-  try {
-    const snapshot = await testimonialsCollection.get();
-    return snapshot.docs.map((doc) => mapDocToData<Testimonial>(doc));
-  } catch (e) {
-    console.error("Error getting testimonials:", e);
-    return [];
-  }
-}
-
 export async function saveTestimonial(testimonial: Partial<Testimonial>, id?: string) {
     if (id) {
         const testimonialDocRef = adminDb.doc(`testimonials/${id}`);
@@ -213,7 +132,6 @@ export async function deleteTestimonial(id: string) {
     await testimonialDocRef.delete();
 }
 
-// Localization
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
     const configDocRef = adminDb.doc("localization/site");
     try {
@@ -361,55 +279,5 @@ export async function getUsers(): Promise<UserProfile[]> {
     } catch (e) {
         console.error("Error getting users:", e);
         return [];
-    }
-}
-
-// PAGE-SPECIFIC DATA FETCHING
-export function getToursPageData() {
-    const allTours = getTours();
-    const allCategories = getCategories();
-    const localizationConfig = getLocalizationConfig();
-    return Promise.all([allTours, allCategories, localizationConfig]).then(([allTours, allCategories, localizationConfig]) => ({ allTours, allCategories, localizationConfig }));
-}
-
-export function getPostsPageData() {
-    const allPosts = getPosts();
-    const localizationConfig = getLocalizationConfig();
-    return Promise.all([allPosts, localizationConfig]).then(([allPosts, localizationConfig]) => ({ allPosts, localizationConfig }));
-}
-
-export function getCategoriesPageData() {
-    const allCategories = getCategories();
-    const localizationConfig = getLocalizationConfig();
-    return Promise.all([allCategories, localizationConfig]).then(([allCategories, localizationConfig]) => ({ allCategories, localizationConfig }));
-}
-
-export function getSlidersPageData() {
-    const allSliders = getSliders();
-    const localizationConfig = getLocalizationConfig();
-    return Promise.all([allSliders, localizationConfig]).then(([allSliders, localizationConfig]) => ({ allSliders, localizationConfig }));
-}
-
-export function getTestimonialsPageData() {
-    const allTestimonials = getTestimonials();
-    const localizationConfig = getLocalizationConfig();
-    return Promise.all([allTestimonials, localizationConfig]).then(([allTestimonials, localizationConfig]) => ({ allTestimonials, localizationConfig }));
-}
-
-export async function getTourBySlug(slug: string): Promise<Tour | null> {
-    if (!slug) return null;
-    const toursCollection = adminDb.collection("tours");
-
-    try {
-        const snapshot = await toursCollection.where('slug', '==', slug).limit(1).get();
-        if (!snapshot.empty) {
-            const doc = snapshot.docs[0];
-            return mapDocToData<Tour>(doc);
-        }
-        console.warn(`[data.ts getTourBySlug] Tour with slug "${slug}" not found.`);
-        return null;
-    } catch (e) {
-        console.error(`[data.ts getTourBySlug] Firestore error getting tour by slug:`, e);
-        return null;
     }
 }

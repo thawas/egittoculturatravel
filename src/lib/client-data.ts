@@ -4,7 +4,7 @@ import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile } from "./definitions";
 
-// Moved from data.ts to be client-safe
+// This function is safe for both client and server, so it's placed here.
 export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
   const data = doc.data();
   const id = doc.id;
@@ -24,7 +24,7 @@ export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
 }
 
 
-export async function getToursClient(): Promise<Tour[]> {
+export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
   try {
     const snapshot = await getDocs(toursCollection);
@@ -39,7 +39,7 @@ export async function getToursClient(): Promise<Tour[]> {
 }
 
 export async function getPostsClient(limitNum?: number): Promise<Post[]> {
-  let postsQuery = query(collection(firestore, "posts"), where('isPublished', '==', true), orderBy("createdAt", "desc"));
+  let postsQuery = query(collection(firestore, "posts"), orderBy("createdAt", "desc"));
   if (limitNum) {
     postsQuery = query(postsQuery, limit(limitNum));
   }
@@ -63,8 +63,11 @@ export async function getSlidersClient(): Promise<Slider[]> {
   }
 }
 
-export async function getTestimonialsClient(): Promise<Testimonial[]> {
-    const testimonialsQuery = query(collection(firestore, 'testimonials'), where('isVisible', '==', true));
+export async function getTestimonialsClient(includeAll: boolean = false): Promise<Testimonial[]> {
+    let testimonialsQuery = query(collection(firestore, 'testimonials'));
+    if (!includeAll) {
+        testimonialsQuery = query(testimonialsQuery, where('isVisible', '==', true));
+    }
     try {
         const snapshot = await getDocs(testimonialsQuery);
         return snapshot.docs.map(doc => mapDocToData(doc as any) as Testimonial);
@@ -103,6 +106,21 @@ export async function getSiteSettingsClient(): Promise<SiteSettings | null> {
     }
 }
 
+export async function getLocalizationConfigClient(): Promise<LocalizationConfig | null> {
+    const configDocRef = doc(firestore, "localization/site");
+    try {
+        const docSnap = await getDoc(configDocRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as LocalizationConfig;
+        }
+        return { languages: [], currencies: [] };
+    } catch (e) {
+        console.error("Error fetching localization config:", e);
+        return { languages: [], currencies: [] };
+    }
+}
+
+
 export async function getHomePageDataClient() {
     try {
         const [sliders, tours, posts, settings] = await Promise.all([
@@ -116,4 +134,57 @@ export async function getHomePageDataClient() {
         console.error("Error fetching home page data on client:", error);
         return { sliders: [], tours: [], posts: [], settings: null };
     }
+}
+
+
+export async function getCategoriesClient(): Promise<Category[]> {
+  const categoriesCollection = collection(firestore, "categories");
+  try {
+    const snapshot = await getDocs(categoriesCollection);
+    return snapshot.docs.map((doc) => mapDocToData<Category>(doc as any));
+  } catch (e) {
+    console.error("Error getting categories:", e)
+    return [];
+  }
+}
+
+export async function getToursPageDataClient() {
+    const [allTours, allCategories, localizationConfig] = await Promise.all([
+        getToursClient(true),
+        getCategoriesClient(),
+        getLocalizationConfigClient()
+    ]);
+    return { allTours, allCategories, localizationConfig };
+}
+
+export async function getPostsPageDataClient() {
+    const [allPosts, localizationConfig] = await Promise.all([
+        getPostsClient(),
+        getLocalizationConfigClient()
+    ]);
+    return { allPosts, localizationConfig };
+}
+
+export async function getCategoriesPageDataClient() {
+    const [allCategories, localizationConfig] = await Promise.all([
+        getCategoriesClient(),
+        getLocalizationConfigClient()
+    ]);
+    return { allCategories, localizationConfig };
+}
+
+export async function getSlidersPageDataClient() {
+    const [allSliders, localizationConfig] = await Promise.all([
+        getSlidersClient(),
+        getLocalizationConfigClient()
+    ]);
+    return { allSliders, localizationConfig };
+}
+
+export async function getTestimonialsPageDataClient() {
+    const [allTestimonials, localizationConfig] = await Promise.all([
+        getTestimonialsClient(true),
+        getLocalizationConfigClient()
+    ]);
+    return { allTestimonials, localizationConfig };
 }

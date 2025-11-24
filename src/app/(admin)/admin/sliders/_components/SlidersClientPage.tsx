@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
-import { getSlidersPageData } from '@/lib/data';
+import { useState, useTransition, useEffect } from 'react';
+import { getSlidersPageDataClient } from '@/lib/client-data';
 import { Slider, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -13,15 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
-interface AdminSlidersClientPageProps {
-  initialSliders: Slider[];
-  initialLanguages: Language[];
-}
-
-export default function AdminSlidersClientPage({ initialSliders, initialLanguages }: AdminSlidersClientPageProps) {
-  const [items, setItems] = useState<Slider[]>(initialSliders);
-  const [languages, setLanguages] = useState<Language[]>(initialLanguages);
-  const [loading, setLoading] = useState(false);
+export default function AdminSlidersClientPage() {
+  const [items, setItems] = useState<Slider[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Slider | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -29,12 +24,16 @@ export default function AdminSlidersClientPage({ initialSliders, initialLanguage
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const { allSliders, localizationConfig } = await getSlidersPageData();
+      const { allSliders, localizationConfig } = await getSlidersPageDataClient();
       setItems(allSliders);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleEdit = (item: Slider) => {
     setSelectedItem(item);

@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
-import { getTestimonialsPageData } from '@/lib/data';
+import { useState, useTransition, useEffect } from 'react';
+import { getTestimonialsPageDataClient } from '@/lib/client-data';
 import { Testimonial, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
@@ -13,15 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
-interface AdminTestimonialsClientPageProps {
-  initialTestimonials: Testimonial[];
-  initialLanguages: Language[];
-}
-
-export default function AdminTestimonialsClientPage({ initialTestimonials, initialLanguages }: AdminTestimonialsClientPageProps) {
-  const [items, setItems] = useState<Testimonial[]>(initialTestimonials);
-  const [languages, setLanguages] = useState<Language[]>(initialLanguages);
-  const [loading, setLoading] = useState(false);
+export default function AdminTestimonialsClientPage() {
+  const [items, setItems] = useState<Testimonial[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Testimonial | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -29,12 +24,16 @@ export default function AdminTestimonialsClientPage({ initialTestimonials, initi
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const { allTestimonials, localizationConfig } = await getTestimonialsPageData();
+      const { allTestimonials, localizationConfig } = await getTestimonialsPageDataClient();
       setItems(allTestimonials);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleEdit = (item: Testimonial) => {
     setSelectedItem(item);

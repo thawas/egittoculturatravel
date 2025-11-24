@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
-import { getPostsPageData } from '@/lib/data';
+import { useState, useTransition, useEffect } from 'react';
+import { getPostsPageDataClient } from '@/lib/client-data';
 import { Post, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
@@ -13,15 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
-interface AdminPostsClientPageProps {
-  initialPosts: Post[];
-  initialLanguages: Language[];
-}
-
-export default function AdminPostsClientPage({ initialPosts, initialLanguages }: AdminPostsClientPageProps) {
-  const [items, setItems] = useState<Post[]>(initialPosts);
-  const [languages, setLanguages] = useState<Language[]>(initialLanguages);
-  const [loading, setLoading] = useState(false);
+export default function AdminPostsClientPage() {
+  const [items, setItems] = useState<Post[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Post | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -29,12 +24,16 @@ export default function AdminPostsClientPage({ initialPosts, initialLanguages }:
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const { allPosts, localizationConfig } = await getPostsPageData();
+      const { allPosts, localizationConfig } = await getPostsPageDataClient();
       setItems(allPosts);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
     });
   }
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleEdit = (item: Post) => {
     setSelectedItem(item);

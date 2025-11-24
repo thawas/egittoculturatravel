@@ -2,8 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-import { getToursPageData } from '@/lib/data';
+import { getToursPageDataClient } from '@/lib/client-data';
 import { Tour, Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
@@ -14,24 +13,30 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
-interface AdminToursClientPageProps {
-  initialTours: Tour[];
-  initialCategories: Category[];
-  initialLanguages: Language[];
-}
-
-export default function AdminToursClientPage({ initialTours, initialCategories, initialLanguages }: AdminToursClientPageProps) {
-  const [tours, setTours] = useState<Tour[]>(initialTours);
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
-  const [languages, setLanguages] = useState<Language[]>(initialLanguages);
-  const [loading, setLoading] = useState(false); // Data is pre-fetched
+export default function AdminToursClientPage() {
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
-  const router = useRouter();
 
   const [isPending, startTransition] = useTransition();
 
-  // No initial fetch needed as data is passed via props
+  const fetchData = () => {
+    startTransition(async () => {
+      setLoading(true);
+      const { allTours, allCategories, localizationConfig } = await getToursPageDataClient();
+      setTours(allTours);
+      setCategories(allCategories);
+      setLanguages(localizationConfig?.languages || []);
+      setLoading(false);
+    });
+  }
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleEdit = (tour: Tour) => {
     setSelectedTour(tour);
@@ -44,11 +49,7 @@ export default function AdminToursClientPage({ initialTours, initialCategories, 
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    // Re-fetch data after submission
-    startTransition(async () => {
-        const { allTours } = await getToursPageData();
-        setTours(allTours);
-    });
+    fetchData();
     if (!stay) {
       setCurrentView('list');
       setSelectedTour(null);
@@ -61,10 +62,7 @@ export default function AdminToursClientPage({ initialTours, initialCategories, 
   }
 
   const handleRefetch = () => {
-    startTransition(async () => {
-        const { allTours } = await getToursPageData();
-        setTours(allTours);
-    });
+    fetchData();
   }
   
   if (currentView === 'form') {
@@ -108,7 +106,7 @@ export default function AdminToursClientPage({ initialTours, initialCategories, 
         data={tours}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
-        isLoading={isPending}
+        isLoading={loading || isPending}
       />
     </div>
   );
