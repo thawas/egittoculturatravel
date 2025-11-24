@@ -1,3 +1,4 @@
+
 'use client';
 
 import { firestore } from '@/firebase/client';
@@ -23,6 +24,26 @@ function mapDocToData<T>(doc: DocumentSnapshot): T {
   }
   return result as T;
 }
+
+export async function getTourBySlugClient(slug: string): Promise<Tour | null> {
+    if (!slug) return null;
+    const toursCollection = collection(firestore, "tours");
+    const q = query(toursCollection, where('slug', '==', slug), limit(1));
+    
+    try {
+        const snapshot = await getDocs(q);
+        if (!snapshot.empty) {
+            const doc = snapshot.docs[0];
+            return mapDocToData<Tour>(doc);
+        }
+        console.warn(`[client-data.ts] Tour with slug "${slug}" not found.`);
+        return null;
+    } catch (e) {
+        console.error(`[client-data.ts] Firestore error getting tour by slug:`, e);
+        return null;
+    }
+}
+
 
 export async function getToursClient(count?: number): Promise<Tour[]> {
     const toursCollection = collection(firestore, "tours");
