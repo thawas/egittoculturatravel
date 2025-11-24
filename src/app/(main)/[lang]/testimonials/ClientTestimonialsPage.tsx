@@ -1,4 +1,3 @@
-
 'use client';
 import { useEffect, useState } from 'react';
 import { Testimonial } from '@/lib/definitions';
@@ -85,5 +84,3 @@ export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Loc
     </div>
   );
 }
-
-    

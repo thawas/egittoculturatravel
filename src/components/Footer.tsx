@@ -1,4 +1,3 @@
-
 'use client'
 
 import { SiteSettings } from "@/lib/definitions";

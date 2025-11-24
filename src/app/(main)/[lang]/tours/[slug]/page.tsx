@@ -1,17 +1,11 @@
-
 import { Locale, i18n } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { getTourBySlug, getTours } from "@/lib/data";
+import { getTours } from "@/lib/data"; // Using server-side fetch for generating params
 import ClientTourPage from "./ClientTourPage";
-import { notFound }p from 'next/navigation';
 
-export async function generateStaticParams({ params: { lang } }: { params: { lang: Locale } }) {
-  // To avoid fetching for each language, we can just get all tours once.
-  // The language parameter is available if you need to generate slugs based on language.
+export async function generateStaticParams() {
   const tours = await getTours();
   
-  // Create params for each tour slug for the current language
-  // And for all other languages to ensure pages are generated for all locales
   const params = i18n.locales.flatMap((locale) => 
     tours.map((tour) => ({
       lang: locale,
@@ -24,13 +18,11 @@ export async function generateStaticParams({ params: { lang } }: { params: { lan
 
 export default async function TourPage({ params }: { params: { slug: string, lang: Locale } }) {
   const { slug, lang } = params;
-  
   const dictionary = await getDictionary(lang);
-  const tour = await getTourBySlug(slug);
 
-  if (!tour) {
-    notFound();
-  }
+  // We are no longer fetching the specific tour here.
+  // The client component will handle its own data fetching.
+  // We just pass the slug and dictionary to it.
 
-  return <ClientTourPage tour={tour} dictionary={dictionary} lang={lang} />;
+  return <ClientTourPage slug={slug} dictionary={dictionary} lang={lang} />;
 }

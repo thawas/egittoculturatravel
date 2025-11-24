@@ -1,4 +1,3 @@
-
 'use client';
 import { SiteSettings, Currency, Language } from "@/lib/definitions";
 import { Globe, DollarSign, Facebook, Instagram, Twitter, Youtube } from "lucide-react";

@@ -1,4 +1,3 @@
-
 'use client';
 import Image from "next/image";
 import {
@@ -19,26 +18,59 @@ import ReactMarkdown from 'react-markdown';
 import { toast } from "@/hooks/use-toast";
 import { Check, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getTourBySlugClient } from "@/lib/client-data";
+import { notFound } from "next/navigation";
 
-export default function ClientTourPage({ tour, dictionary, lang }: { tour: Tour, dictionary: any, lang: Locale }) {
+export default function ClientTourPage({ slug, dictionary, lang }: { slug: string, dictionary: any, lang: Locale }) {
   const { getFormattedPrice } = useCurrency();
+  const [tour, setTour] = useState<Tour | null>(null);
+  const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
-    if (tour) {
-      setSelectedImage(tour.imageUrl || (tour.gallery && tour.gallery[0]) || '');
+    const fetchTour = async () => {
+      setLoading(true);
+      const tourData = await getTourBySlugClient(slug);
+      if (tourData) {
+        setTour(tourData);
+        setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
+      } else {
+        notFound();
+      }
+      setLoading(false);
     }
-  }, [tour]);
+    fetchTour();
+  }, [slug]);
   
-  if (!tour) {
+  if (loading) {
     return (
-        <div className="container mx-auto py-12 px-4 text-center">
-            <h1 className="text-2xl font-bold">Tour Not Found</h1>
-            <p>The tour you are looking for does not exist.</p>
-        </div>
+       <div className="container mx-auto py-12 px-4">
+         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
+            <div>
+              <Skeleton className="h-[500px] w-full mb-4" />
+              <div className="grid grid-cols-4 gap-2">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+              </div>
+            </div>
+             <div className="space-y-6">
+                <Skeleton className="h-10 w-3/4" />
+                <Skeleton className="h-8 w-1/4" />
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-5/6" />
+             </div>
+         </div>
+       </div>
     )
+  }
+
+  if (!tour) {
+    return null; // notFound() is called in useEffect
   }
 
   const priceInfo = hasMounted ? getFormattedPrice(tour.price as number) : { price: null, hasPrice: false };
