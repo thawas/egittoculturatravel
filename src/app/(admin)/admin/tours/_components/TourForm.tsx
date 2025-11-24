@@ -116,6 +116,10 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
 
+  if (loading || !languages.length || !languages[0]) {
+    return <Skeleton className="w-full h-screen" />;
+  }
+
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
@@ -285,10 +289,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const requiredMarker = <span className="text-destructive">*</span>;
   
-  if (loading) {
-    return <Skeleton className="w-full h-screen" />;
-  }
-
 
   return (
     <Form {...form}>
@@ -682,6 +682,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     
 
     
+
 
 
 
