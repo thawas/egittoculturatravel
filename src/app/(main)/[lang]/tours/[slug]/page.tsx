@@ -9,14 +9,14 @@ import { Tour } from "@/lib/definitions";
 export default async function TourPage({ params }: { params: { slug: string, lang: Locale } }) {
   const { slug, lang } = params;
   
-  const [tour, dictionary] = await Promise.all([
-    getTourBySlug(slug),
-    getDictionary(lang)
-  ]);
+  // Fetch data sequentially for more stable rendering
+  const tour = await getTourBySlug(slug);
   
   if (!tour) {
     notFound();
   }
+  
+  const dictionary = await getDictionary(lang);
 
   return <ClientTourPage tour={tour as Tour} dictionary={dictionary} lang={lang} />;
 }
