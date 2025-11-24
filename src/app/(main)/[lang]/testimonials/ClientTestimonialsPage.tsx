@@ -6,26 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
-import { firestore } from '@/firebase/client';
-import { collection, getDocs, query, where, DocumentSnapshot, Timestamp } from 'firebase/firestore';
-
-function mapDocToData<T>(doc: DocumentSnapshot): T {
-  const data = doc.data();
-  const id = doc.id;
-  const result: { [key: string]: any } = { id };
-
-  if (!data) return result as T;
-
-  for (const key in data) {
-    const value = data[key];
-    if (value instanceof Timestamp) {
-      result[key] = value.toDate().toISOString();
-    } else {
-      result[key] = value;
-    }
-  }
-  return result as T;
-}
+import { getTestimonialsClient } from '@/lib/client-data';
 
 
 export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Locale; dictionary: any }) {
@@ -36,9 +17,8 @@ export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Loc
     const fetchTestimonials = async () => {
       setLoading(true);
       try {
-        const testimonialsQuery = query(collection(firestore, 'testimonials'), where('isVisible', '==', true));
-        const snapshot = await getDocs(testimonialsQuery);
-        setTestimonials(snapshot.docs.map(doc => mapDocToData<Testimonial>(doc)));
+        const testimonialsData = await getTestimonialsClient();
+        setTestimonials(testimonialsData);
       } catch (error) {
         console.error("Failed to fetch testimonials:", error);
       } finally {
@@ -105,5 +85,3 @@ export default function ClientTestimonialsPage({ lang, dictionary }: { lang: Loc
     </div>
   );
 }
-
-    

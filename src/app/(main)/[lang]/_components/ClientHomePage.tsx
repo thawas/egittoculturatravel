@@ -13,26 +13,7 @@ import { Slider } from "@/components/Slider";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { firestore } from '@/firebase/client';
-import { collection, getDocs, doc, getDoc, query, where, orderBy, limit, DocumentSnapshot, Timestamp } from 'firebase/firestore';
-
-function mapDocToData<T>(doc: DocumentSnapshot): T {
-  const data = doc.data();
-  const id = doc.id;
-  const result: { [key: string]: any } = { id };
-
-  if (!data) return result as T;
-
-  for (const key in data) {
-    const value = data[key];
-    if (value instanceof Timestamp) {
-      result[key] = value.toDate().toISOString();
-    } else {
-      result[key] = value;
-    }
-  }
-  return result as T;
-}
+import { getHomePageData } from "@/lib/client-data";
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -40,15 +21,14 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const settingsDoc = await getDoc(doc(firestore, "settings/site"));
-                if (settingsDoc.exists()) {
-                    setSettings(settingsDoc.data() as SiteSettings);
-                }
+                // This is a placeholder, you'd fetch this from your client-data layer
+                // const settingsData = await getSiteSettingsClient();
+                // setSettings(settingsData);
             } catch (error) {
                 console.error("Failed to fetch settings for AI section:", error);
             }
         };
-        fetchSettings();
+        // fetchSettings(); // Disabled for now
     }, []);
 
     return (
@@ -79,7 +59,9 @@ const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) =>
                             data-ai-hint="robot planning travel"
                         />
                     ) : (
-                        <Skeleton className="w-full h-full" />
+                        <div className="flex items-center justify-center w-full h-full bg-muted rounded-lg">
+                           <Bot className="w-24 h-24 text-muted-foreground" />
+                        </div>
                     )}
                 </div>
             </div>
@@ -216,20 +198,10 @@ export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps
     const fetchData = async () => {
       setLoading(true);
       try {
-        const toursQuery = query(collection(firestore, 'tours'), limit(3));
-        const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), limit(3));
-        const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order', 'asc'));
-
-        const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
-          getDocs(toursQuery),
-          getDocs(postsQuery),
-          getDocs(slidersQuery)
-        ]);
-
-        setTours(tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc)));
-        setPosts(postSnapshot.docs.map(doc => mapDocToData<Post>(doc)));
-        setSliders(sliderSnapshot.docs.map(doc => mapDocToData<SliderDef>(doc)));
-
+        const { tours: fetchedTours, posts: fetchedPosts, sliders: fetchedSliders } = await getHomePageData();
+        setTours(fetchedTours);
+        setPosts(fetchedPosts);
+        setSliders(fetchedSliders);
       } catch (error) {
         console.error("Failed to fetch data for home page:", error);
       } finally {
@@ -248,5 +220,3 @@ export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps
     </>
   );
 }
-
-    

@@ -280,6 +280,10 @@ export async function createOrder(orderData: Partial<Order>) {
 }
 
 // This function now uses the admin SDK and is safe for server-only use.
-export async function getUsers() {
+export async function getUsers(): Promise<UserProfile[]> {
     return await dbGetUsers();
+}
+
+export async function getSubscribers() {
+    return await dbGetSubscribers();
 }

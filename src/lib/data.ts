@@ -335,7 +335,7 @@ export async function saveSiteSettings(settings: Partial<SiteSettings>) {
 }
 
 // Subscribers
-export async function getSubscribers(): Promise<Subscriber[]> {
+export async function dbGetSubscribers(): Promise<Subscriber[]> {
     const subscribersCollection = adminDb.collection("subscribers");
     const q = subscribersCollection.orderBy("subscribedAt", "desc");
     try {

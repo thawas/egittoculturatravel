@@ -9,26 +9,7 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { firestore } from "@/firebase/client";
-import { collection, getDocs, DocumentSnapshot, Timestamp } from "firebase/firestore";
-
-function mapDocToData<T>(doc: DocumentSnapshot): T {
-  const data = doc.data();
-  const id = doc.id;
-  const result: { [key: string]: any } = { id };
-
-  if (!data) return result as T;
-
-  for (const key in data) {
-    const value = data[key];
-    if (value instanceof Timestamp) {
-      result[key] = value.toDate().toISOString();
-    } else {
-      result[key] = value;
-    }
-  }
-  return result as T;
-}
+import { getToursClient } from "@/lib/client-data";
 
 export default function ClientToursPage({ dictionary, lang }: { dictionary: any, lang: Locale }) {
   const { getFormattedPrice } = useCurrency();
@@ -41,9 +22,7 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
     const fetchTours = async () => {
         setLoading(true);
         try {
-            const toursCollection = collection(firestore, "tours");
-            const tourSnapshot = await getDocs(toursCollection);
-            const tourList = tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
+            const tourList = await getToursClient();
             setTours(tourList);
         } catch (error) {
             console.error("Failed to fetch tours:", error);
@@ -144,5 +123,3 @@ export default function ClientToursPage({ dictionary, lang }: { dictionary: any,
       </div>
   );
 }
-
-    
