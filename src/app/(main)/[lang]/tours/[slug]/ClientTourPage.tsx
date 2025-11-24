@@ -58,10 +58,12 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
 
   useEffect(() => {
     const fetchTour = async () => {
+        if (!slug) return;
         setLoading(true);
         const tourData = await getTourBySlugClient(slug);
         if (!tourData) {
             notFound();
+            return;
         }
         setTour(tourData);
         setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
@@ -70,12 +72,7 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
     fetchTour();
   }, [slug]);
   
-  if (loading) {
-    return <TourPageSkeleton />;
-  }
-
-  if (!tour) {
-    // This will be caught by the notFound() in useEffect, but as a fallback:
+  if (loading || !tour) {
     return <TourPageSkeleton />;
   }
 
@@ -241,3 +238,5 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
     </div>
   );
 }
+
+    
