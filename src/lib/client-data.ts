@@ -7,20 +7,9 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 // This function is safe for both client and server, so it's placed here.
 export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
   const data = doc.data();
-  const id = doc.id;
-  const result: { [key: string]: any } = { id };
-
-  if (!data) return result as T;
-
-  for (const key in data) {
-    const value = data[key];
-    if (value instanceof Timestamp) {
-      result[key] = value.toDate().toISOString();
-    } else {
-      result[key] = value;
-    }
-  }
-  return result as T;
+  // The id is already part of the doc object, but we include it in the mapped data
+  // for consistency and ease of use.
+  return { id: doc.id, ...data } as T;
 }
 
 
