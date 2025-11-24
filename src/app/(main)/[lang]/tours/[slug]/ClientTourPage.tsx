@@ -21,6 +21,7 @@ import { Check, X } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
 import { getTourBySlugClient } from "@/lib/client-data";
 import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
 
 function TourPageSkeleton() {
     return (
@@ -55,25 +56,62 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
   const [loading, setLoading] = useState(true);
   const { getFormattedPrice } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchTour = async () => {
-        if (!slug) return;
-        setLoading(true);
-        const tourData = await getTourBySlugClient(slug);
-        if (!tourData) {
-            notFound();
+        if (!slug) {
+            setError("Tour slug is missing.");
+            setLoading(false);
             return;
+        };
+        setLoading(true);
+        try {
+            const tourData = await getTourBySlugClient(slug);
+            if (!tourData) {
+                // Instead of calling notFound(), set an error state
+                setError("Tour not found.");
+            } else {
+                setTour(tourData);
+                setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
+            }
+        } catch (e) {
+            console.error("Failed to fetch tour:", e);
+            setError("Failed to load tour details.");
+        } finally {
+            setLoading(false);
         }
-        setTour(tourData);
-        setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
-        setLoading(false);
     };
     fetchTour();
   }, [slug]);
   
-  if (loading || !tour) {
+  if (loading) {
     return <TourPageSkeleton />;
+  }
+
+  if (error) {
+      return (
+          <div className="container mx-auto py-20 text-center">
+              <h2 className="text-2xl font-bold mb-4">Error</h2>
+              <p className="text-muted-foreground mb-8">{error}</p>
+              <Button asChild>
+                  <Link href={`/${lang}/tours`}>Back to Tours</Link>
+              </Button>
+          </div>
+      );
+  }
+
+  if (!tour) {
+    // This case should ideally be handled by the error state, but as a fallback:
+    return (
+        <div className="container mx-auto py-20 text-center">
+            <h2 className="text-2xl font-bold mb-4">Tour Not Found</h2>
+            <p className="text-muted-foreground mb-8">The tour you are looking for does not exist.</p>
+             <Button asChild>
+                  <Link href={`/${lang}/tours`}>Back to Tours</Link>
+              </Button>
+        </div>
+    );
   }
 
   const priceInfo = getFormattedPrice(tour.price as number);
@@ -238,5 +276,3 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
     </div>
   );
 }
-
-    
