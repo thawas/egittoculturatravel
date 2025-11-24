@@ -46,20 +46,24 @@ export default function AdminToursClientPage() {
   }, []);
 
   const handleEdit = (tour: Tour) => {
+    console.log('[DEBUG] Checkpoint 1: Raw tour object in handleEdit', tour);
+    
     let parsedItinerary: ItineraryItem[] = [];
     if (tour.itinerary) {
         try {
-            // Ensure itinerary is parsed if it's a string
             parsedItinerary = typeof tour.itinerary === 'string' 
                 ? JSON.parse(tour.itinerary) 
                 : tour.itinerary;
         } catch (e) {
-            console.error("Failed to parse itinerary in handleEdit:", e);
-            parsedItinerary = []; // Default to empty array on parsing failure
+            console.error("[DEBUG] Failed to parse itinerary in handleEdit:", e);
+            parsedItinerary = [];
         }
     }
     
-    setSelectedTour({ ...tour, itinerary: parsedItinerary });
+    const processedTour = { ...tour, itinerary: parsedItinerary };
+    console.log('[DEBUG] Checkpoint 2: Processed tour object before setting state', processedTour);
+
+    setSelectedTour(processedTour);
     setCurrentView('form');
   };
   
@@ -69,23 +73,20 @@ export default function AdminToursClientPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    fetchData(); // Always refetch the list
-    if (stay && selectedTour?.id) {
-      // If staying on the page, we need to refetch the *latest* data for that specific tour
-      // to ensure the form is up-to-date after saving.
+    fetchData(); 
+    if (stay) {
+      // Re-select the tour to update the form with latest data
       startTransition(async () => {
         const latestTours = await getToursClient(true);
-        const updatedTour = latestTours.find(t => t.id === selectedTour.id) || null;
+        const updatedTour = latestTours.find(t => t.id === selectedTour?.id);
         if (updatedTour) {
-          handleEdit(updatedTour); // Use handleEdit to re-run parsing logic
+          handleEdit(updatedTour);
         } else {
-          // If for some reason the tour is gone, go back to the list.
           setCurrentView('list');
           setSelectedTour(null);
         }
       });
     } else {
-      // If not staying, or if it was a new tour, go back to the list.
       setCurrentView('list');
       setSelectedTour(null);
     }
@@ -101,6 +102,7 @@ export default function AdminToursClientPage() {
   }
   
   if (currentView === 'form') {
+    console.log('[DEBUG] Checkpoint 2.5: Rendering TourForm with selectedTour:', selectedTour);
     return (
         <div className="container mx-auto py-8 w-full">
              <div className="flex justify-between items-center mb-8">

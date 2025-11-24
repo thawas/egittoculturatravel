@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -83,30 +84,9 @@ type TourFormProps = {
   onCancel: () => void;
 };
 
-const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): string[] => {
-    return Object.keys(errors).reduce((acc: string[], key) => {
-        const error = errors[key];
-        const newPath = path ? `${path}.${key}` : key;
-
-        if (error) {
-            if (error.message) {
-                acc.push(`${newPath}: ${error.message}`);
-            } else if (typeof error === 'object' && !Array.isArray(error)) {
-                acc.push(...generateErrorMessages(error, newPath));
-            } else if (Array.isArray(error)) {
-                error.forEach((item, index) => {
-                    if (item) {
-                       acc.push(...generateErrorMessages(item, `${newPath}[${index}]`));
-                    }
-                });
-            }
-        }
-        return acc;
-    }, []);
-};
-
 
 export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
+  console.log('[DEBUG] Checkpoint 3: Tour prop received by TourForm', tour);
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
@@ -142,23 +122,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         return result;
     };
     
-    // The tour object passed as a prop might have itinerary as a string
-    // Here we ensure it's an array before setting defaultValues
     let itineraryData: ItineraryItem[] = [];
-    if (tour?.itinerary) {
-        if (typeof tour.itinerary === 'string') {
-            try {
-                itineraryData = JSON.parse(tour.itinerary);
-            } catch (e) {
-                console.error("Failed to parse itinerary in TourForm", e);
-                itineraryData = [];
-            }
-        } else if (Array.isArray(tour.itinerary)) {
-            itineraryData = tour.itinerary;
-        }
+    if (tour?.itinerary && Array.isArray(tour.itinerary)) {
+        itineraryData = tour.itinerary;
     }
     
-    return {
+    const values = {
         title: getSafeLocalized(tour?.title),
         slug: tour?.slug || '',
         description: getSafeLocalized(tour?.description),
@@ -179,6 +148,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
+    console.log('[DEBUG] Checkpoint 4: Calculated defaultValues for form', values);
+    return values;
   }, [tour, languages]);
 
 
@@ -225,7 +196,19 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }
 
   const handleSave = async (stayOnPage: boolean) => {
-    const isValid = await form.trigger();
+    let isValid;
+    try {
+        isValid = await form.trigger();
+    } catch(e) {
+        console.error('[DEBUG] Checkpoint 5.1: Zod validation failed on trigger', e);
+        toast({
+            variant: "destructive",
+            title: "Validation Error",
+            description: "A critical validation error occurred. Check console for details."
+        });
+        return;
+    }
+
     if (isValid) {
         const success = await processSubmit(form.getValues());
         if (success) {
@@ -233,33 +216,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         }
     } else {
         const errors = form.formState.errors;
-        console.log('Validation Errors:', JSON.stringify(errors, null, 2));
-        const errorMessages = generateErrorMessages(errors);
+        console.error('[DEBUG] Checkpoint 5.2: Validation Errors:', JSON.stringify(errors, null, 2));
         toast({
             variant: "destructive",
             title: "Validation Error",
-            description: (
-                <div>
-                    <p>Please fix the following errors:</p>
-                    <ul className="list-disc pl-5 mt-2 text-xs font-mono">
-                        {errorMessages.map((msg, i) => <li key={i}>{msg}</li>)}
-                    </ul>
-                </div>
-            )
+            description: "Please fix the errors before saving. Check console for details."
         });
-
-        const firstErrorKey = errorMessages[0]?.split(':')[0];
-        if (firstErrorKey) {
-            const fieldNameParts = firstErrorKey.split('.');
-            const langPart = languages.find(l => fieldNameParts.includes(l.code));
-            if (langPart) {
-                setCurrentLang(langPart.code as Locale);
-            }
-             setTimeout(() => {
-                const element = formRef.current?.querySelector(`[name="${firstErrorKey}"]`);
-                element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-             }, 100);
-        }
     }
   };
 
