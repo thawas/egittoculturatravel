@@ -381,43 +381,33 @@ export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[],
 
 
 // PAGE-SPECIFIC DATA FETCHING
-export async function getToursPageData() {
-    const [allTours, allCategories, localizationConfig] = await Promise.all([
-        getTours(),
-        getCategories(),
-        getLocalizationConfig(),
-    ]);
-    return { allTours, allCategories, localizationConfig };
+export function getToursPageData() {
+    const allTours = getTours();
+    const allCategories = getCategories();
+    const localizationConfig = getLocalizationConfig();
+    return Promise.all([allTours, allCategories, localizationConfig]).then(([allTours, allCategories, localizationConfig]) => ({ allTours, allCategories, localizationConfig }));
 }
 
-export async function getPostsPageData() {
-    const [allPosts, localizationConfig] = await Promise.all([
-        getPosts(),
-        getLocalizationConfig(),
-    ]);
-    return { allPosts, localizationConfig };
+export function getPostsPageData() {
+    const allPosts = getPosts();
+    const localizationConfig = getLocalizationConfig();
+    return Promise.all([allPosts, localizationConfig]).then(([allPosts, localizationConfig]) => ({ allPosts, localizationConfig }));
 }
 
-export async function getCategoriesPageData() {
-    const [allCategories, localizationConfig] = await Promise.all([
-        getCategories(),
-        getLocalizationConfig(),
-    ]);
-    return { allCategories, localizationConfig };
+export function getCategoriesPageData() {
+    const allCategories = getCategories();
+    const localizationConfig = getLocalizationConfig();
+    return Promise.all([allCategories, localizationConfig]).then(([allCategories, localizationConfig]) => ({ allCategories, localizationConfig }));
 }
 
-export async function getSlidersPageData() {
-    const [allSliders, localizationConfig] = await Promise.all([
-        getSliders(),
-        getLocalizationConfig(),
-    ]);
-    return { allSliders, localizationConfig };
+export function getSlidersPageData() {
+    const allSliders = getSliders();
+    const localizationConfig = getLocalizationConfig();
+    return Promise.all([allSliders, localizationConfig]).then(([allSliders, localizationConfig]) => ({ allSliders, localizationConfig }));
 }
 
-export async function getTestimonialsPageData() {
-    const [allTestimonials, localizationConfig] = await Promise.all([
-        getTestimonials(),
-        getLocalizationConfig(),
-    ]);
-    return { allTestimonials, localizationConfig };
+export function getTestimonialsPageData() {
+    const allTestimonials = getTestimonials();
+    const localizationConfig = getLocalizationConfig();
+    return Promise.all([allTestimonials, localizationConfig]).then(([allTestimonials, localizationConfig]) => ({ allTestimonials, localizationConfig }));
 }

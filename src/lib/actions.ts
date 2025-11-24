@@ -13,7 +13,6 @@ import {
     deleteSlider as dbDeleteSlider,
     saveTestimonial as dbSaveTestimonial,
     deleteTestimonial as dbDeleteTestimonial,
-    saveSubscriber as dbSaveSubscriber,
     saveOrder as dbSaveOrder,
     saveSiteSettings as dbSaveSiteSettings,
     saveLocalizationConfig as dbSaveLocalizationConfig,
@@ -23,6 +22,7 @@ import {
     getPost as dbGetPost,
     getLocalizationConfig as dbGetLocalizationConfig,
     mapDocToData,
+    saveSubscriber as dbSaveSubscriber
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
