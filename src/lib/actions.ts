@@ -227,9 +227,11 @@ export async function getSubscribers(): Promise<Subscriber[]> {
 export async function saveContentAction(data: Partial<Content>, id?: string) {
     await dbSaveContent(data, id);
     revalidatePath('/admin/content');
+    revalidatePath(`/${data.slug}`);
 }
 
 export async function deleteContentAction(id: string) {
+    // maybe revalidate the slug path before deleting to remove it from cache
     await dbDeleteContent(id);
     revalidatePath('/admin/content');
 }

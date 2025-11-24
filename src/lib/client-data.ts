@@ -303,5 +303,3 @@ export async function getContentPageDataClient() {
         return { allContent: [], localizationConfig: null };
     }
 }
-
-    
