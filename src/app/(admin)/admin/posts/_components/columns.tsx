@@ -54,9 +54,13 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
 
   return [
     {
-      accessorKey: 'title',
-      header: 'Title',
-      cell: ({ row }) => <span className="font-medium">{row.original.title}</span>
+      accessorKey: 'title.en',
+      id: 'title.en',
+      header: 'Title (EN)',
+      cell: ({ row }) => {
+          const title = row.original.title?.['en'] || row.original.title?.['it'] || Object.values(row.original.title || {})[0];
+          return <span className="font-medium">{String(title)}</span>
+      }
     },
     {
       accessorKey: 'slug',

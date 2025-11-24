@@ -65,25 +65,29 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                 <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.discover.title}</h2>
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {posts.map(post => (
+                    {posts.map(post => {
+                        const title = post.title[lang] || post.title['en'];
+                        const content = post.content[lang] || post.content['en'];
+                        
+                        return (
                         <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
                             <Link href={`/${lang}/blog/${post.slug}`}>
                                 <div className="relative h-56 w-full">
-                                     <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={post.title || ''} fill className="object-cover" />
+                                     <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={title || ''} fill className="object-cover" />
                                      <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
                                         {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
                                      </div>
                                 </div>
                                 <CardContent className="p-6">
-                                    <h3 className="font-bold text-lg mb-2">{post.title}</h3>
-                                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{post.content}</p>
+                                    <h3 className="font-bold text-lg mb-2">{title}</h3>
+                                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{content}</p>
                                      <div className="flex items-center text-primary font-semibold text-sm">
                                         <span>{dictionary.home.discover.read_more}</span>
                                     </div>
                                 </CardContent>
                              </Link>
                         </Card>
-                    ))}
+                    )})}
                  </div>
                   <div className="text-center mt-12">
                         <Button asChild variant="outline" size="lg" className="border-primary text-primary hover:bg-primary hover:text-white">
