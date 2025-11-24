@@ -62,15 +62,6 @@ export default function AdminSlidersPage() {
     fetchData();
   }
   
-  if (loading) {
-    return (
-        <div className="container mx-auto py-8 w-full">
-            <Skeleton className="h-16 w-full mb-8" />
-            <Skeleton className="h-96 w-full" />
-        </div>
-    )
-  }
-
   if (currentView === 'form') {
     return (
         <div className="container mx-auto py-8 w-full">
@@ -86,7 +77,9 @@ export default function AdminSlidersPage() {
                     </p>
                 </div>
             </div>
-            <SliderForm slider={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+             {loading ? <Skeleton className="w-full h-screen" /> : (
+                <SliderForm slider={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+             )}
         </div>
     )
   }
@@ -104,7 +97,7 @@ export default function AdminSlidersPage() {
         data={items}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
-        isLoading={isPending}
+        isLoading={loading || isPending}
       />
     </div>
   );

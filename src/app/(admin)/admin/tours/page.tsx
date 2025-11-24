@@ -75,15 +75,6 @@ export default function AdminToursPage() {
     fetchData();
   }
   
-  if (loading) {
-      return (
-          <div className="container mx-auto py-8 w-full">
-              <Skeleton className="h-16 w-full mb-8" />
-              <Skeleton className="h-96 w-full" />
-          </div>
-      )
-  }
-
   if (currentView === 'form') {
     return (
         <div className="container mx-auto py-8 w-full">
@@ -99,13 +90,15 @@ export default function AdminToursPage() {
                     </p>
                 </div>
             </div>
-            <TourForm 
-                tour={selectedTour} 
-                onFormSubmit={handleFormSubmit} 
-                onCancel={handleCancel}
-                allCategories={categories}
-                languages={languages}
-            />
+             {loading ? <Skeleton className="w-full h-screen" /> : (
+                <TourForm 
+                    tour={selectedTour} 
+                    onFormSubmit={handleFormSubmit} 
+                    onCancel={handleCancel}
+                    allCategories={categories}
+                    languages={languages}
+                />
+            )}
         </div>
     )
   }
@@ -123,7 +116,7 @@ export default function AdminToursPage() {
         data={tours}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
-        isLoading={isPending}
+        isLoading={loading || isPending}
       />
     </div>
   );

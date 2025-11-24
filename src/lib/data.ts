@@ -335,7 +335,7 @@ export async function saveSiteSettings(settings: Partial<SiteSettings>) {
 }
 
 // Subscribers
-export async function dbGetSubscribers(): Promise<Subscriber[]> {
+export async function getSubscribers(): Promise<Subscriber[]> {
     const subscribersCollection = adminDb.collection("subscribers");
     const q = subscribersCollection.orderBy("subscribedAt", "desc");
     try {
@@ -404,5 +404,3 @@ export async function saveUser(uid: string, data: Partial<UserProfile>) {
     const userDocRef = adminDb.doc(`users/${uid}`);
     await userDocRef.set(data, { merge: true });
 }
-
-    

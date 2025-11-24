@@ -19,6 +19,7 @@ import {
     saveTestimonial as dbSaveTestimonial,
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
+    getSubscribers as dbGetSubscribers,
     saveOrder as dbSaveOrder,
     getSiteSettings as dbGetSiteSettings,
     saveSiteSettings as dbSaveSiteSettings,
