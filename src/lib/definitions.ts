@@ -52,7 +52,7 @@ export interface Post {
     title: LocalizedString;
     slug: string;
     content: LocalizedString;
-    featuredImage?: string;
+    imageUrl?: string;
     author?: string;
     createdAt?: string; // Should be ISO string
     isPublished?: boolean;
@@ -175,3 +175,5 @@ export interface Content {
     title: LocalizedString;
     body: LocalizedString;
 }
+
+    

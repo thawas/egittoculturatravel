@@ -38,7 +38,7 @@ const getFormSchema = (locales: string[], defaultLocale: string) => z.object({
   title: createRequiredLocalizedStringSchema(locales, defaultLocale),
   slug: z.string().min(1, 'Slug is required.'),
   content: createRequiredLocalizedStringSchema(locales, defaultLocale),
-  featuredImage: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  imageUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   isPublished: z.boolean().default(false),
   author: z.string().optional(),
   seo: z.object({
@@ -88,7 +88,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
         title: getSafeLocalized(post.title, defaultLocale),
         slug: post.slug,
         content: getSafeLocalized(post.content, defaultLocale),
-        featuredImage: post.featuredImage || '',
+        imageUrl: post.imageUrl || '',
         isPublished: post.isPublished || false,
         author: post.author || '',
         seo: {
@@ -100,7 +100,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
         title: emptyLocalized,
         slug: '',
         content: emptyLocalized,
-        featuredImage: '',
+        imageUrl: '',
         isPublished: false,
         author: '',
         seo: { 
@@ -109,7 +109,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
             keywords: emptyLocalized,
         }
     };
-  }, [post, languages]);
+  }, [post, languages, defaultLocale, locales]);
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
@@ -118,7 +118,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
 
    useEffect(() => {
     form.reset(defaultValues);
-  }, [post, defaultValues, form]);
+  }, [defaultValues, form]);
 
 
   const processSubmit = (values: PostFormValues) => {
@@ -197,10 +197,10 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
         />
         <FormField
           control={form.control}
-          name='featuredImage'
+          name='imageUrl'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Featured Image URL</FormLabel>
+              <FormLabel>Image URL</FormLabel>
               <FormControl>
                 <Input type="url" placeholder='https://example.com/image.jpg' {...field} value={field.value || ''}/>
               </FormControl>
@@ -309,3 +309,5 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
     </Form>
   );
 }
+
+    

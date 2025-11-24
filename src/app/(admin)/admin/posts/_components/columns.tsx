@@ -144,3 +144,5 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
     },
   ];
 };
+
+    

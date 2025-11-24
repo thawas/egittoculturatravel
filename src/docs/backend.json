@@ -127,7 +127,7 @@
           "type": "object",
           "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
-        "featuredImage": { "type": "string", "format": "uri" },
+        "imageUrl": { "type": "string", "format": "uri" },
         "author": { "type": "string" },
         "isPublished": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -364,3 +364,5 @@
     "/content/{contentId}": { "schema": { "$ref": "#/entities/Content" }, "description": "Stores generic content pages." }
   }
 }
+
+    
