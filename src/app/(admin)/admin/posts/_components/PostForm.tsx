@@ -65,7 +65,6 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
   const getSafeLocalized = (source: any, defaultLocaleCode: string): LocalizedString => {
       const fallback = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
       if (typeof source === 'string') {
-        // Handle old string data by placing it in the default language field
         return { ...fallback, [defaultLocaleCode]: source };
       }
       if (source && typeof source === 'object') {
@@ -109,7 +108,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
             keywords: emptyLocalized,
         }
     };
-  }, [post, languages, defaultLocale, locales]);
+  }, [post, defaultLocale, locales]);
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
@@ -118,7 +117,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
 
    useEffect(() => {
     form.reset(defaultValues);
-  }, [defaultValues, form]);
+  }, [defaultValues, form.reset]);
 
 
   const processSubmit = (values: PostFormValues) => {
@@ -309,5 +308,3 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
     </Form>
   );
 }
-
-    
