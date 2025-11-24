@@ -109,11 +109,13 @@ const generateErrorMessages = (errors: FieldErrors<any>, path: string = ''): str
 };
 
 
-export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages: initialLanguages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
+  
+  const languages = initialLanguages.filter(Boolean);
 
   if (!languages || !languages.length) {
     return <Skeleton className="w-full h-screen" />;
