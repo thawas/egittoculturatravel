@@ -3,9 +3,6 @@ import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getHomePageData } from "@/lib/data";
-import FeaturedTours from "./_components/FeaturedTours";
-import { Tour } from "@/lib/definitions";
 
 function HomePageSkeleton() {
   return (
@@ -24,15 +21,13 @@ function HomePageSkeleton() {
   );
 }
 
-// Data fetching is now done on the server and passed to client components
+// Data fetching is now done on the client
 export default async function HomePage({
   params: { lang },
 }: {
   params: { lang: Locale };
 }) {
   const dictionary = await getDictionary(lang);
-  // Fetch data on the server to pass down to client components
-  const { tours, posts, sliders } = await getHomePageData();
 
   return (
     <div>
@@ -40,12 +35,7 @@ export default async function HomePage({
         <ClientHomePage 
           dictionary={dictionary} 
           lang={lang} 
-          sliders={sliders} 
-          posts={posts} 
-          loading={false}
         />
-        {/* Render FeaturedTours directly here, passing lang and tours */}
-        <FeaturedTours tours={tours as Tour[]} dictionary={dictionary} lang={lang} />
       </Suspense>
     </div>
   );

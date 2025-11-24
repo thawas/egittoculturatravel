@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/Slider";
 import { useEffect, useState } from "react";
 import { getSiteSettingsClient } from "@/lib/client-data";
+import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const DreamTripAI = ({ dictionary, lang }: { dictionary: any, lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -73,19 +75,21 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {posts.map(post => (
                         <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
-                            <div className="relative h-56 w-full">
-                                 <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={post.title?.[lang] || ''} fill className="object-cover" />
-                                 <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
-                                    {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
-                                 </div>
-                            </div>
-                            <CardContent className="p-6">
-                                <h3 className="font-bold text-lg mb-2">{post.title?.[lang]}</h3>
-                                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{post.content?.[lang]}</p>
-                                 <div className="flex items-center text-primary font-semibold text-sm">
-                                    <span>{dictionary.home.discover.read_more}</span>
+                            <Link href={`/${lang}/blog/${post.slug}`}>
+                                <div className="relative h-56 w-full">
+                                     <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={post.title?.[lang] || ''} fill className="object-cover" />
+                                     <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
+                                        {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
+                                     </div>
                                 </div>
-                            </CardContent>
+                                <CardContent className="p-6">
+                                    <h3 className="font-bold text-lg mb-2">{post.title?.[lang]}</h3>
+                                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{post.content?.[lang]}</p>
+                                     <div className="flex items-center text-primary font-semibold text-sm">
+                                        <span>{dictionary.home.discover.read_more}</span>
+                                    </div>
+                                </CardContent>
+                             </Link>
                         </Card>
                     ))}
                  </div>
@@ -102,16 +106,51 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 interface ClientHomePageProps {
   dictionary: any;
   lang: Locale;
-  sliders: SliderDef[];
-  posts: Post[];
-  loading: boolean;
 }
 
-export default function ClientHomePage({ dictionary, lang, sliders, posts, loading }: ClientHomePageProps) {
+export default function ClientHomePage({ dictionary, lang }: ClientHomePageProps) {
+  const [sliders, setSliders] = useState<SliderDef[]>([]);
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const { getSlidersClient, getToursClient, getPostsClient } = await import('@/lib/client-data');
+        const [slidersData, toursData, postsData] = await Promise.all([
+          getSlidersClient(),
+          getToursClient(3),
+          getPostsClient(3)
+        ]);
+        setSliders(slidersData);
+        setTours(toursData);
+        setPosts(postsData);
+      } catch (error) {
+        console.error("Failed to fetch home page data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
   return (
     <>
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
-      {/* FeaturedTours is now rendered by the parent Server Component */}
+      {loading ? (
+        <div className="container mx-auto py-12 px-4 space-y-4">
+            <Skeleton className="h-8 w-1/4 mx-auto" />
+            <Skeleton className="h-6 w-1/2 mx-auto" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
+              <Skeleton className="h-96 w-full" />
+              <Skeleton className="h-96 w-full" />
+              <Skeleton className="h-96 w-full" />
+            </div>
+        </div>
+      ) : (
+        <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
+      )}
       <DreamTripAI dictionary={dictionary} lang={lang} />
       <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
     </>

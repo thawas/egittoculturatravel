@@ -1,4 +1,3 @@
-
 'use client';
 
 import { firestore } from '@/firebase/client';
@@ -25,11 +24,27 @@ function mapDocToData<T>(doc: DocumentSnapshot): T {
   return result as T;
 }
 
-export async function getToursClient(): Promise<Tour[]> {
+export async function getToursClient(count?: number): Promise<Tour[]> {
     const toursCollection = collection(firestore, "tours");
-    const tourSnapshot = await getDocs(toursCollection);
+    const q = count ? query(toursCollection, limit(count)) : toursCollection;
+    const tourSnapshot = await getDocs(q);
     return tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
 }
+
+export async function getPostsClient(count?: number): Promise<Post[]> {
+    const postsCollection = collection(firestore, 'posts');
+    const q = count ? query(postsCollection, where('isPublished', '==', true), orderBy('createdAt', 'desc'), limit(count)) : query(postsCollection, where('isPublished', '==', true), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => mapDocToData<Post>(doc));
+}
+
+export async function getSlidersClient(): Promise<Slider[]> {
+    const slidersCollection = collection(firestore, 'sliders');
+    const q = query(slidersCollection, orderBy('order', 'asc'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => mapDocToData<Slider>(doc));
+}
+
 
 export async function getTestimonialsClient(): Promise<Testimonial[]> {
     const testimonialsQuery = query(collection(firestore, 'testimonials'), where('isVisible', '==', true));
