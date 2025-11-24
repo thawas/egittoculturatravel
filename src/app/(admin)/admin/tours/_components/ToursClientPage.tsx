@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getToursPageDataClient } from '@/lib/client-data';
+import { getToursClient, getCategoriesClient, getLocalizationConfigClient } from '@/lib/client-data';
 import { Tour, Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
@@ -26,7 +26,11 @@ export default function AdminToursClientPage() {
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
-      const { allTours, allCategories, localizationConfig } = await getToursPageDataClient();
+      const [allTours, allCategories, localizationConfig] = await Promise.all([
+        getToursClient(true),
+        getCategoriesClient(),
+        getLocalizationConfigClient()
+      ]);
       setTours(allTours);
       setCategories(allCategories);
       setLanguages(localizationConfig?.languages || []);
