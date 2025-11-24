@@ -89,7 +89,7 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-             {(loading && !selectedTour) || !languages.length ? (
+             {loading && !selectedTour ? (
                 <Skeleton className="w-full h-screen" />
              ) : (
                 <TourForm 
