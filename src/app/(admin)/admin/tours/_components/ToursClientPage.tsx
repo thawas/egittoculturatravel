@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -45,17 +46,18 @@ export default function AdminToursClientPage() {
   }, []);
 
   const handleEdit = (tour: Tour) => {
-    let parsedItinerary = [];
-    if (tour.itinerary && typeof tour.itinerary === 'string') {
+    let parsedItinerary: any[] = [];
+    if (tour.itinerary) {
         try {
-            parsedItinerary = JSON.parse(tour.itinerary);
-        } catch(e) {
+            parsedItinerary = typeof tour.itinerary === 'string' 
+                ? JSON.parse(tour.itinerary) 
+                : tour.itinerary;
+        } catch (e) {
             console.error("Failed to parse itinerary in handleEdit:", e);
+            // Itinerary will be an empty array if parsing fails
         }
-    } else if (Array.isArray(tour.itinerary)) {
-        parsedItinerary = tour.itinerary;
     }
-
+    
     setSelectedTour({ ...tour, itinerary: parsedItinerary });
     setCurrentView('form');
   };

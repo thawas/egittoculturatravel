@@ -146,9 +146,16 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     // Here we ensure it's an array before setting defaultValues
     let itineraryData: ItineraryItem[] = [];
     if (tour?.itinerary) {
-      if (Array.isArray(tour.itinerary)) {
-        itineraryData = tour.itinerary;
-      }
+        if (typeof tour.itinerary === 'string') {
+            try {
+                itineraryData = JSON.parse(tour.itinerary);
+            } catch (e) {
+                console.error("Failed to parse itinerary in TourForm", e);
+                itineraryData = [];
+            }
+        } else if (Array.isArray(tour.itinerary)) {
+            itineraryData = tour.itinerary;
+        }
     }
     
     return {
@@ -182,7 +189,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   
   useEffect(() => {
     form.reset(defaultValues as TourFormValues);
-  }, [defaultValues, form]);
+  }, [tour, defaultValues, form]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -226,8 +233,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         }
     } else {
         const errors = form.formState.errors;
-        const errorMessages = generateErrorMessages(errors);
         console.log('Validation Errors:', JSON.stringify(errors, null, 2));
+        const errorMessages = generateErrorMessages(errors);
         toast({
             variant: "destructive",
             title: "Validation Error",
