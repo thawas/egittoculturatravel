@@ -614,7 +614,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                         ))}
                     </TabsList>
                     {languages.map(lang => (
-                        <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
+                        <TabsContent key={`seo-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
                             <FormField
                                 control={form.control}
                                 name={`metaTitle.${lang.code}`}
