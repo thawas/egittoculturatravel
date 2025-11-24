@@ -55,10 +55,8 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
   const [loading, setLoading] = useState(true);
   const { getFormattedPrice } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>('');
-  const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true);
     const fetchTour = async () => {
         setLoading(true);
         const tourData = await getTourBySlugClient(slug);
@@ -81,7 +79,7 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
     return <TourPageSkeleton />;
   }
 
-  const priceInfo = hasMounted ? getFormattedPrice(tour.price as number) : { price: null, hasPrice: false };
+  const priceInfo = getFormattedPrice(tour.price as number);
 
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -152,9 +150,9 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
           <h1 className="text-3xl lg:text-4xl font-bold">{tourTitle}</h1>
           
           <div className="text-2xl font-semibold text-primary min-h-[32px]">
-             {hasMounted && (priceInfo.price ? (
+             {priceInfo.price ? (
                 <p>{dictionary.tour.price_prefix}: {priceInfo.price}</p>
-            ) : <p>{dictionary.tour.get_quote}</p>)}
+            ) : <p>{dictionary.tour.get_quote}</p>}
           </div>
 
           <p className="text-lg text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
@@ -228,20 +226,18 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
         </div>
       )}
       
-      {hasMounted && (
-        <Card className="mt-12">
-            <CardContent className="p-6">
-                 <h2 className="text-2xl font-bold mb-4">{priceInfo.hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</h2>
-                 <OrderForm 
-                    tourId={tour.id} 
-                    tourName={tourTitle || ''} 
-                    isQuoteRequest={!priceInfo.hasPrice}
-                    onFormSubmit={() => toast({ title: "Request Sent!", description: "We'll get back to you shortly."})}
-                    dictionary={dictionary}
-                />
-            </CardContent>
-        </Card>
-      )}
+      <Card className="mt-12">
+          <CardContent className="p-6">
+                <h2 className="text-2xl font-bold mb-4">{priceInfo.hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</h2>
+                <OrderForm 
+                  tourId={tour.id} 
+                  tourName={tourTitle || ''} 
+                  isQuoteRequest={!priceInfo.hasPrice}
+                  onFormSubmit={() => toast({ title: "Request Sent!", description: "We'll get back to you shortly."})}
+                  dictionary={dictionary}
+              />
+          </CardContent>
+      </Card>
     </div>
   );
 }

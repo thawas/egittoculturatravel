@@ -8,7 +8,6 @@ import { Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface FeaturedToursProps {
@@ -19,16 +18,11 @@ interface FeaturedToursProps {
 
 export default function FeaturedTours({ tours, dictionary, lang }: FeaturedToursProps) {
     const { getFormattedPrice } = useCurrency();
-    const [hasMounted, setHasMounted] = useState(false);
-
-    useEffect(() => {
-        setHasMounted(true);
-    }, []);
     
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {tours.map((tour) => {
-                const priceInfo = hasMounted ? getFormattedPrice(tour.price) : { price: null, hasPrice: false };
+                const priceInfo = getFormattedPrice(tour.price);
                 const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
                 const tourSlug = tour.slug;
                 
@@ -65,14 +59,10 @@ export default function FeaturedTours({ tours, dictionary, lang }: FeaturedTours
                         </CardContent>
                          <CardFooter className="p-6 bg-gray-50/50">
                             <div className="w-full flex justify-between items-center">
-                                {hasMounted ? (
-                                    priceInfo.hasPrice ? (
-                                        <p className="text-xl font-bold text-primary">{priceInfo.price}</p>
-                                    ) : (
-                                        <p className="text-sm font-semibold text-secondary-foreground">{dictionary.tour.get_quote}</p>
-                                    )
+                                {priceInfo.hasPrice ? (
+                                    <p className="text-xl font-bold text-primary">{priceInfo.price}</p>
                                 ) : (
-                                    <Skeleton className="h-7 w-24" />
+                                    <p className="text-sm font-semibold text-secondary-foreground">{dictionary.tour.get_quote}</p>
                                 )}
                                 
                                 <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
