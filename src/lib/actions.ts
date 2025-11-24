@@ -1,3 +1,4 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -30,17 +31,10 @@ import { z } from 'zod';
 import { adminAuth, adminDb } from '@/firebase/admin';
 
 
-// ========== AUTH ACTIONS ==========
+// ========== AUTH ACTIONS (Simplified for public admin) ==========
 export async function setUserRole(uid: string): Promise<boolean> {
-    const usersCollection = adminDb.collection('users');
-    const snapshot = await usersCollection.limit(1).get();
-
-    if (snapshot.empty) {
-      console.log(`First user! Setting role to admin for UID: ${uid}`);
-      await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
-      await dbSaveUser(uid, { role: 'admin' });
-      return true;
-    }
+    // This function is now a no-op as roles are not being used.
+    console.log("setUserRole called, but authentication is disabled.");
     return false;
 }
 
@@ -52,30 +46,15 @@ const createUserSchema = z.object({
 });
 
 export async function createUser(userData: z.infer<typeof createUserSchema>) {
-    const { email, password, displayName, role } = createUserSchema.parse(userData);
-
-    const userRecord = await adminAuth.createUser({
-        email,
-        password,
-        displayName,
-    });
-
-    await adminAuth.setCustomUserClaims(userRecord.uid, { role });
-
-    await dbSaveUser(userRecord.uid, { 
-        uid: userRecord.uid,
-        email: userRecord.email,
-        displayName: userRecord.displayName,
-        role: role,
-    });
-    
+    // This function is now a no-op as roles are not being used.
+    console.log("createUser called, but authentication is disabled.");
     revalidatePath('/admin/users');
 }
 
 
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
-    await adminAuth.setCustomUserClaims(uid, { role });
-    await dbSaveUser(uid, { role });
+    // This function is now a no-op as roles are not being used.
+    console.log("updateUserRole called, but authentication is disabled.");
     revalidatePath('/admin/users');
 }
 

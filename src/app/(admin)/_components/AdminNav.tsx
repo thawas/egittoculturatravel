@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Palette,
@@ -15,16 +15,12 @@ import {
   Users,
   ShoppingCart,
   Globe,
-  LogOut,
-  UserCog,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
-import { useFirebase } from '@/firebase/provider';
-import { signOut } from 'firebase/auth';
-import { toast } from '@/hooks/use-toast';
 
+// Login/logout functionality removed
 const navItems = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Tours', href: '/admin/tours', icon: ShipWheel },
@@ -34,34 +30,13 @@ const navItems = [
   { name: 'Testimonials', href: '/admin/testimonials', icon: Star },
   { name: 'Subscribers', href: '/admin/subscribers', icon: Users },
   { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-  { name: 'Users', href: '/admin/users', icon: UserCog },
+  // { name: 'Users', href: '/admin/users', icon: UserCog }, // Removed Users link
   { name: 'Localization', href: '/admin/localization', icon: Languages },
   { name: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
 export function AdminNav() {
   const pathname = usePathname();
-  const { auth } = useFirebase();
-  const router = useRouter();
-
-  const handleSignOut = async () => {
-    if (auth) {
-      try {
-        await signOut(auth);
-        toast({
-          title: 'Signed Out',
-          description: 'You have been successfully signed out.',
-        });
-        router.push('/admin/login');
-      } catch (error) {
-        toast({
-          variant: 'destructive',
-          title: 'Error Signing Out',
-          description: (error as Error).message,
-        });
-      }
-    }
-  };
 
   return (
     <nav className="grid items-start gap-2 p-4 text-sm font-medium">
@@ -96,16 +71,7 @@ export function AdminNav() {
           {item.name}
         </Link>
       ))}
-      <button
-        onClick={handleSignOut}
-        className={cn(
-          buttonVariants({ variant: 'ghost', size: 'sm' }),
-          'justify-start mt-4'
-        )}
-      >
-        <LogOut className="mr-2 h-4 w-4" />
-        Sign Out
-      </button>
+      {/* Sign out button removed */}
     </nav>
   );
 }
