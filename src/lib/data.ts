@@ -258,8 +258,8 @@ export async function saveOrder(orderData: Partial<Order>) {
 
 export async function getUserCount(): Promise<number> {
     try {
-        const snapshot = await adminDb.collection("users").count().get();
-        return snapshot.data().count;
+        const listUsersResult = await adminAuth.listUsers(1);
+        return listUsersResult.users.length;
     } catch(e) {
         console.error("Error getting user count:", e);
         return 0;
