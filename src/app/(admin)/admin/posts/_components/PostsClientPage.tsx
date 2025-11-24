@@ -25,6 +25,7 @@ export default function AdminPostsClientPage() {
     startTransition(async () => {
       setLoading(true);
       const { allPosts, localizationConfig } = await getPostsPageDataClient();
+      console.log('[DEBUG] Fetched posts in PostsClientPage:', allPosts.length);
       setItems(allPosts);
       setLanguages(localizationConfig?.languages || []);
       setLoading(false);
@@ -36,11 +37,13 @@ export default function AdminPostsClientPage() {
   }, []);
 
   const handleEdit = (item: Post) => {
+    console.log('[DEBUG] Handle Edit - Setting selected post:', item);
     setSelectedItem(item);
     setCurrentView('form');
   };
   
   const handleAddNew = () => {
+    console.log('[DEBUG] Handle Add New - Clearing selected post.');
     setSelectedItem(null);
     setCurrentView('form');
   }

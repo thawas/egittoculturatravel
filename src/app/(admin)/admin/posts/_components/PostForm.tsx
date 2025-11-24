@@ -23,6 +23,7 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 ).optional();
@@ -47,6 +48,7 @@ const getFormSchema = (locales: string[], defaultLocale: string) => z.object({
   }).optional()
 });
 
+
 const getInitialValues = (post: Post | null | undefined, languages: Language[], defaultLocale: string): z.infer<ReturnType<typeof getFormSchema>> => {
   const locales = languages.map(l => l.code);
   const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
@@ -68,7 +70,7 @@ const getInitialValues = (post: Post | null | undefined, languages: Language[], 
         return fallback;
     };
     
-    return post ? {
+    const values = post ? {
         title: getSafeLocalized(post.title),
         slug: post.slug,
         content: getSafeLocalized(post.content),
@@ -93,6 +95,8 @@ const getInitialValues = (post: Post | null | undefined, languages: Language[], 
             keywords: emptyLocalized,
         }
     };
+    console.log('[DEBUG] Calculated initial form values:', values);
+    return values;
 }
 
 
@@ -114,6 +118,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
     defaultValues: getInitialValues(post, languages, defaultLocale)
   });
 
+  console.log('[DEBUG] PostForm rendered. Post ID:', post?.id);
 
   const processSubmit = (values: PostFormValues) => {
     startTransition(async () => {
