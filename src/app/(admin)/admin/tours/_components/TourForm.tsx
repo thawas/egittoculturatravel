@@ -117,10 +117,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   
   const languages = initialLanguages.filter(Boolean);
 
-  if (!languages.length) {
-    return <Skeleton className="w-full h-screen" />;
-  }
-  
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
@@ -284,6 +280,10 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   };
 
   const requiredMarker = <span className="text-destructive">*</span>;
+
+  if (!languages.length) {
+    return <Skeleton className="w-full h-screen" />;
+  }
   
   return (
     <Form {...form}>
@@ -661,7 +661,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         </Card>
 
 
-        <div className="flex justify-end gap-2 fixed bottom-0 right-0 p-4 bg-background/80 backdrop-blur-sm w-full md:w-[calc(100%-1rem-var(--sidebar-width))] border-t">
+        <div className="flex justify-end gap-2 fixed bottom-0 right-0 p-4 bg-background/80 backdrop-blur-sm w-full md:w-[calc(100vw_-_var(--sidebar-width)_-_1rem)] border-t">
             <Button variant="outline" type="button" onClick={onCancel} disabled={isSaving}>Cancel</Button>
             <Button type="button" onClick={() => handleSave(true)} disabled={isSaving}>
                 {isSaving ? 'Saving...' : 'Save & Continue Editing'}
@@ -674,10 +674,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
-
-
-
-    
-
-    
-

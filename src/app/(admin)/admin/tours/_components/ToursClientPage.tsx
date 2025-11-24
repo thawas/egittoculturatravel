@@ -18,6 +18,7 @@ export default function AdminToursClientPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isFormLoading, setIsFormLoading] = useState(false);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
 
@@ -56,13 +57,18 @@ export default function AdminToursClientPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    fetchData();
+    fetchData(); // Refetch list data
     if (!stay) {
       setCurrentView('list');
       setSelectedTour(null);
-    } else {
-        const updatedTour = tours.find(t => t.slug === selectedTour?.slug);
-        if(updatedTour) setSelectedTour(updatedTour);
+    } else if (selectedTour) {
+        // If staying, we need to get the latest version of the tour to update the form
+        startTransition(async () => {
+            setIsFormLoading(true);
+            const latestTour = await getToursClient(true).then(tours => tours.find(t => t.id === selectedTour.id) || null);
+            setSelectedTour(latestTour);
+            setIsFormLoading(false);
+        });
     }
   }
   
@@ -90,7 +96,7 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-             {loading || !languages.length ? (
+             {isFormLoading || languages.length === 0 ? (
                 <Skeleton className="w-full h-screen" />
              ) : (
                 <TourForm 
