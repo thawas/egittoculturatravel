@@ -68,6 +68,7 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
     const getSafeLocalized = (source: any): LocalizedString => {
         const fallback = { ...emptyLocalized };
         if (typeof source === 'string') {
+            // This is the migration logic. If data is a string, put it in the default locale.
             return { ...fallback, [defaultLocale]: source };
         }
         if (source && typeof source === 'object') {
@@ -307,5 +308,3 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
     </Form>
   );
 }
-
-    
