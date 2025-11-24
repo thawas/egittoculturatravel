@@ -285,7 +285,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const requiredMarker = <span className="text-destructive">*</span>;
   
-  if (loading || !languages.length) {
+  if (loading) {
     return <Skeleton className="w-full h-screen" />;
   }
 
@@ -682,4 +682,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     
 
     
+
 
