@@ -69,14 +69,14 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                         <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
                             <Link href={`/${lang}/blog/${post.slug}`}>
                                 <div className="relative h-56 w-full">
-                                     <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={post.title?.[lang] || ''} fill className="object-cover" />
+                                     <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={post.title || ''} fill className="object-cover" />
                                      <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
                                         {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
                                      </div>
                                 </div>
                                 <CardContent className="p-6">
-                                    <h3 className="font-bold text-lg mb-2">{post.title?.[lang]}</h3>
-                                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{post.content?.[lang]}</p>
+                                    <h3 className="font-bold text-lg mb-2">{post.title}</h3>
+                                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{post.content}</p>
                                      <div className="flex items-center text-primary font-semibold text-sm">
                                         <span>{dictionary.home.discover.read_more}</span>
                                     </div>
