@@ -76,7 +76,11 @@ export default function AdminPostsClientPage() {
                 </div>
             </div>
             {loading && !selectedItem ? <Skeleton className='w-full h-screen' /> : (
-              <PostForm post={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+              <PostForm 
+                key={selectedItem?.id || 'new'}
+                post={selectedItem} 
+                languages={languages} 
+                onFormSubmit={handleFormClose} />
             )}
         </div>
     )

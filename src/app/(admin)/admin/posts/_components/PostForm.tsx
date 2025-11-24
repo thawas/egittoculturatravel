@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useMemo, useEffect } from 'react';
+import { useTransition, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -25,7 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
-);
+).optional();
 
 const createRequiredLocalizedStringSchema = (locales: string[], defaultLocale: string) => z.object({
   ...locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {}),
@@ -47,27 +47,13 @@ const getFormSchema = (locales: string[], defaultLocale: string) => z.object({
   }).optional()
 });
 
-type PostFormProps = {
-  post?: Post | null;
-  languages: Language[];
-  onFormSubmit: () => void;
-};
-
-export default function PostForm({ post, languages, onFormSubmit }: PostFormProps) {
-  const [isPending, startTransition] = useTransition();
-  const defaultLocale = languages.find(l => l.code === 'en') ? 'en' : (languages[0]?.code || 'en');
+const getInitialValues = (post: Post | null | undefined, languages: Language[], defaultLocale: string): z.infer<ReturnType<typeof getFormSchema>> => {
   const locales = languages.map(l => l.code);
-  const formSchema = getFormSchema(locales, defaultLocale);
-
-  type PostFormValues = z.infer<typeof formSchema>;
-  
-  const defaultValues = useMemo(() => {
-    const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
     
     const getSafeLocalized = (source: any): LocalizedString => {
         const fallback = { ...emptyLocalized };
         if (typeof source === 'string') {
-            // This is the migration logic. If data is a string, put it in the default locale.
             return { ...fallback, [defaultLocale]: source };
         }
         if (source && typeof source === 'object') {
@@ -107,16 +93,26 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
             keywords: emptyLocalized,
         }
     };
-  }, [post, languages, defaultLocale, locales]);
+}
+
+
+type PostFormProps = {
+  post?: Post | null;
+  languages: Language[];
+  onFormSubmit: () => void;
+};
+
+export default function PostForm({ post, languages, onFormSubmit }: PostFormProps) {
+  const [isPending, startTransition] = useTransition();
+  const defaultLocale = languages.find(l => l.code === 'en') ? 'en' : (languages[0]?.code || 'en');
+  
+  const formSchema = getFormSchema(languages.map(l => l.code), defaultLocale);
+  type PostFormValues = z.infer<typeof formSchema>;
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues,
+    defaultValues: getInitialValues(post, languages, defaultLocale)
   });
-
-   useEffect(() => {
-    form.reset(defaultValues);
-  }, [defaultValues, form.reset]);
 
 
   const processSubmit = (values: PostFormValues) => {
