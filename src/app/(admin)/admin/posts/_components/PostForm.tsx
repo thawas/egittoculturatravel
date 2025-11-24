@@ -84,8 +84,25 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
   });
 
    useEffect(() => {
-    form.reset(defaultValues as PostFormValues);
-  }, [post, form, defaultValues]);
+    const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+    const defaultSeo = { title: emptyLocalized, metaDescription: emptyLocalized, keywords: emptyLocalized };
+    const values: Partial<PostFormValues> = post ? {
+        title: post.title || emptyLocalized,
+        slug: post.slug,
+        content: post.content || emptyLocalized,
+        featuredImage: post.featuredImage || '',
+        isPublished: post.isPublished || false,
+        seo: post.seo || defaultSeo,
+    } : {
+        title: emptyLocalized,
+        slug: '',
+        content: emptyLocalized,
+        featuredImage: '',
+        isPublished: false,
+        seo: defaultSeo
+    };
+    form.reset(values as PostFormValues);
+  }, [post, form.reset, locales]);
 
 
   const processSubmit = (values: PostFormValues) => {
