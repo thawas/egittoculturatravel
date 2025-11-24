@@ -24,8 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SiteSettings, Language, Currency } from '@/lib/definitions';
-import { getSiteSettings, saveSiteSettings } from '@/lib/data';
-import { getLocalizationConfigAction } from '@/lib/actions';
+import { getSettingsPageData, saveSettingsAction } from './_actions';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -92,10 +91,7 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const [fetchedSettings, localizationConfig] = await Promise.all([
-          getSiteSettings(),
-          getLocalizationConfigAction(),
-      ]);
+      const { settings: fetchedSettings, localizationConfig } = await getSettingsPageData();
 
       const availableLanguages = localizationConfig?.languages || [];
       const availableCurrencies = localizationConfig?.currencies || [];
@@ -118,7 +114,7 @@ export default function AdminSettingsPage() {
   const processSubmit = async (values: SettingsFormValues) => {
     setIsSaving(true);
     try {
-      await saveSiteSettings(values);
+      await saveSettingsAction(values);
       toast({
         title: 'Success',
         description: 'Settings have been updated.',

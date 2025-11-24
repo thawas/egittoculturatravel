@@ -205,12 +205,6 @@ export async function deleteLocalization(localizationId: string) {
     revalidatePath('/admin/localization');
 }
 
-export async function saveSiteSettings(settings: Partial<SiteSettings>) {
-    await dbSaveSiteSettings(settings);
-    revalidatePath('/admin/settings');
-    revalidatePath('/', 'layout'); // Revalidate all pages that might use settings
-}
-
 export async function saveSubscriber(email: string) {
     const subscriberSchema = z.string().email();
     const validatedEmail = subscriberSchema.parse(email);
