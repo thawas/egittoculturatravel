@@ -26,7 +26,8 @@ export default function AdminTestimonialsClientPage() {
       setLoading(true);
       const { allTestimonials, localizationConfig } = await getTestimonialsPageDataClient();
       setItems(allTestimonials);
-      setLanguages(localizationConfig?.languages || []);
+      const validLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
+      setLanguages(validLanguages);
       setLoading(false);
     });
   }
@@ -75,7 +76,7 @@ export default function AdminTestimonialsClientPage() {
                     </p>
                 </div>
             </div>
-            {loading || languages.length === 0 ? (
+            {loading ? (
                 <Skeleton className="h-96 w-full" />
             ) : (
                 <TestimonialForm testimonial={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
