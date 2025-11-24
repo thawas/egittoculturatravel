@@ -171,6 +171,7 @@ export async function getSliders(): Promise<Slider[]> {
     try {
         const snapshot = await slidersCollection.get();
         const sliders = snapshot.docs.map((doc) => mapDocToData<Slider>(doc));
+        // Return sorted by order client-side if needed, to avoid indexed queries
         return sliders.sort((a, b) => (a.order || 0) - (b.order || 0));
     } catch (e) {
         console.error("Error getting sliders:", e);
@@ -377,9 +378,10 @@ export async function getUsers(): Promise<UserProfile[]> {
 
 export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
     const toursQuery = adminDb.collection('tours').limit(3);
-    const postsQuery = adminDb.collection('posts').where('isPublished', '==', true).limit(3);
+    const postsQuery = adminDb.collection('posts').limit(3);
     const slidersQuery = adminDb.collection('sliders');
 
+    // Fetch sequentially to avoid overwhelming the connection
     const tourSnapshot = await toursQuery.get();
     const tours = tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
     
