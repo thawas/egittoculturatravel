@@ -43,10 +43,10 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
 }
 
 export async function getPostsClient(includeAll: boolean = false, limitNum?: number): Promise<Post[]> {
-  let postsQuery = query(collection(firestore, "posts"), orderBy("createdAt", "desc"));
+  let postsQuery = query(collection(firestore, "posts"));
   
   if (!includeAll) {
-      postsQuery = query(postsQuery, where('isPublished', '==', true));
+      postsQuery = query(postsQuery, where('isPublished', '==', true), orderBy("createdAt", "desc"));
   }
   
   if (limitNum) {
@@ -259,7 +259,8 @@ export async function getTestimonialsPageDataClient() {
             getTestimonialsClient(true),
             getLocalizationConfigClient()
         ]);
-        return { allTestimonials, localizationConfig };
+        const validLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
+        return { allTestimonials, localizationConfig: {...localizationConfig, languages: validLanguages} as LocalizationConfig };
     } catch (error) {
         console.error("Error fetching testimonials page data:", error);
         return { allTestimonials: [], localizationConfig: null };
@@ -302,3 +303,5 @@ export async function getContentPageDataClient() {
         return { allContent: [], localizationConfig: null };
     }
 }
+
+    
