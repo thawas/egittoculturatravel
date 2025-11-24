@@ -61,6 +61,7 @@ export default function AdminToursClientPage() {
       setCurrentView('list');
       setSelectedTour(null);
     }
+     setFormLoading(false); // Ensure form loading is reset
   }
   
   const handleCancel = () => {

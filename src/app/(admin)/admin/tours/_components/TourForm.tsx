@@ -139,7 +139,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  useEffect(() => {
-    if (!languages || !languages.length) return;
+    if (loading || !languages.length) return;
     
     const availableLangs = languages.map(l => l.code);
 
@@ -199,7 +199,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     if (onFormReady) {
         onFormReady();
     }
-  }, [tour, languages, form, onFormReady]);
+  }, [tour, languages, form, onFormReady, loading]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -289,7 +289,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const requiredMarker = <span className="text-destructive">*</span>;
   
-  if (loading) {
+  if (loading || !languages.length) {
       return <Skeleton className="w-full h-screen" />;
   }
 
