@@ -18,7 +18,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import ReactMarkdown from 'react-markdown';
 import { toast } from "@/hooks/use-toast";
 import { Check, X } from "lucide-react";
-import { notFound, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { getTourBySlugClient } from "@/lib/client-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -51,7 +51,11 @@ function TourPageSkeleton() {
 }
 
 
-export default function ClientTourPage({ slug, dictionary, lang }: { slug: string, dictionary: any, lang: Locale }) {
+export default function ClientTourPage({ dictionary }: { dictionary: any }) {
+  const params = useParams();
+  const lang = params.lang as Locale;
+  const slug = params.slug as string;
+
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
   const { getFormattedPrice } = useCurrency();
@@ -69,11 +73,11 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
         try {
             const tourData = await getTourBySlugClient(slug);
             if (!tourData) {
-                // Instead of calling notFound(), set an error state
                 setError("Tour not found.");
             } else {
                 setTour(tourData);
                 setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
+                setError(null);
             }
         } catch (e) {
             console.error("Failed to fetch tour:", e);
@@ -102,16 +106,7 @@ export default function ClientTourPage({ slug, dictionary, lang }: { slug: strin
   }
 
   if (!tour) {
-    // This case should ideally be handled by the error state, but as a fallback:
-    return (
-        <div className="container mx-auto py-20 text-center">
-            <h2 className="text-2xl font-bold mb-4">Tour Not Found</h2>
-            <p className="text-muted-foreground mb-8">The tour you are looking for does not exist.</p>
-             <Button asChild>
-                  <Link href={`/${lang}/tours`}>Back to Tours</Link>
-              </Button>
-        </div>
-    );
+    return <TourPageSkeleton />;
   }
 
   const priceInfo = getFormattedPrice(tour.price as number);
