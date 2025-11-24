@@ -75,7 +75,7 @@ export default function AdminTestimonialsClientPage() {
                     </p>
                 </div>
             </div>
-            {loading ? (
+            {loading || languages.length === 0 ? (
                 <Skeleton className="h-96 w-full" />
             ) : (
                 <TestimonialForm testimonial={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
