@@ -168,10 +168,6 @@ export async function deleteTestimonial(testimonialId: string) {
     revalidatePath('/(main)/[lang]/testimonials');
 }
 
-export async function getLocalizationConfigAction(): Promise<LocalizationConfig | null> {
-    return await dbGetLocalizationConfig();
-}
-
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     await dbSaveSiteSettings({
         defaultLanguage: config.languages?.[0]?.code,

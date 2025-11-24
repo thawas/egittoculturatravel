@@ -5,7 +5,8 @@ import { useEffect, useState, useTransition } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { saveLocalizationConfig, getLocalizationConfigAction } from '@/lib/actions';
+import { saveLocalizationConfig } from '@/lib/actions';
+import { getLocalizationConfigClient } from '@/lib/client-data';
 import { LocalizationConfig } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
@@ -69,7 +70,7 @@ export default function AdminLocalizationPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const config = await getLocalizationConfigAction();
+      const config = await getLocalizationConfigClient();
       if (config) {
         form.reset({
           languages: config.languages || [],
