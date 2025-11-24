@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -112,10 +112,16 @@ export default function PostForm({ post, languages, onFormSubmit }: PostFormProp
   const formSchema = getFormSchema(languages.map(l => l.code), defaultLocale);
   type PostFormValues = z.infer<typeof formSchema>;
 
+  const defaultValues = useMemo(() => getInitialValues(post, languages, defaultLocale), [post, languages, defaultLocale]);
+
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: getInitialValues(post, languages, defaultLocale)
+    defaultValues: defaultValues
   });
+  
+  useEffect(() => {
+      form.reset(defaultValues);
+  }, [defaultValues, form.reset]);
 
   console.log('[DEBUG] PostForm rendered. Post ID:', post?.id);
 
