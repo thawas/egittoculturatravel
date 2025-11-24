@@ -3,34 +3,26 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
-    getTours as dbGetTours,
     deleteTour as dbDeleteTour,
-    getTourBySlug as dbGetTourBySlug,
     saveTour as dbSaveTour,
     saveCategory as dbSaveCategory,
     deleteCategory as dbDeleteCategory,
-    getPosts as dbGetPosts,
     savePost as dbSavePost,
     deletePost as dbDeletePost,
-    getSliders as dbGetSliders,
     saveSlider as dbSaveSlider,
     deleteSlider as dbDeleteSlider,
-    getTestimonials as dbGetTestimonials,
     saveTestimonial as dbSaveTestimonial,
     deleteTestimonial as dbDeleteTestimonial,
     saveSubscriber as dbSaveSubscriber,
-    getSubscribers as dbGetSubscribers,
     saveOrder as dbSaveOrder,
-    getSiteSettings as dbGetSiteSettings,
     saveSiteSettings as dbSaveSiteSettings,
-    getLocalizationConfig as dbGetLocalizationConfig,
     saveLocalizationConfig as dbSaveLocalizationConfig,
     saveLocalization as dbSaveLocalization,
     deleteLocalization as dbDeleteLocalization,
     saveUser as dbSaveUser,
     getPost as dbGetPost,
-    getCategories as dbGetCategories,
     getUsers as dbGetUsers,
+    getLocalizationConfig as dbGetLocalizationConfig
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { z } from 'zod';
@@ -86,55 +78,8 @@ export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'cu
     revalidatePath('/admin/users');
 }
 
-export async function getToursPageData() {
-    const [allTours, allCategories, localizationConfig] = await Promise.all([
-        dbGetTours(),
-        dbGetCategories(),
-        dbGetLocalizationConfig(),
-    ]);
-    return { allTours, allCategories, localizationConfig };
-}
-
-export async function getPostsPageData() {
-    const [allPosts, localizationConfig] = await Promise.all([
-        dbGetPosts(),
-        dbGetLocalizationConfig(),
-    ]);
-    return { allPosts, localizationConfig };
-}
-
-export async function getCategoriesPageData() {
-    const [allCategories, localizationConfig] = await Promise.all([
-        dbGetCategories(),
-        dbGetLocalizationConfig(),
-    ]);
-    return { allCategories, localizationConfig };
-}
-
-export async function getSlidersPageData() {
-    const [allSliders, localizationConfig] = await Promise.all([
-        dbGetSliders(),
-        dbGetLocalizationConfig(),
-    ]);
-    return { allSliders, localizationConfig };
-}
-
-export async function getTestimonialsPageData() {
-    const [allTestimonials, localizationConfig] = await Promise.all([
-        dbGetTestimonials(),
-        dbGetLocalizationConfig(),
-    ]);
-    return { allTestimonials, localizationConfig };
-}
-
-export async function getTourBySlug(slug: string) {
-    return await dbGetTourBySlug(slug);
-}
 
 export async function saveTour(tourData: any, tourId?: string) {
-    const config = await dbGetLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || [];
-
     await dbSaveTour(tourData, tourId);
     
     revalidatePath('/admin/tours');
@@ -280,11 +225,6 @@ export async function createOrder(orderData: Partial<Order>) {
     revalidatePath('/admin/orders');
 }
 
-// This function now uses the admin SDK and is safe for server-only use.
 export async function getUsers(): Promise<UserProfile[]> {
     return await dbGetUsers();
-}
-
-export async function getSubscribers() {
-    return await dbGetSubscribers();
 }

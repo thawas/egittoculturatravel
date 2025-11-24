@@ -3,7 +3,7 @@ import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getHomePageData } from "@/lib/client-data";
+import { getHomePageData } from "@/lib/data";
 import FeaturedTours from "./_components/FeaturedTours";
 import { Tour } from "@/lib/definitions";
 

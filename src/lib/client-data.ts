@@ -31,25 +31,6 @@ export async function getToursClient(): Promise<Tour[]> {
     return tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
 }
 
-export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
-    const toursQuery = query(collection(firestore, 'tours'), limit(3));
-    // Removed orderBy to prevent index error. The query still filters for published posts.
-    const postsQuery = query(collection(firestore, 'posts'), where('isPublished', '==', true), limit(3));
-    const slidersQuery = query(collection(firestore, 'sliders'), orderBy('order', 'asc'));
-
-    const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
-      getDocs(toursQuery),
-      getDocs(postsQuery),
-      getDocs(slidersQuery)
-    ]);
-
-    const tours = tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
-    const posts = postSnapshot.docs.map(doc => mapDocToData<Post>(doc));
-    const sliders = sliderSnapshot.docs.map(doc => mapDocToData<Slider>(doc));
-
-    return { tours, posts, sliders };
-}
-
 export async function getTestimonialsClient(): Promise<Testimonial[]> {
     const testimonialsQuery = query(collection(firestore, 'testimonials'), where('isVisible', '==', true));
     const snapshot = await getDocs(testimonialsQuery);

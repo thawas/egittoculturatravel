@@ -404,3 +404,65 @@ export async function saveUser(uid: string, data: Partial<UserProfile>) {
     const userDocRef = adminDb.doc(`users/${uid}`);
     await userDocRef.set(data, { merge: true });
 }
+
+
+export async function getHomePageData(): Promise<{ tours: Tour[], posts: Post[], sliders: Slider[] }> {
+    const toursQuery = adminDb.collection('tours').limit(3);
+    const postsQuery = adminDb.collection('posts').where('isPublished', '==', true).limit(3);
+    const slidersQuery = adminDb.collection('sliders').orderBy('order', 'asc');
+
+    const [tourSnapshot, postSnapshot, sliderSnapshot] = await Promise.all([
+      toursQuery.get(),
+      postsQuery.get(),
+      slidersQuery.get()
+    ]);
+
+    const tours = tourSnapshot.docs.map(doc => mapDocToData<Tour>(doc));
+    const posts = postSnapshot.docs.map(doc => mapDocToData<Post>(doc));
+    const sliders = sliderSnapshot.docs.map(doc => mapDocToData<Slider>(doc));
+
+    return { tours, posts, sliders };
+}
+
+
+// PAGE-SPECIFIC DATA FETCHING
+export async function getToursPageData() {
+    const [allTours, allCategories, localizationConfig] = await Promise.all([
+        getTours(),
+        getCategories(),
+        getLocalizationConfig(),
+    ]);
+    return { allTours, allCategories, localizationConfig };
+}
+
+export async function getPostsPageData() {
+    const [allPosts, localizationConfig] = await Promise.all([
+        getPosts(),
+        getLocalizationConfig(),
+    ]);
+    return { allPosts, localizationConfig };
+}
+
+export async function getCategoriesPageData() {
+    const [allCategories, localizationConfig] = await Promise.all([
+        getCategories(),
+        getLocalizationConfig(),
+    ]);
+    return { allCategories, localizationConfig };
+}
+
+export async function getSlidersPageData() {
+    const [allSliders, localizationConfig] = await Promise.all([
+        getSliders(),
+        getLocalizationConfig(),
+    ]);
+    return { allSliders, localizationConfig };
+}
+
+export async function getTestimonialsPageData() {
+    const [allTestimonials, localizationConfig] = await Promise.all([
+        getTestimonials(),
+        getLocalizationConfig(),
+    ]);
+    return { allTestimonials, localizationConfig };
+}
