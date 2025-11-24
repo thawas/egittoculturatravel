@@ -115,7 +115,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const locales = languages.map(l => l.code);
+  const locales = languages.filter(Boolean).map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
 
@@ -137,7 +137,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  useEffect(() => {
-    if (!languages.length) return;
+    if (!languages || languages.some(l => !l)) return;
     
     const availableLangs = languages.map(l => l.code);
 
@@ -256,7 +256,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         const firstErrorKey = errorMessages[0]?.split(':')[0];
         if (firstErrorKey) {
             const fieldNameParts = firstErrorKey.split('.');
-            const langPart = languages.find(l => fieldNameParts.includes(l.code));
+            const langPart = languages.filter(Boolean).find(l => fieldNameParts.includes(l.code));
             if (langPart) {
                 setCurrentLang(langPart.code as Locale);
             }
@@ -284,7 +284,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const requiredMarker = <span className="text-destructive">*</span>;
 
-  if (!languages.length) {
+  if (!languages || languages.length === 0 || languages.some(l => !l)) {
     return <Skeleton className="w-full h-screen" />;
   }
 
@@ -294,11 +294,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         
         <Tabs value={currentLang} onValueChange={(val) => setCurrentLang(val as Locale)} className="w-full">
             <TabsList>
-                {languages.map(lang => (
+                {languages.filter(Boolean).map(lang => (
                     <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                 ))}
             </TabsList>
-            {languages.map(lang => (
+            {languages.filter(Boolean).map(lang => (
                 <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                     <FormField
                         control={form.control}
@@ -500,11 +500,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                         />
                          <Tabs defaultValue={languages[0]?.code} className="w-full">
                             <TabsList>
-                                {languages.map(lang => (
+                                {languages.filter(Boolean).map(lang => (
                                     <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                                 ))}
                             </TabsList>
-                            {languages.map(lang => (
+                            {languages.filter(Boolean).map(lang => (
                                 <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
                                      <FormField
                                         control={form.control}
@@ -609,11 +609,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             <CardContent>
                 <Tabs defaultValue={languages[0]?.code} className="w-full">
                     <TabsList>
-                        {languages.map(lang => (
+                        {languages.filter(Boolean).map(lang => (
                             <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
                         ))}
                     </TabsList>
-                    {languages.map(lang => (
+                    {languages.filter(Boolean).map(lang => (
                         <TabsContent key={`seo-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
                             <FormField
                                 control={form.control}
@@ -677,5 +677,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
+    
 
     
