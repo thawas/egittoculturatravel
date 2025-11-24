@@ -45,7 +45,18 @@ export default function AdminToursClientPage() {
   }, []);
 
   const handleEdit = (tour: Tour) => {
-    setSelectedTour(tour);
+    let parsedItinerary = [];
+    if (tour.itinerary && typeof tour.itinerary === 'string') {
+        try {
+            parsedItinerary = JSON.parse(tour.itinerary);
+        } catch(e) {
+            console.error("Failed to parse itinerary in handleEdit:", e);
+        }
+    } else if (Array.isArray(tour.itinerary)) {
+        parsedItinerary = tour.itinerary;
+    }
+
+    setSelectedTour({ ...tour, itinerary: parsedItinerary });
     setCurrentView('form');
   };
   
@@ -55,10 +66,22 @@ export default function AdminToursClientPage() {
   }
 
   const handleFormSubmit = (stay: boolean = false) => {
-    fetchData(); 
-    if (!stay) {
-      setCurrentView('list');
-      setSelectedTour(null);
+    fetchData();
+    if (stay && selectedTour) {
+      // If staying, we need to get the latest version of the tour to update the form
+      startTransition(async () => {
+        const latestTours = await getToursClient(true);
+        const latestTour = latestTours.find(t => t.id === selectedTour.id) || null
+        if (latestTour) {
+            handleEdit(latestTour); // Use handleEdit to ensure data is parsed correctly
+        } else {
+            setCurrentView('list'); // Fallback if tour not found
+            setSelectedTour(null);
+        }
+      });
+    } else {
+       setCurrentView('list');
+       setSelectedTour(null);
     }
   }
   
@@ -86,7 +109,7 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-            {(loading && !selectedTour) || !languages.length || !categories.length ? (
+            {loading ? (
               <Skeleton className="w-full h-screen" />
             ) : (
               <TourForm 

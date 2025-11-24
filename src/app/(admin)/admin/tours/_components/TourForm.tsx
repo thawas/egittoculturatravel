@@ -129,8 +129,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  const defaultValues = useMemo(() => {
-    if (!languages.length) return {};
-
     const availableLangs = languages.map(l => l.code);
     const getSafeLocalized = (source: any) => {
         const fallback = availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
@@ -144,15 +142,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         return result;
     };
     
+    // The tour object passed as a prop might have itinerary as a string
+    // Here we ensure it's an array before setting defaultValues
     let itineraryData: ItineraryItem[] = [];
     if (tour?.itinerary) {
-      try {
-        const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
-        if (Array.isArray(parsed)) {
-            itineraryData = parsed;
-        }
-      } catch (e) {
-          console.error("Failed to parse itinerary JSON:", e);
+      if (Array.isArray(tour.itinerary)) {
+        itineraryData = tour.itinerary;
       }
     }
     
@@ -185,7 +180,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     defaultValues: defaultValues,
   });
   
-  // This effect will run ONLY when the memoized defaultValues change, which happens only when the `tour` prop changes.
   useEffect(() => {
     form.reset(defaultValues as TourFormValues);
   }, [defaultValues, form]);
@@ -604,11 +598,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <Tabs defaultValue={languages[0]?.code} className="w-full">
                     <TabsList>
                         {languages.map(lang => (
-                            <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
+                            <TabsTrigger key={`seo-tab-${lang.code}`} value={lang.code}>{lang.name}</TabsTrigger>
                         ))}
                     </TabsList>
                     {languages.map(lang => (
-                        <TabsContent key={`seo-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
+                        <TabsContent key={`seo-content-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
                             <FormField
                                 control={form.control}
                                 name={`metaTitle.${lang.code}`}
@@ -660,7 +654,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
         <div className="flex justify-end gap-2 fixed bottom-0 right-0 p-4 bg-background/80 backdrop-blur-sm w-full md:w-[calc(100vw_-_var(--sidebar-width)_-_1rem)] border-t">
             <Button variant="outline" type="button" onClick={onCancel} disabled={isSaving}>Cancel</Button>
-            <Button type="button" onClick={() => handleSave(true)} disabled={isSaving}>
+            <Button type="button" onClick={() => handleSave(true)} disabled={isSaving || !tour}>
                 {isSaving ? 'Saving...' : 'Save & Continue Editing'}
             </Button>
             <Button type="button" onClick={() => handleSave(false)} disabled={isSaving}>
