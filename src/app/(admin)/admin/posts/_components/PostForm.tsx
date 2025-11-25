@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -44,7 +44,7 @@ type PostFormProps = {
   onFormSubmit: () => void;
 };
 
-
+// Helper function to get initial values
 const getInitialValues = (post: Post | null | undefined): PostFormValues => {
     return {
         title: post?.title || '',
@@ -63,15 +63,15 @@ const getInitialValues = (post: Post | null | undefined): PostFormValues => {
 
 
 export default function PostForm({ post, onFormSubmit }: PostFormProps) {
-
-  const defaultValues = useMemo(() => getInitialValues(post), [post]);
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues
+    defaultValues: getInitialValues(post)
   });
   
   const processSubmit = async (values: PostFormValues) => {
+      startTransition(async () => {
         try {
             await savePost(values, post?.id);
             toast({
@@ -87,6 +87,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
                 description: `Failed to save post. ${(error as Error).message}`,
             });
         }
+      });
   }
 
   return (
@@ -229,7 +230,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
             </CardContent>
         </Card>
 
-        <Button type="submit">Save Post</Button>
+        <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Post'}</Button>
       </form>
     </Form>
   );
