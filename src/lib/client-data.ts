@@ -277,7 +277,7 @@ export async function getSettingsPageDataClient() {
     }
 }
 
-export async function getContentClient(): Promise<Content[]> {
+export async function getLocalizationsClient(): Promise<Content[]> {
     const contentCollection = collection(firestore, "content");
     try {
         const snapshot = await getDocs(contentCollection);
@@ -285,27 +285,26 @@ export async function getContentClient(): Promise<Content[]> {
             const data = doc.data();
             return {
                 id: doc.id,
-                slug: data.slug,
-                title: data.title,
-                body: data.body,
+                value: data.value,
             } as Content;
         });
     } catch (e) {
-        console.error("Error getting content:", e);
+        console.error("Error getting content localizations:", e);
         return [];
     }
 }
 
-export async function getContentPageDataClient() {
+export async function getLocalizationPageDataClient() {
     try {
-        const [allContent, localizationConfig] = await Promise.all([
-            getContentClient(),
+        const [localizations, localizationConfig] = await Promise.all([
+            getLocalizationsClient(),
             getLocalizationConfigClient()
         ]);
-        return { allContent, localizationConfig };
+        return { localizations, localizationConfig };
     } catch (error) {
-        console.error("Error fetching content page data:", error);
-        return { allContent: [], localizationConfig: null };
+        console.error("Error fetching localization page data:", error);
+        return { localizations: [], localizationConfig: null };
     }
 }
 
+    

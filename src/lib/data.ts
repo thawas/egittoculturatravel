@@ -175,27 +175,26 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
     await configDocRef.set(dataToSave, { merge: true });
 }
 
-export async function getLocalizations(): Promise<LocalizationString[]> {
-    const localizationsCollection = adminDb.collection("localizations");
+export async function getLocalizations(): Promise<Content[]> {
+    const localizationsCollection = adminDb.collection("content");
     try {
         const snapshot = await localizationsCollection.get();
-        return snapshot.docs.map((doc) => mapDocToData<LocalizationString>(doc));
+        return snapshot.docs.map((doc) => ({
+            id: doc.id,
+            value: doc.data().value
+        }));
     } catch(e) {
          console.error("Error getting localizations:", e);
         return [];
     }
 }
 
-export async function saveLocalization(localizationData: Partial<LocalizationString>, id?: string) {
-    if (id) {
-        await adminDb.doc(`localizations/${id}`).set(localizationData, { merge: true });
-    } else {
-        await adminDb.collection("localizations").add(localizationData);
-    }
+export async function saveLocalization(key: string, translations: { [key: string]: string }) {
+    await adminDb.doc(`content/${key}`).set({ type: key, value: translations }, { merge: true });
 }
 
-export async function deleteLocalization(id: string) {
-    await adminDb.doc(`localizations/${id}`).delete();
+export async function deleteLocalization(key: string) {
+    await adminDb.doc(`content/${key}`).delete();
 }
 
 
@@ -282,14 +281,4 @@ export async function getUsers(): Promise<UserProfile[]> {
     }
 }
 
-export async function saveContent(content: Partial<Content>, id?: string) {
-    if (id) {
-        await adminDb.doc(`content/${id}`).set(content, { merge: true });
-    } else {
-        await adminDb.collection("content").add(content);
-    }
-}
-
-export async function deleteContent(id: string) {
-    await adminDb.doc(`content/${id}`).delete();
-}
+    

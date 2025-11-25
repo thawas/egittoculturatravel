@@ -26,8 +26,6 @@ import {
     getUsers as dbGetUsers,
     getSubscribers as dbGetSubscribers,
     getUserCount,
-    saveContent as dbSaveContent,
-    deleteContent as dbDeleteContent,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber, Content } from './definitions';
 import { z } from 'zod';
@@ -181,25 +179,13 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
 }
 
 
-export async function saveLocalization(formData: FormData, localizationId?: string) {
-    const config = await dbGetLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || [];
-    const translations: { [key: string]: string } = {};
-    locales.forEach(lang => {
-        translations[lang] = formData.get(`translations.${lang}`) as string;
-    });
-    
-    const localizationData: Partial<LocalizationString> = {
-        key: formData.get('key') as string,
-        translations
-    }
-    
-    await dbSaveLocalization(localizationData, localizationId);
-    revalidatePath('/admin/localization');
+export async function saveLocalization(key: string, translations: { [key: string]: string }) {
+  await dbSaveLocalization(key, translations);
+  revalidatePath('/admin/localization');
 }
 
-export async function deleteLocalization(localizationId: string) {
-    await dbDeleteLocalization(localizationId);
+export async function deleteLocalization(key: string) {
+    await dbDeleteLocalization(key);
     revalidatePath('/admin/localization');
 }
 
@@ -224,14 +210,4 @@ export async function getSubscribers(): Promise<Subscriber[]> {
     return await dbGetSubscribers();
 }
 
-export async function saveContentAction(data: Partial<Content>, id?: string) {
-    await dbSaveContent(data, id);
-    revalidatePath('/admin/content');
-    revalidatePath(`/${data.slug}`);
-}
-
-export async function deleteContentAction(id: string) {
-    // maybe revalidate the slug path before deleting to remove it from cache
-    await dbDeleteContent(id);
-    revalidatePath('/admin/content');
-}
+    
