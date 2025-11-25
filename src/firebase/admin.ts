@@ -7,7 +7,7 @@ import { GoogleAuth } from 'google-auth-library';
 
 async function initializeAdmin() {
   if (admin.apps.length > 0) {
-    return;
+    return admin.app();
   }
 
   try {
@@ -22,20 +22,20 @@ async function initializeAdmin() {
         ],
     });
 
-    const credential = await auth.getCredential();
     const projectId = await auth.getProjectId();
     
-    admin.initializeApp({
-      credential: {
-        getAccessToken: () => auth.getAccessToken(),
-      },
+    const app = admin.initializeApp({
+      credential: admin.credential.applicationDefault(),
       projectId,
       storageBucket: `${projectId}.appspot.com`,
     });
 
     console.log('Firebase Admin SDK initialized successfully.');
+    return app;
   } catch (error) {
     console.error('Firebase admin initialization error', error);
+    // Throw the error to prevent the application from continuing in a broken state.
+    throw new Error('Could not initialize Firebase Admin SDK.');
   }
 }
 
