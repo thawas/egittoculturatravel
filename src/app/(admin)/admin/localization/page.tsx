@@ -73,11 +73,13 @@ export default function AdminLocalizationPage() {
       try {
         const fetchedConfig = await getLocalizationConfigClient();
         if (fetchedConfig) {
-          // Parse the string array into an object array for the form
-          const parsedLanguages = (fetchedConfig.languages || []).map(langString => {
-            const [code, name] = langString.split(',');
-            return { code, name };
-          }).filter(lang => lang.code && lang.name);
+          const parsedLanguages = (fetchedConfig.languages || []).map((langString: any) => {
+              if (typeof langString === 'string') {
+                const [code, name] = langString.split(',');
+                return { code, name };
+              }
+              return langString; // Already an object
+          }).filter(lang => lang && lang.code && lang.name);
 
           form.reset({
             languages: parsedLanguages,
@@ -103,12 +105,7 @@ export default function AdminLocalizationPage() {
   const processSubmit = async (values: LocalizationFormValues) => {
     startTransition(async () => {
         try {
-          // Convert languages back to string array before saving
-          const payload = {
-            ...values,
-            languages: values.languages.map(lang => `${lang.code},${lang.name}`)
-          }
-          await saveLocalizationConfig(payload);
+          await saveLocalizationConfig(values);
           toast({
             title: 'Success!',
             description: 'Localization settings have been updated.',

@@ -145,7 +145,7 @@ export async function deleteSlider(sliderId: string) {
 
 export async function saveTestimonial(formData: FormData, testimonialId?: string) {
     const config = await dbGetLocalizationConfig();
-    const locales = config?.languages.map((l: Language) => l.code) || [];
+    const locales = (config?.languages || []).map((l: any) => typeof l === 'string' ? l.split(',')[0] : l.code);
     const authorName: { [key: string]: string } = {};
     const quote: { [key: string]: string } = {};
     locales.forEach(lang => {
@@ -172,10 +172,14 @@ export async function deleteTestimonial(testimonialId: string) {
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     await dbSaveSiteSettings({
-        defaultLanguage: config.languages?.[0]?.split(',')[0],
+        defaultLanguage: config.languages?.[0]?.code,
         defaultCurrency: config.currencies?.[0]?.code,
     });
-    await dbSaveLocalizationConfig(config);
+    const configToSave = {
+        ...config,
+        languages: config.languages?.map(l => `${l.code},${l.name}`)
+    }
+    await dbSaveLocalizationConfig(configToSave);
     revalidatePath('/admin/localization');
     revalidatePath('/', 'layout');
 }
