@@ -2,11 +2,10 @@
 import * as admin from 'firebase-admin';
 import { firebaseConfig } from './config';
 
-// This is the correct way to initialize the Firebase Admin SDK in a Next.js server environment.
-// It ensures that the SDK is initialized only once, preventing errors and performance issues.
-
 if (!admin.apps.length) {
   try {
+    // When deployed, this will use the service account associated with the instance.
+    // For local development, you need to have the service account key file set via GOOGLE_APPLICATION_CREDENTIALS.
     admin.initializeApp({
       credential: admin.credential.applicationDefault(),
       storageBucket: `${firebaseConfig.projectId}.appspot.com`,
