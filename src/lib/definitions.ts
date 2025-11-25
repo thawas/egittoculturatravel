@@ -14,7 +14,7 @@ export type Language = {
 };
 
 export type LocalizationConfig = {
-  languages: Language[];
+  languages: string[];
   currencies: Currency[];
 }
 

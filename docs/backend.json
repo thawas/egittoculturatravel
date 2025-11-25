@@ -208,12 +208,7 @@
         "languages": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "code": { "type": "string" },
-              "name": { "type": "string" }
-            },
-             "required": ["code", "name"]
+            "type": "string"
           }
         },
         "currencies": {
@@ -304,23 +299,18 @@
         },
         "required": ["tourId", "customerName", "customerEmail", "travelDate", "status", "createdAt"]
     },
-    "Content": {
-      "title": "Content",
-      "description": "Generic content pages like About Us, Contact, etc.",
+    "LocalizationString": {
+      "title": "Localization String",
+      "description": "A key-value pair for UI translations.",
       "type": "object",
       "properties": {
-        "slug": { "type": "string" },
-        "title": {
-          "type": "object",
-          "properties": {
-            "en": { "type": "string" },
-            "it": { "type": "string" },
-            "ar": { "type": "string" },
-            "fr": { "type": "string" }
-          }
+        "key": {
+          "type": "string",
+          "description": "The unique identifier for the string (document ID)."
         },
-        "body": {
+        "value": {
           "type": "object",
+          "description": "An object containing the translations for each language.",
           "properties": {
             "en": { "type": "string" },
             "it": { "type": "string" },
@@ -329,7 +319,7 @@
           }
         }
       },
-      "required": ["slug", "title", "body"]
+      "required": ["key", "value"]
     }
   },
   "auth": {
@@ -346,6 +336,6 @@
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." },
-    "/content/{contentId}": { "schema": { "$ref": "#/entities/Content" }, "description": "Stores generic content pages." }
+    "/content/{contentId}": { "schema": { "$ref": "#/entities/LocalizationString" }, "description": "Stores generic content pages as key-value translation strings." }
   }
 }

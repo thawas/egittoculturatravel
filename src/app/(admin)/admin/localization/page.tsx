@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { saveLocalizationConfig } from '@/lib/actions';
 import { getLocalizationConfigClient } from '@/lib/client-data';
-import { LocalizationConfig } from '@/lib/definitions';
+import { Language } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -73,8 +73,14 @@ export default function AdminLocalizationPage() {
       try {
         const fetchedConfig = await getLocalizationConfigClient();
         if (fetchedConfig) {
+          // Parse the string array into an object array for the form
+          const parsedLanguages = (fetchedConfig.languages || []).map(langString => {
+            const [code, name] = langString.split(',');
+            return { code, name };
+          }).filter(lang => lang.code && lang.name);
+
           form.reset({
-            languages: fetchedConfig.languages || [],
+            languages: parsedLanguages,
             currencies: fetchedConfig.currencies || [],
           });
         }
@@ -97,7 +103,12 @@ export default function AdminLocalizationPage() {
   const processSubmit = async (values: LocalizationFormValues) => {
     startTransition(async () => {
         try {
-          await saveLocalizationConfig(values);
+          // Convert languages back to string array before saving
+          const payload = {
+            ...values,
+            languages: values.languages.map(lang => `${lang.code},${lang.name}`)
+          }
+          await saveLocalizationConfig(payload);
           toast({
             title: 'Success!',
             description: 'Localization settings have been updated.',
