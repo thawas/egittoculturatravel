@@ -20,7 +20,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tour, Category, ItineraryItem, Language } from '@/lib/definitions';
 import { saveTour } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,28 +29,16 @@ import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 
 
-const createLocalizedSchema = (locales: string[], isRequired: boolean) => {
-    const schema = locales.reduce((acc, lang) => {
-        const fieldSchema = z.string().optional().or(z.literal(''));
-        if (isRequired && lang === i18n.defaultLocale) {
-            return { ...acc, [lang]: z.string().min(1, `This field in ${lang.toUpperCase()} is required`) };
-        }
-        return { ...acc, [lang]: fieldSchema };
-    }, {});
-    return z.object(schema);
-};
-
-const getFormSchema = (locales: string[]) => {
-  const ItineraryItemSchema = z.object({
+const ItineraryItemSchema = z.object({
     day: z.number().min(1),
-    title: createLocalizedSchema(locales, true),
-    description: createLocalizedSchema(locales, false),
-  });
+    title: z.string().min(1, 'Title is required'),
+    description: z.string().optional(),
+});
 
-  return z.object({
-    title: createLocalizedSchema(locales, true),
+const formSchema = z.object({
+    title: z.string().min(1, 'Title is required'),
     slug: z.string().min(1, 'Slug is required.'),
-    description: createLocalizedSchema(locales, false),
+    description: z.string().optional(),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
@@ -68,13 +55,13 @@ const getFormSchema = (locales: string[]) => {
     gallery: z.string().optional(),
     itinerary: z.array(ItineraryItemSchema).optional(),
     categoryIds: z.array(z.string()).optional(),
-    metaTitle: createLocalizedSchema(locales, false).optional(),
-    metaDescription: createLocalizedSchema(locales, false).optional(),
-    keywords: createLocalizedSchema(locales, false).optional(),
+    metaTitle: z.string().optional(),
+    metaDescription: z.string().optional(),
+    keywords: z.string().optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
-  });
-}
+});
+
 
 type TourFormProps = {
   tour?: Tour | null;
@@ -86,14 +73,10 @@ type TourFormProps = {
 
 
 export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
-  console.log('[DEBUG] Checkpoint 3: Tour prop received by TourForm', tour);
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
-  const [currentLang, setCurrentLang] = useState<Locale>(i18n.defaultLocale);
   const formRef = useRef<HTMLFormElement>(null);
   
-  const locales = languages.map(l => l.code);
-  const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
   
   useEffect(() => {
@@ -109,48 +92,41 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [allCategories]);
 
  const defaultValues = useMemo(() => {
-    const availableLangs = languages.map(l => l.code);
-    const getSafeLocalized = (source: any) => {
-        const fallback = availableLangs.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
-        if (!source || typeof source !== 'object') return fallback;
-        const result = { ...fallback };
-         for (const lang of availableLangs) {
-            if(source[lang]) {
-                result[lang] = source[lang];
-            }
-        }
-        return result;
-    };
-    
     let itineraryData: ItineraryItem[] = [];
-    if (tour?.itinerary && Array.isArray(tour.itinerary)) {
-        itineraryData = tour.itinerary;
+    if (tour?.itinerary) {
+        try {
+            const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
+             if (Array.isArray(parsed)) {
+                itineraryData = parsed.map(item => ({
+                    ...item,
+                    title: typeof item.title === 'object' ? item.title[i18n.defaultLocale] || '' : item.title,
+                    description: typeof item.description === 'object' ? item.description[i18n.defaultLocale] || '' : item.description,
+                }));
+            }
+        } catch (e) {
+            console.error("Could not parse itinerary for form defaults:", e);
+        }
     }
     
     const values = {
-        title: getSafeLocalized(tour?.title),
+        title: tour?.title || '',
         slug: tour?.slug || '',
-        description: getSafeLocalized(tour?.description),
+        description: tour?.description || '',
         price: tour?.price,
         duration_days: tour?.duration_days,
         duration_nights: tour?.duration_nights,
         imageUrl: tour?.imageUrl || '',
         gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
-        itinerary: itineraryData.map(item => ({
-            day: item.day,
-            title: getSafeLocalized(item.title),
-            description: getSafeLocalized(item.description),
-        })),
+        itinerary: itineraryData,
         categoryIds: tour?.categoryIds || [],
-        metaTitle: getSafeLocalized(tour?.metaTitle),
-        metaDescription: getSafeLocalized(tour?.metaDescription),
-        keywords: getSafeLocalized(tour?.keywords),
+        metaTitle: tour?.metaTitle || '',
+        metaDescription: tour?.metaDescription || '',
+        keywords: tour?.keywords || '',
         included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
-    console.log('[DEBUG] Checkpoint 4: Calculated defaultValues for form', values);
     return values;
-  }, [tour, languages]);
+  }, [tour]);
 
 
   const form = useForm<TourFormValues>({
@@ -200,7 +176,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     try {
         isValid = await form.trigger();
     } catch(e) {
-        console.error('[DEBUG] Checkpoint 5.1: Zod validation failed on trigger', e);
+        console.error('Zod validation failed on trigger', e);
         toast({
             variant: "destructive",
             title: "Validation Error",
@@ -216,7 +192,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         }
     } else {
         const errors = form.formState.errors;
-        console.error('[DEBUG] Checkpoint 5.2: Validation Errors:', JSON.stringify(errors, null, 2));
+        console.error('Validation Errors:', JSON.stringify(errors, null, 2));
         toast({
             variant: "destructive",
             title: "Validation Error",
@@ -227,15 +203,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
 
   const addItineraryDay = () => {
-    const newDay: { day: number, title: any, description: any } = {
+    const newDay: ItineraryItem = {
       day: itineraryFields.length + 1,
-      title: {},
-      description: {},
+      title: '',
+      description: '',
     };
-    locales.forEach(lang => {
-        newDay.title[lang] = '';
-        newDay.description[lang] = '';
-    })
     appendItinerary(newDay);
   };
 
@@ -249,46 +221,35 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     <Form {...form}>
       <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-8 pb-8">
         
-        <Tabs value={currentLang} onValueChange={(val) => setCurrentLang(val as Locale)} className="w-full">
-            <TabsList>
-                {languages.map(lang => (
-                    <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
-                ))}
-            </TabsList>
-            {languages.map(lang => (
-                <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
-                    <FormField
-                        control={form.control}
-                        name={`title.${lang.code}`}
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Title ({lang.name}) {lang.code === i18n.defaultLocale && requiredMarker}</FormLabel>
-                            <FormControl>
-                                <Input placeholder={`Tour title in ${lang.name}`} {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name={`description.${lang.code}`}
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Description ({lang.name})</FormLabel>
-                            <FormControl>
-                                <Textarea placeholder={`A brief description in ${lang.name}`} {...field} rows={10} value={field.value ?? ''} />
-                            </FormControl>
-                             <FormDescription>
-                                Markdown is supported for rich text formatting.
-                            </FormDescription>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </TabsContent>
-            ))}
-        </Tabs>
+        <FormField
+            control={form.control}
+            name='title'
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Title {requiredMarker}</FormLabel>
+                <FormControl>
+                    <Input placeholder='Tour title' {...field} value={field.value ?? ''} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name='description'
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Description</FormLabel>
+                <FormControl>
+                    <Textarea placeholder='A brief description' {...field} rows={10} value={field.value ?? ''} />
+                </FormControl>
+                 <FormDescription>
+                    Markdown is supported for rich text formatting.
+                </FormDescription>
+                <FormMessage />
+                </FormItem>
+            )}
+        />
         
         <FormField
             control={form.control}
@@ -455,43 +416,32 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                             </FormItem>
                             )}
                         />
-                         <Tabs defaultValue={languages[0]?.code} className="w-full">
-                            <TabsList>
-                                {languages.map(lang => (
-                                    <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
-                                ))}
-                            </TabsList>
-                            {languages.map(lang => (
-                                <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
-                                     <FormField
-                                        control={form.control}
-                                        name={`itinerary.${index}.title.${lang.code}`}
-                                        render={({ field }) => (
-                                            <FormItem>
-                                            <FormLabel>Title ({lang.name}) {lang.code === i18n.defaultLocale && requiredMarker}</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder={`Day ${index + 1} title`} {...field} value={field.value ?? ''} />
-                                            </FormControl>
-                                            <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                     <FormField
-                                        control={form.control}
-                                        name={`itinerary.${index}.description.${lang.code}`}
-                                        render={({ field }) => (
-                                            <FormItem>
-                                            <FormLabel>Description ({lang.name})</FormLabel>
-                                            <FormControl>
-                                                <Textarea placeholder={`Day ${index + 1} activities`} {...field} rows={5} value={field.value ?? ''} />
-                                            </FormControl>
-                                            <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                </TabsContent>
-                            ))}
-                        </Tabs>
+                         <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.title`}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Title {requiredMarker}</FormLabel>
+                                <FormControl>
+                                    <Input placeholder={`Day ${index + 1} title`} {...field} value={field.value ?? ''} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.description`}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Description</FormLabel>
+                                <FormControl>
+                                    <Textarea placeholder={`Day ${index + 1} activities`} {...field} rows={5} value={field.value ?? ''} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                     </div>
                 </Card>
                 ))}
@@ -542,7 +492,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                                             />
                                                         </FormControl>
                                                         <FormLabel className="font-normal">
-                                                            {cat.name?.[currentLang] || cat.name?.[i18n.defaultLocale]}
+                                                            {cat.name?.['en'] || cat.slug}
                                                         </FormLabel>
                                                     </FormItem>
                                                 )}
@@ -563,60 +513,49 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <CardTitle>SEO Details</CardTitle>
                 <FormDescription>Fill in the SEO details for better search engine visibility.</FormDescription>
             </CardHeader>
-            <CardContent>
-                <Tabs defaultValue={languages[0]?.code} className="w-full">
-                    <TabsList>
-                        {languages.map(lang => (
-                            <TabsTrigger key={`seo-tab-${lang.code}`} value={lang.code}>{lang.name}</TabsTrigger>
-                        ))}
-                    </TabsList>
-                    {languages.map(lang => (
-                        <TabsContent key={`seo-content-${lang.code}`} value={lang.code} className="space-y-4 pt-4">
-                            <FormField
-                                control={form.control}
-                                name={`metaTitle.${lang.code}`}
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>SEO Title ({lang.name})</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder={`SEO title in ${lang.name}`} {...field} value={field.value || ''} />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name={`metaDescription.${lang.code}`}
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>Meta Description ({lang.name})</FormLabel>
-                                    <FormControl>
-                                        <Textarea placeholder={`Meta description in ${lang.name}`} {...field} value={field.value || ''} />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name={`keywords.${lang.code}`}
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>Keywords ({lang.name})</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder={`keyword1, keyword2, ...`} {...field} value={field.value || ''} />
-                                    </FormControl>
-                                     <FormDescription>
-                                        Comma-separated keywords.
-                                    </FormDescription>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </TabsContent>
-                    ))}
-                </Tabs>
+            <CardContent className='space-y-4'>
+                <FormField
+                    control={form.control}
+                    name='metaTitle'
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>SEO Title</FormLabel>
+                        <FormControl>
+                            <Input placeholder="SEO title" {...field} value={field.value || ''} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name='metaDescription'
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Meta Description</FormLabel>
+                        <FormControl>
+                            <Textarea placeholder="Meta description" {...field} value={field.value || ''} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name='keywords'
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Keywords</FormLabel>
+                        <FormControl>
+                            <Input placeholder="keyword1, keyword2, ..." {...field} value={field.value || ''} />
+                        </FormControl>
+                         <FormDescription>
+                            Comma-separated keywords.
+                        </FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
             </CardContent>
         </Card>
 

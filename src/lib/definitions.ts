@@ -23,15 +23,15 @@ export type LocalizedString = { [key: string]: string | undefined };
 
 export interface ItineraryItem {
     day: number;
-    title: LocalizedString;
-    description: LocalizedString;
+    title: string;
+    description: string;
 }
 
 export interface Tour {
     id: string;
-    title: LocalizedString;
+    title: string;
     slug: string;
-    description: LocalizedString;
+    description: string;
     price?: number;
     duration_days: number;
     duration_nights: number;
@@ -39,9 +39,9 @@ export interface Tour {
     gallery?: string[];
     itinerary?: ItineraryItem[] | string;
     categoryIds?: string[];
-    metaTitle?: LocalizedString;
-    metaDescription?: LocalizedString;
-    keywords?: LocalizedString;
+    metaTitle?: string;
+    metaDescription?: string;
+    keywords?: string;
     included?: string[];
     notIncluded?: string[];
     createdAt?: string;

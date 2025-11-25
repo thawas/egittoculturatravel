@@ -75,7 +75,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {tours.map((tour, index) => {
-              const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
+              const tourTitle = tour.title;
               const tourSlug = tour.slug;
               if (!tourSlug) return null;
               const linkHref = `/${lang}/tours/${tourSlug}`;

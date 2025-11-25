@@ -23,7 +23,7 @@ export default function FeaturedTours({ tours, dictionary, lang }: FeaturedTours
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {tours.map((tour) => {
                 const priceInfo = getFormattedPrice(tour.price);
-                const tourTitle = tour.title?.[lang] || tour.title?.[i18n.defaultLocale];
+                const tourTitle = tour.title;
                 const tourSlug = tour.slug;
                 
                 if (!tourSlug || !lang) return null;
