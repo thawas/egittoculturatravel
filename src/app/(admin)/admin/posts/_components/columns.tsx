@@ -83,7 +83,16 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
        cell: ({ row }) => {
             const createdAt = row.original.createdAt;
             if (!createdAt) return 'N/A';
-            return new Date(createdAt as string).toLocaleDateString('en-US');
+            const date = new Date(createdAt);
+            if (isNaN(date.getTime())) {
+                // Handle Firestore Timestamp object
+                const ts = createdAt as any;
+                if (ts && typeof ts.toDate === 'function') {
+                    return ts.toDate().toLocaleDateString('en-US');
+                }
+                return createdAt.toString();
+            }
+            return date.toLocaleDateString('en-US');
        }
     },
     {
@@ -92,7 +101,16 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
        cell: ({ row }) => {
             const publishedAt = row.original.publishedAt;
             if (!publishedAt) return 'N/A';
-            return new Date(publishedAt as string).toLocaleDateString('en-US');
+             const date = new Date(publishedAt as string);
+             if (isNaN(date.getTime())) {
+                // Handle Firestore Timestamp object
+                const ts = publishedAt as any;
+                if (ts && typeof ts.toDate === 'function') {
+                    return ts.toDate().toLocaleDateString('en-US');
+                }
+                return publishedAt.toString();
+            }
+            return date.toLocaleDateString('en-US');
        }
     },
     {
@@ -142,5 +160,3 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
     },
   ];
 };
-
-    

@@ -66,14 +66,14 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {posts.map(post => {
-                        const title = post.title[lang] || post.title['en'];
-                        const content = post.content[lang] || post.content['en'];
+                        const title = post.title;
+                        const content = post.content;
                         
                         return (
                         <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
                             <Link href={`/${lang}/blog/${post.slug}`}>
                                 <div className="relative h-56 w-full">
-                                     <Image src={post.featuredImage || `https://picsum.photos/seed/${post.id}/600/400`} alt={title || ''} fill className="object-cover" />
+                                     <Image src={post.imageUrl || `https://picsum.photos/seed/${post.id}/600/400`} alt={title || ''} fill className="object-cover" />
                                      <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
                                         {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
                                      </div>

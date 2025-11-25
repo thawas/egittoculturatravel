@@ -234,5 +234,3 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
     </Form>
   );
 }
-
-    
