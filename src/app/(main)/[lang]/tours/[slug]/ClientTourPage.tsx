@@ -121,8 +121,8 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
     return dayString || nightString;
   }
   
-  const tourTitle = tour.title;
-  const tourDescription = tour.description || '';
+  const tourTitle = tour.title?.[lang] || tour.title?.['en'] || '';
+  const tourDescription = tour.description?.[lang] || tour.description?.['en'] || '';
   const allImages = [tour.imageUrl, ...(tour.gallery || [])].filter(Boolean) as string[];
   
   let itinerary: ItineraryItem[] = [];
@@ -241,12 +241,12 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
               {itinerary.sort((a,b) => a.day - b.day).map((day, index) => (
                 <AccordionItem value={`item-${index}`} key={day.day}>
                   <AccordionTrigger className="text-xl font-medium">
-                    {`Day ${day.day}: ${day.title}`}
+                    {`Day ${day.day}: ${day.title?.[lang] || day.title?.['en']}`}
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="prose dark:prose-invert max-w-full">
                         <ReactMarkdown>
-                          {day.description || ''}
+                          {day.description?.[lang] || day.description?.['en'] || ''}
                         </ReactMarkdown>
                     </div>
                   </AccordionContent>
