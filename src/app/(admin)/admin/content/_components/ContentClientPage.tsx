@@ -7,7 +7,7 @@ import { Content, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, ArrowLeft } from 'lucide-react';
+import { PlusCircle, ArrowLeft, FileText } from 'lucide-react';
 import ContentForm from './ContentForm';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -100,7 +100,10 @@ export default function AdminContentClientPage() {
   return (
     <div className="container mx-auto py-8 w-full">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Manage Content</h1>
+        <div>
+            <h1 className="text-3xl font-bold">Manage Content</h1>
+            <p className="text-muted-foreground mt-2">Create and manage generic content pages like 'About Us'.</p>
+        </div>
         <Button onClick={handleAddNew}>
             <PlusCircle className="mr-2 h-4 w-4" /> Add New Content
         </Button>
@@ -108,9 +111,9 @@ export default function AdminContentClientPage() {
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
-        filterColumn="id"
-        filterPlaceholder="Filter by key..."
-        isLoading={isPending}
+        filterColumn="slug"
+        filterPlaceholder="Filter by slug..."
+        isLoading={isPending || loading}
       />
     </div>
   );

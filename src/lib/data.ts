@@ -179,22 +179,32 @@ export async function getLocalizations(): Promise<Content[]> {
     const localizationsCollection = adminDb.collection("content");
     try {
         const snapshot = await localizationsCollection.get();
-        return snapshot.docs.map((doc) => ({
-            id: doc.id,
-            value: doc.data().value
-        }));
+        return snapshot.docs.map((doc) => mapDocToData<Content>(doc));
     } catch(e) {
          console.error("Error getting localizations:", e);
         return [];
     }
 }
 
+export async function saveContent(content: Partial<Content>, id?: string) {
+    const dataToSave = { ...content };
+    if (id) {
+        const contentDocRef = adminDb.doc(`content/${id}`);
+        await contentDocRef.set(dataToSave, { merge: true });
+    } else {
+        if (!dataToSave.slug) throw new Error("Slug is required for new content.");
+        const contentDocRef = adminDb.doc(`content/${dataToSave.slug}`);
+        await contentDocRef.set(dataToSave);
+    }
+}
+
+
 export async function saveLocalization(key: string, translations: { [key: string]: string }) {
-    await adminDb.doc(`content/${key}`).set({ type: key, value: translations }, { merge: true });
+    await adminDb.doc(`localization/${key}`).set({ key: key, translations: translations }, { merge: true });
 }
 
 export async function deleteLocalization(key: string) {
-    await adminDb.doc(`content/${key}`).delete();
+    await adminDb.doc(`localization/${key}`).delete();
 }
 
 
@@ -281,4 +291,13 @@ export async function getUsers(): Promise<UserProfile[]> {
     }
 }
 
-    
+export async function saveContentAction(contentData: Partial<Content>, id?: string) {
+    if (id) {
+        await saveContent(contentData, id);
+    } else {
+        await saveContent(contentData);
+    }
+}
+export async function deleteContentAction(id: string) {
+    await adminDb.doc(`content/${id}`).delete();
+}

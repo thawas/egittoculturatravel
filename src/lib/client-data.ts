@@ -281,13 +281,7 @@ export async function getLocalizationsClient(): Promise<Content[]> {
     const contentCollection = collection(firestore, "content");
     try {
         const snapshot = await getDocs(contentCollection);
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                value: data.value,
-            } as Content;
-        });
+        return snapshot.docs.map(doc => mapDocToData<Content>(doc as any));
     } catch (e) {
         console.error("Error getting content localizations:", e);
         return [];
@@ -306,5 +300,3 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
-
-    

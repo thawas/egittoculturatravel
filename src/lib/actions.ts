@@ -26,6 +26,8 @@ import {
     getUsers as dbGetUsers,
     getSubscribers as dbGetSubscribers,
     getUserCount,
+    saveContent as dbSaveContent,
+    deleteContentAction as dbDeleteContent,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber, Content } from './definitions';
 import { z } from 'zod';
@@ -210,4 +212,15 @@ export async function getSubscribers(): Promise<Subscriber[]> {
     return await dbGetSubscribers();
 }
 
-    
+export async function saveContentAction(contentData: Partial<Content>, id?: string) {
+    if (id) {
+        await dbSaveContent(contentData, id);
+    } else {
+        await dbSaveContent(contentData);
+    }
+    revalidatePath('/admin/content');
+}
+export async function deleteContentAction(id: string) {
+    await dbDeleteContent(id);
+    revalidatePath('/admin/content');
+}

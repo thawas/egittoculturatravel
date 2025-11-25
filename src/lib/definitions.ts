@@ -169,10 +169,9 @@ export interface UserProfile {
     role: 'admin' | 'editor' | 'customer';
 }
 
-// This is no longer used for a page, but for key-value translations
 export interface Content {
-    id: string; // This will be the key, e.g., "about-hero-title"
-    value: LocalizedString;
+    id: string;
+    slug: string;
+    title: LocalizedString;
+    body: LocalizedString;
 }
-
-    
