@@ -54,6 +54,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
     return [
       {
         accessorKey: 'title.en',
+        id: 'title.en',
         header: 'Title',
         cell: ({ row }) => {
           const tour = row.original;
