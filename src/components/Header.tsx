@@ -104,7 +104,6 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
                   {dictionary.navigation[link.label]}
                 </Link>
               ))}
-               <Link href="/admin" className="hover:text-primary dark:hover:text-primary-foreground transition-colors" style={headerStyle}>Admin</Link>
             </nav>
             
             <div className="md:hidden ml-2">
@@ -129,7 +128,6 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
                         {dictionary.navigation[link.label]}
                       </Link>
                     ))}
-                    <Link href="/admin" className="hover:text-primary dark:hover:text-primary-foreground transition-colors" style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}>Admin</Link>
                   </div>
                 </SheetContent>
               </Sheet>

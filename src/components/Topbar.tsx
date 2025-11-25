@@ -19,7 +19,7 @@ import Link from "next/link";
 
 
 const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path><path d="m16 2-4 4 4 4"></path></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
 );
 
 
@@ -67,8 +67,9 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
       { href: settings?.socialInstagram, Icon: Instagram, name: 'Instagram' },
       { href: settings?.socialTwitter, Icon: Twitter, name: 'Twitter' },
       { href: settings?.socialYoutube, Icon: Youtube, name: 'YouTube' },
-      { href: settings?.contactPhone ? `https://wa.me/${settings.contactPhone.replace(/\s+/g, '')}` : null, Icon: WhatsappIcon, name: 'WhatsApp' }
     ];
+
+    const whatsAppLink = settings?.contactPhone ? `https://wa.me/${settings.contactPhone.replace(/\D/g, '')}` : null;
 
     return (
         <div style={topbarStyle} className="text-sm">
@@ -80,6 +81,12 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
                             <span className="sr-only">{name}</span>
                         </Link>
                     ))}
+                    {whatsAppLink && (
+                         <Link href={whatsAppLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:opacity-75 transition-opacity" style={linkStyle}>
+                            <WhatsappIcon className="h-4 w-4" />
+                            <span className="hidden sm:inline">{settings?.contactPhone}</span>
+                         </Link>
+                    )}
                 </div>
                 {hasMounted && (
                     <div className="flex items-center gap-1 md:gap-2">
