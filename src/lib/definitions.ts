@@ -49,18 +49,18 @@ export interface Tour {
 
 export interface Post {
     id: string;
-    title: string;
+    title: LocalizedString;
     slug: string;
-    content: string;
+    content: LocalizedString;
     imageUrl?: string;
     author?: string;
     createdAt?: string; // Should be ISO string
     isPublished?: boolean;
     publishedAt?: string | null; // Should be ISO string or null
     seo?: {
-        metaTitle: string;
-        metaDescription: string;
-        keywords: string;
+        metaTitle: LocalizedString;
+        metaDescription: LocalizedString;
+        keywords: LocalizedString;
     };
 }
 

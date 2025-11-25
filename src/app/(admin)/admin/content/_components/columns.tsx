@@ -2,7 +2,7 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { Content } from '@/lib/definitions';
+import { LocalizationString } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
-import { deleteLocalization as deleteContentAction } from '@/lib/actions';
+import { deleteContentAction } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -28,11 +28,11 @@ import {
 } from "@/components/ui/alert-dialog"
 
 type ColumnsProps = {
-  onEdit: (item: Content) => void;
+  onEdit: (item: LocalizationString) => void;
   refetch: () => void;
 };
 
-export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Content>[] => {
+export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<LocalizationString>[] => {
   const handleDelete = async (itemId: string) => {
     try {
         await deleteContentAction(itemId);
@@ -52,14 +52,14 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Content>[]
 
   return [
     {
-      accessorKey: 'slug',
-      header: 'Slug/Key',
-      cell: ({ row }) => <span className="font-mono">{row.original.slug}</span>
+      accessorKey: 'key',
+      header: 'Key',
+      cell: ({ row }) => <span className="font-mono">{row.original.key}</span>
     },
     {
-      accessorKey: 'title.en',
-      header: 'English Title',
-      cell: ({ row }) => <span>{row.original.title?.['en']}</span>
+      accessorKey: 'value.en',
+      header: 'English Value',
+      cell: ({ row }) => <span className="line-clamp-2">{row.original.value?.['en']}</span>
     },
     {
       id: 'actions',

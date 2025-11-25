@@ -184,11 +184,13 @@ export async function saveLocalizationConfig(config: Partial<LocalizationConfig>
 export async function saveLocalization(key: string, translations: { [key: string]: string }) {
   await dbSaveLocalization(key, translations);
   revalidatePath('/admin/localization');
+  revalidatePath('/admin/content');
 }
 
 export async function deleteLocalization(key: string) {
     await dbDeleteLocalization(key);
     revalidatePath('/admin/localization');
+    revalidatePath('/admin/content');
 }
 
 export async function saveSubscriber(email: string) {
@@ -212,12 +214,13 @@ export async function getSubscribers(): Promise<Subscriber[]> {
     return await dbGetSubscribers();
 }
 
-export async function saveContentAction(contentData: Partial<Content>, id?: string) {
-    if (id) {
-        await dbSaveContent(contentData, id);
-    } else {
-        await dbSaveContent(contentData);
+export async function saveContentAction(contentData: Partial<LocalizationString>, id?: string) {
+    if (!id) {
+       if (!contentData.key) throw new Error("Key is required for new content.");
+       id = contentData.key;
     }
+    const dataToSave = { value: contentData.value };
+    await dbSaveContent(dataToSave, id);
     revalidatePath('/admin/content');
 }
 export async function deleteContentAction(id: string) {

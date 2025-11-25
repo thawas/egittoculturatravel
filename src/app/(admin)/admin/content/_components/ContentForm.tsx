@@ -13,9 +13,10 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Content, Language } from '@/lib/definitions';
+import { LocalizationString, Language } from '@/lib/definitions';
 import { saveContentAction } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -26,13 +27,12 @@ const createLocalizedStringSchema = (locales: string[]) => z.object(
 );
 
 const getFormSchema = (locales: string[]) => z.object({
-  slug: z.string().min(1, 'Key is required.'),
-  title: createLocalizedStringSchema(locales),
-  body: createLocalizedStringSchema(locales),
+  key: z.string().min(1, 'Key is required.'),
+  value: createLocalizedStringSchema(locales),
 });
 
 type ContentFormProps = {
-  contentItem?: Content | null;
+  contentItem?: LocalizationString | null;
   languages: Language[];
   onFormSubmit: () => void;
 };
@@ -48,13 +48,11 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
   const form = useForm<ContentFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: contentItem ? {
-      slug: contentItem.slug,
-      title: contentItem.title || emptyLocalized,
-      body: contentItem.body || emptyLocalized,
+      key: contentItem.key,
+      value: contentItem.value || emptyLocalized,
     } : {
-      slug: '',
-      title: emptyLocalized,
-      body: emptyLocalized,
+      key: '',
+      value: emptyLocalized,
     },
   });
 
@@ -64,7 +62,7 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
             await saveContentAction(values, contentItem?.id);
             toast({
                 title: "Success",
-                description: `Content has been ${contentItem ? 'updated' : 'created'}.`,
+                description: `Content string has been ${contentItem ? 'updated' : 'created'}.`,
             });
             onFormSubmit();
         } catch (error) {
@@ -72,7 +70,7 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: `Failed to save content.`,
+                description: `Failed to save content string.`,
             });
         }
     });
@@ -83,13 +81,14 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
         <FormField
           control={form.control}
-          name='slug'
+          name='key'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Slug</FormLabel>
+              <FormLabel>Key</FormLabel>
               <FormControl>
-                <Input placeholder='e.g., about-us' {...field} disabled={!!contentItem}/>
+                <Input placeholder='e.g., about-page-title' {...field} disabled={!!contentItem}/>
               </FormControl>
+              <FormDescription>A unique identifier for this content string. Cannot be changed after creation.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -102,27 +101,14 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
           </TabsList>
           {languages.map(lang => (
             <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
-              <FormField
-                control={form.control}
-                name={`title.${lang.code}`}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Title ({lang.name})</FormLabel>
-                    <FormControl>
-                      <Input placeholder={`Title in ${lang.name}`} {...field} value={field.value || ''} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
                <FormField
                 control={form.control}
-                name={`body.${lang.code}`}
+                name={`value.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Body ({lang.name})</FormLabel>
+                    <FormLabel>Value ({lang.name})</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={`Body content in ${lang.name}`} {...field} value={field.value || ''} rows={10} />
+                      <Textarea placeholder={`Translated text in ${lang.name}`} {...field} value={field.value || ''} rows={5} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -7,8 +7,6 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 // This function is safe for both client and server, so it's placed here.
 export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
   const data = doc.data();
-  // The id is already part of the doc object, but we include it in the mapped data
-  // for consistency and ease of use.
   return { id: doc.id, ...data } as T;
 }
 
@@ -277,7 +275,7 @@ export async function getSettingsPageDataClient() {
     }
 }
 
-export async function getLocalizationsClient(): Promise<Content[]> {
+export async function getLocalizationsClient(): Promise<LocalizationString[]> {
     const contentCollection = collection(firestore, "content");
     try {
         const snapshot = await getDocs(contentCollection);
@@ -285,10 +283,9 @@ export async function getLocalizationsClient(): Promise<Content[]> {
             const data = doc.data();
             return {
                 id: doc.id,
-                slug: data.slug || doc.id, // Ensure slug is populated
-                title: data.title,
-                body: data.body,
-            } as Content;
+                key: doc.id,
+                value: data.value,
+            } as LocalizationString;
         });
     } catch (e) {
         console.error("Error getting content localizations:", e);

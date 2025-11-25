@@ -3,22 +3,22 @@
 
 import { useState, useTransition, useEffect } from 'react';
 import { getLocalizationsClient, getLocalizationConfigClient } from '@/lib/client-data';
-import { Content, Language } from '@/lib/definitions';
+import { LocalizationString, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, ArrowLeft, FileText } from 'lucide-react';
+import { PlusCircle, ArrowLeft } from 'lucide-react';
 import ContentForm from './ContentForm';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type View = 'list' | 'form';
 
 export default function AdminContentClientPage() {
-  const [items, setItems] = useState<Content[]>([]);
+  const [items, setItems] = useState<LocalizationString[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
-  const [selectedItem, setSelectedItem] = useState<Content | null>(null);
+  const [selectedItem, setSelectedItem] = useState<LocalizationString | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const fetchData = () => {
@@ -38,7 +38,7 @@ export default function AdminContentClientPage() {
     fetchData();
   }, []);
 
-  const handleEdit = (item: Content) => {
+  const handleEdit = (item: LocalizationString) => {
     setSelectedItem(item);
     setCurrentView('form');
   };
@@ -81,9 +81,9 @@ export default function AdminContentClientPage() {
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Content
                     </Button>
-                    <h1 className="text-3xl font-bold">{selectedItem ? 'Edit Content' : 'Add New Content'}</h1>
+                    <h1 className="text-3xl font-bold">{selectedItem ? 'Edit Content String' : 'Add New Content String'}</h1>
                     <p className="text-muted-foreground">
-                        {selectedItem ? 'Update the details of this content page.' : 'Create a new content page.'}
+                        {selectedItem ? 'Update the translations for this key.' : 'Create a new key-value pair for translations.'}
                     </p>
                 </div>
             </div>
@@ -101,18 +101,18 @@ export default function AdminContentClientPage() {
     <div className="container mx-auto py-8 w-full">
       <div className="flex justify-between items-center mb-8">
         <div>
-            <h1 className="text-3xl font-bold">Manage Content</h1>
-            <p className="text-muted-foreground mt-2">Create and manage generic content pages like 'About Us'.</p>
+            <h1 className="text-3xl font-bold">Manage Content Strings</h1>
+            <p className="text-muted-foreground mt-2">Manage reusable text snippets and their translations.</p>
         </div>
         <Button onClick={handleAddNew}>
-            <PlusCircle className="mr-2 h-4 w-4" /> Add New Content
+            <PlusCircle className="mr-2 h-4 w-4" /> Add New String
         </Button>
       </div>
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
-        filterColumn="slug"
-        filterPlaceholder="Filter by slug..."
+        filterColumn="key"
+        filterPlaceholder="Filter by key..."
         isLoading={isPending || loading}
       />
     </div>

@@ -118,9 +118,15 @@
       "description": "A blog post.",
       "type": "object",
       "properties": {
-        "title": { "type": "string" },
+        "title": {
+          "type": "object",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
         "slug": { "type": "string" },
-        "content": { "type": "string" },
+        "content": {
+          "type": "object",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
         "imageUrl": { "type": "string", "format": "uri" },
         "author": { "type": "string" },
         "isPublished": { "type": "boolean" },
@@ -130,9 +136,9 @@
           "type": "object",
           "description": "SEO related fields.",
           "properties": {
-            "metaTitle": { "type": "string" },
-            "metaDescription": { "type": "string" },
-            "keywords": { "type": "string" }
+            "metaTitle": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
+            "metaDescription": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
+            "keywords": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } }
           }
         }
       },
@@ -310,10 +316,12 @@
       "type": "object",
       "properties": {
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "The unique identifier for the string (document ID)."
         },
-        "translations": {
+        "value": {
           "type": "object",
+          "description": "An object containing the translations for each language.",
           "properties": {
             "en": { "type": "string" },
             "it": { "type": "string" },
@@ -322,7 +330,7 @@
           }
         }
       },
-      "required": ["key", "translations"]
+      "required": ["key", "value"]
     }
   },
   "auth": {
@@ -339,8 +347,6 @@
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." },
-    "/content/{contentKey}": { "schema": { "$ref": "#/entities/LocalizationString" }, "description": "Stores generic content strings." }
+    "/content/{contentId}": { "schema": { "$ref": "#/entities/LocalizationString" }, "description": "Stores generic content pages as key-value translation strings." }
   }
 }
-
-    
