@@ -7,10 +7,9 @@ import { firebaseConfig } from './config';
 
 if (!admin.apps.length) {
   try {
+    // The environment will provide the necessary credentials.
     admin.initializeApp({
-      credential: admin.credential.applicationDefault(),
-      projectId: firebaseConfig.projectId,
-      storageBucket: `${firebaseConfig.projectId}.appspot.com`
+        storageBucket: `${firebaseConfig.projectId}.appspot.com`
     });
     console.log('Firebase Admin SDK initialized successfully.');
   } catch (error) {
