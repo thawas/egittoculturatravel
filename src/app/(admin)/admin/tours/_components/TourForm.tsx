@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -79,6 +80,41 @@ type TourFormProps = {
   onCancel: () => void;
 };
 
+const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.infer<ReturnType<typeof getFormSchema>> => {
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  let itineraryData: ItineraryItem[] = [];
+  if (tour?.itinerary) {
+      try {
+          const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
+           if (Array.isArray(parsed)) {
+              itineraryData = parsed.map(item => ({
+                  ...item,
+              }));
+          }
+      } catch (e) {
+          console.error("Could not parse itinerary for form defaults:", e);
+      }
+  }
+  
+  return {
+      title: tour?.title || emptyLocalized,
+      slug: tour?.slug || '',
+      description: tour?.description || emptyLocalized,
+      price: tour?.price,
+      duration_days: tour?.duration_days,
+      duration_nights: tour?.duration_nights,
+      imageUrl: tour?.imageUrl || '',
+      gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
+      itinerary: itineraryData,
+      categoryIds: tour?.categoryIds || [],
+      metaTitle: tour?.metaTitle || emptyLocalized,
+      metaDescription: tour?.metaDescription || emptyLocalized,
+      keywords: tour?.keywords || emptyLocalized,
+      included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
+      notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
+  };
+}
+
 
 export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
@@ -88,7 +124,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
-  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
   
   useEffect(() => {
     const groups: Record<string, Category[]> = {};
@@ -102,48 +137,14 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     setGroupedCategories(groups);
   }, [allCategories]);
 
-  const getInitialValues = (tour: Tour | null | undefined): TourFormValues => {
-    let itineraryData: ItineraryItem[] = [];
-    if (tour?.itinerary) {
-        try {
-            const parsed = typeof tour.itinerary === 'string' ? JSON.parse(tour.itinerary) : tour.itinerary;
-             if (Array.isArray(parsed)) {
-                itineraryData = parsed.map(item => ({
-                    ...item,
-                }));
-            }
-        } catch (e) {
-            console.error("Could not parse itinerary for form defaults:", e);
-        }
-    }
-    
-    return {
-        title: tour?.title || emptyLocalized,
-        slug: tour?.slug || '',
-        description: tour?.description || emptyLocalized,
-        price: tour?.price,
-        duration_days: tour?.duration_days,
-        duration_nights: tour?.duration_nights,
-        imageUrl: tour?.imageUrl || '',
-        gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
-        itinerary: itineraryData,
-        categoryIds: tour?.categoryIds || [],
-        metaTitle: tour?.metaTitle || emptyLocalized,
-        metaDescription: tour?.metaDescription || emptyLocalized,
-        keywords: tour?.keywords || emptyLocalized,
-        included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
-        notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
-    };
-  }
-
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: getInitialValues(tour),
+    defaultValues: getInitialValues(tour, locales),
   });
   
   useEffect(() => {
-    form.reset(getInitialValues(tour));
-  }, [tour, form.reset]);
+    form.reset(getInitialValues(tour, locales));
+  }, [tour, form.reset, locales]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({

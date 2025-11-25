@@ -1,5 +1,4 @@
 
-
 export type Currency = {
   id?: string;
   code: string;
@@ -49,9 +48,9 @@ export interface Tour {
 
 export interface Post {
     id: string;
-    title?: string;
-    slug?: string;
-    content?: string;
+    title: string;
+    slug: string;
+    content: string;
     imageUrl?: string;
     author?: string;
     createdAt?: string;

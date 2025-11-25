@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useMemo, useTransition } from 'react';
+import { useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -69,6 +70,10 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: getInitialValues(post)
   });
+
+  useEffect(() => {
+      form.reset(getInitialValues(post));
+  }, [post, form.reset]);
   
   const processSubmit = async (values: PostFormValues) => {
       startTransition(async () => {

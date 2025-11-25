@@ -1,5 +1,4 @@
 
-
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
@@ -11,23 +10,28 @@ export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
   const data = doc.data();
 
   // Helper to convert Timestamps
-  const convertTimestamps = (data: any) => {
+  const convertTimestamps = (data: any): any => {
     if (!data) return data;
-    const newObj: { [key: string]: any } = {};
-    for (const key in data) {
-        if (Object.prototype.hasOwnProperty.call(data, key)) {
-            const value = data[key];
-            if (value instanceof Timestamp) {
-                newObj[key] = value.toDate().toISOString();
-            } else if (value && typeof value === 'object' && !Array.isArray(value)) {
-                 newObj[key] = convertTimestamps(value);
-            }
-             else {
-                newObj[key] = value;
+
+    if (Array.isArray(data)) {
+        return data.map(item => convertTimestamps(item));
+    }
+
+    if (data instanceof Timestamp) {
+        return data.toDate().toISOString();
+    }
+
+    if (typeof data === 'object') {
+        const newObj: { [key: string]: any } = {};
+        for (const key in data) {
+            if (Object.prototype.hasOwnProperty.call(data, key)) {
+                newObj[key] = convertTimestamps(data[key]);
             }
         }
+        return newObj;
     }
-    return newObj;
+
+    return data;
   }
   
   const serializedData = convertTimestamps(data);
@@ -210,7 +214,12 @@ export async function getCategoriesPageDataClient() {
             getCategoriesClient(),
             getLocalizationConfigClient()
         ]);
-        return { allCategories, localizationConfig };
+        const languages = (localizationConfig?.languages || []).map(langString => {
+            const [code, name] = langString.split(',');
+            return { code, name };
+        }).filter(lang => lang.code && lang.name);
+        
+        return { allCategories, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
     } catch (error) {
         console.error("Error fetching categories page data:", error);
         return { allCategories: [], localizationConfig: null };
@@ -236,7 +245,12 @@ export async function getSlidersPageDataClient() {
             getSlidersClient(),
             getLocalizationConfigClient()
         ]);
-        return { allSliders, localizationConfig };
+        const languages = (localizationConfig?.languages || []).map(langString => {
+            const [code, name] = langString.split(',');
+            return { code, name };
+        }).filter(lang => lang.code && lang.name);
+
+        return { allSliders, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
     } catch (error) {
         console.error("Error fetching sliders page data:", error);
         return { allSliders: [], localizationConfig: null };
@@ -249,8 +263,12 @@ export async function getTestimonialsPageDataClient() {
             getTestimonialsClient(true),
             getLocalizationConfigClient()
         ]);
-        const validLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
-        return { allTestimonials, localizationConfig: {...localizationConfig, languages: validLanguages} as LocalizationConfig };
+        const languages = (localizationConfig?.languages || []).map(langString => {
+            const [code, name] = langString.split(',');
+            return { code, name };
+        }).filter(lang => lang.code && lang.name);
+
+        return { allTestimonials, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
     } catch (error) {
         console.error("Error fetching testimonials page data:", error);
         return { allTestimonials: [], localizationConfig: null };
@@ -263,7 +281,12 @@ export async function getSettingsPageDataClient() {
             getSiteSettingsClient(),
             getLocalizationConfigClient(),
         ]);
-        return { settings, localizationConfig };
+         const languages = (localizationConfig?.languages || []).map(langString => {
+            const [code, name] = langString.split(',');
+            return { code, name };
+        }).filter(lang => lang.code && lang.name);
+
+        return { settings, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
     } catch (error) {
         console.error("Error fetching settings page data:", error);
         return { settings: null, localizationConfig: null };

@@ -32,7 +32,10 @@ export default function AdminToursClientPage() {
         getLocalizationConfigClient()
       ]);
       
-      const validLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
+      const validLanguages = (localizationConfig?.languages || []).map(langString => {
+        const [code, name] = langString.split(',');
+        return { code, name };
+      }).filter(lang => lang.code && lang.name);
 
       setTours(allTours);
       setCategories(allCategories);
@@ -46,8 +49,6 @@ export default function AdminToursClientPage() {
   }, []);
 
   const handleEdit = (tour: Tour) => {
-    console.log('[DEBUG] Checkpoint 1: Raw tour object in handleEdit', tour);
-    
     let parsedItinerary: ItineraryItem[] = [];
     if (tour.itinerary) {
         try {
@@ -61,7 +62,6 @@ export default function AdminToursClientPage() {
     }
     
     const processedTour = { ...tour, itinerary: parsedItinerary };
-    console.log('[DEBUG] Checkpoint 2: Processed tour object before setting state', processedTour);
 
     setSelectedTour(processedTour);
     setCurrentView('form');
@@ -74,7 +74,7 @@ export default function AdminToursClientPage() {
 
   const handleFormSubmit = (stay: boolean = false) => {
     fetchData(); 
-    if (stay) {
+    if (stay && selectedTour) {
       // Re-select the tour to update the form with latest data
       startTransition(async () => {
         const latestTours = await getToursClient(true);
@@ -102,7 +102,6 @@ export default function AdminToursClientPage() {
   }
   
   if (currentView === 'form') {
-    console.log('[DEBUG] Checkpoint 2.5: Rendering TourForm with selectedTour:', selectedTour);
     return (
         <div className="container mx-auto py-8 w-full">
              <div className="flex justify-between items-center mb-8">
@@ -121,6 +120,7 @@ export default function AdminToursClientPage() {
               <Skeleton className="w-full h-screen" />
             ) : (
               <TourForm 
+                  key={selectedTour?.id || 'new-tour'}
                   tour={selectedTour} 
                   onFormSubmit={handleFormSubmit}
                   onCancel={handleCancel}

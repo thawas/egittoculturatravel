@@ -207,14 +207,7 @@
       "properties": {
         "languages": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "code": { "type": "string" },
-              "name": { "type": "string" }
-            },
-             "required": ["code", "name"]
-          }
+          "items": { "type": "string" }
         },
         "currencies": {
           "type": "array",
