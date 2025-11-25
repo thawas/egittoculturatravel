@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition, useEffect, useCallback } from 'react';
 import { getPostsPageDataClient } from '@/lib/client-data';
-import { Post, Language } from '@/lib/definitions';
+import { Post } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
 import { Button } from '@/components/ui/button';
@@ -18,20 +18,23 @@ export default function AdminPostsClientPage() {
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Post | null>(null);
-  const [isPending, startTransition] = useTransition();
 
-  const fetchData = () => {
-    startTransition(async () => {
-      setLoading(true);
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
       const { allPosts } = await getPostsPageDataClient();
       setItems(allPosts);
+    } catch (error) {
+      console.error("Failed to fetch posts", error);
+      // Optionally set an error state here to show in the UI
+    } finally {
       setLoading(false);
-    });
-  }
+    }
+  }, []);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleEdit = (item: Post) => {
     setSelectedItem(item);
@@ -95,10 +98,8 @@ export default function AdminPostsClientPage() {
         data={items}
         filterColumn="title"
         filterPlaceholder="Filter by title..."
-        isLoading={loading || isPending}
+        isLoading={loading}
       />
     </div>
   );
 }
-
-    
