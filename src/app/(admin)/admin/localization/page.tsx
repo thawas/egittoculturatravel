@@ -46,7 +46,6 @@ const formSchema = z.object({
 type LocalizationFormValues = z.infer<typeof formSchema>;
 
 export default function AdminLocalizationPage() {
-  const [config, setConfig] = useState<LocalizationConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
 
@@ -72,20 +71,16 @@ export default function AdminLocalizationPage() {
     async function fetchData() {
       setLoading(true);
       const fetchedConfig = await getLocalizationConfigClient();
-      setConfig(fetchedConfig);
+      if (fetchedConfig) {
+        form.reset({
+          languages: fetchedConfig.languages || [],
+          currencies: fetchedConfig.currencies || [],
+        });
+      }
       setLoading(false);
     }
     fetchData();
-  }, []);
-
-  useEffect(() => {
-    if (config) {
-      form.reset({
-        languages: config.languages || [],
-        currencies: config.currencies || [],
-      });
-    }
-  }, [config, form]);
+  }, [form]);
 
 
   const processSubmit = async (values: LocalizationFormValues) => {
