@@ -1,4 +1,5 @@
 
+
 export type Currency = {
   id?: string;
   code: string;
@@ -22,8 +23,8 @@ export type LocalizedString = { [key: string]: string | undefined };
 
 export interface ItineraryItem {
     day: number;
-    title: string;
-    description: string;
+    title: LocalizedString;
+    description: LocalizedString;
 }
 
 export interface Tour {

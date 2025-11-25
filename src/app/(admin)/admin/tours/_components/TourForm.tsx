@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -30,24 +31,28 @@ import { i18n, Locale } from '@/i18n-config';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
-const ItineraryItemSchema = z.object({
-    day: z.number().min(1),
-    title: z.string().min(1, 'Title is required'),
-    description: z.string().optional(),
-});
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
 
-const createLocalizedStringSchema = (locales: string[]) => z.object(
+const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 ).refine(data => Object.values(data).some(v => v && v.length > 0), {
-  message: 'At least one language must have a value for the title',
-  path: ['en'], // Show error on the first tab
+  message: 'At least one language must have a value',
+  path: [locales[0] || 'en'], // Show error on the first tab
+});
+
+const getItineraryItemSchema = (locales: string[]) => z.object({
+    day: z.number().min(1),
+    title: createRequiredLocalizedStringSchema(locales),
+    description: createOptionalLocalizedStringSchema(locales),
 });
 
 
 const getFormSchema = (locales: string[]) => z.object({
-    title: createLocalizedStringSchema(locales),
+    title: createRequiredLocalizedStringSchema(locales),
     slug: z.string().min(1, 'Slug is required.'),
-    description: createLocalizedStringSchema(locales),
+    description: createOptionalLocalizedStringSchema(locales),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
@@ -62,11 +67,11 @@ const getFormSchema = (locales: string[]) => z.object({
     ),
     imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
     gallery: z.string().optional(),
-    itinerary: z.array(ItineraryItemSchema).optional(),
+    itinerary: z.array(getItineraryItemSchema(locales)).optional(),
     categoryIds: z.array(z.string()).optional(),
-    metaTitle: createLocalizedStringSchema(locales).optional(),
-    metaDescription: createLocalizedStringSchema(locales).optional(),
-    keywords: createLocalizedStringSchema(locales).optional(),
+    metaTitle: createOptionalLocalizedStringSchema(locales).optional(),
+    metaDescription: createOptionalLocalizedStringSchema(locales).optional(),
+    keywords: createOptionalLocalizedStringSchema(locales).optional(),
     included: z.string().optional(),
     notIncluded: z.string().optional(),
 });
@@ -89,6 +94,8 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
            if (Array.isArray(parsed)) {
               itineraryData = parsed.map(item => ({
                   ...item,
+                  title: item.title || emptyLocalized,
+                  description: item.description || emptyLocalized,
               }));
           }
       } catch (e) {
@@ -144,7 +151,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   
   useEffect(() => {
     form.reset(getInitialValues(tour, locales));
-  }, [tour, locales, form.reset]);
+  }, [tour, form.reset, locales]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
@@ -209,14 +216,14 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     }
   };
 
-
   const addItineraryDay = () => {
+    const emptyLocalized = locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
     const newDay: ItineraryItem = {
       day: itineraryFields.length + 1,
-      title: '',
-      description: '',
+      title: emptyLocalized,
+      description: emptyLocalized,
     };
-    appendItinerary(newDay);
+    appendItinerary(newDay as any);
   };
 
   const requiredMarker = <span className="text-destructive">*</span>;
@@ -435,32 +442,43 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                             </FormItem>
                             )}
                         />
-                         <FormField
-                            control={form.control}
-                            name={`itinerary.${index}.title`}
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Title {requiredMarker}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={`Day ${index + 1} title`} {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name={`itinerary.${index}.description`}
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Description</FormLabel>
-                                <FormControl>
-                                    <Textarea placeholder={`Day ${index + 1} activities`} {...field} rows={5} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                         <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
+                            <TabsList>
+                                {languages.map(lang => (
+                                    <TabsTrigger key={`${field.id}-${lang.code}`} value={lang.code}>{lang.name}</TabsTrigger>
+                                ))}
+                            </TabsList>
+                            {languages.map(lang => (
+                                <TabsContent key={`${field.id}-${lang.code}`} value={lang.code} className="pt-4 space-y-4">
+                                    <FormField
+                                        control={form.control}
+                                        name={`itinerary.${index}.title.${lang.code}`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder={`Day ${index + 1} title in ${lang.name}`} {...field} value={field.value ?? ''} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name={`itinerary.${index}.description.${lang.code}`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>Description ({lang.name})</FormLabel>
+                                            <FormControl>
+                                                <Textarea placeholder={`Day ${index + 1} activities in ${lang.name}`} {...field} rows={5} value={field.value ?? ''} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </TabsContent>
+                             ))}
+                        </Tabs>
                     </div>
                 </Card>
                 ))}
@@ -605,3 +623,4 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
+
