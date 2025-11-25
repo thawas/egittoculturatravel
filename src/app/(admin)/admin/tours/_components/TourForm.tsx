@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -39,7 +38,8 @@ const ItineraryItemSchema = z.object({
 const createLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
 ).refine(data => Object.values(data).some(v => v && v.length > 0), {
-  message: 'At least one language must have a value',
+  message: 'At least one language must have a value for the title',
+  path: ['en'], // Show error on the first tab
 });
 
 
@@ -102,7 +102,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     setGroupedCategories(groups);
   }, [allCategories]);
 
- const defaultValues = useMemo(() => {
+  const getInitialValues = (tour: Tour | null | undefined): TourFormValues => {
     let itineraryData: ItineraryItem[] = [];
     if (tour?.itinerary) {
         try {
@@ -117,7 +117,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         }
     }
     
-    const values = {
+    return {
         title: tour?.title || emptyLocalized,
         slug: tour?.slug || '',
         description: tour?.description || emptyLocalized,
@@ -134,18 +134,16 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         included: Array.isArray(tour?.included) ? tour.included.join('\n') : (tour?.included || ''),
         notIncluded: Array.isArray(tour?.notIncluded) ? tour.notIncluded.join('\n') : (tour?.notIncluded || ''),
     };
-    return values;
-  }, [tour, emptyLocalized]);
-
+  }
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: defaultValues,
+    defaultValues: getInitialValues(tour),
   });
   
   useEffect(() => {
-    form.reset(defaultValues as TourFormValues);
-  }, [tour, defaultValues, form]);
+    form.reset(getInitialValues(tour));
+  }, [tour, form.reset]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
