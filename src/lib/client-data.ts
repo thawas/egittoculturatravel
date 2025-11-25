@@ -1,21 +1,43 @@
 
+
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 
+
 // This function is safe for both client and server, so it's placed here.
 export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
   const data = doc.data();
-  return { id: doc.id, ...data } as T;
+
+  // Helper to convert Timestamps
+  const convertTimestamps = (data: any) => {
+    if (!data) return data;
+    const newObj: { [key: string]: any } = {};
+    for (const key in data) {
+        if (Object.prototype.hasOwnProperty.call(data, key)) {
+            const value = data[key];
+            if (value instanceof Timestamp) {
+                newObj[key] = value.toDate().toISOString();
+            } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+                 newObj[key] = convertTimestamps(value);
+            }
+             else {
+                newObj[key] = value;
+            }
+        }
+    }
+    return newObj;
+  }
+  
+  const serializedData = convertTimestamps(data);
+
+  return { id: doc.id, ...serializedData } as T;
 }
 
 
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
-  // The query should be adapted based on whether we want all tours or just published ones.
-  // For the admin panel, we'll want all of them. For the public site, likely not.
-  // Currently, no "isPublished" flag exists on tours, so this is a placeholder for future logic.
   const toursQuery = query(toursCollection);
   try {
     const snapshot = await getDocs(toursQuery);
@@ -43,13 +65,7 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   }
   try {
     const snapshot = await getDocs(postsQuery);
-    return snapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-            id: doc.id,
-            ...data
-        } as Post;
-    });
+    return snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
   } catch (e) {
     console.error("[client-data.ts] Firestore error getting posts:", e);
     return [];
@@ -92,7 +108,6 @@ export async function getTourBySlugClient(slug: string): Promise<Tour | null> {
             console.warn(`[client-data.ts] Tour with slug "${slug}" not found.`);
             return null;
         }
-        // Correctly map the single document to data
         return mapDocToData<Tour>(snapshot.docs[0] as any);
     } catch (e) {
         console.error(`[client-data.ts] Firestore error getting tour by slug:`, e);
@@ -116,27 +131,7 @@ export async function getLocalizationConfigClient(): Promise<LocalizationConfig 
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
-            const data = docSnap.data() as any;
-
-            // Data migration: Handle old string-based languages
-            const languages = (data.languages || []).map((lang: any) => {
-                if (typeof lang === 'string') {
-                    // This handles the "en,English" format
-                    const parts = lang.split(',');
-                    if (parts.length === 2) {
-                        return { code: parts[0], name: parts[1] };
-                    }
-                    // This handles just "en" format
-                    return { code: lang, name: lang };
-                }
-                return lang;
-            }).filter((lang: Language) => lang && lang.code && lang.name); // Ensure objects are valid
-
-            return {
-                ...data,
-                languages: languages,
-                currencies: data.currencies || [],
-            } as LocalizationConfig;
+            return docSnap.data() as LocalizationConfig;
         }
         return { languages: [], currencies: [] };
     } catch (e) {

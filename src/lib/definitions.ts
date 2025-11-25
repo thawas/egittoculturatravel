@@ -171,7 +171,6 @@ export interface UserProfile {
 
 export interface Content {
     id: string;
-    slug: string;
-    title: LocalizedString;
-    body: LocalizedString;
+    key: string;
+    value: LocalizedString;
 }

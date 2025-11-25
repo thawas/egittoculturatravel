@@ -1,16 +1,57 @@
 
+
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 import { adminDb } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { mapDocToData } from './client-data';
+// Re-export mapDocToData to be used in server actions if needed.
+export { mapDocToData } from './client-data';
 
-export { mapDocToData };
+
+// A helper function to safely convert Firestore Timestamps to ISO strings
+function serializeTimestamps(data: any): any {
+    if (data === null || typeof data !== 'object') {
+        return data;
+    }
+
+    if (data instanceof Timestamp) {
+        return data.toDate().toISOString();
+    }
+    
+    if (Array.isArray(data)) {
+        return data.map(serializeTimestamps);
+    }
+    
+    const serializedData: { [key: string]: any } = {};
+    for (const key in data) {
+        if (Object.prototype.hasOwnProperty.call(data, key)) {
+             if (key === 'createdAt' || key === 'publishedAt' || key === 'subscribedAt' || key === 'travelDate') {
+                if (data[key] instanceof Timestamp) {
+                    serializedData[key] = data[key].toDate().toISOString();
+                } else {
+                    // Keep non-Timestamp values as they are (e.g., if already a string)
+                    serializedData[key] = data[key];
+                }
+            } else {
+                serializedData[key] = serializeTimestamps(data[key]);
+            }
+        }
+    }
+    return serializedData;
+}
+
+
+// Generic function to map a document snapshot to our data types, now with serialization
+function mapAndSerialize<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
+    const data = doc.data();
+    const serializedData = serializeTimestamps(data);
+    return { id: doc.id, ...serializedData } as T;
+}
 
 export async function getTour(id: string): Promise<Tour | null> {
     const tourDocRef = adminDb.doc(`tours/${id}`);
     const docSnap = await tourDocRef.get();
     if (docSnap.exists) {
-        return mapDocToData<Tour>(docSnap);
+        return mapAndSerialize<Tour>(docSnap);
     } else {
         return null;
     }
@@ -61,7 +102,7 @@ export async function getPost(id: string): Promise<Post | null> {
     const postDocRef = adminDb.doc(`posts/${id}`);
     const docSnap = await postDocRef.get();
     if (docSnap.exists) {
-        return mapDocToData<Post>(docSnap);
+        return mapAndSerialize<Post>(docSnap);
     } else {
         return null;
     }
@@ -137,26 +178,7 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
     try {
         const docSnap = await configDocRef.get();
         if (docSnap.exists) {
-            const data = docSnap.data() as any;
-
-            // Data migration: Handle old string-based languages
-            const languages = (data.languages || []).map((lang: any) => {
-                if (typeof lang === 'string') {
-                    // This handles the "en,English" format
-                    const parts = lang.split(',');
-                    if (parts.length === 2) {
-                        return { code: parts[0], name: parts[1] };
-                    }
-                    // This handles just "en" format
-                    return { code: lang, name: lang };
-                }
-                return lang;
-            });
-
-            return {
-                ...data,
-                languages: languages,
-            } as LocalizationConfig;
+            return mapAndSerialize<LocalizationConfig>(docSnap);
         }
         return { languages: [], currencies: [] };
     } catch (e) {
@@ -179,23 +201,17 @@ export async function getLocalizations(): Promise<Content[]> {
     const localizationsCollection = adminDb.collection("content");
     try {
         const snapshot = await localizationsCollection.get();
-        return snapshot.docs.map((doc) => mapDocToData<Content>(doc));
+        return snapshot.docs.map((doc) => mapAndSerialize<Content>(doc));
     } catch(e) {
          console.error("Error getting localizations:", e);
         return [];
     }
 }
 
-export async function saveContent(content: Partial<Content>, id?: string) {
+export async function saveContent(content: Partial<Content>, id: string) {
     const dataToSave = { ...content };
-    if (id) {
-        const contentDocRef = adminDb.doc(`content/${id}`);
-        await contentDocRef.set(dataToSave, { merge: true });
-    } else {
-        if (!dataToSave.slug) throw new Error("Slug is required for new content.");
-        const contentDocRef = adminDb.doc(`content/${dataToSave.slug}`);
-        await contentDocRef.set(dataToSave);
-    }
+    const contentDocRef = adminDb.doc(`content/${id}`);
+    await contentDocRef.set(dataToSave, { merge: true });
 }
 
 
@@ -213,7 +229,7 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
     const settingsDocRef = adminDb.doc("settings/site");
     const docSnap = await settingsDocRef.get();
     if (docSnap.exists) {
-        return docSnap.data() as SiteSettings;
+        return mapAndSerialize<SiteSettings>(docSnap);
     } else {
         console.warn("Site settings document not found at /settings/site");
         return null;
@@ -232,7 +248,7 @@ export async function getSubscribers(): Promise<Subscriber[]> {
     const q = subscribersCollection.orderBy("subscribedAt", "desc");
     try {
         const snapshot = await q.get();
-        return snapshot.docs.map(doc => mapDocToData<Subscriber>(doc));
+        return snapshot.docs.map(doc => mapAndSerialize<Subscriber>(doc));
     } catch (e) {
         console.error("Error getting subscribers:", e);
         return [];
@@ -249,7 +265,7 @@ export async function getOrders(): Promise<Order[]> {
     const q = ordersCollection.orderBy("createdAt", "desc");
     try {
         const snapshot = await q.get();
-        return snapshot.docs.map(doc => mapDocToData<Order>(doc));
+        return snapshot.docs.map(doc => mapAndSerialize<Order>(doc));
     } catch (e) {
         console.error("Error getting orders:", e);
         return [];
@@ -284,20 +300,19 @@ export async function getUsers(): Promise<UserProfile[]> {
     const usersCollection = adminDb.collection("users");
     try {
         const snapshot = await usersCollection.get();
-        return snapshot.docs.map(doc => mapDocToData<UserProfile>(doc));
+        return snapshot.docs.map(doc => mapAndSerialize<UserProfile>(doc));
     } catch (e) {
         console.error("Error getting users:", e);
         return [];
     }
 }
 
-export async function saveContentAction(contentData: Partial<Content>, id?: string) {
-    if (id) {
-        await saveContent(contentData, id);
-    } else {
-        await saveContent(contentData);
-    }
+export async function saveContentAction(contentData: Partial<LocalizationString>, id: string) {
+    if (!id) throw new Error("Key is required for new content.");
+    const dataToSave = { value: contentData.value };
+    await adminDb.doc(`content/${id}`).set(dataToSave, { merge: true });
 }
+
 export async function deleteContentAction(id: string) {
     await adminDb.doc(`content/${id}`).delete();
 }

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -52,6 +53,19 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
     }
   }
 
+  const formatDate = (dateString?: string | null) => {
+      if (!dateString) return 'N/A';
+      try {
+          return new Date(dateString).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric'
+          });
+      } catch (e) {
+          return 'Invalid Date';
+      }
+  }
+
   return [
     {
       accessorKey: 'title',
@@ -80,38 +94,12 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
     {
        accessorKey: 'createdAt',
        header: 'Created At',
-       cell: ({ row }) => {
-            const createdAt = row.original.createdAt;
-            if (!createdAt) return 'N/A';
-            const date = new Date(createdAt);
-            if (isNaN(date.getTime())) {
-                // Handle Firestore Timestamp object
-                const ts = createdAt as any;
-                if (ts && typeof ts.toDate === 'function') {
-                    return ts.toDate().toLocaleDateString('en-US');
-                }
-                return createdAt.toString();
-            }
-            return date.toLocaleDateString('en-US');
-       }
+       cell: ({ row }) => formatDate(row.original.createdAt)
     },
     {
        accessorKey: 'publishedAt',
        header: 'Published At',
-       cell: ({ row }) => {
-            const publishedAt = row.original.publishedAt;
-            if (!publishedAt) return 'N/A';
-             const date = new Date(publishedAt as string);
-             if (isNaN(date.getTime())) {
-                // Handle Firestore Timestamp object
-                const ts = publishedAt as any;
-                if (ts && typeof ts.toDate === 'function') {
-                    return ts.toDate().toLocaleDateString('en-US');
-                }
-                return publishedAt.toString();
-            }
-            return date.toLocaleDateString('en-US');
-       }
+       cell: ({ row }) => formatDate(row.original.publishedAt)
     },
     {
       id: 'actions',
