@@ -214,12 +214,12 @@ export async function getCategoriesPageDataClient() {
             getCategoriesClient(),
             getLocalizationConfigClient()
         ]);
-        const languages: Language[] = (localizationConfig?.languages || []).map((langString: any) => {
-            if (typeof langString === 'string') {
-              const [code, name] = langString.split(',');
+        const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+            if (typeof lang === 'string') {
+              const [code, name] = lang.split(',');
               return { code, name };
             }
-            return langString; // Already in {code, name} format
+            return lang; // Already in {code, name} format
         }).filter((lang: Language) => lang && lang.code && lang.name);
         
         return { allCategories, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -231,14 +231,11 @@ export async function getCategoriesPageDataClient() {
 
 export async function getPostsPageDataClient() {
     try {
-        const [allPosts, localizationConfig] = await Promise.all([
-            getPostsClient(true),
-            getLocalizationConfigClient()
-        ]);
-        return { allPosts, localizationConfig };
+        const { allPosts } = await getPostsClient(true);
+        return { allPosts };
     } catch (error) {
         console.error("Error fetching posts page data:", error);
-        return { allPosts: [], localizationConfig: null };
+        return { allPosts: [] };
     }
 }
 
@@ -248,12 +245,12 @@ export async function getSlidersPageDataClient() {
             getSlidersClient(),
             getLocalizationConfigClient()
         ]);
-        const languages: Language[] = (localizationConfig?.languages || []).map((langString: any) => {
-            if (typeof langString === 'string') {
-              const [code, name] = langString.split(',');
+        const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+            if (typeof lang === 'string') {
+              const [code, name] = lang.split(',');
               return { code, name };
             }
-            return langString; // Already in {code, name} format
+            return lang; // Already in {code, name} format
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { allSliders, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -269,12 +266,12 @@ export async function getTestimonialsPageDataClient() {
             getTestimonialsClient(true),
             getLocalizationConfigClient()
         ]);
-        const languages: Language[] = (localizationConfig?.languages || []).map((langString: any) => {
-             if (typeof langString === 'string') {
-              const [code, name] = langString.split(',');
+        const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+             if (typeof lang === 'string') {
+              const [code, name] = lang.split(',');
               return { code, name };
             }
-            return langString; // Already in {code, name} format
+            return lang; // Already in {code, name} format
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { allTestimonials, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -290,12 +287,12 @@ export async function getSettingsPageDataClient() {
             getSiteSettingsClient(),
             getLocalizationConfigClient(),
         ]);
-         const languages: Language[] = (localizationConfig?.languages || []).map((langString: any) => {
-             if (typeof langString === 'string') {
-              const [code, name] = langString.split(',');
-              return { code, name };
+        const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+            if (typeof lang === 'string') {
+                const [code, name] = lang.split(',');
+                return { code, name };
             }
-            return langString; // Already in {code, name} format
+            return lang; // Already an object
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { settings, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };

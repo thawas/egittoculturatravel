@@ -32,12 +32,12 @@ export default function AdminToursClientPage() {
         getLocalizationConfigClient()
       ]);
       
-      const validLanguages: Language[] = (localizationConfig?.languages || []).map((langString: any) => {
-        if (typeof langString === 'string') {
-            const [code, name] = langString.split(',');
+      const validLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+        if (typeof lang === 'string') {
+            const [code, name] = lang.split(',');
             return { code, name };
         }
-        return langString; // Already an object
+        return lang; // Already an object
       }).filter((lang: Language) => lang && lang.code && lang.name);
 
       setTours(allTours);

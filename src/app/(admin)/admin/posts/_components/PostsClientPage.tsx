@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition, useEffect, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { getPostsPageDataClient } from '@/lib/client-data';
 import { Post } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
 import PostForm from './PostForm';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/hooks/use-toast';
 
 type View = 'list' | 'form';
 
@@ -26,15 +27,21 @@ export default function AdminPostsClientPage() {
       setItems(allPosts);
     } catch (error) {
       console.error("Failed to fetch posts", error);
-      // Optionally set an error state here to show in the UI
+      toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to load posts.",
+      });
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (currentView === 'list') {
+      fetchData();
+    }
+  }, [currentView, fetchData]);
 
   const handleEdit = (item: Post) => {
     setSelectedItem(item);
@@ -49,7 +56,7 @@ export default function AdminPostsClientPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    fetchData();
+    // Data will be refetched by the useEffect
   }
   
   const handleBackToList = () => {
