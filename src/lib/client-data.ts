@@ -21,7 +21,7 @@ export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
         return data.toDate().toISOString();
     }
 
-    if (typeof data === 'object') {
+    if (typeof data === 'object' && data !== null) {
         const newObj: { [key: string]: any } = {};
         for (const key in data) {
             if (Object.prototype.hasOwnProperty.call(data, key)) {
@@ -324,3 +324,5 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
+
+    
