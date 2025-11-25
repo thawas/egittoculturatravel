@@ -63,7 +63,7 @@ export default function AdminContentClientPage() {
     fetchData();
   }
 
-  if (loading && isPending) {
+  if (loading && (items.length === 0 || isPending)) {
     return (
         <div className="container mx-auto py-8 w-full">
             <Skeleton className="h-16 w-full mb-8" />

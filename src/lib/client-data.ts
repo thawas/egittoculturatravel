@@ -281,12 +281,21 @@ export async function getLocalizationsClient(): Promise<Content[]> {
     const contentCollection = collection(firestore, "content");
     try {
         const snapshot = await getDocs(contentCollection);
-        return snapshot.docs.map(doc => mapDocToData<Content>(doc as any));
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                slug: data.slug || doc.id, // Ensure slug is populated
+                title: data.title,
+                body: data.body,
+            } as Content;
+        });
     } catch (e) {
         console.error("Error getting content localizations:", e);
         return [];
     }
 }
+
 
 export async function getLocalizationPageDataClient() {
     try {
