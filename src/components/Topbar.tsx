@@ -1,3 +1,4 @@
+
 'use client';
 import { SiteSettings, Currency, Language } from "@/lib/definitions";
 import { Globe, DollarSign, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
@@ -93,8 +94,8 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                                <Globe className="h-4 w-4 md:mr-1" /> 
-                                <span className="hidden md:inline">{lang?.toUpperCase()}</span>
+                                <Globe className="h-4 w-4" /> 
+                                <span>{lang?.toUpperCase()}</span>
                             </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
