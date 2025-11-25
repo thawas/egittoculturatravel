@@ -143,8 +143,8 @@ export default function AdminToursClientPage() {
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={tours}
-        filterColumn="title.en"
-        filterPlaceholder="Filter by English title..."
+        filterColumn="title"
+        filterPlaceholder="Filter by title..."
         isLoading={loading || isPending}
       />
     </div>
