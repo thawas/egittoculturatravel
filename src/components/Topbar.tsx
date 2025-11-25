@@ -94,7 +94,7 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                                <Globe className="h-4 w-4" /> 
+                                <Globe className="h-4 w-4 mr-1" /> 
                                 <span>{lang?.toUpperCase()}</span>
                             </Button>
                             </DropdownMenuTrigger>
@@ -114,8 +114,7 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                                <DollarSign className="h-4 w-4 md:mr-1" /> 
-                                <span className="hidden md:inline">{currency.toUpperCase()}</span>
+                                <DollarSign className="h-4 w-4" /> 
                             </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
@@ -136,3 +135,4 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
         </div>
     );
 };
+
