@@ -8,5 +8,5 @@ export type Locale = 'en' | 'it' | 'ar' | 'fr' | 'es';
 
 export const i18n = {
     defaultLocale: 'en',
-    locales: ['en', 'it', 'ar', 'fr', 'es'],
+    locales: ['en', 'ar', 'it', 'fr', 'es'],
 } as const;

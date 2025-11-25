@@ -70,17 +70,28 @@ export default function AdminLocalizationPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const fetchedConfig = await getLocalizationConfigClient();
-      if (fetchedConfig) {
-        form.reset({
-          languages: fetchedConfig.languages || [],
-          currencies: fetchedConfig.currencies || [],
+      try {
+        const fetchedConfig = await getLocalizationConfigClient();
+        if (fetchedConfig) {
+          form.reset({
+            languages: fetchedConfig.languages || [],
+            currencies: fetchedConfig.currencies || [],
+          });
+        }
+      } catch (error) {
+        console.error("Failed to fetch localization config:", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not load localization settings.",
         });
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     fetchData();
-  }, [form]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
 
   const processSubmit = async (values: LocalizationFormValues) => {
