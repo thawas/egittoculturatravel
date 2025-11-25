@@ -29,9 +29,9 @@ export interface ItineraryItem {
 
 export interface Tour {
     id: string;
-    title: string;
+    title: LocalizedString;
     slug: string;
-    description: string;
+    description: LocalizedString;
     price?: number;
     duration_days: number;
     duration_nights: number;
@@ -39,9 +39,9 @@ export interface Tour {
     gallery?: string[];
     itinerary?: ItineraryItem[] | string;
     categoryIds?: string[];
-    metaTitle?: string;
-    metaDescription?: string;
-    keywords?: string;
+    metaTitle?: LocalizedString;
+    metaDescription?: LocalizedString;
+    keywords?: LocalizedString;
     included?: string[];
     notIncluded?: string[];
     createdAt?: string;

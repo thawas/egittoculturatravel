@@ -53,11 +53,11 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
     
     return [
       {
-        accessorKey: 'title',
+        accessorKey: 'title.en',
         header: 'Title',
         cell: ({ row }) => {
           const tour = row.original;
-          return <span className="font-medium">{tour.title}</span>;
+          return <span className="font-medium">{tour.title?.['en'] || 'No Title'}</span>;
         }
       },
       {
@@ -129,5 +129,3 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
       },
     ]
 };
-
-    

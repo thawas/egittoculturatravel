@@ -6,12 +6,30 @@
       "description": "A tour package offered by the travel agency.",
       "type": "object",
       "properties": {
-        "title": { "type": "string" },
+        "title": {
+          "type": "object",
+          "description": "The title of the tour in multiple languages.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
         "slug": {
           "type": "string",
           "description": "The URL-friendly slug for the tour."
         },
-        "description": { "type": "string" },
+        "description": {
+          "type": "object",
+          "description": "A short description of the tour in multiple languages.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
         "price": {
           "type": "number",
           "description": "The price of the tour in the default currency."
@@ -48,9 +66,36 @@
                 "type": "string"
             }
         },
-        "metaTitle": { "type": "string" },
-        "metaDescription": { "type": "string" },
-        "keywords": { "type": "string" },
+        "metaTitle": {
+            "type": "object",
+            "description": "SEO title in multiple languages.",
+            "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+            }
+        },
+        "metaDescription": {
+            "type": "object",
+            "description": "SEO meta description in multiple languages.",
+            "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+            }
+        },
+        "keywords": {
+            "type": "object",
+            "description": "SEO keywords in multiple languages.",
+            "properties": {
+                "en": { "type": "string" },
+                "it": { "type": "string" },
+                "ar": { "type": "string" },
+                "fr": { "type": "string" }
+            }
+        },
         "included": {
             "type": "array",
             "description": "List of items included in the tour package.",
