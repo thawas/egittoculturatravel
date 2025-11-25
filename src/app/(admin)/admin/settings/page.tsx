@@ -96,10 +96,13 @@ export default function AdminSettingsPage() {
       setLoading(true);
       const { settings: fetchedSettings, localizationConfig } = await getSettingsPageDataClient();
 
-      const availableLanguages = (localizationConfig?.languages || []).map(langString => {
-            const [code, name] = langString.split(',');
+      const availableLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+        if (typeof lang === 'string') {
+            const [code, name] = lang.split(',');
             return { code, name };
-        }).filter(lang => lang.code && lang.name);
+        }
+        return lang; // Already an object
+      }).filter((lang: Language) => lang && lang.code && lang.name);
 
       const availableCurrencies = localizationConfig?.currencies || [];
       
@@ -115,7 +118,8 @@ export default function AdminSettingsPage() {
       }
       setLoading(false);
     });
-  }, [form]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const processSubmit = async (values: SettingsFormValues) => {
     startTransition(async () => {
@@ -436,3 +440,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    

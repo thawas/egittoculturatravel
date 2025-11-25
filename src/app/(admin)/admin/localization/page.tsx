@@ -73,12 +73,12 @@ export default function AdminLocalizationPage() {
       try {
         const fetchedConfig = await getLocalizationConfigClient();
         if (fetchedConfig) {
-          const parsedLanguages = (fetchedConfig.languages || []).map((langString: any) => {
-              if (typeof langString === 'string') {
-                const [code, name] = langString.split(',');
+          const parsedLanguages = (fetchedConfig.languages || []).map((lang: any) => {
+              if (typeof lang === 'string') {
+                const [code, name] = lang.split(',');
                 return { code, name };
               }
-              return langString; // Already an object
+              return lang; // Already an object
           }).filter(lang => lang && lang.code && lang.name);
 
           form.reset({
@@ -256,3 +256,5 @@ export default function AdminLocalizationPage() {
     </div>
   );
 }
+
+    

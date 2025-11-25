@@ -26,7 +26,15 @@ export default function AdminTestimonialsClientPage() {
       setLoading(true);
       const { allTestimonials, localizationConfig } = await getTestimonialsPageDataClient();
       setItems(allTestimonials);
-      const validLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
+      
+      const validLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+        if (typeof lang === 'string') {
+          const [code, name] = lang.split(',');
+          return { code, name };
+        }
+        return lang; // Already an object
+      }).filter((lang: Language) => lang && lang.code && lang.name);
+
       setLanguages(validLanguages);
       setLoading(false);
     });
@@ -103,3 +111,5 @@ export default function AdminTestimonialsClientPage() {
     </div>
   );
 }
+
+    
