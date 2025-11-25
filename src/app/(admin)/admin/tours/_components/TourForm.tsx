@@ -121,7 +121,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const formRef = useRef<HTMLFormElement>(null);
 
-  const locales = languages.map(l => l.code);
+  const locales = useMemo(() => languages.map(l => l.code), [languages]);
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
   
@@ -144,7 +144,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   
   useEffect(() => {
     form.reset(getInitialValues(tour, locales));
-  }, [tour, form.reset, locales]);
+  }, [tour, locales, form.reset]);
 
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
