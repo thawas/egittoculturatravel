@@ -57,11 +57,9 @@ export interface Post {
     createdAt?: string;
     isPublished?: boolean;
     publishedAt?: string | null;
-    seo?: {
-        metaTitle?: string;
-        metaDescription?: string;
-        keywords?: string;
-    };
+    metaTitle?: string;
+    metaDescription?: string;
+    keywords?: string;
 }
 
 export interface Category {

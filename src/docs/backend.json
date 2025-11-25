@@ -126,15 +126,9 @@
         "isPublished": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "publishedAt": { "type": "string", "format": "date-time" },
-        "seo": {
-          "type": "object",
-          "description": "SEO related fields.",
-          "properties": {
-            "metaTitle": { "type": "string" },
-            "metaDescription": { "type": "string" },
-            "keywords": { "type": "string" }
-          }
-        }
+        "metaTitle": { "type": "string" },
+        "metaDescription": { "type": "string" },
+        "keywords": { "type": "string" }
       },
       "required": ["title", "slug", "content"]
     },

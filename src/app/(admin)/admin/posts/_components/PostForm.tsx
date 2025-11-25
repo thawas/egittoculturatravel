@@ -30,11 +30,9 @@ const formSchema = z.object({
   imageUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   isPublished: z.boolean().default(false),
   author: z.string().optional(),
-  seo: z.object({
-    metaTitle: z.string().optional(),
-    metaDescription: z.string().optional(),
-    keywords: z.string().optional(),
-  }).optional()
+  metaTitle: z.string().optional(),
+  metaDescription: z.string().optional(),
+  keywords: z.string().optional(),
 });
 
 
@@ -54,11 +52,9 @@ const getInitialValues = (post: Post | null | undefined): PostFormValues => {
         imageUrl: post?.imageUrl || '',
         isPublished: post?.isPublished || false,
         author: post?.author || '',
-        seo: {
-          metaTitle: post?.seo?.metaTitle || '',
-          metaDescription: post?.seo?.metaDescription || '',
-          keywords: post?.seo?.keywords || '',
-        }
+        metaTitle: post?.metaTitle || '',
+        metaDescription: post?.metaDescription || '',
+        keywords: post?.keywords || '',
     };
 }
 
@@ -73,6 +69,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
 
   useEffect(() => {
       form.reset(getInitialValues(post));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post, form.reset]);
   
   const processSubmit = async (values: PostFormValues) => {
@@ -192,7 +189,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
             <CardContent className="space-y-4">
                 <FormField
                     control={form.control}
-                    name="seo.metaTitle"
+                    name="metaTitle"
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>SEO Title</FormLabel>
@@ -205,7 +202,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
                 />
                 <FormField
                     control={form.control}
-                    name="seo.metaDescription"
+                    name="metaDescription"
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Meta Description</FormLabel>
@@ -218,7 +215,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
                 />
                 <FormField
                     control={form.control}
-                    name="seo.keywords"
+                    name="keywords"
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Keywords</FormLabel>
