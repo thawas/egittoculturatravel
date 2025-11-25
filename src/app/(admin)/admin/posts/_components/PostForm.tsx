@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useTransition } from 'react';
+import { useEffect, useTransition, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -44,6 +44,17 @@ type PostFormProps = {
   onFormSubmit: () => void;
 };
 
+function slugify(text: string): string {
+    return text
+        .toString()
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, '-') // Replace spaces with -
+        .replace(/[^\w\-]+/g, '') // Remove all non-word chars
+        .replace(/\-\-+/g, '-') // Replace multiple - with single -
+        .substring(0, 75); // Truncate to 75 chars
+}
+
 // Helper function to get initial values
 const getInitialValues = (post: Post | null | undefined): PostFormValues => {
     return {
@@ -62,6 +73,7 @@ const getInitialValues = (post: Post | null | undefined): PostFormValues => {
 
 export default function PostForm({ post, onFormSubmit }: PostFormProps) {
   const [isPending, startTransition] = useTransition();
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!post);
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
@@ -73,6 +85,14 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post, form.reset]);
   
+  const watchedTitle = form.watch('title');
+  useEffect(() => {
+      if (!isSlugManuallyEdited && watchedTitle && !post) {
+          const newSlug = slugify(watchedTitle);
+          form.setValue('slug', newSlug, { shouldValidate: true });
+      }
+  }, [watchedTitle, isSlugManuallyEdited, form, post]);
+
   const processSubmit = async (values: PostFormValues) => {
       startTransition(async () => {
         try {
@@ -129,7 +149,15 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder='my-awesome-post' {...field} disabled={!!post} />
+                <Input 
+                    placeholder='my-awesome-post' 
+                    {...field}
+                    onChange={(e) => {
+                        setIsSlugManuallyEdited(true);
+                        field.onChange(e);
+                    }}
+                    disabled={!!post} 
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

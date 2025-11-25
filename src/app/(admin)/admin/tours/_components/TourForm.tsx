@@ -86,6 +86,17 @@ type TourFormProps = {
   onCancel: () => void;
 };
 
+function slugify(text: string): string {
+    return text
+        .toString()
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, '-') // Replace spaces with -
+        .replace(/[^\w\-]+/g, '') // Remove all non-word chars
+        .replace(/\-\-+/g, '-') // Replace multiple - with single -
+        .substring(0, 75); // Truncate to 75 chars
+}
+
 const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.infer<ReturnType<typeof getFormSchema>> => {
   const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
   let itineraryData: ItineraryItem[] = [];
@@ -127,6 +138,7 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
 export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!tour);
   const formRef = useRef<HTMLFormElement>(null);
 
   const locales = useMemo(() => languages.map(l => l.code), [languages]);
@@ -152,6 +164,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   
   useEffect(() => {
     form.reset(getInitialValues(tour, locales));
+    setIsSlugManuallyEdited(!!tour);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour]);
 
 
@@ -159,6 +173,15 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     control: form.control,
     name: "itinerary",
   });
+  
+  const watchedTitle = form.watch('title.en');
+  useEffect(() => {
+      if (!isSlugManuallyEdited && watchedTitle) {
+          const newSlug = slugify(watchedTitle);
+          form.setValue('slug', newSlug, { shouldValidate: true });
+      }
+  }, [watchedTitle, isSlugManuallyEdited, form]);
+
 
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
@@ -285,7 +308,16 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <FormItem>
                 <FormLabel>Slug {requiredMarker}</FormLabel>
                 <FormControl>
-                    <Input placeholder="unique-tour-slug" {...field} value={field.value ?? ''} disabled={!!tour} />
+                    <Input 
+                        placeholder="unique-tour-slug" 
+                        {...field}
+                        value={field.value ?? ''}
+                        onChange={(e) => {
+                            setIsSlugManuallyEdited(true);
+                            field.onChange(e);
+                        }}
+                        disabled={!!tour} 
+                    />
                 </FormControl>
                  <FormDescription>
                     Must be unique. This is used in the URL.

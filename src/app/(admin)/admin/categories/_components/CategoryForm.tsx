@@ -41,10 +41,22 @@ type CategoryFormProps = {
 
 const NONE_VALUE = "__none__";
 
+function slugify(text: string): string {
+    return text
+        .toString()
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, '-') // Replace spaces with -
+        .replace(/[^\w\-]+/g, '') // Remove all non-word chars
+        .replace(/\-\-+/g, '-') // Replace multiple - with single -
+        .substring(0, 75); // Truncate to 75 chars
+}
+
 export default function CategoryForm({ category, allCategories, languages, onFormSubmit }: CategoryFormProps) {
   const [isPending, startTransition] = useTransition();
   const [parentCategories, setParentCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!category);
 
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -78,7 +90,16 @@ export default function CategoryForm({ category, allCategories, languages, onFor
 
   useEffect(() => {
     form.reset(defaultValues);
-  }, [category, form, defaultValues]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, form]);
+
+  const watchedTitle = form.watch('name.en');
+  useEffect(() => {
+      if (!isSlugManuallyEdited && watchedTitle) {
+          const newSlug = slugify(watchedTitle);
+          form.setValue('slug', newSlug, { shouldValidate: true });
+      }
+  }, [watchedTitle, isSlugManuallyEdited, form]);
 
   const processSubmit = (values: CategoryFormValues) => {
     startTransition(async () => {
@@ -147,7 +168,14 @@ export default function CategoryForm({ category, allCategories, languages, onFor
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder='e.g., activity-culinary' {...field} />
+                <Input 
+                  placeholder='e.g., activity-culinary' 
+                  {...field}
+                  onChange={(e) => {
+                    setIsSlugManuallyEdited(true);
+                    field.onChange(e);
+                  }}
+                 />
               </FormControl>
               <FormMessage />
             </FormItem>

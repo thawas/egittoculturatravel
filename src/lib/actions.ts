@@ -31,7 +31,7 @@ import {
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber, Content } from './definitions';
 import { z } from 'zod';
-import { adminAuth, adminStorage } from '@/firebase/admin';
+import { getAdminServices } from '@/firebase/admin';
 
 
 // ========== AUTH ACTIONS ==========
@@ -39,6 +39,7 @@ export async function setUserRole(uid: string): Promise<boolean> {
     const userCount = await getUserCount();
     // If this is the first user, make them an admin.
     if (userCount === 1) {
+        const { adminAuth } = await getAdminServices();
         await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
         await saveUser(uid, { role: 'admin' });
         return true;
@@ -55,6 +56,7 @@ const createUserSchema = z.object({
 });
 
 export async function createUser(userData: z.infer<typeof createUserSchema>) {
+    const { adminAuth } = await getAdminServices();
     const userRecord = await adminAuth.createUser({
         email: userData.email,
         password: userData.password,
@@ -74,6 +76,7 @@ export async function createUser(userData: z.infer<typeof createUserSchema>) {
 
 
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
+    const { adminAuth } = await getAdminServices();
     await adminAuth.setCustomUserClaims(uid, { role });
     await saveUser(uid, { role });
     revalidatePath('/admin/users');
@@ -239,9 +242,10 @@ export async function uploadImage(formData: FormData): Promise<{url: string} | {
     }
 
     try {
+        const { adminStorage } = await getAdminServices();
         const bucket = adminStorage.bucket();
         const fileBuffer = Buffer.from(await file.arrayBuffer());
-        const uniqueFilename = `${Date.now()}-${file.name}`;
+        const uniqueFilename = `${Date.now()}-${file.name.replace(/\s+/g, '_')}`;
         const fileUpload = bucket.file(`uploads/${uniqueFilename}`);
         
         await fileUpload.save(fileBuffer, {
@@ -257,6 +261,9 @@ export async function uploadImage(formData: FormData): Promise<{url: string} | {
 
     } catch (error) {
         console.error("Detailed error uploading file to Firebase Storage:", error);
-        return { error: "Failed to upload file." };
+        if (error instanceof Error) {
+            return { error: `Failed to upload file. Server error: ${error.message}` };
+        }
+        return { error: "Failed to upload file due to an unknown server error." };
     }
 }
