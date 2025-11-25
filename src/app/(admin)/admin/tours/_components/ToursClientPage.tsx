@@ -48,8 +48,10 @@ export default function AdminToursClientPage() {
   }
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (currentView === 'list') {
+      fetchData();
+    }
+  }, [currentView]);
 
   const handleEdit = (tour: Tour) => {
     let parsedItinerary: ItineraryItem[] = [];
@@ -119,7 +121,7 @@ export default function AdminToursClientPage() {
                     </p>
                 </div>
             </div>
-            {loading ? (
+            {loading || isPending ? (
               <Skeleton className="w-full h-screen" />
             ) : (
               <TourForm 

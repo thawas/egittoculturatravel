@@ -41,8 +41,10 @@ export default function AdminTestimonialsClientPage() {
   }
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (currentView === 'list') {
+      fetchData();
+    }
+  }, [currentView]);
 
   const handleEdit = (item: Testimonial) => {
     setSelectedItem(item);
@@ -84,7 +86,7 @@ export default function AdminTestimonialsClientPage() {
                     </p>
                 </div>
             </div>
-            {loading ? (
+            {loading || isPending ? (
                 <Skeleton className="h-96 w-full" />
             ) : (
                 <TestimonialForm testimonial={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
@@ -111,5 +113,3 @@ export default function AdminTestimonialsClientPage() {
     </div>
   );
 }
-
-    

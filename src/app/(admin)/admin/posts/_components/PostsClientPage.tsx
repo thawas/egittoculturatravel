@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
-import { getPostsPageDataClient } from '@/lib/client-data';
+import { getPostsClient } from '@/lib/client-data';
 import { Post } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
@@ -23,7 +23,7 @@ export default function AdminPostsClientPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const { allPosts } = await getPostsPageDataClient();
+      const allPosts = await getPostsClient(true);
       setItems(allPosts);
     } catch (error) {
       console.error("Failed to fetch posts", error);
@@ -110,5 +110,3 @@ export default function AdminPostsClientPage() {
     </div>
   );
 }
-
-    
