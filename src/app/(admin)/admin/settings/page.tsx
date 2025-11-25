@@ -31,6 +31,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import ImageUploader from '../../_components/ImageUploader';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -95,7 +96,11 @@ export default function AdminSettingsPage() {
       setLoading(true);
       const { settings: fetchedSettings, localizationConfig } = await getSettingsPageDataClient();
 
-      const availableLanguages = (localizationConfig?.languages || []).filter(l => l && l.code && l.name);
+      const availableLanguages = (localizationConfig?.languages || []).map(langString => {
+            const [code, name] = langString.split(',');
+            return { code, name };
+        }).filter(lang => lang.code && lang.name);
+
       const availableCurrencies = localizationConfig?.currencies || [];
       
       setLanguages(availableLanguages);
@@ -315,7 +320,20 @@ export default function AdminSettingsPage() {
                 {renderField('siteName', fieldLabels.siteName)}
                 {renderField('metaDescription', fieldLabels.metaDescription, 'textarea')}
                 {renderField('displaySiteName', fieldLabels.displaySiteName, 'switch')}
-                {renderField('logoUrl', fieldLabels.logoUrl, 'url')}
+                <FormField
+                  control={form.control}
+                  name="logoUrl"
+                  render={({ field }) => (
+                    <ImageUploader 
+                      label="Logo"
+                      initialImageUrl={field.value}
+                      onUploadComplete={(url) => {
+                        field.onChange(url);
+                        toast({ title: 'Logo updated.'});
+                      }}
+                    />
+                  )}
+                />
                 {renderField('logoAltText', fieldLabels.logoAltText)}
                 {renderField('defaultLanguage', fieldLabels.defaultLanguage)}
                 {renderField('defaultCurrency', fieldLabels.defaultCurrency)}
@@ -386,13 +404,14 @@ export default function AdminSettingsPage() {
                     control={form.control}
                     name="aiTripImageUrl"
                     render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>AI Section Image URL</FormLabel>
-                            <FormControl>
-                                <Input type="url" placeholder="https://example.com/ai_image.jpg" {...field} value={field.value || ''} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
+                       <ImageUploader 
+                          label="AI Section Image"
+                          initialImageUrl={field.value}
+                          onUploadComplete={(url) => {
+                            field.onChange(url);
+                            toast({ title: 'AI trip planner image updated.'});
+                          }}
+                        />
                     )}
                 />
             </CardContent>

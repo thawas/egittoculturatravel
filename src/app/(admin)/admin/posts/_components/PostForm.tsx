@@ -22,6 +22,7 @@ import { savePost } from '@/lib/actions';
 import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import ImageUploader from '../../../_components/ImageUploader';
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -138,13 +139,14 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
           control={form.control}
           name='imageUrl'
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Image URL</FormLabel>
-              <FormControl>
-                <Input type="url" placeholder='https://example.com/image.jpg' {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+             <ImageUploader 
+                label="Featured Image"
+                initialImageUrl={field.value}
+                onUploadComplete={(url) => {
+                    field.onChange(url);
+                    toast({ title: 'Featured image updated.'});
+                }}
+            />
           )}
         />
         <FormField

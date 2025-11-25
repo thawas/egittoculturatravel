@@ -31,7 +31,7 @@ import {
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber, Content } from './definitions';
 import { z } from 'zod';
-import { adminAuth } from '@/firebase/admin';
+import { adminAuth, adminStorage } from '@/firebase/admin';
 
 
 // ========== AUTH ACTIONS ==========
@@ -172,7 +172,7 @@ export async function deleteTestimonial(testimonialId: string) {
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
     await dbSaveSiteSettings({
-        defaultLanguage: config.languages?.[0]?.code,
+        defaultLanguage: config.languages?.[0]?.split(',')[0],
         defaultCurrency: config.currencies?.[0]?.code,
     });
     await dbSaveLocalizationConfig(config);
@@ -226,4 +226,36 @@ export async function saveContentAction(contentData: Partial<LocalizationString>
 export async function deleteContentAction(id: string) {
     await dbDeleteContent(id);
     revalidatePath('/admin/content');
+}
+
+export async function uploadImage(formData: FormData): Promise<{url: string} | {error: string}> {
+    const file = formData.get('file') as File;
+    if (!file) {
+        return { error: "No file provided" };
+    }
+
+    const bucket = adminStorage.bucket();
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    const uniqueFilename = `${Date.now()}-${file.name}`;
+    const fileUpload = bucket.file(`uploads/${uniqueFilename}`);
+    
+    try {
+        await fileUpload.save(fileBuffer, {
+            metadata: {
+                contentType: file.type,
+            },
+        });
+
+        // Make the file public
+        await fileUpload.makePublic();
+
+        // Get the public URL
+        const publicUrl = fileUpload.publicUrl();
+        
+        return { url: publicUrl };
+
+    } catch (error) {
+        console.error("Error uploading file to Firebase Storage:", error);
+        return { error: "Failed to upload file." };
+    }
 }
