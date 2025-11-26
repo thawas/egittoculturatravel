@@ -55,7 +55,6 @@ type OrderFormProps = {
   prefilledMessage?: string;
 };
 
-// This is the main exported component
 export default function OrderForm(props: OrderFormProps) {
   const { tourId, tourName, isQuoteRequest, onFormSubmit, dictionary, prefilledMessage } = props;
   const [isPending, startTransition] = useTransition();
@@ -108,7 +107,6 @@ export default function OrderForm(props: OrderFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-4">
-        {/* All the same form fields as the other component */}
         <FormField
           control={form.control}
           name="customerName"

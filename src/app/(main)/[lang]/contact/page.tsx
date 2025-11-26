@@ -7,48 +7,92 @@ import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { useDictionary } from "@/context/DictionaryContext";
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+
+const contactFormSchema = z.object({
+    name: z.string().min(2, 'Name is required'),
+    email: z.string().email('Invalid email address'),
+    message: z.string().min(10, 'Message must be at least 10 characters'),
+});
+
+type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 const ContactForm = () => {
   const { toast } = useToast();
   const { dictionary } = useDictionary();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsSubmitting(true);
+  const form = useForm<ContactFormValues>({
+    resolver: zodResolver(contactFormSchema),
+    defaultValues: { name: '', email: '', message: '' },
+  });
 
-    // Here you would typically send the form data to your server
-    // For now, we'll just simulate a delay and show a success message.
+  const handleSubmit = async (values: ContactFormValues) => {
+    setIsSubmitting(true);
+    // Here you would typically send the form data to your server.
+    // For this example, we'll simulate a delay and show a success message.
     await new Promise(resolve => setTimeout(resolve, 1000));
     
     toast({
       title: "Message Sent!",
       description: "Thank you for contacting us. We will get back to you shortly.",
     });
-    (event.target as HTMLFormElement).reset();
+    form.reset();
     setIsSubmitting(false);
   };
   
   if (!dictionary) return null;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div>
-        <Label htmlFor="name">{dictionary.tour.form.full_name}</Label>
-        <Input id="name" name="name" type="text" placeholder="John Doe" required />
-      </div>
-      <div>
-        <Label htmlFor="email">{dictionary.tour.form.email}</Label>
-        <Input id="email" name="email" type="email" placeholder="you@example.com" required />
-      </div>
-      <div>
-        <Label htmlFor="message">{dictionary.tour.form.message}</Label>
-        <Textarea id="message" name="message" placeholder={dictionary.tour.form.message_placeholder} required rows={6} />
-      </div>
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? dictionary.tour.form.sending : 'Send Message'}
-      </Button>
-    </form>
+    <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+            <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                    <FormItem>
+                        <Label htmlFor="name">{dictionary.tour.form.full_name}</Label>
+                        <FormControl>
+                            <Input id="name" placeholder="John Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                    <FormItem>
+                        <Label htmlFor="email">{dictionary.tour.form.email}</Label>
+                        <FormControl>
+                             <Input id="email" type="email" placeholder="you@example.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                    <FormItem>
+                        <Label htmlFor="message">{dictionary.tour.form.message}</Label>
+                        <FormControl>
+                            <Textarea id="message" placeholder={dictionary.tour.form.message_placeholder} rows={6} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? dictionary.tour.form.sending : 'Send Message'}
+            </Button>
+        </form>
+    </Form>
   )
 }
 
