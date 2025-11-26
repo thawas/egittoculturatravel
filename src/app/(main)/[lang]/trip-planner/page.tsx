@@ -8,9 +8,14 @@ import { getTours } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Locale } from '@/i18n-config';
 import { Tour } from '@/lib/definitions';
-import { Bot, User } from 'lucide-react';
+import { Bot, User, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import OrderForm from '../tours/[slug]/_components/OrderForm';
+import { getDictionary } from '@/lib/get-dictionary';
+import { toast } from '@/hooks/use-toast';
 
 function ItineraryResult() {
     const params = useParams();
@@ -20,16 +25,21 @@ function ItineraryResult() {
     const [itinerary, setItinerary] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [showBookingForm, setShowBookingForm] = useState(false);
+    const [dictionary, setDictionary] = useState<any>(null);
 
     useEffect(() => {
         if (!lang) return;
-        if (!query) {
-            setError('No prompt was provided. Please go back and describe your ideal trip.');
-            setLoading(false);
-            return;
-        }
+        
+        const fetchDeps = async () => {
+            if (!query) {
+                setError('No prompt was provided. Please go back and describe your ideal trip.');
+                setLoading(false);
+                return;
+            }
+            const dict = await getDictionary(lang);
+            setDictionary(dict);
 
-        const fetchItinerary = async () => {
             setLoading(true);
             setError('');
             try {
@@ -46,8 +56,15 @@ function ItineraryResult() {
             }
         };
 
-        fetchItinerary();
+        fetchDeps();
     }, [query, lang]);
+
+    if (!dictionary) {
+        return <Skeleton className="w-full h-screen" />;
+    }
+
+    const fullMessage = `Original Request: "${query}"\n\nAI-Generated Plan:\n${itinerary}`;
+
 
     return (
         <div className="container mx-auto max-w-3xl py-12 px-4">
@@ -80,8 +97,40 @@ function ItineraryResult() {
                         )}
                     </div>
                 </div>
-                 <div className="text-center pt-8">
-                    <Button asChild>
+
+                 <div className="text-center pt-8 border-t">
+                    <Collapsible open={showBookingForm} onOpenChange={setShowBookingForm}>
+                        <CollapsibleTrigger asChild>
+                            <Button size="lg">
+                                Book This Trip
+                                <ChevronDown className={`h-5 w-5 ml-2 transition-transform ${showBookingForm ? 'rotate-180' : ''}`} />
+                            </Button>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                             <Card className="mt-8 text-left">
+                                <CardHeader>
+                                    <CardTitle>Request This Custom Trip</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <OrderForm
+                                        tourId="custom-ai-trip"
+                                        tourName="Custom AI Trip Plan"
+                                        isQuoteRequest={true}
+                                        onFormSubmit={() => {
+                                            toast({ title: "Request Sent!", description: "We'll get back to you shortly with a quote for your custom trip." });
+                                            setShowBookingForm(false);
+                                        }}
+                                        dictionary={dictionary}
+                                        prefilledMessage={fullMessage}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </CollapsibleContent>
+                    </Collapsible>
+                </div>
+
+                 <div className="text-center pt-4">
+                    <Button variant="outline" asChild>
                         <Link href={`/${lang}`}>&larr; Back to Home</Link>
                     </Button>
                 </div>

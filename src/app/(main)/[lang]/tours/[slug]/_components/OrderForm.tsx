@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition } from 'react';
+import { useTransition, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -52,9 +52,10 @@ type OrderFormProps = {
   isQuoteRequest: boolean;
   onFormSubmit: () => void;
   dictionary: any;
+  prefilledMessage?: string;
 };
 
-const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dictionary }: OrderFormProps) => {
+const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dictionary, prefilledMessage }: OrderFormProps) => {
   const [isPending, startTransition] = useTransition();
   const { executeRecaptcha } = useGoogleReCaptcha();
 
@@ -66,9 +67,15 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
         customerPhone: '',
         numAdults: 1,
         numChildren: 0,
-        message: '',
+        message: prefilledMessage || '',
     },
   });
+
+  useEffect(() => {
+    if (prefilledMessage) {
+        form.setValue('message', prefilledMessage);
+    }
+  }, [prefilledMessage, form]);
 
   const processSubmit = (values: OrderFormValues) => {
     startTransition(async () => {
@@ -217,7 +224,7 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
           render={({ field }) => (
             <FormItem>
               <FormLabel>{dictionary.tour.form.message}</FormLabel>
-              <FormControl><Textarea placeholder={dictionary.tour.form.message_placeholder} {...field} /></FormControl>
+              <FormControl><Textarea placeholder={dictionary.tour.form.message_placeholder} {...field} rows={8} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
