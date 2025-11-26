@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition, useState, useEffect } from 'react';
+import { useTransition, useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -46,33 +46,27 @@ export default function TestimonialForm({ testimonial, languages, onFormSubmit }
   const formSchema = getFormSchema(locales);
   type TestimonialFormValues = z.infer<typeof formSchema>;
   
-  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const emptyLocalized = useMemo(() => locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {}), [locales]);
+
+  const defaultValues = useMemo(() => testimonial ? {
+      authorName: testimonial.authorName || emptyLocalized,
+      quote: testimonial.quote || emptyLocalized,
+      isVisible: testimonial.isVisible || false,
+    } : {
+      authorName: emptyLocalized,
+      quote: emptyLocalized,
+      isVisible: true,
+    }, [testimonial, emptyLocalized]);
+
 
   const form = useForm<TestimonialFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: testimonial ? {
-      authorName: testimonial.authorName || emptyLocalized,
-      quote: testimonial.quote || emptyLocalized,
-      isVisible: testimonial.isVisible || false,
-    } : {
-      authorName: emptyLocalized,
-      quote: emptyLocalized,
-      isVisible: true,
-    },
+    defaultValues,
   });
   
   useEffect(() => {
-    const defaultValues: TestimonialFormValues = testimonial ? {
-      authorName: testimonial.authorName || emptyLocalized,
-      quote: testimonial.quote || emptyLocalized,
-      isVisible: testimonial.isVisible || false,
-    } : {
-      authorName: emptyLocalized,
-      quote: emptyLocalized,
-      isVisible: true,
-    };
     form.reset(defaultValues);
-  }, [testimonial, form, emptyLocalized]);
+  }, [defaultValues, form]);
 
 
   const processSubmit = (values: TestimonialFormValues) => {
