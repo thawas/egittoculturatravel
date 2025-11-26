@@ -4,9 +4,6 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import ClientToursPage from "./_components/ClientToursPage";
 import { useEffect, useState } from "react";
-import { Topbar } from "@/components/Topbar";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { useParams } from "next/navigation";
 
 export default function ToursPage() {
@@ -28,17 +25,6 @@ export default function ToursPage() {
   }
   
   return (
-    <>
-      <div className="sticky top-0 z-50">
-        <Topbar lang={lang} dictionary={dictionary} />
-        <Header dictionary={dictionary} lang={lang} />
-      </div>
       <ClientToursPage dictionary={dictionary} />
-      <Footer
-        lang={lang}
-        footerDict={dictionary.footer}
-        navDict={dictionary.navigation}
-      />
-    </>
   );
 }

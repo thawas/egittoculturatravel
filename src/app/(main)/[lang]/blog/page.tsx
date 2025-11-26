@@ -12,9 +12,6 @@ import { getPostsClient } from '@/lib/client-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useParams } from 'next/navigation';
 import { getDictionary } from '@/lib/get-dictionary';
-import { Topbar } from '@/components/Topbar';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
 
 function BlogPageSkeleton() {
     return (
@@ -63,22 +60,12 @@ export default function BlogPage() {
 
   if (loading || !dictionary) {
       return (
-        <>
-            <div className="sticky top-0 z-50">
-                <Skeleton className='h-12 w-full'/>
-                <Skeleton className='h-20 w-full'/>
-            </div>
-            <BlogPageSkeleton />
-        </>
+        <BlogPageSkeleton />
       )
   }
 
   return (
     <>
-      <div className="sticky top-0 z-50">
-        <Topbar lang={lang} dictionary={dictionary} />
-        <Header dictionary={dictionary} lang={lang} />
-      </div>
       <div className="container mx-auto py-16 px-4">
         <h1 className="text-4xl font-bold text-center mb-4">{dictionary.home.discover.title}</h1>
         <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-12">
@@ -118,11 +105,6 @@ export default function BlogPage() {
           </div>
         )}
       </div>
-       <Footer
-        lang={lang}
-        footerDict={dictionary.footer}
-        navDict={dictionary.navigation}
-      />
     </>
   );
 }

@@ -5,9 +5,6 @@ import { getDictionary } from "@/lib/get-dictionary";
 import ClientTourPage from "./ClientTourPage";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Topbar } from "@/components/Topbar";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 
 export default function TourPage() {
   const params = useParams();
@@ -29,17 +26,6 @@ export default function TourPage() {
   }
 
   return (
-     <>
-      <div className="sticky top-0 z-50">
-        <Topbar lang={lang} dictionary={dictionary} />
-        <Header dictionary={dictionary} lang={lang} />
-      </div>
       <ClientTourPage dictionary={dictionary} />
-      <Footer
-        lang={lang}
-        footerDict={dictionary.footer}
-        navDict={dictionary.navigation}
-      />
-    </>
   );
 }
