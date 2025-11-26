@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -8,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { updateUserRole } from '@/lib/actions';
+import { updateUserRoleClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { UserProfile } from '@/lib/definitions';
 
@@ -24,11 +25,11 @@ export default function RoleSelector({ user, onRoleChange }: RoleSelectorProps) 
   const [currentRole, setCurrentRole] = useState(user.role || 'customer');
 
   const handleRoleChange = (newRole: string) => {
-    if (newRole === currentRole) return;
+    if (newRole === currentRole || !user.email) return;
 
     startTransition(async () => {
       try {
-        await updateUserRole(user.uid, newRole as any);
+        await updateUserRoleClient(user.email!, newRole as any);
         setCurrentRole(newRole);
         toast({
           title: 'Success',

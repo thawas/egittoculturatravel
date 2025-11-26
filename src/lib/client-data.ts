@@ -182,6 +182,14 @@ export async function saveUserClient(userData: Partial<UserProfile>) {
     return docId;
 }
 
+export async function updateUserRoleClient(email: string, role: 'admin' | 'editor' | 'customer') {
+    if (!email) {
+        throw new Error("User email is required to update a role.");
+    }
+    const userDocRef = doc(firestore, 'users', email);
+    await setDoc(userDocRef, { role }, { merge: true });
+}
+
 
 // Data Fetching Functions
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {

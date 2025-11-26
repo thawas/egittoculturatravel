@@ -182,31 +182,24 @@ export async function createUser(data: Partial<UserProfile>) {
   // In a production environment, a more robust solution (e.g., a callable function)
   // would be needed to create an auth user and a Firestore profile in a single transaction.
   const { adminDb } = await getAdminServices();
-  const uid = adminDb.collection('users').doc().id;
+  const email = data.email!;
 
   const newUser: UserProfile = {
-      uid: uid,
-      email: data.email!,
+      uid: data.uid || email, // Use email as fallback UID if not provided
+      email: email,
       displayName: data.displayName!,
       role: data.role!,
       photoURL: data.photoURL || '',
   };
   
-  await dbSaveUser(uid, newUser);
+  await dbSaveUser(email, newUser);
 
   revalidatePath('/admin/users');
-  return { uid: uid };
+  return { uid: email };
 }
 
-
+// THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED.
+// Role updates are now handled on the client-side.
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
-    const { adminAuth } = await getAdminServices();
-    try {
-        await adminAuth.setCustomUserClaims(uid, { role });
-    } catch(e) {
-        console.error(`Failed to set custom claims for ${uid}`, e);
-        // non-fatal, proceed to update firestore
-    }
-    await dbSaveUser(uid, { role });
-    revalidatePath('/admin/users');
+    throw new Error("updateUserRole is deprecated. Use client-side implementation.");
 }
