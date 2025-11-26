@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
+import { useDictionary } from "@/context/DictionaryContext";
 
 const navLinks = [
   { href: "/", label: "home" },
@@ -21,7 +22,8 @@ const navLinks = [
   { href: "/contact", label: "contact" },
 ];
 
-export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) => {
+export const Header = ({ lang }: { lang: Locale }) => {
+  const { dictionary } = useDictionary();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
@@ -66,6 +68,16 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
   const headerStyle = {
     color: isScrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))',
   };
+
+  if (!dictionary) {
+    return (
+      <header className="h-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-full">
+          {/* Skeleton or loading state */}
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header 

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "./ui/button";
 import Link from "next/link";
+import { useDictionary } from "@/context/DictionaryContext";
 
 
 const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -24,7 +25,8 @@ const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) => {
+export const Topbar = ({ lang }: { lang: Locale }) => {
+    const { dictionary } = useDictionary();
     const pathname = usePathname();
     const router = useRouter();
     const { currency, setCurrency, currencies } = useCurrency();
@@ -117,6 +119,7 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
                             <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-8 px-2" style={linkStyle}>
                                 <span className="font-semibold">{currentCurrencySymbol}</span>
+                                <span className="ml-1 hidden sm:inline">{currency.toUpperCase()}</span>
                             </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>

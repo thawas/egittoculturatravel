@@ -17,6 +17,7 @@ import { useTransition, useState, useEffect } from "react";
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
 import { Locale, i18n } from "@/i18n-config";
+import { useDictionary } from "@/context/DictionaryContext";
 
 
 const formSchema = z.object({
@@ -25,7 +26,8 @@ const formSchema = z.object({
 
 type SubscriberFormValues = z.infer<typeof formSchema>;
 
-export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict: any, lang: Locale }) => {
+export const Footer = ({ lang }: { lang: Locale }) => {
+  const { dictionary } = useDictionary();
   const [isPending, startTransition] = useTransition();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const { toast } = useToast();
@@ -62,15 +64,15 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
       try {
         await saveSubscriber(data.email);
         toast({
-          title: footerDict.newsletter.success_title || "Subscribed!",
-          description: footerDict.newsletter.success_description || "Thank you for subscribing to our newsletter.",
+          title: dictionary.footer.newsletter.success_title || "Subscribed!",
+          description: dictionary.footer.newsletter.success_description || "Thank you for subscribing to our newsletter.",
         });
         form.reset();
       } catch (error) {
         toast({
           variant: "destructive",
-          title: footerDict.newsletter.error_title || "Error",
-          description: footerDict.newsletter.error_description || "Something went wrong. Please try again.",
+          title: dictionary.footer.newsletter.error_title || "Error",
+          description: dictionary.footer.newsletter.error_description || "Something went wrong. Please try again.",
         });
       }
     });
@@ -87,6 +89,10 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
       { href: settings?.socialTwitter, Icon: Twitter },
       { href: settings?.socialYoutube, Icon: Youtube },
   ];
+  
+  if (!dictionary) {
+    return <footer style={footerStyle} className="text-sm h-96"></footer>;
+  }
 
   return (
     <footer style={footerStyle} className="text-sm">
@@ -97,7 +103,7 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
                 <Link href={getLinkPath('/')} className="inline-block">
                      <Image src={logoUrl} alt={`${siteName} Logo`} width={180} height={63} />
                 </Link>
-                <p>{footerDict.description}</p>
+                <p>{dictionary.footer.description}</p>
                  <div className="flex space-x-2">
                     {socialLinks.map(({ href, Icon }) => (
                         href && <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
@@ -109,20 +115,20 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
 
             {/* Column 2: Links */}
             <div>
-                <h3 className="font-bold text-white mb-4 uppercase">{footerDict.links.title}</h3>
+                <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.links.title}</h3>
                 <ul className="space-y-2">
-                    <li><Link href={getLinkPath('/')} className="hover:text-white transition-colors">{navDict.home}</Link></li>
-                    <li><Link href={getLinkPath('/tours')} className="hover:text-white transition-colors">{navDict.tours}</Link></li>
-                    <li><Link href={getLinkPath('/blog')} className="hover:text-white transition-colors">{navDict.blog}</Link></li>
-                    <li><Link href={getLinkPath('/about')} className="hover:text-white transition-colors">{navDict.about}</Link></li>
-                     <li><Link href={getLinkPath('/testimonials')} className="hover:text-white transition-colors">{navDict.testimonials}</Link></li>
-                    <li><Link href={getLinkPath('/contact')} className="hover:text-white transition-colors">{navDict.contact}</Link></li>
+                    <li><Link href={getLinkPath('/')} className="hover:text-white transition-colors">{dictionary.navigation.home}</Link></li>
+                    <li><Link href={getLinkPath('/tours')} className="hover:text-white transition-colors">{dictionary.navigation.tours}</Link></li>
+                    <li><Link href={getLinkPath('/blog')} className="hover:text-white transition-colors">{dictionary.navigation.blog}</Link></li>
+                    <li><Link href={getLinkPath('/about')} className="hover:text-white transition-colors">{dictionary.navigation.about}</Link></li>
+                     <li><Link href={getLinkPath('/testimonials')} className="hover:text-white transition-colors">{dictionary.navigation.testimonials}</Link></li>
+                    <li><Link href={getLinkPath('/contact')} className="hover:text-white transition-colors">{dictionary.navigation.contact}</Link></li>
                 </ul>
             </div>
 
              {/* Column 3: Contact */}
             <div>
-                 <h3 className="font-bold text-white mb-4 uppercase">{footerDict.contact.title}</h3>
+                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.contact.title}</h3>
                  <ul className="space-y-3">
                      {settings?.address && <li className="flex items-start gap-3"><MapPin className="h-4 w-4 mt-1 text-primary shrink-0" /><span>{settings.address}</span></li>}
                      {settings?.contactEmail && <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-primary shrink-0" /><a href={`mailto:${settings.contactEmail}`} className="hover:text-white">{settings.contactEmail}</a></li>}
@@ -132,8 +138,8 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
 
             {/* Column 4: Newsletter */}
             <div>
-                 <h3 className="font-bold text-white mb-4 uppercase">{footerDict.newsletter.title}</h3>
-                 <p className="mb-4">{footerDict.newsletter.description}</p>
+                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.newsletter.title}</h3>
+                 <p className="mb-4">{dictionary.footer.newsletter.description}</p>
                  <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="flex space-x-2">
                       <FormField
@@ -142,7 +148,7 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
                         render={({ field }) => (
                           <FormItem className="flex-grow">
                             <FormControl>
-                              <Input type="email" placeholder={footerDict.newsletter.placeholder} className="bg-white/10 border-white/20 placeholder:text-zinc-400" {...field} />
+                              <Input type="email" placeholder={dictionary.footer.newsletter.placeholder} className="bg-white/10 border-white/20 placeholder:text-zinc-400" {...field} />
                             </FormControl>
                             <FormMessage className="text-red-400 text-xs mt-1" />
                           </FormItem>
@@ -158,7 +164,7 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
       </div>
       <div className="border-t border-white/10">
         <div className="container mx-auto py-4 text-center text-xs">
-            <p>&copy; {new Date().getFullYear()} {siteName}. {footerDict.rights}.</p>
+            <p>&copy; {new Date().getFullYear()} {siteName}. {dictionary.footer.rights}.</p>
         </div>
       </div>
     </footer>
