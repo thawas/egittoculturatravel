@@ -12,6 +12,9 @@ import {
 import { AdminNav } from './_components/AdminNav';
 import { Loader } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
+import { useToast } from '@/hooks/use-toast';
+
+const restrictedEditorRoutes = ['/admin/users', '/admin/settings', '/admin/localization'];
 
 export default function AdminLayout({
   children,
@@ -19,9 +22,10 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { user, loading: authLoading } = useFirebase();
-  const { isAuthorized, loading: roleLoading } = useAuthorizedUser();
+  const { isAuthorized, loading: roleLoading, role } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
+  const { toast } = useToast();
 
   const isLoading = authLoading || roleLoading;
 
@@ -30,30 +34,38 @@ export default function AdminLayout({
       return; // Wait until all loading is complete
     }
 
-    // Define routes that don't require authentication
     const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
 
-    // If no user is logged in, redirect to login page
+    // If no user is logged in and not on a public route, redirect to login
     if (!user && !publicAdminRoutes.includes(pathname)) {
       router.replace('/admin/login');
       return;
     }
     
-    // If a user is logged in but trying to access a public route
     if (user) {
-        // If they are authorized and on a public route, redirect to dashboard
+        // If authorized and on a public route, redirect to dashboard
         if (isAuthorized && publicAdminRoutes.includes(pathname)) {
             router.replace('/admin');
             return;
         }
-        // If they are not authorized and not already on the not-authorized page, redirect there
+        // If not authorized and not on the "not-authorized" page, redirect there
         if (!isAuthorized && !publicAdminRoutes.includes(pathname)) {
              router.replace('/admin/not-authorized');
              return;
         }
+        // If user is an editor and trying to access a restricted route
+        if (role === 'editor' && restrictedEditorRoutes.some(route => pathname.startsWith(route))) {
+            toast({
+                variant: 'destructive',
+                title: 'Access Denied',
+                description: 'You are not authorized to access that page.',
+            });
+            router.replace('/admin');
+            return;
+        }
     }
 
-  }, [user, isAuthorized, isLoading, router, pathname]);
+  }, [user, isAuthorized, isLoading, router, pathname, role, toast]);
 
   // Initial loading state for the entire admin section
   if (isLoading) {
