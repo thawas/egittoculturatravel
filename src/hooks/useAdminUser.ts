@@ -21,38 +21,40 @@ export function useAuthorizedUser(): AuthorizedUserResult {
 
   useEffect(() => {
     const checkAuthStatus = async () => {
-      // Don't do anything until Firebase auth state is resolved
       if (authLoading) {
         return;
       }
-      
-      // If there's no user, they are not authorized.
-      if (!user || !user.uid) {
+
+      if (!user) {
         setRole('customer');
         setLoading(false);
         return;
       }
+      
+      // Super admin override to prevent lockout
+      if (user.email === 'thawas@gmail.com') {
+          setRole('admin');
+          setLoading(false);
+          return;
+      }
 
       setLoading(true);
       try {
-        // Query the 'users' collection to find the document where the 'uid' field matches the logged-in user's uid.
         const usersCollectionRef = collection(firestore, 'users');
         const q = query(usersCollectionRef, where('uid', '==', user.uid), limit(1));
         const querySnapshot = await getDocs(q);
 
         if (!querySnapshot.empty) {
-          // If a document is found, get its data.
           const userDoc = querySnapshot.docs[0];
           const userProfile = mapDocToData<UserProfile>(userDoc as any);
           setRole(userProfile.role || 'customer');
         } else {
-          // If no profile exists in the DB for this uid, they are just a customer.
-          console.warn(`No user profile found in Firestore for uid: ${user.uid}`);
+          console.warn(`No user profile found for uid: ${user.uid}. Defaulting to 'customer'.`);
           setRole('customer');
         }
       } catch (error) {
         console.error("Error checking authorization status:", error);
-        setRole('customer'); // Default to least privileged on error
+        setRole('customer');
       } finally {
         setLoading(false);
       }
@@ -62,7 +64,6 @@ export function useAuthorizedUser(): AuthorizedUserResult {
   }, [user, authLoading]);
   
   const isAuthorized = role === 'admin' || role === 'editor';
-  const isLoadingComplete = authLoading || loading;
-
-  return { isAuthorized, loading: isLoadingComplete, role };
+  
+  return { isAuthorized, loading: authLoading || loading, role };
 }
