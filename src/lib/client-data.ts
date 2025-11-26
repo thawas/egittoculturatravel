@@ -1,12 +1,11 @@
 
-
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 import { mapDocToData } from './utils';
 import { verifyRecaptcha } from './actions';
-import { Locale } from '@/i18n-config';
+import { Locale, i18n } from '@/i18n-config';
 
 // Helper function to remove undefined values from an object
 function removeUndefinedValues(obj: any): any {
@@ -183,58 +182,80 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
 }
 
 export async function getPostsClient(includeAll: boolean = false, limitNum?: number): Promise<Post[]> {
-  let postsQuery;
   const postsCollection = collection(firestore, "posts");
+  let postsQuery: any;
 
   if (includeAll) {
-    // For admin, fetch all documents. Sorting will be done client-side.
+    // For admin, fetch all documents without sorting at the query level
+    // to avoid index dependency issues if 'createdAt' is missing on some docs.
     postsQuery = query(postsCollection);
   } else {
-    // For public pages, filter by isPublished.
-    postsQuery = query(postsCollection, where('isPublished', '==', true));
+    // For public pages, filter by isPublished and sort by publishedAt.
+    // This requires a composite index on (isPublished, publishedAt).
+    // A fallback to sorting client-side is provided if this query fails.
+    postsQuery = query(
+      postsCollection, 
+      where('isPublished', '==', true), 
+      orderBy('publishedAt', 'desc')
+    );
   }
-  
+
   if (limitNum) {
     postsQuery = query(postsQuery, limit(limitNum));
   }
-
+  
   try {
     const snapshot = await getDocs(postsQuery);
     let posts = snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
-
-    // Manual sort by date as Firestore requires an index for this on complex queries.
-    // This is safer as it won't fail if a document is missing a date field.
-    posts.sort((a, b) => {
-        const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
-        const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();
-        return dateB - dateA;
-    });
+    
+    if (includeAll) {
+      // If we fetched all for admin, sort them safely on the client.
+      posts.sort((a, b) => {
+          const dateA = new Date(a.createdAt || 0).getTime();
+          const dateB = new Date(b.createdAt || 0).getTime();
+          return dateB - dateA;
+      });
+    }
 
     return posts;
   } catch (e) {
-    console.error("[client-data.ts] Firestore error getting posts:", e);
-    return [];
+     console.error("[client-data.ts] Firestore error getting posts:", e);
+      // Fallback for public pages if the composite index is missing
+      if (!includeAll) {
+          console.warn("Falling back to client-side filtering for posts.");
+          const allPostsQuery = query(collection(firestore, "posts"));
+          const allPostsSnapshot = await getDocs(allPostsQuery);
+          const allPosts = allPostsSnapshot.docs.map(doc => mapDocToData<Post>(doc as any));
+          
+          let filteredAndSorted = allPosts.filter(p => p.isPublished);
+          filteredAndSorted.sort((a, b) => {
+              const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
+              const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();
+              return dateB - dateA;
+          });
+
+          return limitNum ? filteredAndSorted.slice(0, limitNum) : filteredAndSorted;
+      }
+      return []; // Return empty if error occurs in admin view
   }
 }
 
 
 export async function getPostBySlugClient(slug: string, lang: Locale): Promise<Post | null> {
-    if (!slug || !lang) return null;
+    if (!slug) return null;
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, where(`slug.${lang}`, '==', slug), limit(1));
+    const localesToSearch = i18n.locales;
+
     try {
-        const snapshot = await getDocs(q);
-        if (snapshot.empty) {
-            // Fallback to searching in default language if not found
-            const fallbackQuery = query(postsCollection, where(`slug.en`, '==', slug), limit(1));
-            const fallbackSnapshot = await getDocs(fallbackQuery);
-            if (fallbackSnapshot.empty) {
-                console.warn(`[client-data.ts] Post with slug "${slug}" not found in lang "${lang}" or fallback "en".`);
-                return null;
+        for (const locale of localesToSearch) {
+            const q = query(postsCollection, where(`slug.${locale}`, '==', slug), limit(1));
+            const snapshot = await getDocs(q);
+            if (!snapshot.empty) {
+                return mapDocToData<Post>(snapshot.docs[0] as any);
             }
-            return mapDocToData<Post>(fallbackSnapshot.docs[0] as any);
         }
-        return mapDocToData<Post>(snapshot.docs[0] as any);
+        console.warn(`[client-data.ts] Post with slug "${slug}" not found in any language.`);
+        return null;
     } catch (e) {
         console.error(`[client-data.ts] Firestore error getting post by slug:`, e);
         return null;
@@ -499,5 +520,3 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
-
-    

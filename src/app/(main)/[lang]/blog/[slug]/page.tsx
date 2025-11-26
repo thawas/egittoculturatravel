@@ -1,39 +1,99 @@
 
+'use client';
 
-import { getPostBySlug } from "@/lib/data";
-import { Locale } from "@/i18n-config";
+import { Locale, i18n } from "@/i18n-config";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Calendar, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Post } from "@/lib/definitions";
+import { useEffect, useState } from "react";
+import { getPostBySlugClient } from "@/lib/client-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
-async function getPost(slug: string): Promise<Post | null> {
-    // Pass the language to get the specific post version if slugs are different per language
-    const post = await getPostBySlug(slug);
-    return post;
+function PostPageSkeleton() {
+    return (
+        <div className="container mx-auto py-12 px-4 max-w-4xl">
+            <Skeleton className="h-10 w-48 mb-8" />
+            <Skeleton className="h-12 w-3/4 mb-4" />
+            <div className="flex items-center space-x-4 mb-8">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-5 w-20" />
+            </div>
+            <Skeleton className="h-96 w-full rounded-lg mb-8" />
+            <div className="space-y-4">
+                <Skeleton className="h-6 w-full" />
+                <Skeleton className="h-6 w-full" />
+                <Skeleton className="h-6 w-5/6" />
+            </div>
+        </div>
+    );
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string, lang: Locale } }) {
-    const post = await getPost(params.slug);
-    const dictionary = await getDictionary(params.lang);
 
-    if (!post) {
-        notFound();
-    }
+export default function BlogPostPage() {
+    const params = useParams();
+    const lang = params.lang as Locale;
+    const slug = params.slug as string;
     
-    const title = post.title?.[params.lang] || post.title?.['en'];
-    const content = post.content?.[params.lang] || post.content?.['en'];
+    const [post, setPost] = useState<Post | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchPost = async () => {
+            if (!slug || !lang) {
+                setError("Post slug or language is missing.");
+                setLoading(false);
+                return;
+            }
+            setLoading(true);
+            try {
+                const postData = await getPostBySlugClient(slug, lang);
+                if (!postData) {
+                    setError("Post not found.");
+                } else {
+                    setPost(postData);
+                    setError(null);
+                }
+            } catch (e) {
+                console.error("Failed to fetch post:", e);
+                setError("Failed to load post details.");
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchPost();
+    }, [slug, lang]);
+    
+    if (loading) {
+        return <PostPageSkeleton />;
+    }
+
+    if (error || !post) {
+      return (
+          <div className="container mx-auto py-20 text-center">
+              <h2 className="text-2xl font-bold mb-4">404 - Post Not Found</h2>
+              <p className="text-muted-foreground mb-8">{error || "The post you are looking for does not exist."}</p>
+              <Button asChild>
+                  <Link href={`/${lang}/blog`}>Back to Blog</Link>
+              </Button>
+          </div>
+      );
+  }
+
+    const title = post.title?.[lang] || post.title?.['en'];
+    const content = post.content?.[lang] || post.content?.['en'];
 
     return (
         <div className="container mx-auto py-12 px-4 max-w-4xl">
             <article>
                 <header className="mb-8">
                      <Button variant="outline" asChild className="mb-8">
-                        <Link href={`/${params.lang}/blog`}>&larr; Back to Blog</Link>
+                        <Link href={`/${lang}/blog`}>&larr; Back to Blog</Link>
                     </Button>
                     <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">{title}</h1>
                     <div className="flex items-center text-muted-foreground text-sm space-x-4">
@@ -41,7 +101,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string,
                             <div className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4"/>
                                 <time dateTime={post.createdAt}>
-                                    {new Date(post.createdAt).toLocaleDateString(params.lang, {
+                                    {new Date(post.createdAt).toLocaleDateString(lang, {
                                         year: 'numeric',
                                         month: 'long',
                                         day: 'numeric',
@@ -77,4 +137,3 @@ export default async function BlogPostPage({ params }: { params: { slug: string,
         </div>
     );
 }
-

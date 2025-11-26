@@ -301,5 +301,3 @@ export async function deleteContentAction(id: string) {
     const { adminDb } = await getAdminServices();
     await adminDb.doc(`content/${id}`).delete();
 }
-
-    
