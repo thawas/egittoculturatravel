@@ -21,7 +21,6 @@ import { Slider, Language } from '@/lib/definitions';
 import { saveSliderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import ImageUploader from '../../../_components/ImageUploader';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -31,7 +30,7 @@ const getFormSchema = (locales: string[]) => z.object({
   title: createOptionalLocalizedStringSchema(locales),
   description: createOptionalLocalizedStringSchema(locales),
   buttonText: createOptionalLocalizedStringSchema(locales),
-  imageUrl: z.string().url('Must be a valid URL'),
+  imageUrl: z.string().min(1, 'Image URL is required.').url('Must be a valid URL.'),
   buttonUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   order: z.preprocess(
     (a) => a === '' || a === null || a === undefined ? 0 : parseInt(z.string().parse(a), 10),
@@ -85,7 +84,12 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
         try {
-            await saveSliderClient(values, slider?.id);
+            const dataToSave = {
+                ...values,
+                order: Number(values.order) || 0,
+                overlayOpacity: Number(values.overlayOpacity) ?? 0,
+            };
+            await saveSliderClient(dataToSave, slider?.id);
             toast({
                 title: "Success",
                 description: `Slide has been ${slider ? 'updated' : 'created'}.`,
@@ -155,18 +159,22 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
             </TabsContent>
           ))}
         </Tabs>
-
+        
         <FormField
-          control={form.control}
-          name='imageUrl'
-          render={({ field }) => (
-            <ImageUploader 
-              label="Slider Image"
-              initialImageUrl={field.value}
-              onUploadComplete={(url) => field.onChange(url)}
-            />
-          )}
+            control={form.control}
+            name="imageUrl"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Image URL</FormLabel>
+                    <FormControl>
+                        <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
+                    </FormControl>
+                    <FormDescription>The full URL for the background image.</FormDescription>
+                    <FormMessage />
+                </FormItem>
+            )}
         />
+
 
         <FormField
           control={form.control}
