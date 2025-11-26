@@ -21,6 +21,7 @@ import { Slider, Language } from '@/lib/definitions';
 import { saveSliderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import ImageUploader from '../../../_components/ImageUploader';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -33,12 +34,12 @@ const getFormSchema = (locales: string[]) => z.object({
   imageUrl: z.string().url('Must be a valid URL'),
   buttonUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   order: z.preprocess(
-    (a) => a === '' || a === null || a === undefined ? undefined : parseInt(z.string().parse(a), 10),
+    (a) => a === '' || a === null || a === undefined ? 0 : parseInt(z.string().parse(a), 10),
     z.number().min(0, 'Order must be a non-negative number').optional()
   ),
   overlayColor: z.string().optional(),
   overlayOpacity: z.preprocess(
-    (a) => a === '' || a === null || a === undefined ? undefined : Number(a),
+    (a) => a === '' || a === null || a === undefined ? 0 : Number(a),
     z.number().min(0).max(100, 'Opacity must be between 0 and 100').optional()
   ),
 });
@@ -159,15 +160,14 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
           control={form.control}
           name='imageUrl'
           render={({ field }) => (
-            <FormItem>
-                <FormLabel>Image URL</FormLabel>
-                <FormControl>
-                    <Input placeholder="https://example.com/image.jpg" {...field} />
-                </FormControl>
-                <FormMessage />
-            </FormItem>
+            <ImageUploader 
+              label="Slider Image"
+              initialImageUrl={field.value}
+              onUploadComplete={(url) => field.onChange(url)}
+            />
           )}
         />
+
         <FormField
           control={form.control}
           name='buttonUrl'

@@ -78,22 +78,24 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   }, [tours]);
 
   useEffect(() => {
-    // Set initial price range only once after tours (and maxPrice) are loaded
     if (tours.length > 0) {
       const urlMinPrice = searchParams.get('minPrice');
       const urlMaxPrice = searchParams.get('maxPrice');
       const min = urlMinPrice ? Number(urlMinPrice) : 0;
       const max = urlMaxPrice ? Number(urlMaxPrice) : maxPrice;
       setPriceRange([min, max]);
-    }
-  }, [tours, maxPrice, searchParams]);
 
-  useEffect(() => {
-    const urlCategories = searchParams.get('category');
-    if (urlCategories) {
-      setSelectedCategories(urlCategories.split(','));
+      const urlCategories = searchParams.get('category');
+      if (urlCategories) {
+        // Find the category ID from the slug
+        const categorySlugs = urlCategories.split(',');
+        const categoryIds = categoryData.filter(c => categorySlugs.includes(c.slug)).map(c => c.id);
+        setSelectedCategories(categoryIds);
+      } else {
+        setSelectedCategories([]);
+      }
     }
-  }, [searchParams]);
+  }, [tours, maxPrice, searchParams, categories]);
 
 
   const filteredAndSortedTours = useMemo(() => {
@@ -142,7 +144,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
     <div className="container mx-auto py-12 px-4">
         <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
         <div className="grid md:grid-cols-[280px_1fr] gap-8">
-            <aside>
+            <aside className="sticky top-24 h-fit">
                 <TourFilters 
                     categories={categories}
                     selectedCategories={selectedCategories}
