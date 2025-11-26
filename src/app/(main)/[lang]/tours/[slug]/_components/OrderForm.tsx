@@ -82,7 +82,7 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
   const processSubmit = (values: OrderFormValues) => {
     startTransition(async () => {
       let token: string | undefined;
-      if (executeRecaptcha) {
+       if (executeRecaptcha) {
         token = await executeRecaptcha('bookingForm');
       }
 
@@ -177,7 +177,7 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
           render={({ field }) => (
             <FormItem>
               <FormLabel>{dictionary.tour.form.departure_city || 'Departure City'}</FormLabel>
-              <FormControl><Input placeholder={dictionary.tour.form.departure_city_placeholder || "e.g., New York, London"} {...field} /></FormControl>
+              <FormControl><Input placeholder={dictionary.tour.form.departure_city_placeholder || "e.g., New York, London"} {...field} value={field.value || ''} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -229,7 +229,7 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
           render={({ field }) => (
             <FormItem>
               <FormLabel>{dictionary.tour.form.message}</FormLabel>
-              <FormControl><Textarea placeholder={dictionary.tour.form.message_placeholder} {...field} rows={8} /></FormControl>
+              <FormControl><Textarea placeholder={dictionary.tour.form.message_placeholder} {...field} value={field.value || ''} rows={8} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
