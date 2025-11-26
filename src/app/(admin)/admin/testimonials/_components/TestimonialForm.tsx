@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition, useState, useEffect, useMemo } from 'react';
+import { useTransition, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -48,7 +48,9 @@ export default function TestimonialForm({ testimonial, languages, onFormSubmit }
   
   const emptyLocalized = useMemo(() => locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {}), [locales]);
 
-  const defaultValues = useMemo(() => testimonial ? {
+  const form = useForm<TestimonialFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: testimonial ? {
       authorName: testimonial.authorName || emptyLocalized,
       quote: testimonial.quote || emptyLocalized,
       isVisible: testimonial.isVisible || false,
@@ -56,18 +58,8 @@ export default function TestimonialForm({ testimonial, languages, onFormSubmit }
       authorName: emptyLocalized,
       quote: emptyLocalized,
       isVisible: true,
-    }, [testimonial, emptyLocalized]);
-
-
-  const form = useForm<TestimonialFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues,
+    },
   });
-  
-  useEffect(() => {
-    form.reset(defaultValues);
-  }, [defaultValues, form]);
-
 
   const processSubmit = (values: TestimonialFormValues) => {
     startTransition(async () => {
@@ -97,7 +89,7 @@ export default function TestimonialForm({ testimonial, languages, onFormSubmit }
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <Tabs defaultValue={languages[0]?.code} className="w-full">
+        <Tabs defaultValue={languages.length > 0 ? languages[0].code : 'en'} className="w-full">
           <TabsList>
             {languages.map(lang => (
               <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>

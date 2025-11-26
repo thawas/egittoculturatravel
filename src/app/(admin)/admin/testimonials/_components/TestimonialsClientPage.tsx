@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition, useEffect, useCallback } from 'react';
 import { getTestimonialsPageDataClient } from '@/lib/client-data';
 import { Testimonial, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
@@ -21,7 +21,7 @@ export default function AdminTestimonialsClientPage() {
   const [selectedItem, setSelectedItem] = useState<Testimonial | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const fetchData = () => {
+  const fetchData = useCallback(() => {
     startTransition(async () => {
       setLoading(true);
       const { allTestimonials, localizationConfig } = await getTestimonialsPageDataClient();
@@ -38,13 +38,12 @@ export default function AdminTestimonialsClientPage() {
       setLanguages(validLanguages);
       setLoading(false);
     });
-  }
+  }, []);
 
   useEffect(() => {
-    if (currentView === 'list') {
-      fetchData();
-    }
-  }, [currentView]);
+    // Only fetch data once when the component mounts
+    fetchData();
+  }, [fetchData]);
 
   const handleEdit = (item: Testimonial) => {
     setSelectedItem(item);
@@ -59,7 +58,7 @@ export default function AdminTestimonialsClientPage() {
   const handleFormClose = () => {
     setCurrentView('list');
     setSelectedItem(null);
-    fetchData();
+    fetchData(); // Refetch data after a change
   }
   
   const handleBackToList = () => {
@@ -89,7 +88,12 @@ export default function AdminTestimonialsClientPage() {
             {loading || isPending ? (
                 <Skeleton className="h-96 w-full" />
             ) : (
-                <TestimonialForm testimonial={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+                <TestimonialForm 
+                    key={selectedItem?.id || 'new-testimonial'}
+                    testimonial={selectedItem} 
+                    languages={languages} 
+                    onFormSubmit={handleFormClose} 
+                />
             )}
         </div>
     )
