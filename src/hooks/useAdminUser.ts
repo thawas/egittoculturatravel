@@ -16,62 +16,44 @@ type AuthorizedUserResult = {
 
 export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
-  const [isAuthorized, setIsAuthorized] = useState(false);
   const [role, setRole] = useState<UserProfile['role'] | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const checkAuthStatus = async (currentUser: typeof user) => {
-      // Start loading when we begin the check
-      setLoading(true);
-
-      if (!currentUser || !currentUser.email) {
-        setIsAuthorized(false);
-        setRole(null);
-        setLoading(false);
-        return;
-      }
-
-      // Special case for the primary admin to prevent lockout.
-      if (currentUser.email === 'thawas@gmail.com') {
-        setIsAuthorized(true);
-        setRole('admin');
-        setLoading(false);
+    const checkAuthStatus = async () => {
+      if (authLoading) {
         return;
       }
       
+      if (!user || !user.email) {
+        setRole('customer');
+        setLoading(false);
+        return;
+      }
+
       try {
-        const userDocRef = doc(firestore, 'users', currentUser.email);
+        const userDocRef = doc(firestore, 'users', user.email);
         const userDoc = await getDoc(userDocRef);
 
         if (userDoc.exists()) {
           const userProfile = mapDocToData<UserProfile>(userDoc as any);
-          const userRole = userProfile.role || 'customer';
-          setRole(userRole);
-          setIsAuthorized(userRole === 'admin' || userRole === 'editor');
+          setRole(userProfile.role || 'customer');
         } else {
-          setIsAuthorized(false);
+          // If no profile exists in the DB, they are just a customer.
           setRole('customer');
         }
       } catch (error) {
         console.error("Error checking authorization status:", error);
-        setIsAuthorized(false);
-        setRole(null);
+        setRole('customer'); // Default to least privileged on error
       } finally {
-        // Mark loading as complete only after all checks are done.
         setLoading(false);
       }
     };
 
-    if (authLoading) {
-      setLoading(true);
-      return;
-    }
-
-    checkAuthStatus(user);
-
+    checkAuthStatus();
   }, [user, authLoading]);
+  
+  const isAuthorized = role === 'admin' || role === 'editor';
 
-  // Combine authLoading from Firebase with the role-checking loading state
   return { isAuthorized, loading: authLoading || loading, role };
 }

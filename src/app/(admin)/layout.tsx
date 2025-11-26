@@ -19,51 +19,43 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { user, loading: authLoading } = useFirebase();
-  const { isAuthorized, loading: authCheckLoading } = useAuthorizedUser();
+  const { isAuthorized, loading: roleLoading } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
 
-  const isLoading = authLoading || authCheckLoading;
+  const isLoading = authLoading || roleLoading;
 
   useEffect(() => {
-    // Wait until loading is complete before making any routing decisions
     if (isLoading) {
-      return;
+      return; // Wait until all loading is complete
     }
 
-    // If not loading and no user, redirect to login (except for the login page itself)
-    if (!user && pathname !== '/admin/login' && pathname !== '/admin/not-authorized') {
+    // Define routes that don't require authentication
+    const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
+
+    // If no user is logged in, redirect to login page
+    if (!user && !publicAdminRoutes.includes(pathname)) {
       router.replace('/admin/login');
       return;
     }
-
-    // If user is logged in but is not authorized, redirect to not-authorized page
-    if (user && !isAuthorized && pathname !== '/admin/not-authorized' && pathname !== '/admin/login') {
-       router.replace('/admin/not-authorized');
-       return;
-    }
     
-    // If a non-authorized user tries to access the login page while logged in, send them to not-authorized
-    if (user && !isAuthorized && pathname === '/admin/login') {
-         router.replace('/admin/not-authorized');
-         return;
+    // If a user is logged in but trying to access a public route
+    if (user) {
+        // If they are authorized and on a public route, redirect to dashboard
+        if (isAuthorized && publicAdminRoutes.includes(pathname)) {
+            router.replace('/admin');
+            return;
+        }
+        // If they are not authorized and not already on the not-authorized page, redirect there
+        if (!isAuthorized && !publicAdminRoutes.includes(pathname)) {
+             router.replace('/admin/not-authorized');
+             return;
+        }
     }
-    
-    // If an authorized user is logged in and tries to access login or not-authorized, send them to the dashboard
-    if (user && isAuthorized && (pathname === '/admin/login' || pathname === '/admin/not-authorized')) {
-        router.replace('/admin');
-        return;
-    }
-
 
   }, [user, isAuthorized, isLoading, router, pathname]);
 
-  // Whitelist public admin routes
-  const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
-  if (publicAdminRoutes.includes(pathname) && !user) {
-    return <>{children}</>;
-  }
-  
+  // Initial loading state for the entire admin section
   if (isLoading) {
      return (
       <div className="flex h-screen w-full items-center justify-center">
@@ -73,8 +65,15 @@ export default function AdminLayout({
     );
   }
 
-  if (!isAuthorized && !publicAdminRoutes.includes(pathname)) {
-    // This should be handled by the redirect, but it's a good fallback.
+  // If we are on a public route, just render the children (e.g., login page)
+  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
+  if (isPublicRoute) {
+    return <>{children}</>;
+  }
+
+  // If user is not authorized, they would have been redirected.
+  // This is a fallback to prevent rendering the layout for unauthorized users.
+  if (!isAuthorized) {
     return (
        <div className="flex h-screen w-full items-center justify-center">
          <Loader className="animate-spin" />
@@ -83,12 +82,7 @@ export default function AdminLayout({
     );
   }
   
-  // If we are on a public route but somehow got here authorized, render the children (e.g., the not-authorized page)
-   if (publicAdminRoutes.includes(pathname)) {
-    return <>{children}</>;
-  }
-
-  // Render layout for authenticated and authorized admin users
+  // Render the main admin layout for authorized users
   return (
     <ResizablePanelGroup
       direction="horizontal"
