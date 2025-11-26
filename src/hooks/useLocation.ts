@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { getLocation } from '@/lib/actions';
 
 interface LocationInfo {
   countryCode: string;
@@ -15,23 +16,19 @@ export function useLocation() {
   useEffect(() => {
     const fetchLocation = async () => {
       try {
-        // Call the internal API route instead of the external one
-        const response = await fetch('/api/location');
-        if (!response.ok) {
-          throw new Error('Failed to fetch location from internal API');
-        }
-        const data = await response.json();
-        if (data.countryCode) {
+        const data = await getLocation();
+        if (data && data.countryCode) {
           setLocation({
             countryCode: data.countryCode,
             country: data.country,
           });
         } else {
-            throw new Error('Country code not found in API response');
+            // Don't throw an error, just log that it couldn't be determined
+            console.log('Could not determine location via server action.');
         }
       } catch (err) {
         setError((err as Error).message);
-        console.error("Location fetch error:", err);
+        console.error("useLocation hook error:", err);
       }
     };
 

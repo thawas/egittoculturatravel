@@ -203,3 +203,35 @@ export async function createUser(data: Partial<UserProfile>) {
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
     throw new Error("updateUserRole is deprecated. Use client-side implementation.");
 }
+
+export async function getLocation(): Promise<{ countryCode: string, country: string } | null> {
+    try {
+        const response = await fetch('https://ip-api.com/json/?fields=status,message,country,countryCode', {
+            headers: {
+                'Accept': 'application/json',
+            },
+            // Use a short timeout to prevent long hangs
+            signal: AbortSignal.timeout(3000), 
+        });
+
+        if (!response.ok) {
+            throw new Error(`IP-API request failed with status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+            throw new Error(data.message || 'Failed to fetch location data from IP-API');
+        }
+
+        return {
+            countryCode: data.countryCode,
+            country: data.country,
+        };
+
+    } catch (error) {
+        // Log the error on the server but don't throw to the client
+        console.error("Server Action Error in getLocation:", error);
+        return null; // Return null to indicate failure gracefully
+    }
+}
