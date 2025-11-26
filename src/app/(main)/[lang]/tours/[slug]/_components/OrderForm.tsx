@@ -82,14 +82,12 @@ const OrderFormWithRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSubmit
 
   const processSubmit = (values: OrderFormValues) => {
     startTransition(async () => {
-      let token: string | undefined;
-      // The hook is now guaranteed to be available here.
       if (!executeRecaptcha) {
           console.error("reCAPTCHA not ready");
           toast({ variant: "destructive", title: "reCAPTCHA not ready. Please try again." });
           return;
       }
-      token = await executeRecaptcha('bookingForm');
+      const token = await executeRecaptcha('bookingForm');
 
       try {
         await saveOrderClient({
@@ -246,23 +244,6 @@ const OrderFormWithRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSubmit
       </form>
     </Form>
   );
-}
-
-// This is the main exported component
-export default function OrderForm(props: OrderFormProps) {
-  const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-
-  if (recaptchaKey) {
-    // If we have a key, we wrap the form with the provider.
-    return (
-      <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
-        <OrderFormWithRecaptcha {...props} />
-      </GoogleReCaptchaProvider>
-    );
-  }
-
-  // If we DO NOT have a key, we render a version of the form that doesn't use the hook.
-  return <OrderFormWithoutRecaptcha {...props} />;
 }
 
 // A version of the form that does NOT call the useGoogleReCaptcha hook
@@ -445,4 +426,21 @@ const OrderFormWithoutRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSub
       </form>
     </Form>
   );
+}
+
+// This is the main exported component
+export default function OrderForm(props: OrderFormProps) {
+  const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
+  if (recaptchaKey) {
+    // If we have a key, we wrap the form with the provider.
+    return (
+      <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
+        <OrderFormWithRecaptcha {...props} />
+      </GoogleReCaptchaProvider>
+    );
+  }
+
+  // If we DO NOT have a key, we render a version of the form that doesn't use the hook.
+  return <OrderFormWithoutRecaptcha {...props} />;
 }
