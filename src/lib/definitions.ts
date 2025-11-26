@@ -49,18 +49,18 @@ export interface Tour {
 
 export interface Post {
     id: string;
-    title: LocalizedString;
-    slug: LocalizedString;
-    content: LocalizedString;
+    title: string;
+    slug: string;
+    content: string;
     imageUrl?: string;
     author?: string;
     createdAt?: string;
     isPublished?: boolean;
     publishedAt?: string | null;
     seo?: {
-        metaTitle?: LocalizedString;
-        metaDescription?: LocalizedString;
-        keywords?: LocalizedString;
+        metaTitle?: string;
+        metaDescription?: string;
+        keywords?: string;
     }
 }
 
@@ -174,3 +174,5 @@ export interface Content {
     key: string;
     value: LocalizedString;
 }
+
+    

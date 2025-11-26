@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -67,17 +68,15 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
 
   return [
     {
-      accessorKey: 'title.en',
-      id: 'title.en',
-      header: 'Title (EN)',
+      accessorKey: 'title',
+      header: 'Title',
       cell: ({ row }) => {
-          return <span className="font-medium">{row.original.title?.['en']}</span>
+          return <span className="font-medium">{row.original.title}</span>
       }
     },
     {
-      accessorKey: 'slug.en',
-      id: 'slug.en',
-      header: 'Slug (EN)',
+      accessorKey: 'slug',
+      header: 'Slug',
     },
     {
       accessorKey: 'isPublished',
@@ -149,3 +148,5 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
     },
   ];
 };
+
+    

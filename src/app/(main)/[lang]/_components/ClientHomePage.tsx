@@ -1,4 +1,5 @@
 
+
 'use client';
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
@@ -92,9 +93,9 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {posts.map(post => {
-                        const title = post.title?.[lang] || post.title?.['en'];
-                        const content = post.content?.[lang] || post.content?.['en'];
-                        const slug = post.slug?.[lang] || post.slug?.['en'];
+                        const title = post.title;
+                        const content = post.content;
+                        const slug = post.slug;
 
                         if (!slug) return null;
                         
@@ -198,3 +199,5 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
     </>
   );
 }
+
+    

@@ -1,4 +1,5 @@
 
+
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/lib/get-dictionary';
 import { getPostsClient } from '@/lib/client-data';
@@ -27,9 +28,9 @@ export default async function BlogPage({ params: { lang } }: { params: { lang: L
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {posts.map(post => {
-                const title = post.title?.[lang] || post.title?.['en'];
-                const content = post.content?.[lang] || post.content?.['en'];
-                const slug = post.slug?.[lang] || post.slug?.['en'];
+                const title = post.title;
+                const content = post.content;
+                const slug = post.slug;
                 
                 if (!slug) return null;
 
@@ -57,3 +58,5 @@ export default async function BlogPage({ params: { lang } }: { params: { lang: L
     </div>
   );
 }
+
+    

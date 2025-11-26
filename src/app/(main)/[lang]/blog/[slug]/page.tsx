@@ -1,4 +1,5 @@
 
+
 import { getPostBySlugClient } from "@/lib/client-data";
 import { Locale } from "@/i18n-config";
 import Image from "next/image";
@@ -23,8 +24,8 @@ export default async function BlogPostPage({ params }: { params: { slug: string,
         notFound();
     }
     
-    const title = post.title?.[params.lang] || post.title?.['en'];
-    const content = post.content?.[params.lang] || post.content?.['en'];
+    const title = post.title;
+    const content = post.content;
 
     return (
         <div className="container mx-auto py-12 px-4 max-w-4xl">
@@ -82,3 +83,5 @@ export async function generateStaticParams() {
     // To implement it, you'd need a function to get all post slugs.
     return [];
 }
+
+    
