@@ -1,4 +1,5 @@
 
+
 'use client';
 import Link from "next/link";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -53,10 +54,6 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   const searchParams = useSearchParams();
   const lang = pathname.split('/')[1] as Locale;
 
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
-  const [sortOrder, setSortOrder] = useState<string>('name-asc');
-  
   useEffect(() => {
     const fetchToursData = async () => {
         setLoading(true);
@@ -71,61 +68,6 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
     fetchToursData();
   }, []); 
 
-  const maxPrice = useMemo(() => {
-    if (tours.length === 0) return 5000;
-    const max = Math.ceil(Math.max(...tours.map(t => t.price || 0)));
-    return max > 0 ? max : 5000;
-  }, [tours]);
-
-  useEffect(() => {
-    if (tours.length > 0) {
-      const urlMinPrice = searchParams.get('minPrice');
-      const urlMaxPrice = searchParams.get('maxPrice');
-      const min = urlMinPrice ? Number(urlMinPrice) : 0;
-      const max = urlMaxPrice ? Number(urlMaxPrice) : maxPrice;
-      setPriceRange([min, max]);
-
-      const urlCategories = searchParams.get('category');
-      if (urlCategories) {
-        // Find the category ID from the slug
-        const categorySlugs = urlCategories.split(',');
-        const categoryIds = categoryData.filter(c => categorySlugs.includes(c.slug)).map(c => c.id);
-        setSelectedCategories(categoryIds);
-      } else {
-        setSelectedCategories([]);
-      }
-    }
-  }, [tours, maxPrice, searchParams, categories]);
-
-
-  const filteredAndSortedTours = useMemo(() => {
-    return tours
-      .filter(tour => {
-        const categoryMatch = selectedCategories.length === 0 || (tour.categoryIds && tour.categoryIds.some(catId => selectedCategories.includes(catId)));
-        const priceMatch = (tour.price || 0) >= priceRange[0] && (tour.price || 0) <= priceRange[1];
-        return categoryMatch && priceMatch;
-      })
-      .sort((a, b) => {
-        const titleA = a.title?.[lang] || a.title?.['en'] || '';
-        const titleB = b.title?.[lang] || b.title?.['en'] || '';
-        const priceA = a.price || 0;
-        const priceB = b.price || 0;
-
-        switch (sortOrder) {
-          case 'name-asc':
-            return titleA.localeCompare(titleB);
-          case 'name-desc':
-            return titleB.localeCompare(titleA);
-          case 'price-asc':
-            return priceA - priceB;
-          case 'price-desc':
-            return priceB - priceA;
-          default:
-            return 0;
-        }
-      });
-  }, [tours, selectedCategories, priceRange, sortOrder, lang]);
-  
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
     const nightString = nights > 0 ? `${nights} ${dictionary.tour.nights}` : '';
@@ -143,25 +85,11 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   return (
     <div className="container mx-auto py-12 px-4">
         <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
-        <div className="grid md:grid-cols-[280px_1fr] gap-8">
-            <aside className="sticky top-24 h-fit">
-                <TourFilters 
-                    categories={categories}
-                    selectedCategories={selectedCategories}
-                    setSelectedCategories={setSelectedCategories}
-                    priceRange={priceRange}
-                    setPriceRange={setPriceRange}
-                    maxPrice={maxPrice}
-                    sortOrder={sortOrder}
-                    setSortOrder={setSortOrder}
-                    lang={lang}
-                    dictionary={dictionary}
-                />
-            </aside>
+        <div className="grid md:grid-cols-1 gap-8">
             <main>
-                {filteredAndSortedTours.length > 0 ? (
+                {tours.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                    {filteredAndSortedTours.map((tour, index) => {
+                    {tours.map((tour, index) => {
                     const tourTitle = tour.title?.[lang] || tour.title?.['en'] || '';
                     const tourSlug = tour.slug;
                     if (!tourSlug) return null;
@@ -207,7 +135,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                 ) : (
                 <div className="flex flex-col items-center justify-center h-full text-center bg-muted/50 p-8 rounded-lg">
                     <h3 className="text-xl font-semibold">No tours found</h3>
-                    <p className="text-muted-foreground mt-2">Try adjusting your filters to find the perfect tour.</p>
+                    <p className="text-muted-foreground mt-2">There are currently no tours available. Please check back later.</p>
                 </div>
                 )}
             </main>
