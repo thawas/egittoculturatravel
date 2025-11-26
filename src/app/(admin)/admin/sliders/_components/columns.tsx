@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
-import { deleteSlider } from '@/lib/actions';
+import { deleteSliderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -37,7 +37,7 @@ type ColumnsProps = {
 export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] => {
   const handleDelete = async (sliderId: string) => {
     try {
-        await deleteSlider(sliderId);
+        await deleteSliderClient(sliderId);
         toast({
             title: "Success",
             description: "Slide deleted successfully.",
