@@ -53,14 +53,14 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
       <div className="mb-8 flex justify-center">
         {logoLoading ? (
-           <div className="h-16 w-48 bg-muted rounded-md animate-pulse"></div>
+           <div className="h-32 w-[360px] bg-muted rounded-md animate-pulse"></div>
         ) : (
           logoUrl && (
             <Image
               src={logoUrl}
               alt="Site Logo"
-              width={180}
-              height={60}
+              width={360}
+              height={120}
               priority
             />
           )
