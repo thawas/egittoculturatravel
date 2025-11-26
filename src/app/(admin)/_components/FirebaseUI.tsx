@@ -27,7 +27,14 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
           signInFlow: 'popup',
           signInOptions: [
               GoogleAuthProvider.PROVIDER_ID,
-              EmailAuthProvider.PROVIDER_ID,
+              {
+                provider: EmailAuthProvider.PROVIDER_ID,
+                // Do not allow new users to register.
+                requireDisplayName: true,
+                disableSignUp: {
+                  status: true
+                }
+              }
           ],
           signInSuccessUrl: '/admin', // Redirect to admin dashboard on success
       };
