@@ -161,29 +161,8 @@ export async function saveTestimonial(formData: FormData, id?: string) {
 
 
 export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
-    const { adminDb } = await getAdminServices();
-    await adminDb.doc('localization/site').set(config, { merge: true });
-
-    // Also update default lang/currency in site settings
-    const settingsUpdate: Partial<SiteSettings> = {};
-    if (config.languages && config.languages.length > 0) {
-        const defaultLang = config.languages[0];
-        if (typeof defaultLang === 'object' && 'code' in defaultLang) {
-             settingsUpdate.defaultLanguage = defaultLang.code;
-        } else if (typeof defaultLang === 'string') {
-             settingsUpdate.defaultLanguage = defaultLang.split(',')[0];
-        }
-    }
-    if (config.currencies && config.currencies.length > 0) {
-        settingsUpdate.defaultCurrency = config.currencies[0].code;
-    }
-    if (Object.keys(settingsUpdate).length > 0) {
-        await adminDb.doc('settings/site').set(settingsUpdate, { merge: true });
-    }
-
-    revalidatePath('/admin/localization');
-    revalidatePath('/admin/settings');
-    revalidatePath('/', 'layout');
+    // This server action is deprecated. Use saveLocalizationConfigClient instead.
+    console.warn("saveLocalizationConfig is deprecated. Use client-side implementation.");
 }
 
 export async function saveContentAction(data: Partial<Content>, id?: string) {
@@ -226,3 +205,5 @@ export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'cu
     await dbSaveUser(uid, { role });
     revalidatePath('/admin/users');
 }
+
+    

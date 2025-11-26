@@ -186,28 +186,31 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   let postsQuery: any;
 
   if (includeAll) {
+    // For the admin panel, fetch all posts and sort client-side
     postsQuery = query(postsCollection);
   } else {
+    // For the public site, fetch only published posts
     postsQuery = query(
       postsCollection, 
       where('isPublished', '==', true)
     );
-  }
-
-  if (limitNum) {
-    postsQuery = query(postsQuery, limit(limitNum));
   }
   
   try {
     const snapshot = await getDocs(postsQuery);
     let posts = snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
     
-    // Always sort client-side to avoid index issues and ensure consistency
+    // Always sort client-side to avoid index issues and ensure consistency,
+    // especially for the public site where we filter and sort.
     posts.sort((a, b) => {
         const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
         const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();
         return dateB - dateA;
     });
+
+    if (limitNum) {
+        return posts.slice(0, limitNum);
+    }
 
     return posts;
   } catch (e) {
@@ -496,3 +499,5 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
+
+    

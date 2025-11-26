@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { saveLocalizationConfig } from '@/lib/actions';
+import { saveLocalizationConfigClient } from '@/lib/client-data';
 import { getLocalizationConfigClient } from '@/lib/client-data';
 import { Language, Direction } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
@@ -107,7 +107,7 @@ export default function AdminLocalizationPage() {
   const processSubmit = async (values: LocalizationFormValues) => {
     startTransition(async () => {
         try {
-          await saveLocalizationConfig(values);
+          await saveLocalizationConfigClient(values);
           toast({
             title: 'Success!',
             description: 'Localization settings have been updated.',
@@ -279,3 +279,5 @@ export default function AdminLocalizationPage() {
     </div>
   );
 }
+
+    
