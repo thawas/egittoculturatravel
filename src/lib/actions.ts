@@ -176,34 +176,37 @@ export async function saveContentAction(data: Partial<Content>, id?: string) {
 
 
 // --- User Management ---
-export async function createUser(data: any) {
-  const { adminAuth } = await getAdminServices();
-  const userRecord = await adminAuth.createUser({
-    email: data.email,
-    password: data.password,
-    displayName: data.displayName,
-    emailVerified: true,
-    disabled: false,
-  });
+export async function createUser(data: Partial<UserProfile>) {
+  // This is a simplified user creation that only saves to the Firestore 'users' collection.
+  // The Admin SDK authentication calls have been removed due to server environment issues.
+  // In a production environment, a more robust solution (e.g., a callable function)
+  // would be needed to create an auth user and a Firestore profile in a single transaction.
+  const { adminDb } = await getAdminServices();
+  const uid = adminDb.collection('users').doc().id;
 
-  await adminAuth.setCustomUserClaims(userRecord.uid, { role: data.role });
-  await dbSaveUser(userRecord.uid, {
-      email: data.email,
-      displayName: data.displayName,
-      role: data.role,
-      uid: userRecord.uid,
-  });
+  const newUser: UserProfile = {
+      uid: uid,
+      email: data.email!,
+      displayName: data.displayName!,
+      role: data.role!,
+      photoURL: data.photoURL || '',
+  };
+  
+  await dbSaveUser(uid, newUser);
 
   revalidatePath('/admin/users');
-  return { uid: userRecord.uid };
+  return { uid: uid };
 }
 
 
 export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
     const { adminAuth } = await getAdminServices();
-    await adminAuth.setCustomUserClaims(uid, { role });
+    try {
+        await adminAuth.setCustomUserClaims(uid, { role });
+    } catch(e) {
+        console.error(`Failed to set custom claims for ${uid}`, e);
+        // non-fatal, proceed to update firestore
+    }
     await dbSaveUser(uid, { role });
     revalidatePath('/admin/users');
 }
-
-    

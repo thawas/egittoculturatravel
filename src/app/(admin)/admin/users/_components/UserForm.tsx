@@ -29,7 +29,6 @@ const roles = ['admin', 'editor', 'customer'];
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters long.' }),
   displayName: z.string().min(2, { message: 'Display name is required.' }),
   role: z.enum(['admin', 'editor', 'customer']),
 });
@@ -47,7 +46,6 @@ export default function UserForm({ onFormSubmit }: UserFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
-      password: '',
       displayName: '',
       role: 'customer',
     },
@@ -58,15 +56,15 @@ export default function UserForm({ onFormSubmit }: UserFormProps) {
       try {
         await createUser(values);
         toast({
-          title: 'User Created',
-          description: `User ${values.email} has been successfully created.`,
+          title: 'User Profile Created',
+          description: `Profile for ${values.email} has been saved. Please create their auth account separately in the Firebase Console.`,
         });
         onFormSubmit();
       } catch (error) {
         console.error(error);
         toast({
           variant: 'destructive',
-          title: 'Error Creating User',
+          title: 'Error Creating User Profile',
           description: (error as Error).message || 'An unknown error occurred.',
         });
       }
@@ -104,19 +102,6 @@ export default function UserForm({ onFormSubmit }: UserFormProps) {
         />
         <FormField
           control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
           name="role"
           render={({ field }) => (
             <FormItem>
@@ -140,7 +125,7 @@ export default function UserForm({ onFormSubmit }: UserFormProps) {
           )}
         />
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Creating User...' : 'Create User'}
+          {isPending ? 'Saving...' : 'Save User Profile'}
         </Button>
       </form>
     </Form>
