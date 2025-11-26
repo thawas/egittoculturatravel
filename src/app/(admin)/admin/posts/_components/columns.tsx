@@ -68,15 +68,18 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
 
   return [
     {
-      accessorKey: 'title',
-      header: 'Title',
+      accessorKey: 'title.en',
+      header: 'Title (EN)',
       cell: ({ row }) => {
-          return <span className="font-medium">{row.original.title}</span>
+          return <span className="font-medium">{row.original.title?.en}</span>
       }
     },
     {
-      accessorKey: 'slug',
-      header: 'Slug',
+      accessorKey: 'slug.en',
+      header: 'Slug (EN)',
+       cell: ({ row }) => {
+          return row.original.slug?.en;
+      }
     },
     {
       accessorKey: 'isPublished',
@@ -148,5 +151,3 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
     },
   ];
 };
-
-    

@@ -29,7 +29,6 @@ export default function AdminPostsClientPage() {
             getPostsClient(true),
             getLocalizationConfigClient()
         ]);
-        console.log('Fetched posts data from DB:', allPosts);
         setItems(allPosts);
         
         const validLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
@@ -122,12 +121,10 @@ export default function AdminPostsClientPage() {
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
-        filterColumn="title"
-        filterPlaceholder="Filter by title..."
+        filterColumn="title.en"
+        filterPlaceholder="Filter by English title..."
         isLoading={loading}
       />
     </div>
   );
 }
-
-    

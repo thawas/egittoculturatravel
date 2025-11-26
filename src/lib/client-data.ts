@@ -186,15 +186,15 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   let postsQuery = query(collection(firestore, "posts"));
   
   if (!includeAll) {
-      postsQuery = query(postsQuery, where('isPublished', '==', true), orderBy("createdAt", "desc"));
+      postsQuery = query(postsQuery, where('isPublished', '==', true), orderBy("publishedAt", "desc"));
+  } else {
+    // For admin, sort by creation date
+    postsQuery = query(postsQuery, orderBy("createdAt", "desc"));
   }
-  // For the admin (includeAll=true), we fetch all documents without ordering to ensure we get everything.
   
   if (limitNum) {
     postsQuery = query(postsQuery, limit(limitNum));
   }
-
-  console.log("Firestore Posts Query (includeAll=" + includeAll + "):", postsQuery);
 
   try {
     const snapshot = await getDocs(postsQuery);
@@ -205,15 +205,21 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   }
 }
 
-export async function getPostBySlugClient(slug: string): Promise<Post | null> {
-    if (!slug) return null;
+export async function getPostBySlugClient(slug: string, lang: Locale): Promise<Post | null> {
+    if (!slug || !lang) return null;
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, where('slug', '==', slug), limit(1));
+    const q = query(postsCollection, where(`slug.${lang}`, '==', slug), limit(1));
     try {
         const snapshot = await getDocs(q);
         if (snapshot.empty) {
-            console.warn(`[client-data.ts] Post with slug "${slug}" not found.`);
-            return null;
+            // Fallback to searching in default language if not found
+            const fallbackQuery = query(postsCollection, where(`slug.en`, '==', slug), limit(1));
+            const fallbackSnapshot = await getDocs(fallbackQuery);
+            if (fallbackSnapshot.empty) {
+                console.warn(`[client-data.ts] Post with slug "${slug}" not found in lang "${lang}" or fallback "en".`);
+                return null;
+            }
+            return mapDocToData<Post>(fallbackSnapshot.docs[0] as any);
         }
         return mapDocToData<Post>(snapshot.docs[0] as any);
     } catch (e) {
@@ -480,7 +486,3 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
-
-    
-
-    

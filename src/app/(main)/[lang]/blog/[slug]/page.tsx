@@ -11,21 +11,22 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Post } from "@/lib/definitions";
 
-async function getPost(slug: string): Promise<Post | null> {
-    const post = await getPostBySlugClient(slug);
+async function getPost(slug: string, lang: Locale): Promise<Post | null> {
+    // Pass the language to get the specific post version if slugs are different per language
+    const post = await getPostBySlugClient(slug, lang);
     return post;
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string, lang: Locale } }) {
-    const post = await getPost(params.slug);
+    const post = await getPost(params.slug, params.lang);
     const dictionary = await getDictionary(params.lang);
 
     if (!post) {
         notFound();
     }
     
-    const title = post.title;
-    const content = post.content;
+    const title = post.title?.[params.lang] || post.title?.['en'];
+    const content = post.content?.[params.lang] || post.content?.['en'];
 
     return (
         <div className="container mx-auto py-12 px-4 max-w-4xl">
@@ -76,12 +77,3 @@ export default async function BlogPostPage({ params }: { params: { slug: string,
         </div>
     );
 }
-
-// Optional: Generate static paths for better SEO and performance
-export async function generateStaticParams() {
-    // This part is optional, but good for performance.
-    // To implement it, you'd need a function to get all post slugs.
-    return [];
-}
-
-    

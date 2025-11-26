@@ -1,3 +1,4 @@
+
 'use client';
 import Link from "next/link";
 import Image from "next/image";
@@ -14,6 +15,7 @@ import { doc, getDoc } from 'firebase/firestore';
 const navLinks = [
   { href: "/", label: "home" },
   { href: "/tours", label: "tours" },
+  { href: "/blog", label: "blog" },
   { href: "/about", label: "about" },
   { href: "/testimonials", label: "testimonials" },
   { href: "/contact", label: "contact" },

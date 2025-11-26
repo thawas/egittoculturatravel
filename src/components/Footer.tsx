@@ -1,3 +1,4 @@
+
 'use client'
 
 import { SiteSettings } from "@/lib/definitions";
@@ -112,6 +113,7 @@ export const Footer = ({ footerDict, navDict, lang }: { footerDict: any, navDict
                 <ul className="space-y-2">
                     <li><Link href={getLinkPath('/')} className="hover:text-white transition-colors">{navDict.home}</Link></li>
                     <li><Link href={getLinkPath('/tours')} className="hover:text-white transition-colors">{navDict.tours}</Link></li>
+                    <li><Link href={getLinkPath('/blog')} className="hover:text-white transition-colors">{navDict.blog}</Link></li>
                     <li><Link href={getLinkPath('/about')} className="hover:text-white transition-colors">{navDict.about}</Link></li>
                      <li><Link href={getLinkPath('/testimonials')} className="hover:text-white transition-colors">{navDict.testimonials}</Link></li>
                     <li><Link href={getLinkPath('/contact')} className="hover:text-white transition-colors">{navDict.contact}</Link></li>

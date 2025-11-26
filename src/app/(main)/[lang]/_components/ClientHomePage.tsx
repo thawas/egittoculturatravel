@@ -1,5 +1,4 @@
 
-
 'use client';
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
@@ -69,7 +68,7 @@ const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Lo
                             src={settings.aiTripImageUrl}
                             alt="AI helping plan a trip"
                             fill
-                            className="object-contain"
+                            className="object-cover"
                             data-ai-hint="robot planning travel"
                         />
                     ) : (
@@ -93,9 +92,9 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {posts.map(post => {
-                        const title = post.title;
-                        const content = post.content;
-                        const slug = post.slug;
+                        const title = post.title?.[lang] || post.title?.['en'];
+                        const content = post.content?.[lang] || post.content?.['en'];
+                        const slug = post.slug?.[lang] || post.slug?.['en'];
 
                         if (!slug) return null;
                         
@@ -185,7 +184,7 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
             <div className="container mx-auto px-4">
                 <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
-                <FeaturedTours tours={tours} dictionary={dictionary} lang={lang} />
+                <FeaturedTours tours={tours.slice(0, 3)} dictionary={dictionary} lang={lang} />
                 <div className="text-center mt-12">
                     <Button asChild variant="outline" size="lg" className="border-accent text-accent hover:bg-accent hover:text-white">
                         <Link href={`/${lang}/tours`}>{dictionary.home.featured_tours.view_all_button}</Link>
@@ -194,7 +193,7 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
             </div>
         </div>
       <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
-      <DiscoverEgypt posts={posts} dictionary={dictionary} lang={lang} />
+      <DiscoverEgypt posts={posts.slice(0, 3)} dictionary={dictionary} lang={lang} />
     </>
   );
 }
