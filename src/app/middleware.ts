@@ -36,32 +36,32 @@ export async function middleware(request: NextRequest) {
   }
 
   // `/_next/` and `/api/` are ignored by the watcher, but we need to ignore files in `public` manually.
+  // Make sure this list is up-to-date with your public folder.
   if (
     [
       '/manifest.json',
       '/favicon.ico',
-      // Your other files in `public`
+      // add other static files here
     ].includes(pathname)
   )
-    return
+    return;
 
   // Check if there is any supported locale in the pathname
   const pathnameIsMissingLocale = i18n.locales.every(
     (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
-  )
+  );
 
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
     const locale = i18n.defaultLocale;
 
-    // e.g. incoming request is /products
-    // The new URL is now /en/products
+    // The new path will be /<locale>/<original-path>
+    // Handle the root path explicitly to avoid double slashes.
+    const newPath = `/${locale}${pathname === '/' ? '' : pathname}`;
+
     return NextResponse.redirect(
-      new URL(
-        `/${locale}${pathname.startsWith('/') ? '' : '/'}${pathname}`,
-        request.url
-      )
-    )
+      new URL(newPath, request.url)
+    );
   }
 }
 
