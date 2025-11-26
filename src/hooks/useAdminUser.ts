@@ -33,6 +33,14 @@ export function useAuthorizedUser(): AuthorizedUserResult {
       return;
     }
 
+    // Special check to bootstrap the first admin
+    if (user.email === 'thawas@gmail.com') {
+        setIsAuthorized(true);
+        setRole('admin');
+        setLoading(false);
+        return;
+    }
+
     const checkAuthStatus = async () => {
       setLoading(true);
       try {
