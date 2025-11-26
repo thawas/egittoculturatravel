@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { Locale, i18n } from "@/i18n-config";
 import { useState, useEffect } from "react";
-import { ItineraryItem, Tour } from "@/lib/definitions";
+import { Category, ItineraryItem, Tour } from "@/lib/definitions";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ import ReactMarkdown from 'react-markdown';
 import { toast } from "@/hooks/use-toast";
 import { Check, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { getTourBySlugClient } from "@/lib/client-data";
+import { getTourBySlugClient, getCategoriesClient } from "@/lib/client-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import SocialShareButtons from "@/components/SocialShareButtons";
@@ -58,6 +58,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
   const slug = params.slug as string;
 
   const [tour, setTour] = useState<Tour | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const { getFormattedPrice } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>('');
@@ -65,7 +66,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
   const [shareUrl, setShareUrl] = useState('');
 
   useEffect(() => {
-    const fetchTour = async () => {
+    const fetchTourData = async () => {
         if (!slug) {
             setError("Tour slug is missing.");
             setLoading(false);
@@ -73,11 +74,16 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
         };
         setLoading(true);
         try {
-            const tourData = await getTourBySlugClient(slug);
+            const [tourData, categoriesData] = await Promise.all([
+                getTourBySlugClient(slug),
+                getCategoriesClient()
+            ]);
+
             if (!tourData) {
                 setError("Tour not found.");
             } else {
                 setTour(tourData);
+                setCategories(categoriesData);
                 setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
                 setShareUrl(window.location.href);
                 setError(null);
@@ -89,7 +95,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
             setLoading(false);
         }
     };
-    fetchTour();
+    fetchTourData();
   }, [slug]);
   
   if (loading) {
@@ -140,6 +146,11 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
       }
   }
 
+  const tourCategories = tour.categoryIds
+    ? tour.categoryIds
+        .map(id => categories.find(c => c.id === id))
+        .filter((c): c is Category => !!c)
+    : [];
 
   return (
     <div className="container mx-auto py-12 px-4">
@@ -201,13 +212,13 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
         </div>
       </div>
       
-      {tour.categoryIds && tour.categoryIds.length > 0 && (
+      {tourCategories.length > 0 && (
           <div className="mt-8">
               <h3 className="text-xl font-semibold mb-2">Categories</h3>
               <div className="flex flex-wrap gap-2">
-                  {tour.categoryIds.map(cat => (
-                      <span key={cat} className="bg-secondary text-secondary-foreground text-sm font-medium me-2 px-2.5 py-0.5 rounded">
-                          {cat}
+                  {tourCategories.map(cat => (
+                      <span key={cat.id} className="bg-secondary text-secondary-foreground text-sm font-medium me-2 px-2.5 py-0.5 rounded">
+                          {cat.name[lang] || cat.name['en']}
                       </span>
                   ))}
               </div>
