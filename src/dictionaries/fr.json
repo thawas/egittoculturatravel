@@ -26,6 +26,8 @@
             "phone": "Numéro de Téléphone",
             "adults": "Adultes",
             "children": "Enfants",
+            "departure_city": "Ville de Départ (Optionnel)",
+            "departure_city_placeholder": "ex: Paris, Lyon",
             "travel_date": "Date de Voyage Approximative",
             "pick_a_date": "Choisir une date",
             "message": "Message (Optionnel)",

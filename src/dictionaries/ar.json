@@ -26,6 +26,8 @@
             "phone": "رقم الهاتف",
             "adults": "البالغون",
             "children": "الأطفال",
+            "departure_city": "مدينة المغادرة (اختياري)",
+            "departure_city_placeholder": "مثال: القاهرة, دبي",
             "travel_date": "تاريخ السفر التقريبي",
             "pick_a_date": "اختر تاريخًا",
             "message": "رسالة (اختياري)",

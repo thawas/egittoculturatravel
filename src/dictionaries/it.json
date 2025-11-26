@@ -26,6 +26,8 @@
             "phone": "Numero di Telefono",
             "adults": "Adulti",
             "children": "Bambini",
+            "departure_city": "Città di Partenza (Opzionale)",
+            "departure_city_placeholder": "es. Milano, Roma",
             "travel_date": "Data di Viaggio Approssimativa",
             "pick_a_date": "Scegli una data",
             "message": "Messaggio (Opzionale)",

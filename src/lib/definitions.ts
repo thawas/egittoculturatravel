@@ -150,6 +150,7 @@ export interface Order {
     customerPhone: string;
     numAdults: number;
     numChildren: number;
+    departureCity?: string;
     travelDate: string; // ISO string
     message?: string;
     status: 'pending' | 'confirmed' | 'cancelled';

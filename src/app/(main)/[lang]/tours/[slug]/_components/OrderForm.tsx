@@ -38,6 +38,7 @@ const formSchema = z.object({
     (a) => parseInt(z.string().parse(a), 10),
     z.number().min(0).default(0)
   ),
+  departureCity: z.string().optional(),
   travelDate: z.date({
     required_error: "A date of travel is required.",
   }),
@@ -67,6 +68,7 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
         customerPhone: '',
         numAdults: 1,
         numChildren: 0,
+        departureCity: '',
         message: prefilledMessage || '',
     },
   });
@@ -169,6 +171,17 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
                 )}
             />
         </div>
+        <FormField
+          control={form.control}
+          name="departureCity"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{dictionary.tour.form.departure_city || 'Departure City'}</FormLabel>
+              <FormControl><Input placeholder={dictionary.tour.form.departure_city_placeholder || "e.g., New York, London"} {...field} /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name="travelDate"

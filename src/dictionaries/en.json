@@ -26,6 +26,8 @@
             "phone": "Phone Number",
             "adults": "Adults",
             "children": "Children",
+            "departure_city": "Departure City (Optional)",
+            "departure_city_placeholder": "e.g., New York, London",
             "travel_date": "Approximate Travel Date",
             "pick_a_date": "Pick a date",
             "message": "Message (Optional)",
