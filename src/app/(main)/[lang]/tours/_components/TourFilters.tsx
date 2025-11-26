@@ -3,16 +3,16 @@
 import React, { useMemo } from 'react';
 import { Category, Language } from '@/lib/definitions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrency } from '@/context/CurrencyContext';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface TourFiltersProps {
   categories: Category[];
-  selectedCategory: string;
-  setSelectedCategory: (value: string) => void;
+  selectedCategories: string[];
+  setSelectedCategories: (value: string[]) => void;
   priceRange: [number, number];
   setPriceRange: (value: [number, number]) => void;
   maxPrice: number;
@@ -24,8 +24,8 @@ interface TourFiltersProps {
 
 export default function TourFilters({
   categories,
-  selectedCategory,
-  setSelectedCategory,
+  selectedCategories,
+  setSelectedCategories,
   priceRange,
   setPriceRange,
   maxPrice,
@@ -39,6 +39,18 @@ export default function TourFilters({
 
   const handlePriceChange = (value: number[]) => {
     setPriceRange(value as [number, number]);
+  };
+
+  const handleCategoryChange = (categoryId: string, checked: boolean) => {
+    if (categoryId === 'all') {
+        setSelectedCategories([]);
+    } else {
+        setSelectedCategories(
+            checked
+                ? [...selectedCategories, categoryId]
+                : selectedCategories.filter(id => id !== categoryId)
+        );
+    }
   };
   
   const { parentCategories, childCategoriesByParentId } = useMemo(() => {
@@ -94,11 +106,14 @@ export default function TourFilters({
         <CardHeader>
           <CardTitle>Category</CardTitle>
         </CardHeader>
-        <CardContent>
-          <RadioGroup value={selectedCategory} onValueChange={setSelectedCategory} className="space-y-2">
+        <CardContent className="space-y-4">
             <div className="flex items-center space-x-2">
-              <RadioGroupItem value="all" id="cat-all" />
-              <Label htmlFor="cat-all" className="font-semibold">All Categories</Label>
+                <Checkbox
+                    id="cat-all"
+                    checked={selectedCategories.length === 0}
+                    onCheckedChange={(checked) => handleCategoryChange('all', !!checked)}
+                />
+                <Label htmlFor="cat-all" className="font-semibold">All Categories</Label>
             </div>
             {parentCategories.map(parentCat => (
                 childCategoriesByParentId[parentCat.id] && (
@@ -107,7 +122,11 @@ export default function TourFilters({
                          <div className="pl-4 space-y-2">
                             {childCategoriesByParentId[parentCat.id].map(childCat => (
                                 <div key={childCat.id} className="flex items-center space-x-2">
-                                    <RadioGroupItem value={childCat.id} id={`cat-${childCat.id}`} />
+                                     <Checkbox
+                                        id={`cat-${childCat.id}`}
+                                        checked={selectedCategories.includes(childCat.id)}
+                                        onCheckedChange={(checked) => handleCategoryChange(childCat.id, !!checked)}
+                                    />
                                     <Label htmlFor={`cat-${childCat.id}`} className="font-normal">
                                         {childCat.name[lang] || childCat.name['en']}
                                     </Label>
@@ -117,7 +136,6 @@ export default function TourFilters({
                     </div>
                 )
             ))}
-          </RadioGroup>
         </CardContent>
       </Card>
       

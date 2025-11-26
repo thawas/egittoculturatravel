@@ -1,3 +1,4 @@
+
 'use client';
 import Link from "next/link";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -50,7 +51,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   const lang = params.lang as Locale;
 
   // Filter and Sort State
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
   const [sortOrder, setSortOrder] = useState<string>('name-asc');
   
@@ -80,7 +81,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   const filteredAndSortedTours = useMemo(() => {
     return tours
       .filter(tour => {
-        const categoryMatch = selectedCategory === 'all' || (tour.categoryIds && tour.categoryIds.includes(selectedCategory));
+        const categoryMatch = selectedCategories.length === 0 || (tour.categoryIds && tour.categoryIds.some(catId => selectedCategories.includes(catId)));
         const priceMatch = (tour.price || 0) >= priceRange[0] && (tour.price || 0) <= priceRange[1];
         return categoryMatch && priceMatch;
       })
@@ -103,7 +104,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
             return 0;
         }
       });
-  }, [tours, selectedCategory, priceRange, sortOrder, lang]);
+  }, [tours, selectedCategories, priceRange, sortOrder, lang]);
   
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -126,8 +127,8 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
             <aside>
                 <TourFilters 
                     categories={categories}
-                    selectedCategory={selectedCategory}
-                    setSelectedCategory={setSelectedCategory}
+                    selectedCategories={selectedCategories}
+                    setSelectedCategories={setSelectedCategories}
                     priceRange={priceRange}
                     setPriceRange={setPriceRange}
                     maxPrice={maxPrice}
