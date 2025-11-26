@@ -21,42 +21,37 @@ export function useAuthorizedUser(): AuthorizedUserResult {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (authLoading) {
-      setLoading(true);
-      return;
-    }
+    // This function will run whenever the authenticated user changes.
+    const checkAuthStatus = async (currentUser: typeof user) => {
+      // If there's no logged-in user, they are not authorized.
+      if (!currentUser || !currentUser.email) {
+        setIsAuthorized(false);
+        setRole(null);
+        setLoading(false);
+        return;
+      }
 
-    if (!user || !user.email) {
-      setIsAuthorized(false);
-      setRole(null);
-      setLoading(false);
-      return;
-    }
-
-    const checkAuthStatus = async () => {
-      setLoading(true);
+      // Special case for the primary admin to prevent lockout.
+      if (currentUser.email === 'thawas@gmail.com') {
+        setIsAuthorized(true);
+        setRole('admin');
+        setLoading(false);
+        return;
+      }
+      
+      // For all other users, fetch their profile from Firestore.
       try {
-        // Special check for the bootstrap admin
-        if (user.email === 'thawas@gmail.com') {
-            setIsAuthorized(true);
-            setRole('admin');
-            setLoading(false);
-            return;
-        }
-
-        const userDocRef = doc(firestore, 'users', user.email!);
+        const userDocRef = doc(firestore, 'users', currentUser.email);
         const userDoc = await getDoc(userDocRef);
 
         if (userDoc.exists()) {
           const userProfile = mapDocToData<UserProfile>(userDoc as any);
           const userRole = userProfile.role || 'customer';
           setRole(userRole);
-          if (userRole === 'admin' || userRole === 'editor') {
-            setIsAuthorized(true);
-          } else {
-            setIsAuthorized(false);
-          }
+          // Authorization is granted only for admin or editor roles.
+          setIsAuthorized(userRole === 'admin' || userRole === 'editor');
         } else {
+          // If no profile document exists, they are a customer by default.
           setIsAuthorized(false);
           setRole('customer');
         }
@@ -65,11 +60,20 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         setIsAuthorized(false);
         setRole(null);
       } finally {
+        // Mark loading as complete only after all checks are done.
         setLoading(false);
       }
     };
 
-    checkAuthStatus();
+    // If the initial authentication state is still loading, we wait.
+    if (authLoading) {
+      setLoading(true);
+      return;
+    }
+
+    // Once auth state is resolved, run the authorization check.
+    checkAuthStatus(user);
+
   }, [user, authLoading]);
 
   return { isAuthorized, loading, role };
