@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { createUser } from '@/lib/actions';
+import { saveUserClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 
 const roles = ['admin', 'editor', 'customer'];
@@ -54,10 +54,10 @@ export default function UserForm({ onFormSubmit }: UserFormProps) {
   const processSubmit = (values: UserFormValues) => {
     startTransition(async () => {
       try {
-        await createUser(values);
+        await saveUserClient(values);
         toast({
           title: 'User Profile Created',
-          description: `Profile for ${values.email} has been saved. Please create their auth account separately in the Firebase Console.`,
+          description: `A user profile for ${values.email} has been saved. They can now sign in if they have a corresponding auth account.`,
         });
         onFormSubmit();
       } catch (error) {

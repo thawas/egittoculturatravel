@@ -165,6 +165,21 @@ export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'cre
     return addDoc(collection(firestore, "orders"), dataToSave);
 }
 
+// User Client Actions
+export async function saveUserClient(userData: Partial<UserProfile>, id?: string) {
+    const docId = id || doc(collection(firestore, 'users')).id;
+    const dataToSave: UserProfile = {
+        uid: docId,
+        email: userData.email!,
+        displayName: userData.displayName!,
+        role: userData.role || 'customer',
+        photoURL: userData.photoURL || '',
+    };
+    await setDoc(doc(firestore, 'users', docId), dataToSave, { merge: true });
+    return docId;
+}
+
+
 // Data Fetching Functions
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
