@@ -2,8 +2,8 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
-import { getPostsClient } from '@/lib/client-data';
-import { Post } from '@/lib/definitions';
+import { getPostsClient, getLocalizationConfigClient } from '@/lib/client-data';
+import { Post, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ type View = 'list' | 'form';
 
 export default function AdminPostsClientPage() {
   const [items, setItems] = useState<Post[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Post | null>(null);
@@ -23,8 +24,21 @@ export default function AdminPostsClientPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const allPosts = await getPostsClient(true);
-      setItems(allPosts);
+        const [allPosts, localizationConfig] = await Promise.all([
+            getPostsClient(true),
+            getLocalizationConfigClient()
+        ]);
+        setItems(allPosts);
+        
+        const validLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+            if (typeof lang === 'string') {
+                const [code, name] = lang.split(',');
+                return { code, name };
+            }
+            return lang;
+        }).filter((lang: Language) => lang && lang.code && lang.name);
+        setLanguages(validLanguages);
+
     } catch (error) {
       console.error("Failed to fetch posts", error);
       toast({
@@ -83,11 +97,14 @@ export default function AdminPostsClientPage() {
                     </p>
                 </div>
             </div>
-            <PostForm 
-                key={selectedItem?.id || 'new'}
-                post={selectedItem} 
-                onFormSubmit={handleFormClose} 
-            />
+            {loading ? <Skeleton className="h-96 w-full" /> : (
+                <PostForm 
+                    key={selectedItem?.id || 'new'}
+                    post={selectedItem} 
+                    onFormSubmit={handleFormClose} 
+                    languages={languages}
+                />
+            )}
         </div>
     )
   }
@@ -103,8 +120,8 @@ export default function AdminPostsClientPage() {
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
         data={items}
-        filterColumn="title"
-        filterPlaceholder="Filter by title..."
+        filterColumn="title.en"
+        filterPlaceholder="Filter by English title..."
         isLoading={loading}
       />
     </div>

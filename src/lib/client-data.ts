@@ -2,9 +2,10 @@
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, LocalizedString } from "./definitions";
 import { mapDocToData } from './utils';
 import { verifyRecaptcha } from './actions';
+import { Locale } from '@/i18n-config';
 
 // Helper function to remove undefined values from an object
 function removeUndefinedValues(obj: any): any {
@@ -201,14 +202,25 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   }
 }
 
-export async function getPostBySlugClient(slug: string): Promise<Post | null> {
+export async function getPostBySlugClient(slug: string, lang: Locale): Promise<Post | null> {
     if (!slug) return null;
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, where('slug', '==', slug), where('isPublished', '==', true), limit(1));
+    const slug_field = `slug.${lang}`;
+    const q = query(postsCollection, where(slug_field, '==', slug), where('isPublished', '==', true), limit(1));
     try {
         const snapshot = await getDocs(q);
         if (snapshot.empty) {
-            console.warn(`[client-data.ts] Post with slug "${slug}" not found.`);
+            console.warn(`[client-data.ts] Post with slug "${slug}" in lang "${lang}" not found.`);
+             // Fallback to English
+            if (lang !== 'en') {
+                const en_slug_field = `slug.en`;
+                const en_q = query(postsCollection, where(en_slug_field, '==', slug), where('isPublished', '==', true), limit(1));
+                const en_snapshot = await getDocs(en_q);
+                if (en_snapshot.empty) {
+                    return null;
+                }
+                return mapDocToData<Post>(en_snapshot.docs[0] as any);
+            }
             return null;
         }
         return mapDocToData<Post>(snapshot.docs[0] as any);
@@ -476,5 +488,3 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
-
-    

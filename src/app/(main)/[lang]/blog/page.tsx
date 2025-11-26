@@ -27,12 +27,15 @@ export default async function BlogPage({ params: { lang } }: { params: { lang: L
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {posts.map(post => {
-                const title = post.title;
-                const content = post.content;
+                const title = post.title?.[lang] || post.title?.['en'];
+                const content = post.content?.[lang] || post.content?.['en'];
+                const slug = post.slug?.[lang] || post.slug?.['en'];
                 
+                if (!slug) return null;
+
                 return (
                 <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col">
-                    <Link href={`/${lang}/blog/${post.slug}`} className="flex flex-col h-full">
+                    <Link href={`/${lang}/blog/${slug}`} className="flex flex-col h-full">
                         <div className="relative h-56 w-full">
                                 <Image src={post.imageUrl || `https://picsum.photos/seed/${post.id}/600/400`} alt={title || ''} fill className="object-cover" />
                                 <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
@@ -54,5 +57,3 @@ export default async function BlogPage({ params: { lang } }: { params: { lang: L
     </div>
   );
 }
-
-    
