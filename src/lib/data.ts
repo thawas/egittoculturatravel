@@ -4,8 +4,7 @@
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-// Re-export mapDocToData to be used in server actions if needed.
-export { mapDocToData } from './client-data';
+import { mapDocToData } from './utils';
 
 
 // A helper function to safely convert Firestore Timestamps to ISO strings

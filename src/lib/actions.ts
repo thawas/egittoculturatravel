@@ -21,7 +21,6 @@ import {
     saveUser as dbSaveUser,
     getPost as dbGetPost,
     getLocalizationConfig as dbGetLocalizationConfig,
-    mapDocToData,
     saveSubscriber as dbSaveSubscriber,
     getUsers as dbGetUsers,
     getSubscribers as dbGetSubscribers,

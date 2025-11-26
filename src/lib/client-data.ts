@@ -3,41 +3,7 @@
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
-
-
-// This function is safe for both client and server, so it's placed here.
-export function mapDocToData<T>(doc: { id: string, data: () => any }): T {
-  const data = doc.data();
-
-  // Helper to convert Timestamps
-  const convertTimestamps = (data: any): any => {
-    if (!data) return data;
-
-    if (Array.isArray(data)) {
-        return data.map(item => convertTimestamps(item));
-    }
-
-    if (data instanceof Timestamp) {
-        return data.toDate().toISOString();
-    }
-
-    if (typeof data === 'object' && data !== null) {
-        const newObj: { [key: string]: any } = {};
-        for (const key in data) {
-            if (Object.prototype.hasOwnProperty.call(data, key)) {
-                newObj[key] = convertTimestamps(data[key]);
-            }
-        }
-        return newObj;
-    }
-
-    return data;
-  }
-  
-  const serializedData = convertTimestamps(data);
-
-  return { id: doc.id, ...serializedData } as T;
-}
+import { mapDocToData } from './utils';
 
 
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
