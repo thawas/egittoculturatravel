@@ -187,16 +187,14 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   
   if (!includeAll) {
       postsQuery = query(postsQuery, where('isPublished', '==', true), orderBy("createdAt", "desc"));
-  } else {
-    postsQuery = query(postsQuery, orderBy("createdAt", "desc"));
   }
+  // For the admin (includeAll=true), we fetch all documents without ordering to ensure we get everything.
   
   if (limitNum) {
     postsQuery = query(postsQuery, limit(limitNum));
   }
 
-  // Log the query object to the console for debugging
-  console.log("Firestore Posts Query:", postsQuery);
+  console.log("Firestore Posts Query (includeAll=" + includeAll + "):", postsQuery);
 
   try {
     const snapshot = await getDocs(postsQuery);
@@ -482,5 +480,7 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
+
+    
 
     
