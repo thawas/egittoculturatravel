@@ -110,8 +110,9 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
                   <FormItem>
                     <FormLabel>Value ({lang.name})</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={`Translated text in ${lang.name}`} {...field} value={field.value || ''} rows={5} />
+                      <Textarea placeholder={`Translated text in ${lang.name}`} {...field} value={field.value || ''} rows={15} />
                     </FormControl>
+                     <FormDescription>For pages like 'About Us', use this format: title: [Title text] --- imageUrl: [URL] --- [Main content text starts here...]</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
