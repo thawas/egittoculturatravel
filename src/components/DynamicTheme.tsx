@@ -1,9 +1,10 @@
 
 'use client';
-import { SiteSettings } from '@/lib/definitions';
+import { SiteSettings, LocalizationConfig, Language } from '@/lib/definitions';
 import { useEffect, useState } from 'react';
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
+import { Locale } from '@/i18n-config';
 
 function hexToHsl(hex: string): string | null {
   if (!hex || !hex.startsWith('#')) return null;
@@ -56,22 +57,37 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${s}% ${l}%`;
 }
 
-export const DynamicTheme = () => {
+export const DynamicTheme = ({ lang }: { lang: Locale }) => {
     const [settings, setSettings] = useState<SiteSettings | null>(null);
+    const [localizationConfig, setLocalizationConfig] = useState<LocalizationConfig | null>(null);
 
     useEffect(() => {
-        const fetchSettings = async () => {
+        const fetchConfigs = async () => {
             try {
-                const settingsDoc = await getDoc(doc(firestore, "settings/site"));
-                if (settingsDoc.exists()) {
-                    setSettings(settingsDoc.data() as SiteSettings);
+                const settingsDoc = getDoc(doc(firestore, "settings/site"));
+                const localizationDoc = getDoc(doc(firestore, "localization/site"));
+                const [settingsSnap, localizationSnap] = await Promise.all([settingsDoc, localizationDoc]);
+                
+                if (settingsSnap.exists()) {
+                    setSettings(settingsSnap.data() as SiteSettings);
+                }
+                if (localizationSnap.exists()) {
+                    setLocalizationConfig(localizationSnap.data() as LocalizationConfig);
                 }
             } catch (error) {
-                console.error("Failed to fetch site settings for theme:", error);
+                console.error("Failed to fetch site configs for theme:", error);
             }
         };
-        fetchSettings();
+        fetchConfigs();
     }, []);
+
+    useEffect(() => {
+        if (localizationConfig) {
+            const langConfig = localizationConfig.languages.find(l => l.code === lang);
+            const direction = langConfig?.direction || 'ltr';
+            document.documentElement.dir = direction;
+        }
+    }, [lang, localizationConfig]);
 
 
   const styles: Record<string, string | null> = {

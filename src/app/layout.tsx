@@ -18,15 +18,20 @@ export function generateMetadata(): Metadata {
 }
 
 export async function generateStaticParams() {
-    const localizationConfig = await getLocalizationConfig();
-    const languages = localizationConfig?.languages || [];
-    // Ensure we have a valid array of locale codes.
-    const locales = languages.map(lang => lang.code).filter(Boolean);
-    // Fallback to default if config is empty.
-    if (locales.length === 0) {
-        return [{ lang: i18n.defaultLocale }];
+    // This function now fetches data on the server, which can be unreliable.
+    // If issues persist, this might need to be made static again.
+    try {
+        const localizationConfig = await getLocalizationConfig();
+        const languages = localizationConfig?.languages || [];
+        const locales = languages.map(lang => lang.code).filter(Boolean);
+        if (locales.length === 0) {
+            return i18n.locales.map((locale) => ({ lang: locale }));
+        }
+        return locales.map((locale) => ({ lang: locale }));
+    } catch (error) {
+        console.warn("Failed to fetch dynamic locales for static params, falling back to default i18n config. Error:", error);
+        return i18n.locales.map((locale) => ({ lang: locale }));
     }
-    return locales.map((locale) => ({ lang: locale }));
 }
 
 export default async function RootLayout({
@@ -37,18 +42,15 @@ export default async function RootLayout({
   params: { lang: Locale };
 }>) {
 
-  const localizationConfig = await getLocalizationConfig();
-  const langConfig = localizationConfig?.languages?.find((l: any) => l.code === params.lang);
-  const direction = langConfig?.direction || 'ltr';
-
+  // The direction is now handled on the client in DynamicTheme to avoid server auth issues.
   return (
-    <html lang={params.lang} dir={direction} suppressHydrationWarning>
+    <html lang={params.lang} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
-        <DynamicTheme />
+        <DynamicTheme lang={params.lang} />
       </head>
       <body>
         <FirebaseClientProvider>
