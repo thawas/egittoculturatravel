@@ -15,9 +15,10 @@ export function useLocation() {
   useEffect(() => {
     const fetchLocation = async () => {
       try {
-        const response = await fetch('https://ip-api.com/json/?fields=country,countryCode');
+        // Call the internal API route instead of the external one
+        const response = await fetch('/api/location');
         if (!response.ok) {
-          throw new Error('Failed to fetch location from IP');
+          throw new Error('Failed to fetch location from internal API');
         }
         const data = await response.json();
         if (data.countryCode) {
@@ -26,7 +27,7 @@ export function useLocation() {
             country: data.country,
           });
         } else {
-            throw new Error('Country code not found in response');
+            throw new Error('Country code not found in API response');
         }
       } catch (err) {
         setError((err as Error).message);
