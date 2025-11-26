@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useTransition, useState, useEffect } from 'react';
+import { useTransition, useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -56,7 +55,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   const formSchema = getFormSchema(locales);
   type SliderFormValues = z.infer<typeof formSchema>;
 
-  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const emptyLocalized = useMemo(() => locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {}), [locales]);
 
   const form = useForm<SliderFormValues>({
     resolver: zodResolver(formSchema),
@@ -102,7 +101,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       overlayOpacity: 30,
     };
     form.reset(defaultValues);
-  }, [slider, form, emptyLocalized]);
+  }, [slider, emptyLocalized, form.reset]);
 
 
   const processSubmit = (values: SliderFormValues) => {
