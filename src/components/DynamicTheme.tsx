@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
 import { Locale } from '@/i18n-config';
+import { useParams } from 'next/navigation';
 
 function hexToHsl(hex: string): string | null {
   if (!hex || !hex.startsWith('#')) return null;
@@ -57,7 +58,9 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${s}% ${l}%`;
 }
 
-export const DynamicTheme = ({ lang }: { lang: Locale }) => {
+export const DynamicTheme = () => {
+    const params = useParams();
+    const lang = params.lang as Locale;
     const [settings, setSettings] = useState<SiteSettings | null>(null);
     const [localizationConfig, setLocalizationConfig] = useState<LocalizationConfig | null>(null);
 
@@ -83,7 +86,7 @@ export const DynamicTheme = ({ lang }: { lang: Locale }) => {
     }, []);
 
     useEffect(() => {
-        if (localizationConfig) {
+        if (localizationConfig && lang) {
             const langConfig = localizationConfig.languages.find(l => l.code === lang);
             const direction = langConfig?.direction || 'ltr';
             document.documentElement.dir = direction;
