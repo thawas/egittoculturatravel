@@ -105,7 +105,7 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                                 <div className="relative h-56 w-full">
                                      <Image src={post.imageUrl || `https://picsum.photos/seed/${post.id}/600/400`} alt={title || ''} fill className="object-cover" />
                                      <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
-                                        {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
+                                        {new Date(post.createdAt || Date.now()).toLocaleDateString(lang || 'en', { year: 'numeric', month: 'short', day: 'numeric' })}
                                      </div>
                                 </div>
                                 <CardContent className="p-6">
@@ -180,9 +180,6 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
   
   return (
     <>
-      <pre className="bg-gray-800 text-white p-4 overflow-x-auto text-xs fixed bottom-0 left-0 w-full z-50 h-32">
-          {JSON.stringify(tours, null, 2)}
-      </pre>
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
         <div className="py-16 bg-white">
             <div className="container mx-auto px-4">
@@ -201,4 +198,3 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
     </>
   );
 }
-
