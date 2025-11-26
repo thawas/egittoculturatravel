@@ -145,6 +145,9 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
           console.error("Failed to parse itinerary JSON:", e);
       }
   }
+  
+  const includedItems = Array.isArray(tour.included) ? tour.included : [];
+  const notIncludedItems = Array.isArray(tour.notIncluded) ? tour.notIncluded : [];
 
   const tourCategories = tour.categoryIds
     ? tour.categoryIds
@@ -217,40 +220,16 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
               <h3 className="text-xl font-semibold mb-2">Categories</h3>
               <div className="flex flex-wrap gap-2">
                   {tourCategories.map(cat => (
-                      <span key={cat.id} className="bg-secondary text-secondary-foreground text-sm font-medium me-2 px-2.5 py-0.5 rounded">
+                      <Link key={cat.id} href={`/${lang}/tours?category=${cat.slug}`}>
+                         <span className="bg-secondary text-secondary-foreground text-sm font-medium me-2 px-2.5 py-0.5 rounded hover:bg-secondary/80 transition-colors">
                           {cat.name[lang] || cat.name['en']}
-                      </span>
+                        </span>
+                      </Link>
                   ))}
               </div>
           </div>
       )}
       
-      <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <h3 className="text-xl font-semibold mb-4">What's Included</h3>
-          <ul className="space-y-2">
-            {(tour.included || []).map((item, index) => (
-              <li key={index} className="flex items-start">
-                <Check className="h-5 w-5 mr-2 text-green-500 flex-shrink-0 mt-1" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-           <h3 className="text-xl font-semibold mb-4">What's Not Included</h3>
-           <ul className="space-y-2">
-            {(tour.notIncluded || []).map((item, index) => (
-              <li key={index} className="flex items-start">
-                <X className="h-5 w-5 mr-2 text-red-500 flex-shrink-0 mt-1" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-
       {itinerary && itinerary.length > 0 && (
         <div className="mt-12">
             <h2 className="text-2xl font-bold mb-6">Daily Itinerary</h2>
@@ -273,6 +252,37 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
         </div>
       )}
       
+      {(includedItems.length > 0 || notIncludedItems.length > 0) && (
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+            {includedItems.length > 0 && (
+              <div>
+                <h3 className="text-xl font-semibold mb-4">What's Included</h3>
+                <ul className="space-y-2">
+                  {includedItems.map((item, index) => (
+                    <li key={index} className="flex items-start">
+                      <Check className="h-5 w-5 mr-2 text-green-500 flex-shrink-0 mt-1" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {notIncludedItems.length > 0 && (
+              <div>
+                <h3 className="text-xl font-semibold mb-4">What's Not Included</h3>
+                <ul className="space-y-2">
+                  {notIncludedItems.map((item, index) => (
+                    <li key={index} className="flex items-start">
+                      <X className="h-5 w-5 mr-2 text-red-500 flex-shrink-0 mt-1" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+      )}
+
       <Card className="mt-12">
           <CardContent className="p-6">
                 <h2 className="text-2xl font-bold mb-4">{priceInfo.hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</h2>
