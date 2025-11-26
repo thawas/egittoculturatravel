@@ -124,8 +124,8 @@ export async function deleteContentAction(id: string) {
 
 export async function verifyRecaptcha(token: string | undefined) {
     const secretKey = process.env.RECAPTCHA_SECRET_KEY;
-    if (!secretKey || secretKey === 'your_secret_key_here') {
-        console.warn("reCAPTCHA secret key not set or is a placeholder. Skipping verification.");
+    if (!secretKey) {
+        console.warn("reCAPTCHA secret key not set. Skipping verification.");
         return true;
     }
     if (!token) {
@@ -142,9 +142,9 @@ export async function verifyRecaptcha(token: string | undefined) {
 
     const data = await response.json();
 
-    if (!data.success || data.score < 0.5) {
+    if (!data.success) {
         console.error("reCAPTCHA verification failed:", data['error-codes']);
-        throw new Error("reCAPTCHA verification failed.");
+        throw new Error(`reCAPTCHA verification failed: ${data['error-codes']?.join(', ')}`);
     }
     return true;
 }

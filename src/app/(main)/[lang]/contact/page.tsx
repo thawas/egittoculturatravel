@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { useState } from "react";
 
-const ContactForm = () => {
+const ContactFormContent = () => {
   const { toast } = useToast();
   const { executeRecaptcha } = useGoogleReCaptcha();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,34 +45,44 @@ const ContactForm = () => {
     (event.target as HTMLFormElement).reset();
     setIsSubmitting(false);
   };
-
   return (
-      <div className="bg-card p-8 rounded-lg shadow-md">
-          <h2 className="text-2xl font-semibold mb-6">Send us a Message</h2>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <Label htmlFor="name">Full Name</Label>
-              <Input id="name" name="name" type="text" placeholder="John Doe" required />
-            </div>
-            <div>
-              <Label htmlFor="email">Email Address</Label>
-              <Input id="email" name="email" type="email" placeholder="you@example.com" required />
-            </div>
-            <div>
-              <Label htmlFor="message">Message</Label>
-              <Textarea id="message" name="message" placeholder="Your inquiry or message..." required rows={6} />
-            </div>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? 'Sending...' : 'Send Message'}
-            </Button>
-          </form>
-        </div>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div>
+        <Label htmlFor="name">Full Name</Label>
+        <Input id="name" name="name" type="text" placeholder="John Doe" required />
+      </div>
+      <div>
+        <Label htmlFor="email">Email Address</Label>
+        <Input id="email" name="email" type="email" placeholder="you@example.com" required />
+      </div>
+      <div>
+        <Label htmlFor="message">Message</Label>
+        <Textarea id="message" name="message" placeholder="Your inquiry or message..." required rows={6} />
+      </div>
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? 'Sending...' : 'Send Message'}
+      </Button>
+    </form>
   )
 }
 
 
-export default function ContactPage() {
+const ContactForm = () => {
   const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  
+  if (recaptchaKey) {
+     return (
+       <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
+          <ContactFormContent />
+        </GoogleReCaptchaProvider>
+     )
+  }
+  
+  return <ContactFormContent />;
+}
+
+
+export default function ContactPage() {
   
   return (
     <div className="container mx-auto py-12 px-4">
@@ -81,11 +91,10 @@ export default function ContactPage() {
         Have a question or ready to book your next adventure? Fill out the form below or reach out to us directly. Our team is here to help you plan the perfect trip to Egypt.
       </p>
       <div className="grid md:grid-cols-2 gap-12">
-        {(recaptchaKey && recaptchaKey !== 'your_site_key_here') ? (
-            <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
-              <ContactForm />
-            </GoogleReCaptchaProvider>
-          ) : <ContactForm />}
+        <div className="bg-card p-8 rounded-lg shadow-md">
+          <h2 className="text-2xl font-semibold mb-6">Send us a Message</h2>
+          <ContactForm />
+        </div>
         <div className="space-y-8">
           <div className="bg-card p-8 rounded-lg shadow-md">
             <h3 className="text-xl font-semibold">Our Office</h3>

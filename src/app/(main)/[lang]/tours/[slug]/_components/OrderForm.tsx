@@ -252,7 +252,7 @@ const OrderFormWithRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSubmit
 export default function OrderForm(props: OrderFormProps) {
   const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
-  if (recaptchaKey && recaptchaKey !== 'your_site_key_here_123') {
+  if (recaptchaKey) {
     // If we have a key, we wrap the form with the provider.
     return (
       <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
@@ -262,7 +262,6 @@ export default function OrderForm(props: OrderFormProps) {
   }
 
   // If we DO NOT have a key, we render a version of the form that doesn't use the hook.
-  console.warn("reCAPTCHA site key not found or is a placeholder. Forms will be unprotected.");
   return <OrderFormWithoutRecaptcha {...props} />;
 }
 
@@ -447,5 +446,3 @@ const OrderFormWithoutRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSub
     </Form>
   );
 }
-
-    
