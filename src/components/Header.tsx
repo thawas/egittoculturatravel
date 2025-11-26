@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "./ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from "./ui/sheet";
 import { Menu } from "lucide-react";
 import { Locale, i18n } from "@/i18n-config";
 import { SiteSettings } from "@/lib/definitions";
@@ -27,6 +27,7 @@ export const Header = ({ lang }: { lang: Locale }) => {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -118,7 +119,7 @@ export const Header = ({ lang }: { lang: Locale }) => {
             </nav>
             
             <div className="md:hidden ml-2">
-              <Sheet>
+              <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="icon" style={{color: isScrolled ? 'hsl(var(--foreground))' : settings?.headerFontColor || 'hsl(var(--foreground))'}}>
                     <Menu />
@@ -134,7 +135,8 @@ export const Header = ({ lang }: { lang: Locale }) => {
                         key={link.href}
                         href={getLinkPath(link.href)}
                         className="hover:text-accent transition-colors"
-                         style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}
+                        style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}
+                        onClick={() => setIsMobileMenuOpen(false)}
                       >
                         {dictionary.navigation[link.label]}
                       </Link>
