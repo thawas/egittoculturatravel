@@ -149,7 +149,6 @@ function HomePageSkeleton() {
 
 interface ClientHomePageProps {
   dictionary: any;
-  lang: Locale; // Keep for initial render and dictionary
 }
 
 export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
@@ -199,5 +198,3 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
     </>
   );
 }
-
-    

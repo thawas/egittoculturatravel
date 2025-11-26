@@ -203,7 +203,7 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   }
 }
 
-export async function getPostBySlugClient(slug: string, lang: Locale): Promise<Post | null> {
+export async function getPostBySlugClient(slug: string): Promise<Post | null> {
     if (!slug) return null;
     const postsCollection = collection(firestore, 'posts');
     const q = query(postsCollection, where('slug', '==', slug), where('isPublished', '==', true), limit(1));

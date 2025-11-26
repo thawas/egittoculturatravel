@@ -11,13 +11,13 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Post } from "@/lib/definitions";
 
-async function getPost(slug: string, lang: Locale): Promise<Post | null> {
-    const post = await getPostBySlugClient(slug, lang);
+async function getPost(slug: string): Promise<Post | null> {
+    const post = await getPostBySlugClient(slug);
     return post;
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string, lang: Locale } }) {
-    const post = await getPost(params.slug, params.lang);
+    const post = await getPost(params.slug);
     const dictionary = await getDictionary(params.lang);
 
     if (!post) {

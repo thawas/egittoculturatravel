@@ -103,7 +103,6 @@ export default function AdminPostsClientPage() {
                     key={selectedItem?.id || 'new'}
                     post={selectedItem} 
                     onFormSubmit={handleFormClose} 
-                    languages={languages}
                 />
             )}
         </div>
