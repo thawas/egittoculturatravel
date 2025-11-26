@@ -1,4 +1,5 @@
 
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -9,6 +10,7 @@ import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
 import { BodyFontManager } from '@/components/BodyFontManager';
 import { getLocalizationConfig } from '@/lib/data';
+import VisitTracker from '@/components/VisitTracker';
 
 // Return static metadata to avoid server-side data fetching and prevent crashes.
 export function generateMetadata(): Metadata {
@@ -52,6 +54,7 @@ export default async function RootLayout({
         <DynamicTheme />
       </head>
       <body>
+        <VisitTracker />
         <BodyFontManager />
         <FirebaseClientProvider>
            <CurrencyProvider>
@@ -63,3 +66,4 @@ export default async function RootLayout({
     </html>
   );
 }
+

@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -21,6 +22,7 @@ import { z } from 'zod';
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { getAdminServices } from '@/firebase/admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 
 const ai = genkit({
@@ -233,5 +235,22 @@ export async function getLocation(): Promise<{ countryCode: string, country: str
         // Log the error on the server but don't throw to the client
         console.error("Server Action Error in getLocation:", error);
         return null; // Return null to indicate failure gracefully
+    }
+}
+
+export async function incrementPageVisit() {
+    try {
+        const { adminDb } = await getAdminServices();
+        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+        const visitRef = adminDb.collection('visits').doc(today);
+
+        await visitRef.set({
+            date: today,
+            count: FieldValue.increment(1)
+        }, { merge: true });
+
+    } catch (error) {
+        console.error("Error incrementing page visit:", error);
+        // Fail silently so it doesn't impact user experience
     }
 }

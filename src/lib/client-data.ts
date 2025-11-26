@@ -1,11 +1,13 @@
 
+
 'use client';
 import { firestore } from '@/firebase/client';
-import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
+import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit } from "./definitions";
 import { mapDocToData } from './utils';
 import { verifyRecaptcha } from './actions';
 import { Locale, i18n } from '@/i18n-config';
+import { format, subDays } from 'date-fns';
 
 // Helper function to remove undefined values from an object
 function removeUndefinedValues(obj: any): any {
@@ -67,6 +69,18 @@ export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
      if (typeof dataToSave.gallery === 'string') {
         dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
     }
+    if (id && typeof dataToSave.isPublished === 'undefined') {
+        // If updating an existing tour and isPublished is not provided, don't change it.
+        // However, let's fetch the existing doc to check if it has the field.
+        const existingDoc = await getDoc(doc(firestore, 'tours', id));
+        if (existingDoc.exists() && typeof existingDoc.data().isPublished === 'undefined') {
+            dataToSave.isPublished = true;
+        }
+    } else if (!id && typeof dataToSave.isPublished === 'undefined') {
+        // If creating a new tour and isPublished is not provided, default to true.
+        dataToSave.isPublished = true;
+    }
+    
     if (!id) {
         dataToSave.createdAt = serverTimestamp();
     }
@@ -403,6 +417,23 @@ export async function getOrdersClient(): Promise<Order[]> {
     }
 }
 
+export async function getVisitsClient(days: number): Promise<Visit[]> {
+    const visitsCollection = collection(firestore, 'visits');
+    const endDate = new Date();
+    const startDate = subDays(endDate, days - 1);
+    const startDateString = format(startDate, 'yyyy-MM-dd');
+
+    const q = query(visitsCollection, where('date', '>=', startDateString), orderBy('date', 'asc'));
+    
+    try {
+        const snapshot = await getDocs(q);
+        return snapshot.docs.map(doc => mapDocToData<Visit>(doc as any));
+    } catch (e) {
+        console.error("Error getting visits:", e);
+        return [];
+    }
+}
+
 export async function getCategoriesPageDataClient() {
     try {
         const [allCategories, localizationConfig] = await Promise.all([
@@ -528,3 +559,4 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
+

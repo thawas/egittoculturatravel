@@ -1,14 +1,15 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, DollarSign, UserCog, FileText, BarChart, PieChart, TrendingUp } from "lucide-react";
+import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, UserCog, FileText, TrendingUp, Eye } from "lucide-react";
 import { useAuthorizedUser } from "@/hooks/useAdminUser";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { getOrdersClient, getToursClient, getCategoriesClient, getSubscribersClient } from "@/lib/client-data";
-import { Order, Tour, Category, Subscriber } from "@/lib/definitions";
+import { getOrdersClient, getToursClient, getCategoriesClient, getSubscribersClient, getVisitsClient } from "@/lib/client-data";
+import { Order, Tour, Category, Subscriber, Visit } from "@/lib/definitions";
 import { Bar, BarChart as RechartsBarChart, Pie, PieChart as RechartsPieChart, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
 import { format, subDays } from 'date-fns';
 
@@ -113,6 +114,44 @@ function RecentOrdersChart({ orders }: { orders: Order[] }) {
     )
 }
 
+function RecentVisitsChart({ visits }: { visits: Visit[] }) {
+    const data = useMemo(() => {
+        const last30Days = Array.from({ length: 30 }).map((_, i) => {
+            const d = subDays(new Date(), i);
+            return { date: format(d, 'MMM d'), count: 0 };
+        }).reverse();
+
+        const visitsByDate = new Map(visits.map(v => [v.date, v.count]));
+
+        last30Days.forEach(day => {
+            const dateKey = format(new Date(day.date), 'yyyy-MM-dd');
+             if (visitsByDate.has(dateKey)) {
+                day.count = visitsByDate.get(dateKey)!;
+            }
+        });
+
+        return last30Days;
+    }, [visits]);
+    
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Recent Visits (Last 30 Days)</CardTitle>
+            </CardHeader>
+            <CardContent>
+                 <ResponsiveContainer width="100%" height={300}>
+                    <RechartsBarChart data={data}>
+                        <XAxis dataKey="date" />
+                        <YAxis allowDecimals={false} />
+                        <Tooltip />
+                        <Bar dataKey="count" fill="#00C49F" name="Visits" />
+                    </RechartsBarChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+    )
+}
+
 export default function AdminPage() {
   const { role, loading: userLoading } = useAuthorizedUser();
   const [isPending, startTransition] = useTransition();
@@ -120,31 +159,36 @@ export default function AdminPage() {
       orders: [] as Order[],
       tours: [] as Tour[],
       categories: [] as Category[],
-      subscribers: [] as Subscriber[]
+      subscribers: [] as Subscriber[],
+      visits: [] as Visit[],
   });
   const dataLoading = isPending || userLoading;
 
   useEffect(() => {
       startTransition(async () => {
-          const [orders, tours, categories, subscribers] = await Promise.all([
+          const [orders, tours, categories, subscribers, visits] = await Promise.all([
               getOrdersClient(),
               getToursClient(true),
               getCategoriesClient(),
               getSubscribersClient(),
+              getVisitsClient(30)
           ]);
-          setStats({ orders, tours, categories, subscribers });
+          setStats({ orders, tours, categories, subscribers, visits });
       });
   }, []);
+
+  const totalVisits = useMemo(() => stats.visits.reduce((acc, v) => acc + v.count, 0), [stats.visits]);
 
   if (dataLoading) {
       return (
           <div className="container mx-auto py-8 w-full">
               <Skeleton className="h-10 w-1/3 mb-2" />
               <Skeleton className="h-6 w-1/2 mb-8" />
-               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                   <Skeleton className="h-24 w-full" />
                   <Skeleton className="h-24 w-full" />
                   <Skeleton className="h-24 w-full" />
+                   <Skeleton className="h-24 w-full" />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {Array.from({ length: 9 }).map((_, i) => (
@@ -162,7 +206,7 @@ export default function AdminPage() {
       <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
       <p className="text-muted-foreground mb-8">Welcome! Here's a snapshot of your website's activity.</p>
       
-       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                     <CardTitle className="text-sm font-medium">Total Tours</CardTitle>
@@ -190,12 +234,21 @@ export default function AdminPage() {
                     <div className="text-2xl font-bold">{stats.subscribers.length}</div>
                 </CardContent>
             </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-sm font-medium">Total Visits (30 days)</CardTitle>
+                    <Eye className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{totalVisits}</div>
+                </CardContent>
+            </Card>
         </div>
         
         {role === 'admin' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <RecentVisitsChart visits={stats.visits} />
                 <ToursByCategoryChart tours={stats.tours} categories={stats.categories} />
-                <RecentOrdersChart orders={stats.orders} />
             </div>
         )}
 
@@ -220,3 +273,4 @@ export default function AdminPage() {
     </div>
   );
 }
+

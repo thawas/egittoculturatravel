@@ -1,4 +1,5 @@
 
+
 {
   "entities": {
     "Tour": {
@@ -346,6 +347,23 @@
         }
       },
       "required": ["key", "value"]
+    },
+    "Visit": {
+        "title": "Visit",
+        "description": "Represents a single day's page view count.",
+        "type": "object",
+        "properties": {
+            "date": {
+                "type": "string",
+                "format": "date",
+                "description": "The date for the visit count (YYYY-MM-DD)."
+            },
+            "count": {
+                "type": "number",
+                "description": "The number of page visits on that day."
+            }
+        },
+        "required": ["date", "count"]
     }
   },
   "auth": {
@@ -362,6 +380,8 @@
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." },
-    "/content/{contentId}": { "schema": { "$ref": "#/entities/LocalizationString" }, "description": "Stores generic content pages as key-value translation strings." }
+    "/content/{contentId}": { "schema": { "$ref": "#/entities/LocalizationString" }, "description": "Stores generic content pages as key-value translation strings." },
+    "/visits/{visitId}": { "schema": { "$ref": "#/entities/Visit" }, "description": "Stores daily page visit counts." }
   }
 }
+

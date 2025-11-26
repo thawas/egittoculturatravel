@@ -1,4 +1,5 @@
 
+
 'use client';
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
@@ -179,6 +180,9 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
   
   return (
     <>
+      <pre className="bg-gray-800 text-white p-4 overflow-x-auto text-xs fixed bottom-0 left-0 w-full z-50 h-32">
+          {JSON.stringify(tours, null, 2)}
+      </pre>
       <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
         <div className="py-16 bg-white">
             <div className="container mx-auto px-4">
@@ -197,3 +201,4 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
     </>
   );
 }
+

@@ -1,5 +1,6 @@
 
 
+
 export type Direction = 'ltr' | 'rtl';
 
 export type Currency = {
@@ -178,4 +179,10 @@ export interface Content {
     id: string;
     key: string;
     value: LocalizedString;
+}
+
+export interface Visit {
+    id: string;
+    date: string; // YYYY-MM-DD
+    count: number;
 }
