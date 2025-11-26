@@ -1,6 +1,6 @@
 
 'use client';
-import { useSearchParams, useParams } from 'next/navigation';
+import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { generateItinerary } from '@/lib/actions';
@@ -19,6 +19,7 @@ import { toast } from '@/hooks/use-toast';
 
 function ItineraryResult() {
     const params = useParams();
+    const router = useRouter();
     const lang = params.lang as Locale;
     const searchParams = useSearchParams();
     const query = searchParams.get('q');
@@ -118,7 +119,7 @@ function ItineraryResult() {
                                         isQuoteRequest={true}
                                         onFormSubmit={() => {
                                             toast({ title: "Request Sent!", description: "We'll get back to you shortly with a quote for your custom trip." });
-                                            setShowBookingForm(false);
+                                            router.push(`/${lang}`);
                                         }}
                                         dictionary={dictionary}
                                         prefilledMessage={fullMessage}
