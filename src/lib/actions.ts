@@ -15,6 +15,7 @@ import {
     saveOrder as dbSaveOrder,
     saveUser as dbSaveUser,
     getUsers as dbGetUsers,
+    getTours,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber, Content } from './definitions';
 import { z } from 'zod';
@@ -31,7 +32,7 @@ const ai = genkit({
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const model = googleAI.model('gemini-1.5-flash-latest');
+    const model = googleAI.model('gemini-1.5-flash');
 
     const tourList = tours.map(tour => `- ${tour.title[lang as keyof typeof tour.title] || tour.title['en']}`).join('\n');
 
