@@ -8,6 +8,7 @@ import { DynamicTheme } from '@/components/DynamicTheme';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
 import { BodyFontManager } from '@/components/BodyFontManager';
+import { getLocalizationConfig } from '@/lib/data';
 
 // Return static metadata to avoid server-side data fetching and prevent crashes.
 export function generateMetadata(): Metadata {
@@ -18,6 +19,17 @@ export function generateMetadata(): Metadata {
 }
 
 export async function generateStaticParams() {
+    try {
+        const config = await getLocalizationConfig();
+        if (config && config.languages && config.languages.length > 0) {
+            const validLocales = config.languages.map(lang => lang.code).filter(code => i18n.locales.includes(code as any));
+            if (validLocales.length > 0) {
+                return validLocales.map((locale) => ({ lang: locale }));
+            }
+        }
+    } catch (error) {
+        console.error("Failed to generate static params from settings, falling back to default.", error);
+    }
     // Fallback to default locales if any server-side fetching fails.
     return i18n.locales.map((locale) => ({ lang: locale }));
 }
