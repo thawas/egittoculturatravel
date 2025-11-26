@@ -33,12 +33,8 @@ function ItineraryResult() {
             setLoading(true);
             setError('');
             try {
-                // We need to fetch the tours on the server to pass to the AI
-                const toursResponse = await fetch(`/api/tours?lang=${lang}`);
-                if (!toursResponse.ok) {
-                    throw new Error('Failed to fetch tours for context.');
-                }
-                const tours: Tour[] = await toursResponse.json();
+                // Directly fetch tours on the server via the action
+                const tours: Tour[] = await getTours();
                 
                 const result = await generateItinerary(query, tours, lang);
                 setItinerary(result);
