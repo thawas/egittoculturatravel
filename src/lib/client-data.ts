@@ -124,12 +124,12 @@ export async function saveSiteSettingsClient(settingsData: Partial<SiteSettings>
 
 export async function saveLocalizationConfigClient(config: Partial<LocalizationConfig>) {
     await saveSiteSettingsClient({
-        defaultLanguage: config.languages?.[0],
+        defaultLanguage: config.languages?.[0]?.code,
         defaultCurrency: config.currencies?.[0]?.code,
     });
     const configToSave = {
         ...config,
-        languages: config.languages?.map(l => ({ code: l, name: '' })) || [],
+        languages: config.languages?.map(l => ({ code: l.code, name: l.name, direction: l.direction || 'ltr' })) || [],
     }
     return saveDocument('localization', configToSave, 'site');
 }
@@ -186,17 +186,11 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   let postsQuery: any;
 
   if (includeAll) {
-    // For admin, fetch all documents without sorting at the query level
-    // to avoid index dependency issues if 'createdAt' is missing on some docs.
     postsQuery = query(postsCollection);
   } else {
-    // For public pages, filter by isPublished and sort by publishedAt.
-    // This requires a composite index on (isPublished, publishedAt).
-    // A fallback to sorting client-side is provided if this query fails.
     postsQuery = query(
       postsCollection, 
-      where('isPublished', '==', true), 
-      orderBy('publishedAt', 'desc')
+      where('isPublished', '==', true)
     );
   }
 
@@ -208,35 +202,17 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
     const snapshot = await getDocs(postsQuery);
     let posts = snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
     
-    if (includeAll) {
-      // If we fetched all for admin, sort them safely on the client.
-      posts.sort((a, b) => {
-          const dateA = new Date(a.createdAt || 0).getTime();
-          const dateB = new Date(b.createdAt || 0).getTime();
-          return dateB - dateA;
-      });
-    }
+    // Always sort client-side to avoid index issues and ensure consistency
+    posts.sort((a, b) => {
+        const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
+        const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();
+        return dateB - dateA;
+    });
 
     return posts;
   } catch (e) {
      console.error("[client-data.ts] Firestore error getting posts:", e);
-      // Fallback for public pages if the composite index is missing
-      if (!includeAll) {
-          console.warn("Falling back to client-side filtering for posts.");
-          const allPostsQuery = query(collection(firestore, "posts"));
-          const allPostsSnapshot = await getDocs(allPostsQuery);
-          const allPosts = allPostsSnapshot.docs.map(doc => mapDocToData<Post>(doc as any));
-          
-          let filteredAndSorted = allPosts.filter(p => p.isPublished);
-          filteredAndSorted.sort((a, b) => {
-              const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
-              const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();
-              return dateB - dateA;
-          });
-
-          return limitNum ? filteredAndSorted.slice(0, limitNum) : filteredAndSorted;
-      }
-      return []; // Return empty if error occurs in admin view
+      return []; 
   }
 }
 
@@ -402,11 +378,11 @@ export async function getCategoriesPageDataClient() {
             getLocalizationConfigClient()
         ]);
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
-            if (typeof lang === 'string') {
-              const [code, name] = lang.split(',');
-              return { code, name };
+             if (typeof lang === 'string') {
+                const [code, name] = lang.split(',');
+                return { code, name, direction: 'ltr' };
             }
-            return lang; // Already in {code, name} format
+            return { ...lang, direction: lang.direction || 'ltr' };
         }).filter((lang: Language) => lang && lang.code && lang.name);
         
         return { allCategories, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -435,9 +411,9 @@ export async function getSlidersPageDataClient() {
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
             if (typeof lang === 'string') {
               const [code, name] = lang.split(',');
-              return { code, name };
+              return { code, name, direction: 'ltr' };
             }
-            return lang; // Already in {code, name} format
+            return { ...lang, direction: lang.direction || 'ltr' };
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { allSliders, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -456,9 +432,9 @@ export async function getTestimonialsPageDataClient() {
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
              if (typeof lang === 'string') {
               const [code, name] = lang.split(',');
-              return { code, name };
+              return { code, name, direction: 'ltr' };
             }
-            return lang; // Already in {code, name} format
+            return { ...lang, direction: lang.direction || 'ltr' };
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { allTestimonials, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -477,9 +453,9 @@ export async function getSettingsPageDataClient() {
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
             if (typeof lang === 'string') {
                 const [code, name] = lang.split(',');
-                return { code, name };
+                return { code, name, direction: 'ltr' };
             }
-            return lang; // Already an object
+            return { ...lang, direction: lang.direction || 'ltr' };
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { settings, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };

@@ -7,6 +7,7 @@ import { i18n, Locale } from '@/i18n-config';
 import { DynamicTheme } from '@/components/DynamicTheme';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
+import { getLocalizationConfig } from '@/lib/data';
 
 // Return static metadata to avoid server-side data fetching and prevent crashes.
 export function generateMetadata(): Metadata {
@@ -17,7 +18,15 @@ export function generateMetadata(): Metadata {
 }
 
 export async function generateStaticParams() {
-  return i18n.locales.map((locale) => ({ lang: locale }));
+    const localizationConfig = await getLocalizationConfig();
+    const languages = localizationConfig?.languages || [];
+    // Ensure we have a valid array of locale codes.
+    const locales = languages.map(lang => lang.code).filter(Boolean);
+    // Fallback to default if config is empty.
+    if (locales.length === 0) {
+        return [{ lang: i18n.defaultLocale }];
+    }
+    return locales.map((locale) => ({ lang: locale }));
 }
 
 export default async function RootLayout({
@@ -28,8 +37,12 @@ export default async function RootLayout({
   params: { lang: Locale };
 }>) {
 
+  const localizationConfig = await getLocalizationConfig();
+  const langConfig = localizationConfig?.languages?.find((l: any) => l.code === params.lang);
+  const direction = langConfig?.direction || 'ltr';
+
   return (
-    <html lang={params.lang} suppressHydrationWarning>
+    <html lang={params.lang} dir={direction} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

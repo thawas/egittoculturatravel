@@ -1,5 +1,7 @@
 
 
+export type Direction = 'ltr' | 'rtl';
+
 export type Currency = {
   id?: string;
   code: string;
@@ -11,10 +13,11 @@ export type Language = {
   id?: string;
   code: string;
   name: string;
+  direction?: Direction;
 };
 
 export type LocalizationConfig = {
-  languages: string[];
+  languages: Language[];
   currencies: Currency[];
 }
 
@@ -174,4 +177,3 @@ export interface Content {
     key: string;
     value: LocalizedString;
 }
-

@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { saveLocalizationConfig } from '@/lib/actions';
 import { getLocalizationConfigClient } from '@/lib/client-data';
-import { Language } from '@/lib/definitions';
+import { Language, Direction } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -22,10 +22,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const languageSchema = z.object({
   code: z.string().min(2, 'Code is required').max(5),
   name: z.string().min(1, 'Name is required'),
+  direction: z.enum(['ltr', 'rtl']).default('ltr'),
 });
 
 const currencySchema = z.object({
@@ -76,9 +78,9 @@ export default function AdminLocalizationPage() {
           const parsedLanguages = (fetchedConfig.languages || []).map((lang: any) => {
               if (typeof lang === 'string') {
                 const [code, name] = lang.split(',');
-                return { code, name };
+                return { code, name, direction: 'ltr' as Direction };
               }
-              return lang; // Already an object
+              return { ...lang, direction: lang.direction || 'ltr' };
           }).filter(lang => lang && lang.code && lang.name);
 
           form.reset({
@@ -150,12 +152,12 @@ export default function AdminLocalizationPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {languageFields.map((field, index) => (
-                <div key={field.id} className="flex items-end gap-4 p-4 border rounded-md">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-7 items-end gap-4 p-4 border rounded-md">
                   <FormField
                     control={form.control}
                     name={`languages.${index}.code`}
                     render={({ field }) => (
-                      <FormItem className="flex-1">
+                      <FormItem className="md:col-span-2">
                         <FormLabel>Code</FormLabel>
                         <FormControl>
                           <Input placeholder="en" {...field} />
@@ -168,7 +170,7 @@ export default function AdminLocalizationPage() {
                     control={form.control}
                     name={`languages.${index}.name`}
                     render={({ field }) => (
-                      <FormItem className="flex-1">
+                      <FormItem className="md:col-span-2">
                         <FormLabel>Name</FormLabel>
                         <FormControl>
                           <Input placeholder="English" {...field} />
@@ -177,12 +179,33 @@ export default function AdminLocalizationPage() {
                       </FormItem>
                     )}
                   />
-                  <Button type="button" variant="destructive" size="icon" onClick={() => removeLanguage(index)}>
+                  <FormField
+                    control={form.control}
+                    name={`languages.${index}.direction`}
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2">
+                        <FormLabel>Direction</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select direction" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="ltr">LTR (Left-to-Right)</SelectItem>
+                                <SelectItem value="rtl">RTL (Right-to-Left)</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="button" variant="destructive" size="icon" onClick={() => removeLanguage(index)} className="md:col-span-1">
                     <Trash2 />
                   </Button>
                 </div>
               ))}
-              <Button type="button" variant="outline" onClick={() => appendLanguage({ code: '', name: '' })}>
+              <Button type="button" variant="outline" onClick={() => appendLanguage({ code: '', name: '', direction: 'ltr' })}>
                 <PlusCircle className="mr-2" /> Add Language
               </Button>
             </CardContent>
@@ -256,5 +279,3 @@ export default function AdminLocalizationPage() {
     </div>
   );
 }
-
-    
