@@ -4,11 +4,11 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import ClientToursPage from "./_components/ClientToursPage";
 import { useEffect, useState, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 
 function ToursPageContent() {
-  const searchParams = useSearchParams();
-  const lang = searchParams.get('lang') as Locale | null;
+  const params = useParams();
+  const lang = params.lang as Locale | null;
   const [dictionary, setDictionary] = useState<any>(null);
   
   useEffect(() => {
