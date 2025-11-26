@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/hooks/use-toast';
-import { uploadImage } from '@/lib/actions';
 import { UploadCloud, X } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import { app } from '@/firebase/client'; // Using client-side firebase app
 
 interface ImageUploaderProps {
   initialImageUrl?: string | null;
@@ -17,10 +18,12 @@ interface ImageUploaderProps {
   label: string;
 }
 
+const storage = getStorage(app);
+
 export default function ImageUploader({ initialImageUrl, onUploadComplete, label }: ImageUploaderProps) {
   const [imageUrl, setImageUrl] = useState(initialImageUrl);
   const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0); // This is a mock progress for now.
+  const [progress, setProgress] = useState(0);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -43,28 +46,32 @@ export default function ImageUploader({ initialImageUrl, onUploadComplete, label
     }
 
     setUploading(true);
-    setProgress(30); // Simulate upload start
+    setProgress(0);
 
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    setProgress(70); // Simulate upload progress
+    const storageRef = ref(storage, `uploads/${Date.now()}-${file.name}`);
+    const uploadTask = uploadBytesResumable(storageRef, file);
 
-    const result = await uploadImage(formData);
-
-    if ('error' in result) {
-      toast({ variant: 'destructive', title: 'Upload failed', description: result.error });
-      setUploading(false);
-      setProgress(0);
-      return;
-    }
-
-    setProgress(100);
-    setUploading(false);
-    setImageUrl(result.url);
-    onUploadComplete(result.url);
-    setFilePreview(null); // Clear preview after successful upload
-    toast({ title: 'Upload successful', description: 'Image has been uploaded.' });
+    uploadTask.on('state_changed', 
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setProgress(progress);
+      }, 
+      (error) => {
+        console.error("Upload failed:", error);
+        toast({ variant: 'destructive', title: 'Upload failed', description: error.message });
+        setUploading(false);
+        setProgress(0);
+      }, 
+      () => {
+        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+          setUploading(false);
+          setImageUrl(downloadURL);
+          onUploadComplete(downloadURL);
+          setFilePreview(null);
+          toast({ title: 'Upload successful', description: 'Image has been uploaded.' });
+        });
+      }
+    );
   };
   
   const handleRemoveImage = () => {

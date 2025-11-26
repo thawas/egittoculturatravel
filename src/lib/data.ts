@@ -1,10 +1,16 @@
 
 
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
-import { getAdminServices } from '@/firebase/admin';
+// import { getAdminServices } from '@/firebase/admin'; // Commented out to avoid server crashes
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 // Re-export mapDocToData to be used in server actions if needed.
 export { mapDocToData } from './client-data';
+
+// Stubbing getAdminServices to prevent crashes.
+const getAdminServices = async () => {
+    console.error("getAdminServices is currently disabled to prevent server crashes.");
+    throw new Error("Admin services are temporarily unavailable.");
+}
 
 
 // A helper function to safely convert Firestore Timestamps to ISO strings
