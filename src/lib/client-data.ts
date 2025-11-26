@@ -1,11 +1,144 @@
 
 'use client';
 import { firestore } from '@/firebase/client';
-import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 import { mapDocToData } from './utils';
 
 
+// Generic Save
+async function saveDocument<T>(collectionName: string, data: Partial<T>, id?: string): Promise<string> {
+    const dataToSave: any = { ...data };
+    if (id) {
+        const docRef = doc(firestore, collectionName, id);
+        await setDoc(docRef, dataToSave, { merge: true });
+        return id;
+    } else {
+        dataToSave.createdAt = serverTimestamp();
+        const docRef = await addDoc(collection(firestore, collectionName), dataToSave);
+        return docRef.id;
+    }
+}
+
+// Generic Delete
+async function deleteDocument(collectionName: string, id: string): Promise<void> {
+    const docRef = doc(firestore, collectionName, id);
+    await deleteDoc(docRef);
+}
+
+
+// Tour Client Actions
+export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
+    const dataToSave: any = { ...tourData };
+    
+    if (dataToSave.itinerary && typeof dataToSave.itinerary !== 'string') {
+        dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
+    }
+    if (typeof dataToSave.included === 'string') {
+        dataToSave.included = dataToSave.included.split('\n').filter(s => s.trim());
+    }
+    if (typeof dataToSave.notIncluded === 'string') {
+        dataToSave.notIncluded = dataToSave.notIncluded.split('\n').filter(s => s.trim());
+    }
+     if (typeof dataToSave.gallery === 'string') {
+        dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
+    }
+    return saveDocument('tours', dataToSave, id);
+}
+export async function deleteTourClient(id: string) {
+    return deleteDocument('tours', id);
+}
+
+// Post Client Actions
+export async function savePostClient(postData: Partial<Post>, id?: string) {
+    const dataToSave: any = { ...postData };
+    if (!id) {
+      dataToSave.createdAt = serverTimestamp();
+    }
+    if(postData.isPublished && !postData.publishedAt) {
+        dataToSave.publishedAt = serverTimestamp();
+    }
+    return saveDocument('posts', dataToSave, id);
+}
+export async function deletePostClient(id: string) {
+    return deleteDocument('posts', id);
+}
+
+// Category Client Actions
+export async function saveCategoryClient(categoryData: Partial<Category>, id?: string) {
+    return saveDocument('categories', categoryData, id);
+}
+export async function deleteCategoryClient(id: string) {
+    return deleteDocument('categories', id);
+}
+
+// Slider Client Actions
+export async function saveSliderClient(sliderData: Partial<Slider>, id?: string) {
+     const dataToSave = {
+        ...sliderData,
+        order: Number(sliderData.order) || 0,
+        overlayOpacity: Number(sliderData.overlayOpacity) || 0,
+    }
+    return saveDocument('sliders', dataToSave, id);
+}
+export async function deleteSliderClient(id: string) {
+    return deleteDocument('sliders', id);
+}
+
+// Testimonial Client Actions
+export async function saveTestimonialClient(testimonialData: Partial<Testimonial>, id?: string) {
+    return saveDocument('testimonials', testimonialData, id);
+}
+export async function deleteTestimonialClient(id: string) {
+    return deleteDocument('testimonials', id);
+}
+
+// Settings Client Actions
+export async function saveSiteSettingsClient(settingsData: Partial<SiteSettings>) {
+    return saveDocument('settings', settingsData, 'site');
+}
+
+export async function saveLocalizationConfigClient(config: Partial<LocalizationConfig>) {
+    await saveSiteSettingsClient({
+        defaultLanguage: config.languages?.[0],
+        defaultCurrency: config.currencies?.[0]?.code,
+    });
+    const configToSave = {
+        ...config,
+        languages: config.languages?.map(l => ({ code: l, name: '' })) || [],
+    }
+    return saveDocument('localization', configToSave, 'site');
+}
+
+// Content/Localization String Client Actions
+export async function saveContentClient(contentData: Partial<LocalizationString>, id?: string) {
+    if (!id) {
+       if (!contentData.key) throw new Error("Key is required for new content.");
+       id = contentData.key;
+    }
+    const dataToSave = { value: contentData.value };
+    return saveDocument('content', dataToSave, id);
+}
+export async function deleteContentClient(id: string) {
+    return deleteDocument('content', id);
+}
+
+// Subscriber Client Action
+export async function saveSubscriberClient(email: string) {
+    return saveDocument('subscribers', { email, subscribedAt: serverTimestamp() });
+}
+
+// Order Client Action
+export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'createdAt' | 'status'>>) {
+    const dataToSave = {
+        ...orderData,
+        status: 'pending' as const,
+        createdAt: serverTimestamp(),
+    };
+    return addDoc(collection(firestore, "orders"), dataToSave);
+}
+
+// Data Fetching Functions
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
   const toursQuery = query(toursCollection);
@@ -197,7 +330,7 @@ export async function getCategoriesPageDataClient() {
 
 export async function getPostsPageDataClient() {
     try {
-        const { allPosts } = await getPostsClient(true);
+        const allPosts = await getPostsClient(true);
         return { allPosts };
     } catch (error) {
         console.error("Error fetching posts page data:", error);
@@ -299,5 +432,3 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
-
-    

@@ -18,7 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Post } from '@/lib/definitions';
-import { savePost } from '@/lib/actions';
+import { savePostClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -96,7 +96,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
   const processSubmit = async (values: PostFormValues) => {
       startTransition(async () => {
         try {
-            await savePost(values, post?.id);
+            await savePostClient(values, post?.id);
             toast({
                 title: "Success",
                 description: `Post has been ${post ? 'updated' : 'created'}.`,

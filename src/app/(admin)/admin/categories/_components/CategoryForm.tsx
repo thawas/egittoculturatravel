@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Category, Language } from '@/lib/definitions';
-import { saveCategory } from '@/lib/actions';
+import { saveCategoryClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -104,7 +104,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
   const processSubmit = (values: CategoryFormValues) => {
     startTransition(async () => {
         try {
-            await saveCategory({
+            await saveCategoryClient({
                 name: values.name,
                 slug: values.slug,
                 parentId: values.parentId === NONE_VALUE ? null : values.parentId,

@@ -24,8 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SiteSettings, Language, Currency } from '@/lib/definitions';
-import { saveSettingsAction } from './_actions';
-import { getSettingsPageDataClient } from '@/lib/client-data';
+import { getSettingsPageDataClient, saveSiteSettingsClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -124,7 +123,7 @@ export default function AdminSettingsPage() {
   const processSubmit = async (values: SettingsFormValues) => {
     startTransition(async () => {
         try {
-          await saveSettingsAction(values);
+          await saveSiteSettingsClient(values);
           toast({
             title: 'Success',
             description: 'Settings have been updated.',
@@ -440,5 +439,3 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
-
-    

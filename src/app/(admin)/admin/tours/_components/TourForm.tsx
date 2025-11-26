@@ -19,7 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tour, Category, ItineraryItem, Language, LocalizedString } from '@/lib/definitions';
-import { saveTour } from '@/lib/actions';
+import { saveTourClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -186,7 +186,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const processSubmit = async (values: TourFormValues) => {
     setIsSaving(true);
     try {
-      await saveTour(values, tour?.id);
+      await saveTourClient(values, tour?.id);
       toast({
           title: "Success!",
           description: `Tour has been successfully ${tour ? 'updated' : 'created'}.`,

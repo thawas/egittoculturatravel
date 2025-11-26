@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
-import { deleteTour } from '@/lib/actions';
+import { deleteTourClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -36,7 +36,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
 
     const handleDelete = async (tourId: string) => {
         try {
-            await deleteTour(tourId);
+            await deleteTourClient(tourId);
             toast({
                 title: "Success",
                 description: "Tour deleted successfully.",

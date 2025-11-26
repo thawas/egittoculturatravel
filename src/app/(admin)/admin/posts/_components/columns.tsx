@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
-import { deletePost } from '@/lib/actions';
+import { deletePostClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -37,7 +37,7 @@ type ColumnsProps = {
 export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] => {
   const handleDelete = async (postId: string) => {
     try {
-        await deletePost(postId);
+        await deletePostClient(postId);
         toast({
             title: "Success",
             description: "Post deleted successfully.",
@@ -147,5 +147,3 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Post>[] =>
     },
   ];
 };
-
-    
