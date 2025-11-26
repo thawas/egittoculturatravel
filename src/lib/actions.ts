@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -133,30 +132,11 @@ export async function verifyRecaptcha(token: string | undefined) {
     return true;
 }
 
+/** @deprecated Use saveTestimonialClient instead */
 export async function saveTestimonial(formData: FormData, id?: string) {
-    const { adminDb } = await getAdminServices();
-
-    const languages = ['en', 'it', 'ar', 'fr'];
-    const authorName: { [key: string]: string } = {};
-    const quote: { [key: string]: string } = {};
-
-    languages.forEach(lang => {
-        authorName[lang] = formData.get(`authorName.${lang}`) as string || '';
-        quote[lang] = formData.get(`quote.${lang}`) as string || '';
-    });
-    
-    const data: Partial<Testimonial> = {
-        authorName,
-        quote,
-        isVisible: formData.get('isVisible') === 'true',
-    };
-
-    if (id) {
-        await adminDb.doc(`testimonials/${id}`).set(data, { merge: true });
-    } else {
-        await adminDb.collection('testimonials').add(data);
-    }
-
+    console.warn("saveTestimonial server action is deprecated. Use client-side implementation.");
+    // This function is no longer used, the logic has been moved to saveTestimonialClient
+    // in lib/client-data.ts to avoid issues with server actions and form data.
     revalidatePath('/admin/testimonials');
     revalidatePath('/(main)/[lang]/testimonials', 'layout');
 }

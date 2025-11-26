@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition, useMemo } from 'react';
+import { useTransition, useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -18,7 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Testimonial, Language } from '@/lib/definitions';
-import { saveTestimonial } from '@/lib/actions';
+import { saveTestimonialClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
@@ -39,48 +39,48 @@ type TestimonialFormProps = {
   onFormSubmit: () => void;
 };
 
+const getInitialValues = (testimonial: Testimonial | null | undefined, locales: string[]) => {
+    const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+    return {
+        authorName: testimonial?.authorName || emptyLocalized,
+        quote: testimonial?.quote || emptyLocalized,
+        isVisible: testimonial?.isVisible || false,
+    };
+};
+
 export default function TestimonialForm({ testimonial, languages, onFormSubmit }: TestimonialFormProps) {
   const [isPending, startTransition] = useTransition();
 
-  const locales = languages.map(l => l.code);
+  const locales = useMemo(() => languages.map(l => l.code), [languages]);
   const formSchema = getFormSchema(locales);
   type TestimonialFormValues = z.infer<typeof formSchema>;
   
-  const emptyLocalized = useMemo(() => locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {}), [locales]);
-
   const form = useForm<TestimonialFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: testimonial ? {
-      authorName: testimonial.authorName || emptyLocalized,
-      quote: testimonial.quote || emptyLocalized,
-      isVisible: testimonial.isVisible || false,
-    } : {
-      authorName: emptyLocalized,
-      quote: emptyLocalized,
-      isVisible: true,
-    },
+    defaultValues: getInitialValues(testimonial, locales),
   });
+
+  useEffect(() => {
+    form.reset(getInitialValues(testimonial, locales));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [testimonial]);
+
 
   const processSubmit = (values: TestimonialFormValues) => {
     startTransition(async () => {
-        const formData = new FormData();
-        Object.entries(values.authorName).forEach(([lang, value]) => formData.append(`authorName.${lang}`, value || ''));
-        Object.entries(values.quote).forEach(([lang, value]) => formData.append(`quote.${lang}`, value || ''));
-        formData.append('isVisible', values.isVisible.toString());
-        
         try {
-            await saveTestimonial(formData, testimonial?.id);
+            const savedId = await saveTestimonialClient(values, testimonial?.id);
             toast({
                 title: "Success",
-                description: `Testimonial has been ${testimonial ? 'updated' : 'created'}.`,
+                description: `Testimonial has been ${testimonial ? 'updated' : 'created'}. ID: ${savedId}`,
             });
             onFormSubmit();
         } catch (error) {
-            console.error(error);
+            console.error("DEBUG: Failed to save testimonial", error);
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: `Failed to save testimonial.`,
+                description: `Failed to save testimonial: ${(error as Error).message}`,
             });
         }
     });
