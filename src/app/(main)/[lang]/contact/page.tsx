@@ -1,3 +1,4 @@
+
 'use client';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -5,13 +6,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
+import { useState } from "react";
 
 const ContactForm = () => {
   const { toast } = useToast();
   const { executeRecaptcha } = useGoogleReCaptcha();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsSubmitting(true);
 
     if (!executeRecaptcha) {
       console.log("Execute recaptcha not yet available");
@@ -20,6 +24,7 @@ const ContactForm = () => {
         title: "Captcha not ready",
         description: "Please wait a moment and try again.",
       });
+      setIsSubmitting(false);
       return;
     }
 
@@ -30,11 +35,15 @@ const ContactForm = () => {
     console.log("reCAPTCHA token:", token);
     console.log("Form data:", Object.fromEntries(formData.entries()));
 
+    // Simulate server submission
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
     toast({
       title: "Message Sent!",
       description: "Thank you for contacting us. We will get back to you shortly.",
     });
     (event.target as HTMLFormElement).reset();
+    setIsSubmitting(false);
   };
 
   return (
@@ -53,7 +62,9 @@ const ContactForm = () => {
               <Label htmlFor="message">Message</Label>
               <Textarea id="message" name="message" placeholder="Your inquiry or message..." required rows={6} />
             </div>
-            <Button type="submit" className="w-full">Send Message</Button>
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? 'Sending...' : 'Send Message'}
+            </Button>
           </form>
         </div>
   )
@@ -70,7 +81,7 @@ export default function ContactPage() {
         Have a question or ready to book your next adventure? Fill out the form below or reach out to us directly. Our team is here to help you plan the perfect trip to Egypt.
       </p>
       <div className="grid md:grid-cols-2 gap-12">
-        {recaptchaKey ? (
+        {(recaptchaKey && recaptchaKey !== 'your_site_key_here') ? (
             <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
               <ContactForm />
             </GoogleReCaptchaProvider>

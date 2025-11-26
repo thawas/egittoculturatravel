@@ -79,18 +79,10 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
 
   const processSubmit = (values: OrderFormValues) => {
     startTransition(async () => {
-
-       if (!executeRecaptcha) {
-        console.log("Execute recaptcha not yet available");
-        toast({
-            variant: "destructive",
-            title: "Captcha not ready",
-            description: "Please wait a moment and try again.",
-        });
-        return;
+      let token: string | undefined;
+      if (executeRecaptcha) {
+        token = await executeRecaptcha('bookingForm');
       }
-      const token = await executeRecaptcha('bookingForm');
-
 
       try {
         await saveOrderClient({
@@ -242,8 +234,8 @@ const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dict
 export default function OrderForm(props: OrderFormProps) {
   const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
-  if (!recaptchaKey) {
-    console.warn("reCAPTCHA site key not found. Forms will be unprotected.");
+  if (!recaptchaKey || recaptchaKey === 'your_site_key_here') {
+    console.warn("reCAPTCHA site key not found or is a placeholder. Forms will be unprotected.");
     return <OrderFormContent {...props} />;
   }
 

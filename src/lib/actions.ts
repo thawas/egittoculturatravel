@@ -32,7 +32,7 @@ const ai = genkit({
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const model = googleAI.model('gemini-1.5-flash');
+    const model = googleAI.model('gemini-2.5-flash');
 
     const tourList = tours.map(tour => `- ${tour.title[lang as keyof typeof tour.title] || tour.title['en']}`).join('\n');
 
