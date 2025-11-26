@@ -7,15 +7,15 @@ import { useEffect, useState } from "react";
 import { Topbar } from "@/components/Topbar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { useParams } from "next/navigation";
 
-export default function HomePage({
-  params: { lang },
-}: {
-  params: { lang: Locale };
-}) {
+export default function HomePage() {
+  const params = useParams();
+  const lang = params.lang as Locale;
   const [dictionary, setDictionary] = useState<any>(null);
 
   useEffect(() => {
+    if (!lang) return;
     const fetchDictionary = async () => {
       const dict = await getDictionary(lang);
       setDictionary(dict);

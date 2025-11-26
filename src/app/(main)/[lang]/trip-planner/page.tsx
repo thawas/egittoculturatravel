@@ -1,6 +1,6 @@
 
 'use client';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { generateItinerary } from '@/lib/actions';
@@ -12,7 +12,9 @@ import { Bot, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
-function ItineraryResult({ lang }: { lang: Locale }) {
+function ItineraryResult() {
+    const params = useParams();
+    const lang = params.lang as Locale;
     const searchParams = useSearchParams();
     const query = searchParams.get('q');
     const [itinerary, setItinerary] = useState('');
@@ -20,6 +22,7 @@ function ItineraryResult({ lang }: { lang: Locale }) {
     const [error, setError] = useState('');
 
     useEffect(() => {
+        if (!lang) return;
         if (!query) {
             setError('No prompt was provided. Please go back and describe your ideal trip.');
             setLoading(false);
@@ -92,10 +95,10 @@ function ItineraryResult({ lang }: { lang: Locale }) {
 }
 
 
-export default function TripPlannerPage({ params: { lang } }: { params: { lang: Locale } }) {
+export default function TripPlannerPage() {
     return (
         <Suspense fallback={<Skeleton className="w-full h-screen" />}>
-            <ItineraryResult lang={lang} />
+            <ItineraryResult />
         </Suspense>
     );
 }
