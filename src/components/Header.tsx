@@ -70,12 +70,9 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
   return (
     <header 
       className={cn(
-        "transition-all duration-300",
-        isScrolled ? 'bg-background/80 shadow-md backdrop-blur-sm' : 'bg-transparent'
+        "transition-all duration-300 sticky top-0 z-40",
+        isScrolled ? 'bg-white/50 shadow-md backdrop-blur-md' : 'bg-transparent'
       )}
-      style={{
-        backgroundColor: isScrolled ? 'hsla(var(--background), 0.8)' : settings?.headerBackgroundColor || 'transparent',
-      }}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
