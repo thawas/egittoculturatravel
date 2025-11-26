@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
+import PublishedSwitch from './PublishedSwitch';
 
 type ColumnsProps = {
   onEdit: (slider: Slider) => void;
@@ -78,8 +79,9 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] 
       cell: ({ row }) => <span className="font-medium">{row.original.title?.['en']}</span>
     },
     {
-      accessorKey: 'buttonUrl',
-      header: 'Link',
+      accessorKey: 'isPublished',
+      header: 'Published',
+      cell: ({ row }) => <PublishedSwitch slider={row.original} />,
     },
     {
       id: 'actions',

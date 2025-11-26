@@ -164,7 +164,7 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
     const fetchData = async () => {
       setLoading(true);
       const { sliders, tours, posts, settings } = await getHomePageDataClient();
-      setSliders(sliders);
+      setSliders(sliders.filter(s => s.isPublished));
       setTours(tours);
       setPosts(posts);
       setSettings(settings);

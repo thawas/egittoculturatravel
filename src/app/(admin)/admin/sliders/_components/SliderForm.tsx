@@ -2,7 +2,7 @@
 'use client';
 
 import { useTransition, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import React from 'react';
+import { Switch } from '@/components/ui/switch';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -44,6 +45,7 @@ const getFormSchema = (locales: string[]) => z.object({
     (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
     z.number({ invalid_type_error: "Opacity must be a number" }).min(0).max(100, 'Opacity must be between 0 and 100').optional()
   ),
+  isPublished: z.boolean().default(true),
 });
 
 type SliderFormProps = {
@@ -72,6 +74,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       order: slider.order || 0,
       overlayColor: slider.overlayColor || '#000000',
       overlayOpacity: slider.overlayOpacity,
+      isPublished: slider.isPublished,
     } : {
       title: emptyLocalized,
       description: emptyLocalized,
@@ -81,6 +84,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       order: 0,
       overlayColor: '#000000',
       overlayOpacity: 30,
+      isPublished: true,
     },
     mode: 'onChange',
   });
@@ -233,6 +237,27 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
               </FormControl>
               <FormDescription>A value from 0 (transparent) to 100 (opaque).</FormDescription>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="isPublished"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+              <div className="space-y-0.5">
+                <FormLabel className="text-base">Published Status</FormLabel>
+                <FormDescription>
+                  Make this slide visible on the live homepage.
+                </FormDescription>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
             </FormItem>
           )}
         />

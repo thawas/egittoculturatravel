@@ -130,6 +130,7 @@ export interface Slider {
     order?: number;
     overlayColor?: string;
     overlayOpacity?: number;
+    isPublished?: boolean;
 }
 
 export interface Subscriber {

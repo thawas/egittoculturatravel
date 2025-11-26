@@ -1,4 +1,5 @@
 
+
 {
   "entities": {
     "Tour": {
@@ -290,7 +291,8 @@
             "buttonUrl": { "type": "string", "format": "uri" },
             "buttonText": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
             "overlayColor": { "type": "string" },
-            "overlayOpacity": { "type": "number" }
+            "overlayOpacity": { "type": "number" },
+            "isPublished": { "type": "boolean", "description": "Whether this slide is visible on the live site." }
         },
         "required": ["imageUrl"]
     },
