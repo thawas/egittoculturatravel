@@ -6,23 +6,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
+import { useDictionary } from "@/context/DictionaryContext";
 
 const ContactForm = () => {
   const { toast } = useToast();
+  const { dictionary } = useDictionary();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
 
-    const formData = new FormData(event.currentTarget);
-    
-    // You would typically send the form data to your server for validation and processing
-    console.log("Form data:", Object.fromEntries(formData.entries()));
-
-    // Simulate server submission
+    // Here you would typically send the form data to your server
+    // For now, we'll just simulate a delay and show a success message.
     await new Promise(resolve => setTimeout(resolve, 1000));
-
+    
     toast({
       title: "Message Sent!",
       description: "Thank you for contacting us. We will get back to you shortly.",
@@ -30,22 +28,25 @@ const ContactForm = () => {
     (event.target as HTMLFormElement).reset();
     setIsSubmitting(false);
   };
+  
+  if (!dictionary) return null;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <Label htmlFor="name">Full Name</Label>
+        <Label htmlFor="name">{dictionary.tour.form.full_name}</Label>
         <Input id="name" name="name" type="text" placeholder="John Doe" required />
       </div>
       <div>
-        <Label htmlFor="email">Email Address</Label>
+        <Label htmlFor="email">{dictionary.tour.form.email}</Label>
         <Input id="email" name="email" type="email" placeholder="you@example.com" required />
       </div>
       <div>
-        <Label htmlFor="message">Message</Label>
-        <Textarea id="message" name="message" placeholder="Your inquiry or message..." required rows={6} />
+        <Label htmlFor="message">{dictionary.tour.form.message}</Label>
+        <Textarea id="message" name="message" placeholder={dictionary.tour.form.message_placeholder} required rows={6} />
       </div>
       <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? 'Sending...' : 'Send Message'}
+          {isSubmitting ? dictionary.tour.form.sending : 'Send Message'}
       </Button>
     </form>
   )
