@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -7,9 +6,6 @@ import { UserProfile } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { toast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
-import { PlusCircle, ArrowLeft, ShieldCheck, Edit, Settings, User } from 'lucide-react';
-import UserForm from './_components/UserForm';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -19,9 +15,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { ShieldCheck, Edit, User, Info } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
-
-type View = 'list' | 'form';
 
 const permissions = [
     { role: 'Admin', description: 'Full access to all sections, including site settings, user management, and localization.', icon: ShieldCheck },
@@ -32,7 +28,6 @@ const permissions = [
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentView, setCurrentView] = useState<View>('list');
   const [isPending, startTransition] = useTransition();
 
   const fetchData = () => {
@@ -57,40 +52,6 @@ export default function AdminUsersPage() {
     fetchData();
   }, []);
 
-  const handleAddNew = () => {
-    setCurrentView('form');
-  };
-
-  const handleBackToList = () => {
-    setCurrentView('list');
-  };
-
-  const handleFormSubmit = () => {
-    fetchData();
-    setCurrentView('list');
-  };
-
-  if (currentView === 'form') {
-    return (
-      <div className="container mx-auto py-8 w-full">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <Button variant="outline" size="sm" onClick={handleBackToList} className="mb-4">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Users
-            </Button>
-            <h1 className="text-3xl font-bold">Add New User Profile</h1>
-            <p className="text-muted-foreground mt-2 max-w-2xl">
-              This form creates a user profile in the database, granting them permissions based on the selected role.
-              The user must first have an account in the authentication system (e.g., by signing in with Google once).
-            </p>
-          </div>
-        </div>
-        <UserForm onFormSubmit={handleFormSubmit} />
-      </div>
-    );
-  }
-
   return (
     <div className="container mx-auto py-8 w-full">
       <div className="flex justify-between items-center mb-8">
@@ -98,10 +59,19 @@ export default function AdminUsersPage() {
           <h1 className="text-3xl font-bold">Manage Users</h1>
           <p className="text-muted-foreground mt-2">View and manage user roles and permissions.</p>
         </div>
-        <Button onClick={handleAddNew}>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New User
-        </Button>
       </div>
+      
+       <Alert className="mb-8">
+            <Info className="h-4 w-4" />
+            <AlertTitle>How to Add a New Admin or Editor</AlertTitle>
+            <AlertDescription>
+                <ol className="list-decimal list-inside space-y-2 mt-2">
+                    <li>The new user must first sign in at least once using the regular login page (e.g., with their Google account). This registers them with the system.</li>
+                    <li>Once they have logged in, their account will appear in the user list below with the default 'Customer' role.</li>
+                    <li>You can then use the 'Actions' dropdown next to their name to promote them to either 'Admin' or 'Editor'.</li>
+                </ol>
+            </AlertDescription>
+        </Alert>
 
        <Card className="mb-8">
         <CardHeader>
