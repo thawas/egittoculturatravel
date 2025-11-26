@@ -135,7 +135,6 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
 
 export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
-  const [groupedCategories, setGroupedCategories] = useState<Record<string, Category[]>>({});
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!tour);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -143,17 +142,39 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
   
-  useEffect(() => {
-    const groups: Record<string, Category[]> = {};
+   const { parentCategories, childCategoriesByParentId, rootCategories } = useMemo(() => {
+    const parentCategories: Category[] = [];
+    const childCategoriesByParentId: Record<string, Category[]> = {};
+    const rootCategories: Category[] = [];
+
     allCategories.forEach(cat => {
-      const groupKey = (cat.slug || '').split('-')[0] || 'uncategorized';
-      if (!groups[groupKey]) {
-        groups[groupKey] = [];
+      if (cat.parentId) {
+        if (!childCategoriesByParentId[cat.parentId]) {
+          childCategoriesByParentId[cat.parentId] = [];
+        }
+        childCategoriesByParentId[cat.parentId].push(cat);
+      } else {
+        rootCategories.push(cat);
       }
-      groups[groupKey].push(cat);
     });
-    setGroupedCategories(groups);
+
+    rootCategories.forEach(cat => {
+      if (childCategoriesByParentId[cat.id]) {
+        parentCategories.push(cat);
+      }
+    });
+    
+    // Sort parent categories alphabetically
+    parentCategories.sort((a,b) => (a.name?.['en'] || a.slug).localeCompare(b.name?.['en'] || b.slug));
+    
+    // Sort child categories alphabetically
+    for (const parentId in childCategoriesByParentId) {
+        childCategoriesByParentId[parentId].sort((a,b) => (a.name?.['en'] || a.slug).localeCompare(b.name?.['en'] || b.slug));
+    }
+
+    return { parentCategories, childCategoriesByParentId, rootCategories };
   }, [allCategories]);
+
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
@@ -527,36 +548,35 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     name="categoryIds"
                     render={() => (
                         <FormItem className="space-y-4">
-                            {Object.entries(groupedCategories).map(([groupName, cats]) => (
-                                <div key={groupName}>
-                                    <h3 className="font-semibold capitalize mb-2">{groupName.replace(/([A-Z])/g, ' $1')}</h3>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                        {cats.map(cat => (
+                            {parentCategories.map((parentCat) => (
+                                <div key={parentCat.id}>
+                                    <h3 className="font-semibold mb-2">{parentCat.name?.['en'] || parentCat.slug}</h3>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 pl-4">
+                                        {(childCategoriesByParentId[parentCat.id] || []).map(childCat => (
                                             <FormField
-                                                key={cat.id}
+                                                key={childCat.id}
                                                 control={form.control}
                                                 name="categoryIds"
                                                 render={({ field }) => (
                                                     <FormItem
-                                                        key={cat.id}
                                                         className="flex flex-row items-start space-x-3 space-y-0"
                                                     >
                                                         <FormControl>
                                                             <Checkbox
-                                                                checked={field.value?.includes(cat.id)}
+                                                                checked={field.value?.includes(childCat.id)}
                                                                 onCheckedChange={(checked) => {
                                                                     return checked
-                                                                        ? field.onChange([...(field.value || []), cat.id])
+                                                                        ? field.onChange([...(field.value || []), childCat.id])
                                                                         : field.onChange(
                                                                             field.value?.filter(
-                                                                                (value) => value !== cat.id
+                                                                                (value) => value !== childCat.id
                                                                             )
                                                                         );
                                                                 }}
                                                             />
                                                         </FormControl>
                                                         <FormLabel className="font-normal">
-                                                            {cat.name?.['en'] || cat.slug}
+                                                            {childCat.name?.['en'] || childCat.slug}
                                                         </FormLabel>
                                                     </FormItem>
                                                 )}
@@ -565,6 +585,42 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                     </div>
                                 </div>
                             ))}
+                             {(parentCategories.length > 0 && rootCategories.filter(c => !childCategoriesByParentId[c.id]).length > 0) && <hr className="my-4" />}
+                             <div>
+                                <h3 className="font-semibold mb-2">Other Categories</h3>
+                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                                     {rootCategories.filter(c => !childCategoriesByParentId[c.id]).map(cat => (
+                                         <FormField
+                                            key={cat.id}
+                                            control={form.control}
+                                            name="categoryIds"
+                                            render={({ field }) => (
+                                                <FormItem
+                                                    className="flex flex-row items-start space-x-3 space-y-0"
+                                                >
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value?.includes(cat.id)}
+                                                            onCheckedChange={(checked) => {
+                                                                return checked
+                                                                    ? field.onChange([...(field.value || []), cat.id])
+                                                                    : field.onChange(
+                                                                        field.value?.filter(
+                                                                            (value) => value !== cat.id
+                                                                        )
+                                                                    );
+                                                            }}
+                                                        />
+                                                    </FormControl>
+                                                    <FormLabel className="font-normal">
+                                                        {cat.name?.['en'] || cat.slug}
+                                                    </FormLabel>
+                                                </FormItem>
+                                            )}
+                                        />
+                                     ))}
+                                 </div>
+                             </div>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -650,3 +706,4 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
+
