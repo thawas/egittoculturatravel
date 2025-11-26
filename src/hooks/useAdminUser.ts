@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useFirebase } from '@/firebase';
-import { collection, query, where, getDocs, limit, doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, limit, doc, getDoc } from 'firebase/firestore';
 import { firestore } from '@/firebase/client';
 import { UserProfile } from '@/lib/definitions';
 import { mapDocToData } from '@/lib/utils';
@@ -33,37 +33,30 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         return;
       }
       
-      // Super admin override to prevent lockout
-      if (user.email === 'thawas@gmail.com') {
-          setRole('admin');
-          setLoading(false);
-          return;
-      }
-
       setLoading(true);
       try {
-        const userRef = doc(firestore, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
+        const usersCollection = collection(firestore, 'users');
+        const q = query(usersCollection, where('uid', '==', user.uid), limit(1));
+        const userQuerySnap = await getDocs(q);
 
-        if (userSnap.exists()) {
-          const userProfile = mapDocToData<UserProfile>(userSnap as any);
+        if (!userQuerySnap.empty) {
+          const userProfile = mapDocToData<UserProfile>(userQuerySnap.docs[0] as any);
           setRole(userProfile.role || 'customer');
         } else {
-          // User exists in Auth, but not in Firestore. Create a profile.
-          console.log(`No user profile found for uid: ${user.uid}. Creating new profile.`);
-          const newUserProfile: UserProfile = {
+           console.log(`No user profile found for uid: ${user.uid}. Creating new profile.`);
+           const newUserProfile: UserProfile = {
             uid: user.uid,
             email: user.email!,
             displayName: user.displayName || user.email!,
             photoURL: user.photoURL || '',
-            role: 'customer', // Default role
+            role: 'customer', // Default role for new users
           };
           await saveUserClient(newUserProfile);
           setRole('customer');
         }
       } catch (error) {
         console.error("Error checking authorization status:", error);
-        setRole('customer');
+        setRole('customer'); // Default to customer on error
       } finally {
         setLoading(false);
       }
