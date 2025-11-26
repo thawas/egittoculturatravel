@@ -27,6 +27,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
+import ParentCategorySelector from './ParentCategorySelector';
 
 type ColumnsProps = {
   onEdit: (category: Category) => void;
@@ -69,16 +70,13 @@ export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): Colum
       header: 'Group / Parent',
       cell: ({ row }) => {
         const category = row.original;
-        if (!category.parentId) {
-            return <Badge variant="secondary">Parent</Badge>;
-        }
-        
-        const parent = allCategories.find(c => c.id === category.parentId);
-        if (parent) {
-            return <span>{parent.name?.['en'] || 'Unknown Parent'}</span>;
-        }
-
-        return <span className="text-muted-foreground">...</span>;
+        return (
+            <ParentCategorySelector 
+                category={category}
+                allCategories={allCategories}
+                onParentChange={refetch}
+            />
+        );
       }
     },
     {
