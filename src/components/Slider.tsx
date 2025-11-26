@@ -32,6 +32,13 @@ function hexToRgba(hex: string, opacity: number): string {
     return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }
 
+const trimText = (text: string | undefined, maxLength: number) => {
+    if (!text) return '';
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+};
+
+
 export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any, lang: Locale, sliders: SliderDef[], loading: boolean }) {
 
   if (loading) {
@@ -49,6 +56,7 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
             const buttonText = slider.buttonText?.[lang] || slider.buttonText?.['en'] || dictionary?.slider.default_cta;
             const overlayOpacity = (slider.overlayOpacity ?? 50) / 100;
             const overlayColor = hexToRgba(slider.overlayColor || '#000000', overlayOpacity);
+            const description = slider.description?.[lang] || slider.description?.['en'];
 
             return (
                 <CarouselItem key={slider.id}>
@@ -65,7 +73,7 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
                             {slider.title?.[lang] || slider.title?.['en']}
                           </h2>
                           <p className="text-lg md:text-2xl mt-4 max-w-3xl">
-                            {slider.description?.[lang] || slider.description?.['en']}
+                            {trimText(description, 150)}
                           </p>
                           
                           {slider.buttonUrl && buttonText && (
