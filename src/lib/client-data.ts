@@ -194,6 +194,10 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   if (limitNum) {
     postsQuery = query(postsQuery, limit(limitNum));
   }
+
+  // Log the query object to the console for debugging
+  console.log("Firestore Posts Query:", postsQuery);
+
   try {
     const snapshot = await getDocs(postsQuery);
     return snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
@@ -206,7 +210,7 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
 export async function getPostBySlugClient(slug: string): Promise<Post | null> {
     if (!slug) return null;
     const postsCollection = collection(firestore, 'posts');
-    const q = query(postsCollection, where('slug', '==', slug), where('isPublished', '==', true), limit(1));
+    const q = query(postsCollection, where('slug', '==', slug), limit(1));
     try {
         const snapshot = await getDocs(q);
         if (snapshot.empty) {
