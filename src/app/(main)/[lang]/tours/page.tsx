@@ -3,12 +3,12 @@
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import ClientToursPage from "./_components/ClientToursPage";
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 
-export default function ToursPage() {
-  const params = useParams();
-  const lang = params.lang as Locale;
+function ToursPageContent() {
+  const searchParams = useSearchParams();
+  const lang = searchParams.get('lang') as Locale | null;
   const [dictionary, setDictionary] = useState<any>(null);
   
   useEffect(() => {
@@ -27,4 +27,12 @@ export default function ToursPage() {
   return (
       <ClientToursPage dictionary={dictionary} />
   );
+}
+
+export default function ToursPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <ToursPageContent />
+        </Suspense>
+    )
 }

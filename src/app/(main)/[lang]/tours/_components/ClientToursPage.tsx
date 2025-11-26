@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getToursClient, getCategoriesClient } from "@/lib/client-data";
-import { useParams } from "next/navigation";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import TourFilters from "./TourFilters";
 
 function ToursPageSkeleton() {
@@ -47,10 +47,12 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   const [tours, setTours] = useState<Tour[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const params = useParams();
-  const lang = params.lang as Locale;
+  
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const lang = pathname.split('/')[1] as Locale;
 
-  // Filter and Sort State
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
   const [sortOrder, setSortOrder] = useState<string>('name-asc');
@@ -71,12 +73,28 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
 
   const maxPrice = useMemo(() => {
     if (tours.length === 0) return 5000;
-    return Math.max(...tours.map(t => t.price || 0), 5000);
+    const max = Math.ceil(Math.max(...tours.map(t => t.price || 0)));
+    return max > 0 ? max : 5000;
   }, [tours]);
 
   useEffect(() => {
-    setPriceRange([0, maxPrice]);
-  }, [maxPrice])
+    // Set initial price range only once after tours (and maxPrice) are loaded
+    if (tours.length > 0) {
+      const urlMinPrice = searchParams.get('minPrice');
+      const urlMaxPrice = searchParams.get('maxPrice');
+      const min = urlMinPrice ? Number(urlMinPrice) : 0;
+      const max = urlMaxPrice ? Number(urlMaxPrice) : maxPrice;
+      setPriceRange([min, max]);
+    }
+  }, [tours, maxPrice, searchParams]);
+
+  useEffect(() => {
+    const urlCategories = searchParams.get('category');
+    if (urlCategories) {
+      setSelectedCategories(urlCategories.split(','));
+    }
+  }, [searchParams]);
+
 
   const filteredAndSortedTours = useMemo(() => {
     return tours
