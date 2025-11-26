@@ -2,7 +2,7 @@
 'use client';
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -12,16 +12,32 @@ import {
 } from '@/components/ui/card';
 import FirebaseUI from '../../_components/FirebaseUI';
 import { Loader } from 'lucide-react';
+import { getSiteSettingsClient } from '@/lib/client-data';
+import Image from 'next/image';
 
 export default function LoginPage() {
   const { user, loading, auth } = useFirebase();
   const router = useRouter();
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoLoading, setLogoLoading] = useState(true);
 
   useEffect(() => {
     if (!loading && user) {
       router.replace('/admin');
     }
   }, [user, loading, router]);
+
+  useEffect(() => {
+    async function fetchLogo() {
+      setLogoLoading(true);
+      const settings = await getSiteSettingsClient();
+      if (settings?.logoUrl) {
+        setLogoUrl(settings.logoUrl);
+      }
+      setLogoLoading(false);
+    }
+    fetchLogo();
+  }, []);
 
   if (loading || user) {
     return (
@@ -34,7 +50,22 @@ export default function LoginPage() {
 
   // Only render FirebaseUI if auth is available and user is not logged in
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
+      <div className="mb-8 flex justify-center">
+        {logoLoading ? (
+           <div className="h-16 w-48 bg-muted rounded-md animate-pulse"></div>
+        ) : (
+          logoUrl && (
+            <Image
+              src={logoUrl}
+              alt="Site Logo"
+              width={180}
+              height={60}
+              priority
+            />
+          )
+        )}
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Admin Sign In</CardTitle>
