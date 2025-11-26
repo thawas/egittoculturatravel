@@ -183,13 +183,13 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
 }
 
 export async function getPostsClient(includeAll: boolean = false, limitNum?: number): Promise<Post[]> {
-  let postsQuery = query(collection(firestore, "posts"));
+  let postsQuery;
   
   if (!includeAll) {
-      postsQuery = query(postsQuery, where('isPublished', '==', true), orderBy("publishedAt", "desc"));
+      postsQuery = query(collection(firestore, "posts"), where('isPublished', '==', true));
   } else {
     // For admin, sort by creation date
-    postsQuery = query(postsQuery, orderBy("createdAt", "desc"));
+    postsQuery = query(collection(firestore, "posts"), orderBy("createdAt", "desc"));
   }
   
   if (limitNum) {
@@ -198,12 +198,24 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
 
   try {
     const snapshot = await getDocs(postsQuery);
-    return snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
+    let posts = snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
+
+    // Sort manually if we didn't do it in the query
+    if (!includeAll) {
+      posts.sort((a, b) => {
+        const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+        const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+        return dateB - dateA;
+      });
+    }
+
+    return posts;
   } catch (e) {
     console.error("[client-data.ts] Firestore error getting posts:", e);
     return [];
   }
 }
+
 
 export async function getPostBySlugClient(slug: string, lang: Locale): Promise<Post | null> {
     if (!slug || !lang) return null;
@@ -486,3 +498,5 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
+
+    
