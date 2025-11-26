@@ -5,8 +5,6 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useCa
 import { Currency, SiteSettings, LocalizationConfig } from '@/lib/definitions';
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
-import { useLocation } from '@/hooks/useLocation';
-import { getCurrencyFromCountry } from '@/lib/location-defaults';
 
 
 type CurrencyContextType = {
@@ -23,7 +21,6 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   const [defaultCurrency, setDefaultCurrency] = useState('usd');
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [hasMounted, setHasMounted] = useState(false);
-  const location = useLocation();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -55,15 +52,6 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
 
     fetchData();
   }, []);
-
-  useEffect(() => {
-    if (location && !localStorage.getItem('currency_manual_select')) {
-      const locationCurrency = getCurrencyFromCountry(location.countryCode);
-      if (locationCurrency && currencies.some(c => c.code.toLowerCase() === locationCurrency.toLowerCase())) {
-        setCurrencyState(locationCurrency);
-      }
-    }
-  }, [location, currencies]);
 
   const setCurrency = (newCurrency: string) => {
     if (hasMounted) {

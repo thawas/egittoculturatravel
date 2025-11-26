@@ -6,19 +6,9 @@ import { i18n } from '../i18n-config'
 
 import { match as matchLocale } from '@formatjs/intl-localematcher'
 import Negotiator from 'negotiator'
-import { getLangFromCountry } from '../lib/location-defaults';
 
 function getLocale(request: NextRequest): string {
-  // 1. Check for geo location header
-  const country = request.geo?.country;
-  if (country) {
-      const lang = getLangFromCountry(country);
-      if (lang && i18n.locales.includes(lang as any)) {
-          return lang;
-      }
-  }
-
-  // 2. Fallback to Negotiator
+  // 1. Check for negotiator headers
   const negotiatorHeaders: Record<string, string> = {}
   request.headers.forEach((value, key) => (negotiatorHeaders[key] = value))
 
@@ -28,16 +18,20 @@ function getLocale(request: NextRequest): string {
     locales
   )
 
-  const locale = matchLocale(languages, locales, i18n.defaultLocale)
-
-  return locale
+  try {
+      const locale = matchLocale(languages, locales, i18n.defaultLocale)
+      return locale;
+  } catch (error) {
+      // Fallback to default if matching fails
+      return i18n.defaultLocale;
+  }
 }
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  // Prevent redirection for admin panel
-  if (pathname.startsWith('/admin')) {
+  // Prevent redirection for admin panel and API routes
+  if (pathname.startsWith('/admin') || pathname.startsWith('/api')) {
     return NextResponse.next();
   }
 
@@ -58,7 +52,7 @@ export async function middleware(request: NextRequest) {
 
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
-    const locale = getLocale(request)
+    const locale = i18n.defaultLocale; // Always use the default locale from config
 
     // e.g. incoming request is /products
     // The new URL is now /en/products
