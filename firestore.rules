@@ -3,11 +3,65 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow public read access on all collections for debugging purposes.
-    // Writes are still restricted to authenticated users.
-    match /{document=**} {
+    
+    // Publicly Readable Collections
+    match /tours/{tourId} {
       allow read: if true;
-      allow write: if request.auth != null; 
+      allow write: if request.auth != null;
+    }
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+     match /sliders/{sliderId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /localization/{docId} {
+        allow read: if true;
+        allow write: if request.auth != null;
+    }
+    match /content/{docId} {
+        allow read: if true;
+        allow write: if request.auth != null;
+    }
+
+    // Collections allowing public writes for forms
+    match /orders/{orderId} {
+      allow read: if request.auth != null;
+      allow create: if true;
+      allow update, delete: if request.auth != null;
+    }
+
+    match /subscribers/{subscriberId} {
+      allow read: if request.auth != null;
+      allow create: if true;
+      allow update, delete: if request.auth != null;
+    }
+
+    match /visits/{visitId} {
+      allow read: if request.auth != null;
+      allow create, update: if true; // Allow incrementing
+      allow delete: if request.auth != null;
+    }
+
+    // User-specific rules
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      // Admins should be able to list/read all users
+      allow list: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
   }
 }
