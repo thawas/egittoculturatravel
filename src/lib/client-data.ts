@@ -166,27 +166,20 @@ export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'cre
 }
 
 // User Client Actions
-export async function saveUserClient(userData: Partial<UserProfile>) {
-    if (!userData.email) {
-        throw new Error("Email is required to create a user profile.");
+export async function saveUserClient(userData: UserProfile) {
+    if (!userData.uid) {
+        throw new Error("UID is required to create a user profile.");
     }
-    const docId = userData.email;
-    const dataToSave: UserProfile = {
-        uid: docId, // Using email as UID for consistency
-        email: userData.email!,
-        displayName: userData.displayName!,
-        role: userData.role || 'customer',
-        photoURL: userData.photoURL || '',
-    };
-    await setDoc(doc(firestore, 'users', docId), dataToSave, { merge: true });
-    return docId;
+    const userDocRef = doc(firestore, 'users', userData.uid);
+    await setDoc(userDocRef, userData, { merge: true });
+    return userData.uid;
 }
 
-export async function updateUserRoleClient(email: string, role: 'admin' | 'editor' | 'customer') {
-    if (!email) {
-        throw new Error("User email is required to update a role.");
+export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor' | 'customer') {
+    if (!uid) {
+        throw new Error("User UID is required to update a role.");
     }
-    const userDocRef = doc(firestore, 'users', email);
+    const userDocRef = doc(firestore, 'users', uid);
     await setDoc(userDocRef, { role }, { merge: true });
 }
 
@@ -525,5 +518,3 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
-
-    

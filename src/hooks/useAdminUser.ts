@@ -3,10 +3,11 @@
 
 import { useState, useEffect } from 'react';
 import { useFirebase } from '@/firebase';
-import { collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs, limit, doc, getDoc, setDoc } from 'firebase/firestore';
 import { firestore } from '@/firebase/client';
 import { UserProfile } from '@/lib/definitions';
 import { mapDocToData } from '@/lib/utils';
+import { saveUserClient } from '@/lib/client-data';
 
 type AuthorizedUserResult = {
   isAuthorized: boolean;
@@ -22,6 +23,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
   useEffect(() => {
     const checkAuthStatus = async () => {
       if (authLoading) {
+        setLoading(true);
         return;
       }
 
@@ -40,16 +42,23 @@ export function useAuthorizedUser(): AuthorizedUserResult {
 
       setLoading(true);
       try {
-        const usersCollectionRef = collection(firestore, 'users');
-        const q = query(usersCollectionRef, where('uid', '==', user.uid), limit(1));
-        const querySnapshot = await getDocs(q);
+        const userRef = doc(firestore, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
 
-        if (!querySnapshot.empty) {
-          const userDoc = querySnapshot.docs[0];
-          const userProfile = mapDocToData<UserProfile>(userDoc as any);
+        if (userSnap.exists()) {
+          const userProfile = mapDocToData<UserProfile>(userSnap as any);
           setRole(userProfile.role || 'customer');
         } else {
-          console.warn(`No user profile found for uid: ${user.uid}. Defaulting to 'customer'.`);
+          // User exists in Auth, but not in Firestore. Create a profile.
+          console.log(`No user profile found for uid: ${user.uid}. Creating new profile.`);
+          const newUserProfile: UserProfile = {
+            uid: user.uid,
+            email: user.email!,
+            displayName: user.displayName || user.email!,
+            photoURL: user.photoURL || '',
+            role: 'customer', // Default role
+          };
+          await saveUserClient(newUserProfile);
           setRole('customer');
         }
       } catch (error) {

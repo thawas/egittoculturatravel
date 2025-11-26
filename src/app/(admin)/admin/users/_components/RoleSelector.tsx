@@ -25,11 +25,11 @@ export default function RoleSelector({ user, onRoleChange }: RoleSelectorProps) 
   const [currentRole, setCurrentRole] = useState(user.role || 'customer');
 
   const handleRoleChange = (newRole: string) => {
-    if (newRole === currentRole || !user.email) return;
+    if (newRole === currentRole || !user.uid) return;
 
     startTransition(async () => {
       try {
-        await updateUserRoleClient(user.email!, newRole as any);
+        await updateUserRoleClient(user.uid, newRole as any);
         setCurrentRole(newRole);
         toast({
           title: 'Success',
