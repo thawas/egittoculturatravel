@@ -53,23 +53,38 @@ export default function AdminToursClientPage() {
     }
   }, [currentView]);
 
-  const handleEdit = (tour: Tour) => {
-    let parsedItinerary: ItineraryItem[] = [];
-    if (tour.itinerary) {
-        try {
-            parsedItinerary = typeof tour.itinerary === 'string' 
-                ? JSON.parse(tour.itinerary) 
-                : tour.itinerary;
-        } catch (e) {
-            console.error("[DEBUG] Failed to parse itinerary in handleEdit:", e);
-            parsedItinerary = [];
+  const handleEdit = (tourToEdit: Tour) => {
+    startTransition(async () => {
+        setLoading(true);
+        // Re-fetch all tours to ensure we have the absolute latest data for the one being edited
+        const latestTours = await getToursClient(true);
+        const freshTour = latestTours.find(t => t.id === tourToEdit.id);
+        
+        if (!freshTour) {
+            // Handle case where tour might have been deleted
+            setLoading(false);
+            fetchData(); // Refresh the list
+            return;
         }
-    }
-    
-    const processedTour = { ...tour, itinerary: parsedItinerary };
 
-    setSelectedTour(processedTour);
-    setCurrentView('form');
+        let parsedItinerary: ItineraryItem[] = [];
+        if (freshTour.itinerary) {
+            try {
+                parsedItinerary = typeof freshTour.itinerary === 'string' 
+                    ? JSON.parse(freshTour.itinerary) 
+                    : freshTour.itinerary;
+            } catch (e) {
+                console.error("[DEBUG] Failed to parse itinerary in handleEdit:", e);
+                parsedItinerary = [];
+            }
+        }
+        
+        const processedTour = { ...freshTour, itinerary: parsedItinerary };
+
+        setSelectedTour(processedTour);
+        setCurrentView('form');
+        setLoading(false);
+    });
   };
   
   const handleAddNew = () => {
