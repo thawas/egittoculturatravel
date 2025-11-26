@@ -11,45 +11,74 @@ import {
 } from '@/components/ui/resizable';
 import { AdminNav } from './_components/AdminNav';
 import { Loader } from 'lucide-react';
+import { useAdminUser } from '@/hooks/useAdminUser';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useFirebase();
+  const { user, loading: authLoading } = useFirebase();
+  const { isAdmin, loading: adminCheckLoading } = useAdminUser();
   const router = useRouter();
   const pathname = usePathname();
 
+  const isLoading = authLoading || adminCheckLoading;
+
   useEffect(() => {
-    if (!loading && !user && pathname !== '/admin/login') {
+    // If not loading and no user, redirect to login (except for the login page itself)
+    if (!isLoading && !user && pathname !== '/admin/login' && pathname !== '/admin/not-authorized') {
       router.replace('/admin/login');
+      return;
     }
-  }, [user, loading, router, pathname]);
 
-  if (loading && pathname !== '/admin/login') {
-    return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader className="animate-spin" />
-      </div>
-    );
-  }
+    // If user is logged in but is not an admin, redirect to not-authorized page
+    if (!isLoading && user && !isAdmin && pathname !== '/admin/not-authorized' && pathname !== '/admin/login') {
+       router.replace('/admin/not-authorized');
+       return;
+    }
+    
+    // If a non-admin tries to access the login page while logged in, send them to not-authorized
+    if (!isLoading && user && !isAdmin && pathname === '/admin/login') {
+         router.replace('/admin/not-authorized');
+         return;
+    }
+    
+    // If an admin is logged in and tries to access login or not-authorized, send them to the dashboard
+    if (!isLoading && user && isAdmin && (pathname === '/admin/login' || pathname === '/admin/not-authorized')) {
+        router.replace('/admin');
+        return;
+    }
 
-  if (!user && pathname !== '/admin/login') {
-    // While redirecting, show a loader
-    return (
-       <div className="flex h-screen w-full items-center justify-center">
-        <Loader className="animate-spin" />
-      </div>
-    );
-  }
 
-  // Render the login page without the layout
-  if (pathname === '/admin/login') {
+  }, [user, isAdmin, isLoading, router, pathname]);
+
+  // Whitelist public admin routes
+  const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
+  if (publicAdminRoutes.includes(pathname)) {
     return <>{children}</>;
   }
   
-  // Render layout for authenticated users
+  if (isLoading) {
+     return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader className="animate-spin" />
+        <p className="ml-4">Verifying access...</p>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    // This should be handled by the redirect, but it's a good fallback.
+    return (
+       <div className="flex h-screen w-full items-center justify-center">
+         <Loader className="animate-spin" />
+         <p className="ml-4">Redirecting...</p>
+      </div>
+    );
+  }
+  
+  // Render layout for authenticated and authorized admin users
   return (
     <ResizablePanelGroup
       direction="horizontal"
