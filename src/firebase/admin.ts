@@ -7,7 +7,7 @@ if (!admin.apps.length) {
   try {
     admin.initializeApp({
       // The credential is automatically discovered by the environment.
-      // No explicit credential management is needed in this environment.
+      // No explicit credential management is needed here.
       storageBucket: firebaseConfig.storageBucket,
     });
   } catch (e) {
