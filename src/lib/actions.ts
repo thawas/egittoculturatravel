@@ -49,8 +49,6 @@ export async function generateItinerary(prompt: string, tours: Tour[], lang: str
         Present the response in clear, easy-to-read Markdown. For each suggested tour from the list, make sure to mention its name exactly as provided.
     `;
     
-    console.log('[AI DEBUG] Sending the following prompt to the model:\n---', fullPrompt, '\n---');
-
     try {
         const result = await ai.generate({
             model,
@@ -65,7 +63,14 @@ export async function generateItinerary(prompt: string, tours: Tour[], lang: str
         return responseText;
     } catch (error: any) {
         console.error("[AI DEBUG] Error generating itinerary:", error);
-        // Return the actual error message to the client for debugging.
+        
+        // Return a structured error message to the client for debugging.
+        if (error.cause) {
+            const errorDetails = (error.cause as any).error;
+             if (errorDetails) {
+                return `Sorry, there was an error with the AI service: ${JSON.stringify(errorDetails, null, 2)}`;
+            }
+        }
         return `Sorry, there was an error with the AI service: ${error.message || 'An unknown error occurred.'}`;
     }
 }
