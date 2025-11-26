@@ -84,6 +84,13 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
 
   return (
     <div className="container mx-auto py-12 px-4">
+        <pre className="bg-muted text-muted-foreground p-4 rounded-md mb-8 overflow-auto">
+            {JSON.stringify({
+                message: "Debugging Tour Data on Tours Page",
+                tourCount: tours.length,
+                tours: tours.map(t => ({id: t.id, title: t.title.en, isPublished: t.isPublished}))
+            }, null, 2)}
+        </pre>
         <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
         <div className="grid md:grid-cols-1 gap-8">
             <main>
