@@ -96,9 +96,7 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
         <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
           <TabsList>
             {languages.map(lang => (
-              <React.Fragment key={lang.code}>
-                <TabsTrigger value={lang.code}>{lang.name}</TabsTrigger>
-              </React.Fragment>
+                <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
             ))}
           </TabsList>
           {languages.map(lang => (
