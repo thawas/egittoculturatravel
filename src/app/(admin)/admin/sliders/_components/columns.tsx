@@ -53,6 +53,15 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] 
     }
   }
 
+  const trimWords = (text: string, wordCount: number) => {
+    if (!text) return '';
+    const words = text.split(' ');
+    if (words.length <= wordCount) {
+        return text;
+    }
+    return words.slice(0, wordCount).join(' ') + '...';
+  }
+
   return [
      {
       accessorKey: 'order',
@@ -77,6 +86,12 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] 
       id: 'title.en',
       header: 'Title (EN)',
       cell: ({ row }) => <span className="font-medium">{row.original.title?.['en']}</span>
+    },
+    {
+      accessorKey: 'description.en',
+      id: 'description.en',
+      header: 'Description (EN)',
+      cell: ({ row }) => <span className="text-sm text-muted-foreground">{trimWords(row.original.description?.['en'] || '', 25)}</span>
     },
     {
       accessorKey: 'isPublished',
@@ -130,3 +145,4 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Slider>[] 
     },
   ];
 };
+
