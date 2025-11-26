@@ -6,15 +6,24 @@ import { i18n } from './i18n-config'
 
 import { match as matchLocale } from '@formatjs/intl-localematcher'
 import Negotiator from 'negotiator'
+import { getLangFromCountry } from './lib/location-defaults';
 
 function getLocale(request: NextRequest): string {
-  // Negotiator expects plain object so we need to transform headers
+  // 1. Check for geo location header
+  const country = request.geo?.country;
+  if (country) {
+      const lang = getLangFromCountry(country);
+      if (lang && i18n.locales.includes(lang as any)) {
+          return lang;
+      }
+  }
+
+  // 2. Fallback to Negotiator
   const negotiatorHeaders: Record<string, string> = {}
   request.headers.forEach((value, key) => (negotiatorHeaders[key] = value))
 
   const locales: string[] = i18n.locales
 
-  // Use negotiator and intl-localematcher to get best locale
   let languages = new Negotiator({ headers: negotiatorHeaders }).languages(
     locales
   )
