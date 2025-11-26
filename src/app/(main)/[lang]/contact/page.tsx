@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { saveOrderClient } from "@/lib/client-data";
 
 const contactFormSchema = z.object({
     name: z.string().min(2, 'Name is required'),
@@ -32,16 +33,31 @@ const ContactForm = () => {
 
   const handleSubmit = async (values: ContactFormValues) => {
     setIsSubmitting(true);
-    // Here you would typically send the form data to your server.
-    // For this example, we'll simulate a delay and show a success message.
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for contacting us. We will get back to you shortly.",
-    });
-    form.reset();
-    setIsSubmitting(false);
+    try {
+        await saveOrderClient({
+            tourId: 'contact-form',
+            tourName: 'General Inquiry',
+            customerName: values.name,
+            customerEmail: values.email,
+            message: values.message,
+            travelDate: new Date().toISOString().split('T')[0], // Use today's date
+        });
+
+        toast({
+            title: "Message Sent!",
+            description: "Thank you for contacting us. We will get back to you shortly.",
+        });
+        form.reset();
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to send your message. Please try again later.",
+        });
+        console.error("Contact form submission error:", error);
+    } finally {
+        setIsSubmitting(false);
+    }
   };
   
   if (!dictionary) return null;
