@@ -1,5 +1,4 @@
 
-
 'use client';
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
@@ -185,6 +184,15 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
             <div className="container mx-auto px-4">
                 <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
+                {/* --- DEBUGGING START --- */}
+                <pre className="bg-muted text-muted-foreground p-4 rounded-md my-4 text-xs overflow-auto">
+                    {JSON.stringify({
+                        message: "Debugging Tour Data on Homepage",
+                        tourCount: tours.length,
+                        tours: tours.map(t => ({ id: t.id, title: t.title?.en, isPublished: t.isPublished }))
+                    }, null, 2)}
+                </pre>
+                {/* --- DEBUGGING END --- */}
                 <FeaturedTours tours={tours.slice(0, 3)} dictionary={dictionary} lang={lang} />
                 <div className="text-center mt-12">
                     <Button asChild variant="outline" size="lg">

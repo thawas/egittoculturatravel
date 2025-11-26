@@ -209,12 +209,14 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
   if (includeAll) {
     toursQuery = query(toursCollection);
   } else {
+    // Correctly query for published tours
     toursQuery = query(toursCollection, where('isPublished', '==', true));
   }
 
   try {
     const snapshot = await getDocs(toursQuery);
     if (snapshot.empty) {
+      console.warn("[client-data.ts] getToursClient: No tours found with current query.", { includeAll });
       return [];
     }
     return snapshot.docs.map(doc => mapDocToData<Tour>(doc as any));
@@ -559,4 +561,3 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
-
