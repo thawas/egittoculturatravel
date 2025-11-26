@@ -31,7 +31,7 @@ const ai = genkit({
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const model = googleAI.model('gemini-pro');
+    const model = googleAI.model('gemini-1.5-flash-latest');
 
     const tourList = tours.map(tour => `- ${tour.title[lang as keyof typeof tour.title] || tour.title['en']}`).join('\n');
 
@@ -59,11 +59,13 @@ export async function generateItinerary(prompt: string, tours: Tour[], lang: str
             }
         });
         
-        console.log('[AI DEBUG] Received response from model:', result.text);
-        return result.text;
-    } catch (error) {
+        const responseText = result.text;
+        console.log('[AI DEBUG] Received response from model:', responseText);
+        return responseText;
+    } catch (error: any) {
         console.error("[AI DEBUG] Error generating itinerary:", error);
-        return "Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.";
+        // Return the actual error message to the client for debugging.
+        return `Sorry, there was an error with the AI service: ${error.message || 'An unknown error occurred.'}`;
     }
 }
 
