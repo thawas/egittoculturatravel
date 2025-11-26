@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { createOrder } from '@/lib/actions';
+import { saveOrderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
@@ -49,9 +49,10 @@ type OrderFormProps = {
   tourName: string;
   isQuoteRequest: boolean;
   onFormSubmit: () => void;
+  dictionary: any;
 };
 
-export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubmit }: OrderFormProps) {
+export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubmit, dictionary }: OrderFormProps) {
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<OrderFormValues>({
@@ -69,23 +70,24 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
   const processSubmit = (values: OrderFormValues) => {
     startTransition(async () => {
       try {
-        await createOrder({
+        await saveOrderClient({
           ...values,
           tourId,
           tourName,
           travelDate: values.travelDate.toISOString().split('T')[0], // Format as YYYY-MM-DD
         });
         toast({
-          title: "Request Sent!",
-          description: "Thank you for your interest. We will get back to you shortly.",
+          title: dictionary.tour.form.success_title,
+          description: dictionary.tour.form.success_description,
         });
         onFormSubmit();
+        form.reset();
       } catch (error) {
         console.error(error);
         toast({
           variant: "destructive",
-          title: "Error",
-          description: "Failed to send request. Please try again.",
+          title: dictionary.tour.form.error_title,
+          description: dictionary.tour.form.error_description,
         });
       }
     });
@@ -99,7 +101,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
           name="customerName"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full Name</FormLabel>
+              <FormLabel>{dictionary.tour.form.full_name}</FormLabel>
               <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
@@ -110,7 +112,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
           name="customerEmail"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{dictionary.tour.form.email}</FormLabel>
               <FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
@@ -121,7 +123,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
           name="customerPhone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Phone Number</FormLabel>
+              <FormLabel>{dictionary.tour.form.phone}</FormLabel>
               <FormControl><Input type="tel" placeholder="+1 234 567 890" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
@@ -133,7 +135,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
                 name="numAdults"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Adults</FormLabel>
+                    <FormLabel>{dictionary.tour.form.adults}</FormLabel>
                     <FormControl><Input type="number" min="1" {...field} /></FormControl>
                     <FormMessage />
                     </FormItem>
@@ -144,7 +146,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
                 name="numChildren"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Children</FormLabel>
+                    <FormLabel>{dictionary.tour.form.children}</FormLabel>
                     <FormControl><Input type="number" min="0" {...field} /></FormControl>
                     <FormMessage />
                     </FormItem>
@@ -156,7 +158,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
           name="travelDate"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Approximate Travel Date</FormLabel>
+              <FormLabel>{dictionary.tour.form.travel_date}</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -170,7 +172,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
                       {field.value ? (
                         format(field.value, "PPP")
                       ) : (
-                        <span>Pick a date</span>
+                        <span>{dictionary.tour.form.pick_a_date}</span>
                       )}
                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
@@ -197,15 +199,15 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
           name="message"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Message (Optional)</FormLabel>
-              <FormControl><Textarea placeholder="Any special requests or questions?" {...field} /></FormControl>
+              <FormLabel>{dictionary.tour.form.message}</FormLabel>
+              <FormControl><Textarea placeholder={dictionary.tour.form.message_placeholder} {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
         <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? 'Sending...' : (isQuoteRequest ? 'Send Quote Request' : 'Send Booking Request')}
+          {isPending ? dictionary.tour.form.sending : (isQuoteRequest ? dictionary.tour.form.send_quote : dictionary.tour.form.send_booking)}
         </Button>
       </form>
     </Form>
