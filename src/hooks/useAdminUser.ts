@@ -28,7 +28,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
       }
 
       if (!user) {
-        setRole('customer');
+        setRole(null);
         setLoading(false);
         return;
       }
