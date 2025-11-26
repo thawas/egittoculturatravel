@@ -5,34 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
-import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { useState } from "react";
 
-const ContactFormContentWithRecaptcha = () => {
+const ContactForm = () => {
   const { toast } = useToast();
-  const { executeRecaptcha } = useGoogleReCaptcha();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
 
-    if (!executeRecaptcha) {
-      console.log("Execute recaptcha not yet available");
-      toast({
-        variant: "destructive",
-        title: "Captcha not ready",
-        description: "Please wait a moment and try again.",
-      });
-      setIsSubmitting(false);
-      return;
-    }
-
     const formData = new FormData(event.currentTarget);
-    const token = await executeRecaptcha('contactForm');
     
-    // You would typically send the form data and token to your server for validation and processing
-    console.log("reCAPTCHA token:", token);
+    // You would typically send the form data to your server for validation and processing
     console.log("Form data:", Object.fromEntries(formData.entries()));
 
     // Simulate server submission
@@ -64,65 +49,6 @@ const ContactFormContentWithRecaptcha = () => {
       </Button>
     </form>
   )
-}
-
-const ContactFormContentWithoutRecaptcha = () => {
-  const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsSubmitting(true);
-
-    const formData = new FormData(event.currentTarget);
-    
-    // You would typically send the form data to your server for validation and processing
-    console.log("Form data (no reCAPTCHA):", Object.fromEntries(formData.entries()));
-
-    // Simulate server submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for contacting us. We will get back to you shortly.",
-    });
-    (event.target as HTMLFormElement).reset();
-    setIsSubmitting(false);
-  };
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div>
-        <Label htmlFor="name">Full Name</Label>
-        <Input id="name" name="name" type="text" placeholder="John Doe" required />
-      </div>
-      <div>
-        <Label htmlFor="email">Email Address</Label>
-        <Input id="email" name="email" type="email" placeholder="you@example.com" required />
-      </div>
-      <div>
-        <Label htmlFor="message">Message</Label>
-        <Textarea id="message" name="message" placeholder="Your inquiry or message..." required rows={6} />
-      </div>
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? 'Sending...' : 'Send Message'}
-      </Button>
-    </form>
-  )
-}
-
-
-const ContactForm = () => {
-  const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  
-  if (recaptchaKey) {
-     return (
-       <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
-          <ContactFormContentWithRecaptcha />
-        </GoogleReCaptchaProvider>
-     )
-  }
-  
-  return <ContactFormContentWithoutRecaptcha />;
 }
 
 

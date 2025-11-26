@@ -122,33 +122,6 @@ export async function deleteContentAction(id: string) {
     revalidatePath('/admin/content');
 }
 
-export async function verifyRecaptcha(token: string | undefined) {
-    const secretKey = process.env.RECAPTCHA_SECRET_KEY;
-    if (!secretKey) {
-        console.warn("reCAPTCHA secret key not set. Skipping verification.");
-        return true;
-    }
-    if (!token) {
-        throw new Error("reCAPTCHA token is missing.");
-    }
-
-    const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: `secret=${secretKey}&response=${token}`,
-    });
-
-    const data = await response.json();
-
-    if (!data.success) {
-        console.error("reCAPTCHA verification failed:", data['error-codes']);
-        throw new Error(`reCAPTCHA verification failed: ${data['error-codes']?.join(', ')}`);
-    }
-    return true;
-}
-
 /** @deprecated Use saveTestimonialClient instead */
 export async function saveTestimonial(formData: FormData, id?: string) {
     console.warn("saveTestimonial server action is deprecated. Use client-side implementation.");

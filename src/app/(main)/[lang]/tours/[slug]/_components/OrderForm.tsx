@@ -23,7 +23,6 @@ import { cn } from '@/lib/utils';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
-import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 
 
 const formSchema = z.object({
@@ -56,198 +55,9 @@ type OrderFormProps = {
   prefilledMessage?: string;
 };
 
-// This internal component will always be rendered inside the provider, so using the hook is safe.
-const OrderFormWithRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dictionary, prefilledMessage }: OrderFormProps) => {
-  const [isPending, startTransition] = useTransition();
-  const { executeRecaptcha } = useGoogleReCaptcha();
-
-  const form = useForm<OrderFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-        customerName: '',
-        customerEmail: '',
-        customerPhone: '',
-        numAdults: 1,
-        numChildren: 0,
-        departureCity: '',
-        message: prefilledMessage || '',
-    },
-  });
-
-  useEffect(() => {
-    if (prefilledMessage) {
-        form.setValue('message', prefilledMessage);
-    }
-  }, [prefilledMessage, form]);
-
-  const processSubmit = (values: OrderFormValues) => {
-    startTransition(async () => {
-      if (!executeRecaptcha) {
-          console.error("reCAPTCHA not ready");
-          toast({ variant: "destructive", title: "reCAPTCHA not ready. Please try again." });
-          return;
-      }
-      const token = await executeRecaptcha('bookingForm');
-
-      try {
-        await saveOrderClient({
-          ...values,
-          tourId,
-          tourName,
-          travelDate: values.travelDate.toISOString().split('T')[0], // Format as YYYY-MM-DD
-          token,
-        });
-        toast({
-          title: dictionary.tour.form.success_title,
-          description: dictionary.tour.form.success_description,
-        });
-        onFormSubmit();
-        form.reset();
-      } catch (error) {
-        console.error(error);
-        toast({
-          variant: "destructive",
-          title: dictionary.tour.form.error_title,
-          description: (error as Error).message || dictionary.tour.form.error_description,
-        });
-      }
-    });
-  };
-
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="customerName"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{dictionary.tour.form.full_name}</FormLabel>
-              <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="customerEmail"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{dictionary.tour.form.email}</FormLabel>
-              <FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="customerPhone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{dictionary.tour.form.phone}</FormLabel>
-              <FormControl><Input type="tel" placeholder="+1 234 567 890" {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="grid grid-cols-2 gap-4">
-             <FormField
-                control={form.control}
-                name="numAdults"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{dictionary.tour.form.adults}</FormLabel>
-                    <FormControl><Input type="number" min="1" {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-             <FormField
-                control={form.control}
-                name="numChildren"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{dictionary.tour.form.children}</FormLabel>
-                    <FormControl><Input type="number" min="0" {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-        </div>
-        <FormField
-          control={form.control}
-          name="departureCity"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{dictionary.tour.form.departure_city || 'Departure City'}</FormLabel>
-              <FormControl><Input placeholder={dictionary.tour.form.departure_city_placeholder || "e.g., New York, London"} {...field} value={field.value || ''} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="travelDate"
-          render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel>{dictionary.tour.form.travel_date}</FormLabel>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <FormControl>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full pl-3 text-left font-normal",
-                        !field.value && "text-muted-foreground"
-                      )}
-                    >
-                      {field.value ? (
-                        format(field.value, "PPP")
-                      ) : (
-                        <span>{dictionary.tour.form.pick_a_date}</span>
-                      )}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button>
-                  </FormControl>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={field.value}
-                    onSelect={field.onChange}
-                    disabled={(date) =>
-                      date < new Date()
-                    }
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-         <FormField
-          control={form.control}
-          name="message"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{dictionary.tour.form.message}</FormLabel>
-              <FormControl><Textarea placeholder={dictionary.tour.form.message_placeholder} {...field} value={field.value || ''} rows={8} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? dictionary.tour.form.sending : (isQuoteRequest ? dictionary.tour.form.send_quote : dictionary.tour.form.send_booking)}
-        </Button>
-      </form>
-    </Form>
-  );
-}
-
-// A version of the form that does NOT call the useGoogleReCaptcha hook
-const OrderFormWithoutRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dictionary, prefilledMessage }: OrderFormProps) => {
+// This is the main exported component
+export default function OrderForm(props: OrderFormProps) {
+  const { tourId, tourName, isQuoteRequest, onFormSubmit, dictionary, prefilledMessage } = props;
   const [isPending, startTransition] = useTransition();
   
   const form = useForm<OrderFormValues>({
@@ -277,7 +87,6 @@ const OrderFormWithoutRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSub
           tourId,
           tourName,
           travelDate: values.travelDate.toISOString().split('T')[0],
-          // No token is passed
         });
         toast({
           title: dictionary.tour.form.success_title,
@@ -426,21 +235,4 @@ const OrderFormWithoutRecaptcha = ({ tourId, tourName, isQuoteRequest, onFormSub
       </form>
     </Form>
   );
-}
-
-// This is the main exported component
-export default function OrderForm(props: OrderFormProps) {
-  const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-
-  if (recaptchaKey) {
-    // If we have a key, we wrap the form with the provider.
-    return (
-      <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
-        <OrderFormWithRecaptcha {...props} />
-      </GoogleReCaptchaProvider>
-    );
-  }
-
-  // If we DO NOT have a key, we render a version of the form that doesn't use the hook.
-  return <OrderFormWithoutRecaptcha {...props} />;
 }

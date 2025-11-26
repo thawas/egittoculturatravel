@@ -5,7 +5,6 @@ import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit } from "./definitions";
 import { mapDocToData } from './utils';
-import { verifyRecaptcha } from './actions';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 
@@ -170,12 +169,9 @@ export async function saveSubscriberClient(email: string) {
 }
 
 // Order Client Action
-export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'createdAt' | 'status'>> & { token?: string }) {
-    await verifyRecaptcha(orderData.token);
-    const { token, ...restOfOrderData } = orderData;
-    
+export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'createdAt' | 'status'>>) {
     const dataToSave = {
-        ...restOfOrderData,
+        ...orderData,
         status: 'pending' as const,
         createdAt: serverTimestamp(),
     };
