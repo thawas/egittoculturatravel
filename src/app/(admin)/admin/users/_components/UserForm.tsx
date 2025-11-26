@@ -13,6 +13,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
@@ -92,10 +93,13 @@ export default function UserForm({ onFormSubmit }: UserFormProps) {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>User's Email</FormLabel>
               <FormControl>
                 <Input type="email" placeholder="user@example.com" {...field} />
               </FormControl>
+              <FormDescription>
+                The email must match the one the user uses to sign in (e.g., their Google account email).
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
