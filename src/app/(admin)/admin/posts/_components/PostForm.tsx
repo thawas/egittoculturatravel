@@ -22,7 +22,6 @@ import { savePostClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import ImageUploader from '../../../_components/ImageUploader';
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -64,9 +63,9 @@ const getInitialValues = (post: Post | null | undefined): PostFormValues => {
         imageUrl: post?.imageUrl || '',
         isPublished: post?.isPublished || false,
         author: post?.author || '',
-        metaTitle: post?.metaTitle || '',
-        metaDescription: post?.metaDescription || '',
-        keywords: post?.keywords || '',
+        metaTitle: post?.seo?.metaTitle || '',
+        metaDescription: post?.seo?.metaDescription || '',
+        keywords: post?.seo?.keywords || '',
     };
 }
 
@@ -96,7 +95,20 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
   const processSubmit = async (values: PostFormValues) => {
       startTransition(async () => {
         try {
-            await savePostClient(values, post?.id);
+            const dataToSave = {
+                title: values.title,
+                slug: values.slug,
+                content: values.content,
+                imageUrl: values.imageUrl,
+                isPublished: values.isPublished,
+                author: values.author,
+                seo: {
+                    metaTitle: values.metaTitle,
+                    metaDescription: values.metaDescription,
+                    keywords: values.keywords,
+                }
+            };
+            await savePostClient(dataToSave, post?.id);
             toast({
                 title: "Success",
                 description: `Post has been ${post ? 'updated' : 'created'}.`,
@@ -138,6 +150,7 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
                 <FormControl>
                     <Textarea placeholder="Write your post content here" {...field} rows={10} />
                 </FormControl>
+                 <FormDescription>Markdown is supported.</FormDescription>
                 <FormMessage />
                 </FormItem>
             )}
@@ -167,14 +180,13 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
           control={form.control}
           name='imageUrl'
           render={({ field }) => (
-             <ImageUploader 
-                label="Featured Image"
-                initialImageUrl={field.value}
-                onUploadComplete={(url) => {
-                    field.onChange(url);
-                    toast({ title: 'Featured image updated.'});
-                }}
-            />
+             <FormItem>
+                <FormLabel>Featured Image URL</FormLabel>
+                <FormControl>
+                    <Input placeholder="https://example.com/image.jpg" {...field} />
+                </FormControl>
+                <FormMessage />
+            </FormItem>
           )}
         />
         <FormField
@@ -267,3 +279,5 @@ export default function PostForm({ post, onFormSubmit }: PostFormProps) {
     </Form>
   );
 }
+
+    

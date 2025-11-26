@@ -8,15 +8,36 @@ import { Button } from "@/components/ui/button";
 import { Bot } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/Slider";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import FeaturedTours from "./FeaturedTours";
 import { getHomePageDataClient } from "@/lib/client-data";
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import { useToast } from "@/hooks/use-toast";
 
 
 const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
+    const router = useRouter();
+    const [prompt, setPrompt] = useState('');
+    const [isPending, startTransition] = useTransition();
+    const { toast } = useToast();
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!prompt.trim()) {
+            toast({
+                variant: 'destructive',
+                title: 'Prompt is empty',
+                description: 'Please describe your dream trip.'
+            });
+            return;
+        }
+        startTransition(() => {
+            const params = new URLSearchParams({ q: prompt });
+            router.push(`/${lang}/trip-planner?${params.toString()}`);
+        });
+    };
 
     return (
     <div className="bg-gray-50 py-16">
@@ -29,10 +50,15 @@ const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Lo
                     </h2>
                     <div className="w-16 h-1 bg-accent mb-6"></div>
                     <p className="text-muted-foreground mb-8">{settings?.aiTripDescription?.[lang] || dictionary.home.ai_trip.description}</p>
-                    <form className="space-y-4">
-                        <Textarea placeholder={dictionary.home.ai_trip.placeholder} rows={4} />
-                        <Button type="submit" size="lg" className="w-full">
-                            {dictionary.home.ai_trip.cta_button}
+                    <form className="space-y-4" onSubmit={handleSubmit}>
+                        <Textarea 
+                            placeholder={dictionary.home.ai_trip.placeholder} 
+                            rows={4} 
+                            value={prompt}
+                            onChange={(e) => setPrompt(e.target.value)}
+                        />
+                        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+                            {isPending ? 'Generating...' : dictionary.home.ai_trip.cta_button}
                         </Button>
                     </form>
                 </div>
@@ -169,3 +195,5 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
     </>
   );
 }
+
+    

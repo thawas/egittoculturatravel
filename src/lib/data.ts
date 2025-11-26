@@ -47,6 +47,23 @@ async function mapAndSerialize<T>(doc: FirebaseFirestore.DocumentSnapshot): Prom
     return { id: doc.id, ...serializedData } as T;
 }
 
+export async function getTours(includeAll: boolean = false): Promise<Tour[]> {
+    const { adminDb } = await getAdminServices();
+    const toursCollection = adminDb.collection("tours");
+    const toursQuery = toursCollection; // For now, we fetch all for AI context
+    try {
+        const snapshot = await toursQuery.get();
+        if (snapshot.empty) {
+            return [];
+        }
+        const tours = await Promise.all(snapshot.docs.map(doc => mapAndSerialize<Tour>(doc)));
+        return tours;
+    } catch (e) {
+        console.error("[data.ts] Firestore error getting tours:", e);
+        return [];
+    }
+}
+
 export async function getTour(id: string): Promise<Tour | null> {
     const { adminDb } = await getAdminServices();
     const tourDocRef = adminDb.doc(`tours/${id}`);
@@ -58,42 +75,6 @@ export async function getTour(id: string): Promise<Tour | null> {
     }
 }
 
-export async function saveTour(tourData: Partial<Tour>, id?: string) {
-    const { adminDb } = await getAdminServices();
-    const dataToSave: any = { ...tourData };
-    
-    if (dataToSave.itinerary && typeof dataToSave.itinerary !== 'string') {
-        try {
-            dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
-        } catch (e) {
-            console.error("Could not stringify itinerary:", e);
-            dataToSave.itinerary = "[]";
-        }
-    }
-
-    if (typeof dataToSave.included === 'string') {
-        dataToSave.included = dataToSave.included.split('\n').filter(s => s.trim());
-    }
-    if (typeof dataToSave.notIncluded === 'string') {
-        dataToSave.notIncluded = dataToSave.notIncluded.split('\n').filter(s => s.trim());
-    }
-     if (typeof dataToSave.gallery === 'string') {
-        dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
-    }
-
-    try {
-        if (id) {
-            const tourDocRef = adminDb.doc(`tours/${id}`);
-            await tourDocRef.set(dataToSave, { merge: true });
-        } else {
-            dataToSave.createdAt = FieldValue.serverTimestamp();
-            await adminDb.collection("tours").add(dataToSave);
-        }
-    } catch (error) {
-        console.error("Failed to save tour:", error);
-        throw new Error(`Database operation failed: ${(error as Error).message}`);
-    }
-}
 
 export async function deleteTour(id: string) {
     const { adminDb } = await getAdminServices();
@@ -112,34 +93,11 @@ export async function getPost(id: string): Promise<Post | null> {
     }
 }
 
-export async function savePost(post: Partial<Post>, id?: string) {
-    const { adminDb } = await getAdminServices();
-    const dataToSave: any = { ...post };
-
-    if (id) {
-        const postDocRef = adminDb.doc(`posts/${id}`);
-        await postDocRef.set(dataToSave, { merge: true });
-    } else {
-        dataToSave.createdAt = FieldValue.serverTimestamp();
-        await adminDb.collection("posts").add(dataToSave);
-    }
-}
 
 export async function deletePost(id: string) {
     const { adminDb } = await getAdminServices();
     const postDocRef = adminDb.doc(`posts/${id}`);
     await postDocRef.delete();
-}
-
-export async function saveCategory(category: Partial<Category>, id?: string) {
-    const { adminDb } = await getAdminServices();
-    const dataToSave = { ...category };
-    if (id) {
-        const categoryDocRef = adminDb.doc(`categories/${id}`);
-        await categoryDocRef.set(dataToSave, { merge: true });
-    } else {
-        await adminDb.collection("categories").add(dataToSave);
-    }
 }
 
 export async function deleteCategory(id: string) {
@@ -148,35 +106,10 @@ export async function deleteCategory(id: string) {
     await categoryDocRef.delete();
 }
 
-export async function saveSlider(slider: Partial<Slider>, id?: string) {
-    const { adminDb } = await getAdminServices();
-    const dataToSave = {
-        ...slider,
-        order: Number(slider.order) || 0,
-        overlayOpacity: Number(slider.overlayOpacity) || 0,
-    }
-    if (id) {
-        const sliderDocRef = adminDb.doc(`sliders/${id}`);
-        await sliderDocRef.set(dataToSave, { merge: true });
-    } else {
-        await adminDb.collection("sliders").add(dataToSave);
-    }
-}
-
 export async function deleteSlider(id: string) {
     const { adminDb } = await getAdminServices();
     const sliderDocRef = adminDb.doc(`sliders/${id}`);
     await sliderDocRef.delete();
-}
-
-export async function saveTestimonial(testimonial: Partial<Testimonial>, id?: string) {
-    const { adminDb } = await getAdminServices();
-    if (id) {
-        const testimonialDocRef = adminDb.doc(`testimonials/${id}`);
-        await testimonialDocRef.set(testimonial, { merge: true });
-    } else {
-        await adminDb.collection("testimonials").add(testimonial);
-    }
 }
 
 export async function deleteTestimonial(id: string) {
@@ -200,17 +133,6 @@ export async function getLocalizationConfig(): Promise<LocalizationConfig | null
     }
 }
 
-
-export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
-    const { adminDb } = await getAdminServices();
-    const configDocRef = adminDb.doc("localization/site");
-    const dataToSave = {
-        ...config,
-        languages: config.languages?.map(lang => ({ code: lang.code, name: lang.name })) || [],
-    };
-    await configDocRef.set(dataToSave, { merge: true });
-}
-
 export async function getLocalizations(): Promise<Content[]> {
     const { adminDb } = await getAdminServices();
     const localizationsCollection = adminDb.collection("content");
@@ -222,19 +144,6 @@ export async function getLocalizations(): Promise<Content[]> {
          console.error("Error getting localizations:", e);
         return [];
     }
-}
-
-export async function saveContent(content: Partial<Content>, id: string) {
-    const { adminDb } = await getAdminServices();
-    const dataToSave = { ...content };
-    const contentDocRef = adminDb.doc(`content/${id}`);
-    await contentDocRef.set(dataToSave, { merge: true });
-}
-
-
-export async function saveLocalization(key: string, translations: { [key: string]: string }) {
-    const { adminDb } = await getAdminServices();
-    await adminDb.doc(`localization/${key}`).set({ key: key, translations: translations }, { merge: true });
 }
 
 export async function deleteLocalization(key: string) {
@@ -256,13 +165,6 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
     }
 }
 
-export async function saveSiteSettings(settings: Partial<SiteSettings>) {
-    const { adminDb } = await getAdminServices();
-    const settingsDocRef = adminDb.doc("settings/site");
-    const dataToSave = { ...settings };
-    await settingsDocRef.set(dataToSave, { merge: true });
-}
-
 // Subscribers
 export async function getSubscribers(): Promise<Subscriber[]> {
     const { adminDb } = await getAdminServices();
@@ -280,7 +182,10 @@ export async function getSubscribers(): Promise<Subscriber[]> {
 
 export async function saveSubscriber(subscriberData: Partial<Subscriber>) {
     const { adminDb } = await getAdminServices();
-    await adminDb.collection("subscribers").add(subscriberData);
+    await adminDb.collection("subscribers").add({
+        ...subscriberData,
+        subscribedAt: FieldValue.serverTimestamp(),
+    });
 }
 
 // Orders
@@ -338,14 +243,9 @@ export async function getUsers(): Promise<UserProfile[]> {
     }
 }
 
-export async function saveContentAction(contentData: Partial<LocalizationString>, id: string) {
-    const { adminDb } = await getAdminServices();
-    if (!id) throw new Error("Key is required for new content.");
-    const dataToSave = { value: contentData.value };
-    await adminDb.doc(`content/${id}`).set(dataToSave, { merge: true });
-}
-
 export async function deleteContentAction(id: string) {
     const { adminDb } = await getAdminServices();
     await adminDb.doc(`content/${id}`).delete();
 }
+
+    

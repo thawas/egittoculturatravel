@@ -29,7 +29,6 @@ import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import ImageUploader from '../../../_components/ImageUploader';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -386,14 +385,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
           control={form.control}
           name="imageUrl"
           render={({ field }) => (
-            <ImageUploader 
-                label="Featured Image"
-                initialImageUrl={field.value}
-                onUploadComplete={(url) => {
-                    field.onChange(url);
-                    toast({ title: 'Featured image updated.'});
-                }}
-            />
+            <FormItem>
+                <FormLabel>Featured Image URL</FormLabel>
+                <FormControl>
+                    <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ''} />
+                </FormControl>
+                <FormMessage />
+            </FormItem>
           )}
         />
 
@@ -407,7 +405,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <Textarea placeholder="Enter one image URL per line" {...field} rows={5} value={field.value ?? ''} />
               </FormControl>
               <FormDescription>
-                Paste image URLs, each on a new line. You can upload images one by one using the uploader above and then copy/pasting the URLs here.
+                Paste image URLs, each on a new line.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -653,3 +651,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
+
+    

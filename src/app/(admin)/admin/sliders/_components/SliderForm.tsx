@@ -18,10 +18,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Slider, Language } from '@/lib/definitions';
-import { saveSlider } from '@/lib/actions';
+import { saveSliderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import ImageUploader from '../../../_components/ImageUploader';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -91,7 +90,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
         try {
-            await saveSlider(values, slider?.id);
+            await saveSliderClient(values, slider?.id);
             toast({
                 title: "Success",
                 description: `Slide has been ${slider ? 'updated' : 'created'}.`,
@@ -166,14 +165,13 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
           control={form.control}
           name='imageUrl'
           render={({ field }) => (
-            <ImageUploader 
-              label="Slide Image"
-              initialImageUrl={field.value}
-              onUploadComplete={(url) => {
-                field.onChange(url);
-                toast({ title: 'Slide image updated.' });
-              }}
-            />
+            <FormItem>
+                <FormLabel>Image URL</FormLabel>
+                <FormControl>
+                    <Input placeholder="https://example.com/image.jpg" {...field} />
+                </FormControl>
+                <FormMessage />
+            </FormItem>
           )}
         />
         <FormField
@@ -241,3 +239,5 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
     </Form>
   );
 }
+
+    

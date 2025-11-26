@@ -30,7 +30,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import ImageUploader from '../../_components/ImageUploader';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -323,20 +322,7 @@ export default function AdminSettingsPage() {
                 {renderField('siteName', fieldLabels.siteName)}
                 {renderField('metaDescription', fieldLabels.metaDescription, 'textarea')}
                 {renderField('displaySiteName', fieldLabels.displaySiteName, 'switch')}
-                <FormField
-                  control={form.control}
-                  name="logoUrl"
-                  render={({ field }) => (
-                    <ImageUploader 
-                      label="Logo"
-                      initialImageUrl={field.value}
-                      onUploadComplete={(url) => {
-                        field.onChange(url);
-                        toast({ title: 'Logo updated.'});
-                      }}
-                    />
-                  )}
-                />
+                {renderField('logoUrl', fieldLabels.logoUrl)}
                 {renderField('logoAltText', fieldLabels.logoAltText)}
                 {renderField('defaultLanguage', fieldLabels.defaultLanguage)}
                 {renderField('defaultCurrency', fieldLabels.defaultCurrency)}
@@ -403,20 +389,7 @@ export default function AdminSettingsPage() {
                     />
                    </div>
                 ))}
-                <FormField
-                    control={form.control}
-                    name="aiTripImageUrl"
-                    render={({ field }) => (
-                       <ImageUploader 
-                          label="AI Section Image"
-                          initialImageUrl={field.value}
-                          onUploadComplete={(url) => {
-                            field.onChange(url);
-                            toast({ title: 'AI trip planner image updated.'});
-                          }}
-                        />
-                    )}
-                />
+                {renderField('aiTripImageUrl', "AI Section Image URL")}
             </CardContent>
           </Card>
            <Card>
@@ -439,3 +412,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    

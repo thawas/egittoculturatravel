@@ -126,9 +126,15 @@
         "isPublished": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "publishedAt": { "type": "string", "format": "date-time" },
-        "metaTitle": { "type": "string" },
-        "metaDescription": { "type": "string" },
-        "keywords": { "type": "string" }
+        "seo": {
+          "type": "object",
+          "description": "SEO related fields.",
+          "properties": {
+            "metaTitle": { "type": "string" },
+            "metaDescription": { "type": "string" },
+            "keywords": { "type": "string" }
+          }
+        }
       },
       "required": ["title", "slug", "content"]
     },
@@ -201,7 +207,9 @@
       "properties": {
         "languages": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "currencies": {
           "type": "array",
@@ -331,3 +339,5 @@
     "/content/{contentId}": { "schema": { "$ref": "#/entities/LocalizationString" }, "description": "Stores generic content pages as key-value translation strings." }
   }
 }
+
+    

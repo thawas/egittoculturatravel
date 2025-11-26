@@ -57,9 +57,11 @@ export interface Post {
     createdAt?: string;
     isPublished?: boolean;
     publishedAt?: string | null;
-    metaTitle?: string;
-    metaDescription?: string;
-    keywords?: string;
+    seo?: {
+        metaTitle?: string;
+        metaDescription?: string;
+        keywords?: string;
+    }
 }
 
 export interface Category {
@@ -172,3 +174,5 @@ export interface Content {
     key: string;
     value: LocalizedString;
 }
+
+    

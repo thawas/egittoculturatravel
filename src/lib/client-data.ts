@@ -175,6 +175,24 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   }
 }
 
+export async function getPostBySlugClient(slug: string): Promise<Post | null> {
+    if (!slug) return null;
+    const postsCollection = collection(firestore, 'posts');
+    const q = query(postsCollection, where('slug', '==', slug), where('isPublished', '==', true), limit(1));
+    try {
+        const snapshot = await getDocs(q);
+        if (snapshot.empty) {
+            console.warn(`[client-data.ts] Post with slug "${slug}" not found.`);
+            return null;
+        }
+        return mapDocToData<Post>(snapshot.docs[0] as any);
+    } catch (e) {
+        console.error(`[client-data.ts] Firestore error getting post by slug:`, e);
+        return null;
+    }
+}
+
+
 export async function getSlidersClient(): Promise<Slider[]> {
   const slidersQuery = query(collection(firestore, "sliders"), orderBy('order'));
   try {
@@ -432,3 +450,5 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
+
+    
