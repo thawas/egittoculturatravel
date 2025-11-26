@@ -50,33 +50,43 @@ export default function LoginPage() {
 
   // Only render FirebaseUI if auth is available and user is not logged in
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
-      <div className="mb-8 flex justify-center">
-        {logoLoading ? (
-           <div className="h-32 w-[360px] bg-muted rounded-md animate-pulse"></div>
-        ) : (
-          logoUrl && (
-            <Image
-              src={logoUrl}
-              alt="Site Logo"
-              width={360}
-              height={120}
-              priority
-            />
-          )
-        )}
+    <div className="relative min-h-screen">
+       <div 
+            className="absolute inset-0 bg-cover bg-center" 
+            style={{ 
+                backgroundImage: "url('https://picsum.photos/seed/ai-login/1920/1080')",
+                opacity: 0.25 
+            }}
+            data-ai-hint="abstract geometric"
+        ></div>
+      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center p-4">
+        <div className="mb-8 flex justify-center">
+          {logoLoading ? (
+            <div className="h-32 w-[360px] bg-muted rounded-md animate-pulse"></div>
+          ) : (
+            logoUrl && (
+              <Image
+                src={logoUrl}
+                alt="Site Logo"
+                width={360}
+                height={120}
+                priority
+              />
+            )
+          )}
+        </div>
+        <Card className="w-full max-w-md bg-background/80 backdrop-blur-sm border-white/20">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">Admin Sign In</CardTitle>
+            <CardDescription>
+              Sign in to your account to manage the website.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {auth ? <FirebaseUI auth={auth} /> : <p>Initializing authentication...</p>}
+          </CardContent>
+        </Card>
       </div>
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Admin Sign In</CardTitle>
-          <CardDescription>
-            Sign in to your account to manage the website.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {auth ? <FirebaseUI auth={auth} /> : <p>Initializing authentication...</p>}
-        </CardContent>
-      </Card>
     </div>
   );
 }
