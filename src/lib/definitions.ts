@@ -48,6 +48,7 @@ export interface Tour {
     included?: string[];
     notIncluded?: string[];
     createdAt?: string;
+    isPublished?: boolean;
 }
 
 export interface Post {

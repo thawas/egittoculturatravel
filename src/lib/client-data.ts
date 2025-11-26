@@ -67,6 +67,9 @@ export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
      if (typeof dataToSave.gallery === 'string') {
         dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
     }
+    if (!id) {
+        dataToSave.createdAt = serverTimestamp();
+    }
     return saveDocument('tours', dataToSave, id);
 }
 export async function deleteTourClient(id: string) {
@@ -187,7 +190,12 @@ export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor'
 // Data Fetching Functions
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
-  const toursQuery = query(toursCollection);
+  let toursQuery = query(toursCollection) as any;
+
+  if (!includeAll) {
+    toursQuery = query(toursCollection, where('isPublished', '==', true));
+  }
+
   try {
     const snapshot = await getDocs(toursQuery);
     if (snapshot.empty) {

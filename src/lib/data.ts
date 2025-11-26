@@ -51,7 +51,12 @@ async function mapAndSerialize<T>(doc: FirebaseFirestore.DocumentSnapshot): Prom
 export async function getTours(includeAll: boolean = false): Promise<Tour[]> {
     const { adminDb } = await getAdminServices();
     const toursCollection = adminDb.collection("tours");
-    const toursQuery = toursCollection; // For now, we fetch all for AI context
+    let toursQuery = toursCollection as FirebaseFirestore.Query;
+
+    if (!includeAll) {
+        toursQuery = toursQuery.where('isPublished', '==', true);
+    }
+
     try {
         const snapshot = await toursQuery.get();
         if (snapshot.empty) {

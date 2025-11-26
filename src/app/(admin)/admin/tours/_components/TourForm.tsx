@@ -28,6 +28,7 @@ import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -68,6 +69,7 @@ const getFormSchema = (locales: string[]) => z.object({
     gallery: z.string().optional(),
     itinerary: z.array(getItineraryItemSchema(locales)).optional(),
     categoryIds: z.array(z.string()).optional(),
+    isPublished: z.boolean().default(true),
     metaTitle: createOptionalLocalizedStringSchema(locales).optional(),
     metaDescription: createOptionalLocalizedStringSchema(locales).optional(),
     keywords: createOptionalLocalizedStringSchema(locales).optional(),
@@ -124,6 +126,7 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
       gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
       itinerary: itineraryData,
       categoryIds: tour?.categoryIds || [],
+      isPublished: tour?.isPublished ?? true,
       metaTitle: tour?.metaTitle || emptyLocalized,
       metaDescription: tour?.metaDescription || emptyLocalized,
       keywords: tour?.keywords || emptyLocalized,
@@ -279,6 +282,28 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     <Form {...form}>
       <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-8 pb-8">
         
+        <FormField
+          control={form.control}
+          name="isPublished"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+              <div className="space-y-0.5">
+                <FormLabel className="text-base">Publish Status</FormLabel>
+                <FormDescription>
+                  Make this tour visible on the public website.
+                </FormDescription>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  aria-label="Publish status"
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+
         <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
             <TabsList>
                 {languages.map(lang => (
@@ -706,4 +731,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
-

@@ -25,7 +25,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import PublishedSwitch from './PublishedSwitch';
 
 type ColumnsProps = {
   onEdit: (tour: Tour) => void;
@@ -82,6 +83,11 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
           }).format(price);
           return <div className="text-right font-medium">{formatted}</div>;
         },
+      },
+      {
+        accessorKey: 'isPublished',
+        header: 'Published',
+        cell: ({ row }) => <PublishedSwitch tour={row.original} />,
       },
       {
         id: 'actions',

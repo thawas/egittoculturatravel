@@ -109,6 +109,10 @@
         "createdAt": {
             "type": "string",
             "format": "date-time"
+        },
+        "isPublished": {
+            "type": "boolean",
+            "description": "Whether the tour is visible on the public website."
         }
       },
       "required": ["title", "slug", "price", "duration_days", "duration_nights", "imageUrl"]
@@ -120,14 +124,17 @@
       "properties": {
         "title": {
           "type": "object",
+          "description": "The multilingual title of the post.",
           "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
         "slug": {
           "type": "object",
+          "description": "The multilingual slug for the post's URL.",
           "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
         "content": {
           "type": "object",
+          "description": "The multilingual content of the post.",
           "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
         "imageUrl": { "type": "string", "format": "uri" },
@@ -287,7 +294,8 @@
             "buttonUrl": { "type": "string", "format": "uri" },
             "buttonText": { "type": "object", "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } } },
             "overlayColor": { "type": "string" },
-            "overlayOpacity": { "type": "number" }
+            "overlayOpacity": { "type": "number" },
+            "isPublished": { "type": "boolean", "description": "Whether this slide is visible on the live site." }
         },
         "required": ["imageUrl"]
     },
