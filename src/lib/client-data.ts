@@ -190,9 +190,11 @@ export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor'
 // Data Fetching Functions
 export async function getToursClient(includeAll: boolean = false): Promise<Tour[]> {
   const toursCollection = collection(firestore, "tours");
-  let toursQuery = query(toursCollection) as any;
+  let toursQuery: any;
 
-  if (!includeAll) {
+  if (includeAll) {
+    toursQuery = query(toursCollection);
+  } else {
     toursQuery = query(toursCollection, where('isPublished', '==', true));
   }
 
