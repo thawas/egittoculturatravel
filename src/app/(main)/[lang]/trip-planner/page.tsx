@@ -41,7 +41,7 @@ function ItineraryResult({ lang }: { lang: Locale }) {
                 setItinerary(result);
             } catch (err) {
                 console.error(err);
-                setError('There was an error generating your itinerary. Please try again.');
+                setError('Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.');
             } finally {
                 setLoading(false);
             }
@@ -99,6 +99,3 @@ export default function TripPlannerPage({ params: { lang } }: { params: { lang: 
         </Suspense>
     );
 }
-
-
-    
