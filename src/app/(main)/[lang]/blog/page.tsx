@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { Post } from '@/lib/definitions';
 import { getPostsClient } from '@/lib/client-data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useParams } from 'next/navigation';
 
 function BlogPageSkeleton() {
     return (
@@ -33,9 +34,11 @@ function BlogPageSkeleton() {
 }
 
 // The page is now a client component
-export default function BlogPage({ params: { lang } }: { params: { lang: Locale } }) {
+export default function BlogPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const params = useParams();
+  const lang = params.lang as Locale;
   // Dictionary can still be fetched on the server and passed down,
   // but for simplicity and consistency, let's assume we might need a client-side dictionary hook later.
   // For now, we'll use static text or fetch it if needed.
