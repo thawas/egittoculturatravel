@@ -6,10 +6,32 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { mapDocToData } from './utils';
 import { verifyRecaptcha } from './actions';
 
+// Helper function to remove undefined values from an object
+function removeUndefinedValues(obj: any): any {
+    if (obj === null || obj === undefined) {
+        return obj;
+    }
+    if (Array.isArray(obj)) {
+        return obj.map(removeUndefinedValues);
+    }
+    if (typeof obj === 'object') {
+        return Object.keys(obj).reduce((acc, key) => {
+            const value = obj[key];
+            if (value !== undefined) {
+                acc[key] = removeUndefinedValues(value);
+            }
+            return acc;
+        }, {} as any);
+    }
+    return obj;
+}
+
 
 // Generic Save
 async function saveDocument<T>(collectionName: string, data: Partial<T>, id?: string): Promise<string> {
-    const dataToSave: any = { ...data };
+    const cleanData = removeUndefinedValues(data);
+    
+    const dataToSave: any = { ...cleanData };
     if (id) {
         const docRef = doc(firestore, collectionName, id);
         await setDoc(docRef, dataToSave, { merge: true });
