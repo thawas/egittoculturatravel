@@ -184,12 +184,14 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
 
 export async function getPostsClient(includeAll: boolean = false, limitNum?: number): Promise<Post[]> {
   let postsQuery;
-  
-  if (!includeAll) {
-      postsQuery = query(collection(firestore, "posts"), where('isPublished', '==', true));
+  const postsCollection = collection(firestore, "posts");
+
+  if (includeAll) {
+    // For admin, fetch all documents. Sorting will be done client-side.
+    postsQuery = query(postsCollection);
   } else {
-    // For admin, just fetch all documents without ordering to avoid index issues.
-    postsQuery = query(collection(firestore, "posts"));
+    // For public pages, filter by isPublished.
+    postsQuery = query(postsCollection, where('isPublished', '==', true));
   }
   
   if (limitNum) {
@@ -200,7 +202,8 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
     const snapshot = await getDocs(postsQuery);
     let posts = snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
 
-    // Sort manually by date
+    // Manual sort by date as Firestore requires an index for this on complex queries.
+    // This is safer as it won't fail if a document is missing a date field.
     posts.sort((a, b) => {
         const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
         const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();

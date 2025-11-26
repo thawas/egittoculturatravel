@@ -71,7 +71,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string,
                 )}
                 
                 <div className="prose dark:prose-invert max-w-full text-lg">
-                    <ReactMarkdown>{content}</ReactMarkdown>
+                    <ReactMarkdown>{content || ''}</ReactMarkdown>
                 </div>
             </article>
         </div>
