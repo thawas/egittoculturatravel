@@ -101,7 +101,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       overlayOpacity: 30,
     };
     form.reset(defaultValues);
-  }, [slider, emptyLocalized, form.reset]);
+  }, [slider, emptyLocalized]);
 
 
   const processSubmit = (values: SliderFormValues) => {
@@ -198,7 +198,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
             <FormItem>
               <FormLabel>Button URL</FormLabel>
               <FormControl>
-                <Input type="url" placeholder='https://example.com/page' {...field} />
+                <Input type="url" placeholder='https://example.com/page' {...field} value={field.value || ''} />
               </FormControl>
               <FormDescription>The destination link for the button.</FormDescription>
               <FormMessage />
