@@ -23,6 +23,8 @@ import { cn } from '@/lib/utils';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
+import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
+
 
 const formSchema = z.object({
   customerName: z.string().min(2, 'Name is required'),
@@ -52,8 +54,9 @@ type OrderFormProps = {
   dictionary: any;
 };
 
-export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubmit, dictionary }: OrderFormProps) {
+const OrderFormContent = ({ tourId, tourName, isQuoteRequest, onFormSubmit, dictionary }: OrderFormProps) => {
   const [isPending, startTransition] = useTransition();
+  const { executeRecaptcha } = useGoogleReCaptcha();
 
   const form = useForm<OrderFormValues>({
     resolver: zodResolver(formSchema),
@@ -69,12 +72,26 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
 
   const processSubmit = (values: OrderFormValues) => {
     startTransition(async () => {
+
+       if (!executeRecaptcha) {
+        console.log("Execute recaptcha not yet available");
+        toast({
+            variant: "destructive",
+            title: "Captcha not ready",
+            description: "Please wait a moment and try again.",
+        });
+        return;
+      }
+      const token = await executeRecaptcha('bookingForm');
+
+
       try {
         await saveOrderClient({
           ...values,
           tourId,
           tourName,
           travelDate: values.travelDate.toISOString().split('T')[0], // Format as YYYY-MM-DD
+          token,
         });
         toast({
           title: dictionary.tour.form.success_title,
@@ -87,7 +104,7 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
         toast({
           variant: "destructive",
           title: dictionary.tour.form.error_title,
-          description: dictionary.tour.form.error_description,
+          description: (error as Error).message || dictionary.tour.form.error_description,
         });
       }
     });
@@ -211,5 +228,21 @@ export default function OrderForm({ tourId, tourName, isQuoteRequest, onFormSubm
         </Button>
       </form>
     </Form>
+  );
+}
+
+
+export default function OrderForm(props: OrderFormProps) {
+  const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
+  if (!recaptchaKey) {
+    console.warn("reCAPTCHA site key not found. Forms will be unprotected.");
+    return <OrderFormContent {...props} />;
+  }
+
+  return (
+    <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
+      <OrderFormContent {...props} />
+    </GoogleReCaptchaProvider>
   );
 }

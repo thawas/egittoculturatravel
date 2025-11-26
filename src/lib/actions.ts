@@ -12,11 +12,16 @@ import {
     getPost as dbGetPost,
     saveSubscriber as dbSaveSubscriber,
     deleteContentAction as dbDeleteContent,
+    saveOrder as dbSaveOrder,
+    saveUser as dbSaveUser,
+    getUsers as dbGetUsers,
 } from './data';
 import { Tour, Category, Post, Slider, Testimonial, SiteSettings, Order, LocalizationConfig, Language, LocalizationString, UserProfile, Subscriber, Content } from './definitions';
 import { z } from 'zod';
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
+import { getAdminServices } from '@/firebase/admin';
+
 
 const ai = genkit({
     plugins: [googleAI()],
@@ -99,3 +104,121 @@ export async function deleteContentAction(id: string) {
     await dbDeleteContent(id);
     revalidatePath('/admin/content');
 }
+
+export async function verifyRecaptcha(token: string | undefined) {
+    if (!process.env.RECAPTCHA_SECRET_KEY) {
+        console.warn("reCAPTCHA secret key not set. Skipping verification.");
+        return true; // In a real app, you might want to fail this.
+    }
+    if (!token) {
+        throw new Error("reCAPTCHA token is missing.");
+    }
+
+    const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: `secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`,
+    });
+
+    const data = await response.json();
+
+    if (!data.success || data.score < 0.5) {
+        console.error("reCAPTCHA verification failed:", data['error-codes']);
+        throw new Error("reCAPTCHA verification failed.");
+    }
+    return true;
+}
+
+export async function saveTestimonial(formData: FormData, id?: string) {
+    const { adminDb } = await getAdminServices();
+
+    const languages = ['en', 'it', 'ar', 'fr'];
+    const authorName: { [key: string]: string } = {};
+    const quote: { [key: string]: string } = {};
+
+    languages.forEach(lang => {
+        authorName[lang] = formData.get(`authorName.${lang}`) as string || '';
+        quote[lang] = formData.get(`quote.${lang}`) as string || '';
+    });
+    
+    const data: Partial<Testimonial> = {
+        authorName,
+        quote,
+        isVisible: formData.get('isVisible') === 'true',
+    };
+
+    if (id) {
+        await adminDb.doc(`testimonials/${id}`).set(data, { merge: true });
+    } else {
+        await adminDb.collection('testimonials').add(data);
+    }
+
+    revalidatePath('/admin/testimonials');
+    revalidatePath('/(main)/[lang]/testimonials', 'layout');
+}
+
+
+export async function saveLocalizationConfig(config: Partial<LocalizationConfig>) {
+    const { adminDb } = await getAdminServices();
+    await adminDb.doc('localization/site').set(config, { merge: true });
+
+    // Also update default lang/currency in site settings
+    const settingsUpdate: Partial<SiteSettings> = {};
+    if (config.languages && config.languages.length > 0) {
+        settingsUpdate.defaultLanguage = config.languages[0];
+    }
+    if (config.currencies && config.currencies.length > 0) {
+        settingsUpdate.defaultCurrency = config.currencies[0].code;
+    }
+    if (Object.keys(settingsUpdate).length > 0) {
+        await adminDb.doc('settings/site').set(settingsUpdate, { merge: true });
+    }
+
+    revalidatePath('/admin/localization');
+    revalidatePath('/admin/settings');
+    revalidatePath('/', 'layout');
+}
+
+export async function saveContentAction(data: Partial<Content>, id?: string) {
+    const { adminDb } = await getAdminServices();
+    const docId = id || data.key;
+    if (!docId) throw new Error("Document key/id is required.");
+
+    await adminDb.doc(`content/${docId}`).set({ value: data.value }, { merge: true });
+    revalidatePath('/admin/content');
+}
+
+
+// --- User Management ---
+export async function createUser(data: any) {
+  const { adminAuth } = await getAdminServices();
+  const userRecord = await adminAuth.createUser({
+    email: data.email,
+    password: data.password,
+    displayName: data.displayName,
+    emailVerified: true,
+    disabled: false,
+  });
+
+  await adminAuth.setCustomUserClaims(userRecord.uid, { role: data.role });
+  await dbSaveUser(userRecord.uid, {
+      email: data.email,
+      displayName: data.displayName,
+      role: data.role,
+      uid: userRecord.uid,
+  });
+
+  revalidatePath('/admin/users');
+  return { uid: userRecord.uid };
+}
+
+
+export async function updateUserRole(uid: string, role: 'admin' | 'editor' | 'customer') {
+    const { adminAuth } = await getAdminServices();
+    await adminAuth.setCustomUserClaims(uid, { role });
+    await dbSaveUser(uid, { role });
+    revalidatePath('/admin/users');
+}
+

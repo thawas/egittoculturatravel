@@ -4,14 +4,32 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
+import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 
-export default function ContactPage() {
+const ContactForm = () => {
   const { toast } = useToast();
+  const { executeRecaptcha } = useGoogleReCaptcha();
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Here you would typically handle form submission, e.g., send an email or save to a database.
-    // For this demo, we'll just show a success message.
+
+    if (!executeRecaptcha) {
+      console.log("Execute recaptcha not yet available");
+      toast({
+        variant: "destructive",
+        title: "Captcha not ready",
+        description: "Please wait a moment and try again.",
+      });
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const token = await executeRecaptcha('contactForm');
+    
+    // You would typically send the form data and token to your server for validation and processing
+    console.log("reCAPTCHA token:", token);
+    console.log("Form data:", Object.fromEntries(formData.entries()));
+
     toast({
       title: "Message Sent!",
       description: "Thank you for contacting us. We will get back to you shortly.",
@@ -20,13 +38,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="container mx-auto py-12 px-4">
-      <h1 className="text-4xl font-bold text-center mb-8">Contact Us</h1>
-      <p className="text-lg text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
-        Have a question or ready to book your next adventure? Fill out the form below or reach out to us directly. Our team is here to help you plan the perfect trip to Egypt.
-      </p>
-      <div className="grid md:grid-cols-2 gap-12">
-        <div className="bg-card p-8 rounded-lg shadow-md">
+      <div className="bg-card p-8 rounded-lg shadow-md">
           <h2 className="text-2xl font-semibold mb-6">Send us a Message</h2>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
@@ -44,6 +56,25 @@ export default function ContactPage() {
             <Button type="submit" className="w-full">Send Message</Button>
           </form>
         </div>
+  )
+}
+
+
+export default function ContactPage() {
+  const recaptchaKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  
+  return (
+    <div className="container mx-auto py-12 px-4">
+      <h1 className="text-4xl font-bold text-center mb-8">Contact Us</h1>
+      <p className="text-lg text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
+        Have a question or ready to book your next adventure? Fill out the form below or reach out to us directly. Our team is here to help you plan the perfect trip to Egypt.
+      </p>
+      <div className="grid md:grid-cols-2 gap-12">
+        {recaptchaKey ? (
+            <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
+              <ContactForm />
+            </GoogleReCaptchaProvider>
+          ) : <ContactForm />}
         <div className="space-y-8">
           <div className="bg-card p-8 rounded-lg shadow-md">
             <h3 className="text-xl font-semibold">Our Office</h3>
