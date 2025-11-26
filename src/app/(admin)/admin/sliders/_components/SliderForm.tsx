@@ -36,12 +36,12 @@ const getFormSchema = (locales: string[]) => z.object({
   imageUrl: z.string().min(1, 'Image URL is required.').url('Must be a valid URL.'),
   buttonUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   order: z.preprocess(
-    (a) => (a === '' || a === null || a === undefined) ? 0 : parseInt(z.string().parse(a), 10),
+    (val) => (val === '' || val === null || val === undefined) ? 0 : Number(val),
     z.number().min(0, 'Order must be a non-negative number').optional()
   ),
   overlayColor: z.string().optional(),
   overlayOpacity: z.preprocess(
-    (a) => (a === '' || a === null || a === undefined) ? undefined : Number(a),
+    (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
     z.number({ invalid_type_error: "Opacity must be a number" }).min(0).max(100, 'Opacity must be between 0 and 100').optional()
   ),
 });
@@ -82,18 +82,13 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       overlayColor: '#000000',
       overlayOpacity: 30,
     },
-    mode: 'onChange', // Validate on change to enable/disable button
+    mode: 'onChange',
   });
 
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
         try {
-            const dataToSave = {
-                ...values,
-                order: Number(values.order) || 0,
-                overlayOpacity: values.overlayOpacity === undefined ? undefined : Number(values.overlayOpacity),
-            };
-            await saveSliderClient(dataToSave, slider?.id);
+            await saveSliderClient(values, slider?.id);
             toast({
                 title: "Success",
                 description: `Slide has been ${slider ? 'updated' : 'created'}.`,
@@ -249,10 +244,15 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
                 <AlertDescription>
                     <ul className="list-disc pl-5">
                     {Object.entries(formErrors).map(([key, error]) => {
-                        if (error && 'message' in error) {
-                           return <li key={key}>{`${key}: ${error.message}`}</li>;
+                        let errorMessage = 'An error occurred';
+                        if (typeof error === 'object' && error !== null && 'message' in error) {
+                            errorMessage = error.message as string;
+                        } else if (typeof error === 'object' && error !== null) {
+                            // Handle nested localized string errors
+                            const langError = Object.values(error).find(e => e && e.message);
+                            if(langError) errorMessage = langError.message;
                         }
-                        return null;
+                        return <li key={key}>{`${key}: ${errorMessage}`}</li>;
                     })}
                     </ul>
                 </AlertDescription>
@@ -264,5 +264,3 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
     </Form>
   );
 }
-
-    
