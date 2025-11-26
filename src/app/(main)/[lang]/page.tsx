@@ -1,16 +1,44 @@
 
+'use client';
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
+import { useEffect, useState } from "react";
+import { Topbar } from "@/components/Topbar";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 
-// The server component now only passes the dictionary and lang.
-// The client component will fetch its own data.
-export default async function HomePage({
+export default function HomePage({
   params: { lang },
 }: {
   params: { lang: Locale };
 }) {
-  const dictionary = await getDictionary(lang);
+  const [dictionary, setDictionary] = useState<any>(null);
 
-  return <ClientHomePage dictionary={dictionary} lang={lang} />;
+  useEffect(() => {
+    const fetchDictionary = async () => {
+      const dict = await getDictionary(lang);
+      setDictionary(dict);
+    };
+    fetchDictionary();
+  }, [lang]);
+
+  if (!dictionary) {
+    return null; 
+  }
+
+  return (
+    <>
+      <div className="sticky top-0 z-50">
+        <Topbar lang={lang} dictionary={dictionary} />
+        <Header dictionary={dictionary} lang={lang} />
+      </div>
+      <ClientHomePage dictionary={dictionary} />
+      <Footer
+        lang={lang}
+        footerDict={dictionary.footer}
+        navDict={dictionary.navigation}
+      />
+    </>
+  );
 }

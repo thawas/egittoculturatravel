@@ -1,4 +1,5 @@
 
+
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/lib/get-dictionary';
 import { ClientOnly } from '@/components/ClientOnly';
@@ -17,18 +18,7 @@ export default async function MainLayout({
 
   return (
     <div className="flex flex-col min-h-screen">
-      <ClientOnly>
-        <div className="sticky top-0 z-50">
-          <Topbar lang={lang} dictionary={dictionary} />
-          <Header dictionary={dictionary} lang={lang} />
-        </div>
         <main className="flex-grow">{children}</main>
-        <Footer
-          lang={lang}
-          footerDict={dictionary.footer}
-          navDict={dictionary.navigation}
-        />
-      </ClientOnly>
     </div>
   );
 }
