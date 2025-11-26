@@ -166,10 +166,13 @@ export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'cre
 }
 
 // User Client Actions
-export async function saveUserClient(userData: Partial<UserProfile>, id?: string) {
-    const docId = id || doc(collection(firestore, 'users')).id;
+export async function saveUserClient(userData: Partial<UserProfile>) {
+    if (!userData.email) {
+        throw new Error("Email is required to create a user profile.");
+    }
+    const docId = userData.email;
     const dataToSave: UserProfile = {
-        uid: docId,
+        uid: docId, // Using email as UID for consistency
         email: userData.email!,
         displayName: userData.displayName!,
         role: userData.role || 'customer',
