@@ -19,7 +19,8 @@ export default function LoginPage() {
   const { user, loading, auth } = useFirebase();
   const router = useRouter();
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [logoLoading, setLogoLoading] = useState(true);
+  const [backgroundUrl, setBackgroundUrl] = useState<string | null>(null);
+  const [settingsLoading, setSettingsLoading] = useState(true);
 
   useEffect(() => {
     if (!loading && user) {
@@ -28,15 +29,20 @@ export default function LoginPage() {
   }, [user, loading, router]);
 
   useEffect(() => {
-    async function fetchLogo() {
-      setLogoLoading(true);
+    async function fetchSettings() {
+      setSettingsLoading(true);
       const settings = await getSiteSettingsClient();
       if (settings?.logoUrl) {
         setLogoUrl(settings.logoUrl);
       }
-      setLogoLoading(false);
+      if (settings?.aiTripImageUrl) {
+        setBackgroundUrl(settings.aiTripImageUrl);
+      } else {
+        setBackgroundUrl('https://picsum.photos/seed/ai-login/1920/1080');
+      }
+      setSettingsLoading(false);
     }
-    fetchLogo();
+    fetchSettings();
   }, []);
 
   if (loading || user) {
@@ -54,14 +60,14 @@ export default function LoginPage() {
        <div 
             className="absolute inset-0 bg-cover bg-center" 
             style={{ 
-                backgroundImage: "url('https://picsum.photos/seed/ai-login/1920/1080')",
+                backgroundImage: backgroundUrl ? `url('${backgroundUrl}')` : "none",
                 opacity: 0.25 
             }}
             data-ai-hint="abstract geometric"
         ></div>
       <div className="relative z-10 flex min-h-screen flex-col items-center justify-center p-4">
         <div className="mb-8 flex justify-center">
-          {logoLoading ? (
+          {settingsLoading ? (
             <div className="h-32 w-[360px] bg-muted rounded-md animate-pulse"></div>
           ) : (
             logoUrl && (
