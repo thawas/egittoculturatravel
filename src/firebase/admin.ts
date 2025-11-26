@@ -1,24 +1,22 @@
 
+'use server';
+
 import * as admin from 'firebase-admin';
 import { firebaseConfig } from './config';
-
-let adminApp: admin.app.App;
 
 // Ensure the app is initialized only once
 if (!admin.apps.length) {
   try {
-    // Initialize the app with application default credentials
-    // and the storage bucket from your client-side config.
-    adminApp = admin.initializeApp({
-        storageBucket: firebaseConfig.storageBucket,
+    admin.initializeApp({
+      credential: admin.credential.applicationDefault(),
+      storageBucket: firebaseConfig.storageBucket,
     });
+    console.log("Firebase Admin SDK initialized successfully.");
   } catch (e) {
     console.error('Firebase admin initialization error', e);
     // Throw an error to make it clear that initialization failed.
-    throw new Error('Failed to initialize Firebase Admin SDK.');
+    throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details.');
   }
-} else {
-    adminApp = admin.app();
 }
 
 const adminDb = admin.firestore();

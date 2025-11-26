@@ -76,7 +76,11 @@ export default function ImageUploader({ initialImageUrl, onUploadComplete, label
   
   const handleRemoveImage = () => {
       setImageUrl(null);
+      setFilePreview(null);
       onUploadComplete('');
+       if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
   }
 
   const currentImage = filePreview || imageUrl;
