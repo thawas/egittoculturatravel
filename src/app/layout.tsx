@@ -7,8 +7,7 @@ import { i18n, Locale } from '@/i18n-config';
 import { DynamicTheme } from '@/components/DynamicTheme';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
-import { cn } from '@/lib/utils';
-import { getLocalizationConfig } from '@/lib/data';
+import { BodyFontManager } from '@/components/BodyFontManager';
 
 // Return static metadata to avoid server-side data fetching and prevent crashes.
 export function generateMetadata(): Metadata {
@@ -19,19 +18,8 @@ export function generateMetadata(): Metadata {
 }
 
 export async function generateStaticParams() {
-    try {
-        const localizationConfig = await getLocalizationConfig();
-        const languages = localizationConfig?.languages || [];
-        const locales = languages.map(lang => lang.code).filter(Boolean);
-        if (locales.length === 0) {
-            // Fallback to default locales if fetch fails
-            return i18n.locales.map((locale) => ({ lang: locale }));
-        }
-        return locales.map((locale) => ({ lang: locale }));
-    } catch (error) {
-        console.warn("Failed to fetch dynamic locales for static params, falling back to default i18n config. Error:", error);
-        return i18n.locales.map((locale) => ({ lang: locale }));
-    }
+    // Fallback to default locales if any server-side fetching fails.
+    return i18n.locales.map((locale) => ({ lang: locale }));
 }
 
 export default async function RootLayout({
@@ -51,10 +39,8 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
         <DynamicTheme />
       </head>
-      <body className={cn(
-        'min-h-screen font-sans antialiased',
-        params.lang === 'ar' ? 'font-almarai' : 'font-roboto'
-      )}>
+      <body>
+        <BodyFontManager />
         <FirebaseClientProvider>
            <CurrencyProvider>
              {children}
