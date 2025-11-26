@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useTransition, useState, useEffect } from 'react';
+import React, 'useTransition, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -171,6 +171,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
                 <Input 
                   placeholder='e.g., activity-culinary' 
                   {...field}
+                  value={field.value || ''}
                   onChange={(e) => {
                     setIsSlugManuallyEdited(true);
                     field.onChange(e);
@@ -188,7 +189,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
             <FormItem>
               <FormLabel>Parent Category</FormLabel>
               {loading ? <Skeleton className="h-10 w-full" /> : (
-              <Select onValueChange={field.onChange} defaultValue={field.value || NONE_VALUE}>
+              <Select onValueChange={field.onChange} value={field.value || NONE_VALUE}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a parent category (optional)" />

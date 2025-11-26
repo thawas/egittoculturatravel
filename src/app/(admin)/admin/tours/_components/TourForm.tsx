@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -310,7 +309,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     <Input 
                         placeholder="unique-tour-slug" 
                         {...field}
-                        value={field.value ?? ''}
+                        value={field.value || ''}
                         onChange={(e) => {
                             setIsSlugManuallyEdited(true);
                             field.onChange(e);
@@ -651,5 +650,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
-
-    
