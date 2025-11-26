@@ -5,52 +5,133 @@ import { getLocalizationsClient } from '@/lib/client-data';
 import { notFound } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import ReactMarkdown from 'react-markdown';
+import { getDoc, doc } from 'firebase/firestore';
+import { firestore } from '@/firebase/client';
+import { mapDocToData } from '@/lib/utils';
+import { Content } from '@/lib/definitions';
 
 async function getPageContent(lang: Locale) {
-    const localizations = await getLocalizationsClient();
-    const aboutPageContent = localizations.find(l => l.key === 'about-page');
+    const keys = [
+        'about-hero-title',
+        'about-hero-subtitle',
+        'about-hero-image',
+        'about-mission-title',
+        'about-mission-text-1',
+        'about-mission-text-2',
+        'about-mission-image',
+        'about-expertise-title',
+        'about-expertise-text',
+        'about-cta-title',
+        'about-cta-subtitle'
+    ];
 
-    if (!aboutPageContent || !aboutPageContent.value) return null;
+    try {
+        const contentDocs = await Promise.all(
+            keys.map(key => getDoc(doc(firestore, 'content', key)))
+        );
+        
+        const contentData: { [key: string]: any } = {};
 
-    // A simple parser for the content block
-    const rawContent = aboutPageContent.value[lang] || aboutPageContent.value['en'] || '';
-    const parts = rawContent.split('---');
-    const title = parts[0]?.replace('title:', '').trim();
-    const imageUrl = parts[1]?.replace('imageUrl:', '').trim();
-    const text = parts.slice(2).join('---').trim();
+        contentDocs.forEach((docSnap) => {
+            if (docSnap.exists()) {
+                const docData = mapDocToData<Content>(docSnap as any);
+                const key = docData.id.replace(/-/g, '_');
+                contentData[key] = docData.value[lang] || docData.value['en'] || '';
+            }
+        });
+        
+        return contentData;
 
-    return { title, imageUrl, text };
+    } catch (error) {
+        console.error("Failed to fetch about page content", error);
+        return null;
+    }
 }
+
 
 export default async function AboutPage({ params: { lang } }: { params: { lang: Locale } }) {
     const content = await getPageContent(lang);
+    const dictionary = await getDictionary(lang);
 
     if (!content) {
         return (
             <div className="container mx-auto py-12 px-4 text-center">
-                <p>The about page content has not been configured yet.</p>
-                <p>Please go to Admin -&gt; Content and create a new item with the key `about-page`.</p>
+                <p>The about page content could not be loaded.</p>
+                <p>Please check the console for errors and ensure content documents exist in Firestore.</p>
             </div>
         );
     }
     
     return (
-        <div className="container mx-auto py-12 px-4">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div className="prose dark:prose-invert max-w-full">
-                    <h1>{content.title}</h1>
-                    <ReactMarkdown>{content.text}</ReactMarkdown>
+        <div className="space-y-16 py-12">
+            {/* Hero Section */}
+            <section className="container mx-auto px-4">
+                 <div className="grid md:grid-cols-2 gap-12 items-center">
+                    <div className="prose dark:prose-invert max-w-full">
+                        <p className="text-primary font-semibold">{content.about_hero_subtitle}</p>
+                        <h1>{content.about_hero_title}</h1>
+                    </div>
+                    {content.about_hero_image && (
+                         <div className="relative h-96 rounded-lg overflow-hidden shadow-lg">
+                            <Image
+                                src={content.about_hero_image}
+                                alt={content.about_hero_title || "About us hero image"}
+                                fill
+                                className="object-cover"
+                                data-ai-hint="team smiling"
+                            />
+                        </div>
+                    )}
                 </div>
-                <div className="relative h-96 rounded-lg overflow-hidden shadow-lg">
-                <Image
-                    src={content.imageUrl || "https://picsum.photos/seed/about/800/600"}
-                    alt={content.title || "About us image"}
-                    fill
-                    className="object-cover"
-                    data-ai-hint="team smiling"
-                />
+            </section>
+
+             {/* Mission Section */}
+            <section className="bg-muted py-16">
+                 <div className="container mx-auto px-4">
+                    <div className="grid md:grid-cols-2 gap-12 items-center">
+                         {content.about_mission_image && (
+                            <div className="relative h-96 rounded-lg overflow-hidden shadow-lg order-last md:order-first">
+                                <Image
+                                    src={content.about_mission_image}
+                                    alt={content.about_mission_title || "Our mission image"}
+                                    fill
+                                    className="object-cover"
+                                    data-ai-hint="happy travelers"
+                                />
+                            </div>
+                        )}
+                        <div className="prose dark:prose-invert max-w-full">
+                             <h2>{content.about_mission_title}</h2>
+                            {content.about_mission_text_1 && <ReactMarkdown>{content.about_mission_text_1}</ReactMarkdown>}
+                             {content.about_mission_text_2 && <ReactMarkdown>{content.about_mission_text_2}</ReactMarkdown>}
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
+
+            {/* Expertise Section */}
+            <section className="container mx-auto px-4">
+                <div className="text-center max-w-3xl mx-auto">
+                    <h2 className="text-3xl font-bold">{content.about_expertise_title}</h2>
+                    <div className="prose dark:prose-invert max-w-full mx-auto mt-4">
+                        <ReactMarkdown>{content.about_expertise_text}</ReactMarkdown>
+                    </div>
+                </div>
+            </section>
+
+             {/* CTA Section */}
+            <section className="bg-primary text-primary-foreground py-16">
+                <div className="container mx-auto px-4 text-center">
+                    <h2 className="text-3xl font-bold">{content.about_cta_title}</h2>
+                    <p className="mt-2 text-lg max-w-2xl mx-auto">{content.about_cta_subtitle}</p>
+                    <div className="mt-8">
+                        <a href={`/${lang}/tours`} className="inline-block bg-background text-foreground font-bold py-3 px-8 rounded-lg text-lg hover:bg-background/90 transition-colors">
+                            {dictionary.navigation.tours}
+                        </a>
+                    </div>
+                </div>
+            </section>
+
         </div>
     );
 }
