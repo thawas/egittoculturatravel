@@ -1,6 +1,6 @@
 
 
-import { getPostBySlugClient } from "@/lib/client-data";
+import { getPostBySlug } from "@/lib/data";
 import { Locale } from "@/i18n-config";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -13,7 +13,7 @@ import { Post } from "@/lib/definitions";
 
 async function getPost(slug: string, lang: Locale): Promise<Post | null> {
     // Pass the language to get the specific post version if slugs are different per language
-    const post = await getPostBySlugClient(slug, lang);
+    const post = await getPostBySlug(slug, lang);
     return post;
 }
 

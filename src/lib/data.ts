@@ -5,6 +5,7 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { mapDocToData } from './utils';
+import { Locale } from "@/i18n-config";
 
 
 // A helper function to safely convert Firestore Timestamps to ISO strings
@@ -90,6 +91,30 @@ export async function getPosts(includeAll: boolean = false): Promise<Post[]> {
     } catch (e) {
         console.error("[data.ts] Firestore error getting posts:", e);
         return [];
+    }
+}
+
+export async function getPostBySlug(slug: string, lang: Locale): Promise<Post | null> {
+    const { adminDb } = await getAdminServices();
+    if (!slug || !lang) return null;
+    const postsCollection = adminDb.collection('posts');
+    const q = postsCollection.where(`slug.${lang}`, '==', slug).limit(1);
+    try {
+        const snapshot = await q.get();
+        if (snapshot.empty) {
+            // Fallback to searching in default language if not found
+            const fallbackQuery = postsCollection.where(`slug.en`, '==', slug).limit(1);
+            const fallbackSnapshot = await fallbackQuery.get();
+            if (fallbackSnapshot.empty) {
+                console.warn(`[data.ts] Post with slug "${slug}" not found in lang "${lang}" or fallback "en".`);
+                return null;
+            }
+            return await mapAndSerialize<Post>(fallbackSnapshot.docs[0]);
+        }
+        return await mapAndSerialize<Post>(snapshot.docs[0]);
+    } catch (e) {
+        console.error(`[data.ts] Firestore error getting post by slug:`, e);
+        return null;
     }
 }
 
