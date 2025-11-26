@@ -26,26 +26,31 @@ export default function AdminLayout({
   const isLoading = authLoading || authCheckLoading;
 
   useEffect(() => {
+    // Wait until loading is complete before making any routing decisions
+    if (isLoading) {
+      return;
+    }
+
     // If not loading and no user, redirect to login (except for the login page itself)
-    if (!isLoading && !user && pathname !== '/admin/login' && pathname !== '/admin/not-authorized') {
+    if (!user && pathname !== '/admin/login' && pathname !== '/admin/not-authorized') {
       router.replace('/admin/login');
       return;
     }
 
     // If user is logged in but is not authorized, redirect to not-authorized page
-    if (!isLoading && user && !isAuthorized && pathname !== '/admin/not-authorized' && pathname !== '/admin/login') {
+    if (user && !isAuthorized && pathname !== '/admin/not-authorized' && pathname !== '/admin/login') {
        router.replace('/admin/not-authorized');
        return;
     }
     
     // If a non-authorized user tries to access the login page while logged in, send them to not-authorized
-    if (!isLoading && user && !isAuthorized && pathname === '/admin/login') {
+    if (user && !isAuthorized && pathname === '/admin/login') {
          router.replace('/admin/not-authorized');
          return;
     }
     
     // If an authorized user is logged in and tries to access login or not-authorized, send them to the dashboard
-    if (!isLoading && user && isAuthorized && (pathname === '/admin/login' || pathname === '/admin/not-authorized')) {
+    if (user && isAuthorized && (pathname === '/admin/login' || pathname === '/admin/not-authorized')) {
         router.replace('/admin');
         return;
     }
@@ -55,7 +60,7 @@ export default function AdminLayout({
 
   // Whitelist public admin routes
   const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
-  if (publicAdminRoutes.includes(pathname)) {
+  if (publicAdminRoutes.includes(pathname) && !user) {
     return <>{children}</>;
   }
   
@@ -68,7 +73,7 @@ export default function AdminLayout({
     );
   }
 
-  if (!isAuthorized) {
+  if (!isAuthorized && !publicAdminRoutes.includes(pathname)) {
     // This should be handled by the redirect, but it's a good fallback.
     return (
        <div className="flex h-screen w-full items-center justify-center">
@@ -78,6 +83,11 @@ export default function AdminLayout({
     );
   }
   
+  // If we are on a public route but somehow got here authorized, render the children (e.g., the not-authorized page)
+   if (publicAdminRoutes.includes(pathname)) {
+    return <>{children}</>;
+  }
+
   // Render layout for authenticated and authorized admin users
   return (
     <ResizablePanelGroup
