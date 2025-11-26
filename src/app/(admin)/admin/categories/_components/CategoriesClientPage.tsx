@@ -104,7 +104,7 @@ export default function AdminCategoriesClientPage() {
         </Button>
       </div>
       <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: handleRefetch })}
+        columns={columns({ onEdit: handleEdit, refetch: handleRefetch, allCategories: items })}
         data={items}
         filterColumn="name.en"
         filterPlaceholder="Filter by English name..."

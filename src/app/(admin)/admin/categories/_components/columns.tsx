@@ -31,9 +31,10 @@ import { Badge } from '@/components/ui/badge';
 type ColumnsProps = {
   onEdit: (category: Category) => void;
   refetch: () => void;
+  allCategories: Category[];
 };
 
-export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Category>[] => {
+export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): ColumnDef<Category>[] => {
   const handleDelete = async (categoryId: string) => {
     try {
         await deleteCategoryClient(categoryId);
@@ -63,12 +64,21 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Category>[
       header: 'Slug',
     },
     {
-      accessorFn: (row) => (row.slug || '').split('-')[0],
+      accessorKey: 'parentId',
       id: 'group',
-      header: 'Group',
+      header: 'Group / Parent',
       cell: ({ row }) => {
-        const group = (row.original.slug || '').split('-')[0];
-        return <Badge variant="outline" className="capitalize">{group}</Badge>;
+        const category = row.original;
+        if (!category.parentId) {
+            return <Badge variant="secondary">Parent</Badge>;
+        }
+        
+        const parent = allCategories.find(c => c.id === category.parentId);
+        if (parent) {
+            return <span>{parent.name?.['en'] || 'Unknown Parent'}</span>;
+        }
+
+        return <span className="text-muted-foreground">...</span>;
       }
     },
     {
