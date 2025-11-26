@@ -13,6 +13,7 @@ import { Post } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 import { getPostBySlugClient } from "@/lib/client-data";
 import { Skeleton } from "@/components/ui/skeleton";
+import SocialShareButtons from "@/components/SocialShareButtons";
 
 function PostPageSkeleton() {
     return (
@@ -42,6 +43,8 @@ export default function BlogPostPage() {
     const [post, setPost] = useState<Post | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [shareUrl, setShareUrl] = useState('');
+
 
     useEffect(() => {
         const fetchPost = async () => {
@@ -57,6 +60,7 @@ export default function BlogPostPage() {
                     setError("Post not found.");
                 } else {
                     setPost(postData);
+                    setShareUrl(window.location.href);
                     setError(null);
                 }
             } catch (e) {
@@ -115,6 +119,9 @@ export default function BlogPostPage() {
                                 <span>{post.author}</span>
                             </div>
                         )}
+                    </div>
+                     <div className="mt-4">
+                        <SocialShareButtons shareUrl={shareUrl} title={title || ''} />
                     </div>
                 </header>
                 

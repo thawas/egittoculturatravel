@@ -22,6 +22,7 @@ import { useParams } from "next/navigation";
 import { getTourBySlugClient } from "@/lib/client-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import SocialShareButtons from "@/components/SocialShareButtons";
 
 function TourPageSkeleton() {
     return (
@@ -61,6 +62,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
   const { getFormattedPrice } = useCurrency();
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState('');
 
   useEffect(() => {
     const fetchTour = async () => {
@@ -77,6 +79,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
             } else {
                 setTour(tourData);
                 setSelectedImage(tourData.imageUrl || (tourData.gallery && tourData.gallery[0]) || '');
+                setShareUrl(window.location.href);
                 setError(null);
             }
         } catch (e) {
@@ -186,6 +189,9 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
           </div>
 
           <p className="text-lg text-muted-foreground">{getDurationString(tour.duration_days, tour.duration_nights)}</p>
+          
+          <SocialShareButtons shareUrl={shareUrl} title={tourTitle} />
+
           <div
             className="prose dark:prose-invert max-w-full"
           >
