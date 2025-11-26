@@ -69,7 +69,7 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
                           </p>
                           
                           {slider.buttonUrl && buttonText && (
-                              <Button asChild size="lg" className="mt-8">
+                              <Button asChild size="lg" className="mt-8" variant="secondary">
                                   <Link href={slider.buttonUrl}>{buttonText}</Link>
                               </Button>
                           )}

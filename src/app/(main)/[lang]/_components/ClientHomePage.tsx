@@ -119,7 +119,7 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                     )})}
                  </div>
                   <div className="text-center mt-12">
-                        <Button asChild variant="outline" size="lg" className="border-primary text-primary hover:bg-primary hover:text-white">
+                        <Button asChild variant="outline" size="lg">
                             <Link href={`/${lang}/blog`}>{dictionary.home.discover.view_all_button}</Link>
                         </Button>
                     </div>
@@ -186,7 +186,7 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
                 <FeaturedTours tours={tours.slice(0, 3)} dictionary={dictionary} lang={lang} />
                 <div className="text-center mt-12">
-                    <Button asChild variant="outline" size="lg" className="border-accent text-accent hover:bg-accent hover:text-white">
+                    <Button asChild variant="outline" size="lg">
                         <Link href={`/${lang}/tours`}>{dictionary.home.featured_tours.view_all_button}</Link>
                     </Button>
                 </div>

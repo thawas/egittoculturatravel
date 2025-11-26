@@ -9,6 +9,8 @@ import { getDoc, doc } from 'firebase/firestore';
 import { firestore } from '@/firebase/client';
 import { mapDocToData } from '@/lib/utils';
 import { Content } from '@/lib/definitions';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 async function getPageContent(lang: Locale) {
     const keys = [
@@ -125,9 +127,9 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
                     <h2 className="text-3xl font-bold">{content.about_cta_title}</h2>
                     <p className="mt-2 text-lg max-w-2xl mx-auto">{content.about_cta_subtitle}</p>
                     <div className="mt-8">
-                        <a href={`/${lang}/tours`} className="inline-block bg-background text-foreground font-bold py-3 px-8 rounded-lg text-lg hover:bg-background/90 transition-colors">
-                            {dictionary.navigation.tours}
-                        </a>
+                       <Button asChild variant="secondary" size="lg">
+                            <Link href={`/${lang}/tours`}>{dictionary.navigation.tours}</Link>
+                        </Button>
                     </div>
                 </div>
             </section>

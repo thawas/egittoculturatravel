@@ -65,7 +65,7 @@ export default function FeaturedTours({ tours, dictionary, lang }: FeaturedTours
                                     <p className="text-sm font-semibold text-secondary-foreground">{dictionary.tour.get_quote}</p>
                                 )}
                                 
-                                <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent hover:text-white">
+                                <Button asChild variant="outline">
                                     <Link href={linkHref}>{dictionary.tour.view_details}</Link>
                                 </Button>
                             </div>

@@ -97,7 +97,7 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
                 <Link
                   key={link.href}
                   href={getLinkPath(link.href)}
-                  className="hover:text-primary dark:hover:text-primary-foreground transition-colors"
+                  className="hover:text-accent transition-colors"
                    style={headerStyle}
                 >
                   {dictionary.navigation[link.label]}
@@ -121,7 +121,7 @@ export const Header = ({ dictionary, lang }: { dictionary: any; lang: Locale }) 
                       <Link
                         key={link.href}
                         href={getLinkPath(link.href)}
-                        className="hover:text-primary dark:hover:text-primary-foreground transition-colors"
+                        className="hover:text-accent transition-colors"
                          style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}
                       >
                         {dictionary.navigation[link.label]}
