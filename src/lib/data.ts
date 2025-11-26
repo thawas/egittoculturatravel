@@ -5,7 +5,7 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { mapDocToData } from './utils';
-import { Locale } from "@/i18n-config";
+import { Locale, i18n } from "@/i18n-config";
 
 
 // A helper function to safely convert Firestore Timestamps to ISO strings
@@ -80,10 +80,9 @@ export async function getPosts(includeAll: boolean = false): Promise<Post[]> {
         }
         const posts = await Promise.all(snapshot.docs.map(doc => mapAndSerialize<Post>(doc)));
         
-        // Manual sort by date as Firestore requires an index for this
         posts.sort((a, b) => {
-            const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : new Date(a.createdAt || 0).getTime();
-            const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : new Date(b.createdAt || 0).getTime();
+            const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
+            const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();
             return dateB - dateA;
         });
 
@@ -94,26 +93,26 @@ export async function getPosts(includeAll: boolean = false): Promise<Post[]> {
     }
 }
 
-export async function getPostBySlug(slug: string, lang: Locale): Promise<Post | null> {
+export async function getPostBySlug(slug: string): Promise<Post | null> {
     const { adminDb } = await getAdminServices();
-    if (!slug || !lang) return null;
+    if (!slug) return null;
+
     const postsCollection = adminDb.collection('posts');
-    const q = postsCollection.where(`slug.${lang}`, '==', slug).limit(1);
+    const locales = i18n.locales;
+
     try {
-        const snapshot = await q.get();
-        if (snapshot.empty) {
-            // Fallback to searching in default language if not found
-            const fallbackQuery = postsCollection.where(`slug.en`, '==', slug).limit(1);
-            const fallbackSnapshot = await fallbackQuery.get();
-            if (fallbackSnapshot.empty) {
-                console.warn(`[data.ts] Post with slug "${slug}" not found in lang "${lang}" or fallback "en".`);
-                return null;
+        for (const locale of locales) {
+            const q = postsCollection.where(`slug.${locale}`, '==', slug).limit(1);
+            const snapshot = await q.get();
+            if (!snapshot.empty) {
+                return mapAndSerialize<Post>(snapshot.docs[0]);
             }
-            return await mapAndSerialize<Post>(fallbackSnapshot.docs[0]);
         }
-        return await mapAndSerialize<Post>(snapshot.docs[0]);
+        
+        console.warn(`[data.ts] Post with slug "${slug}" not found in any language.`);
+        return null;
     } catch (e) {
-        console.error(`[data.ts] Firestore error getting post by slug:`, e);
+        console.error(`[data.ts] Firestore error getting post by slug "${slug}":`, e);
         return null;
     }
 }

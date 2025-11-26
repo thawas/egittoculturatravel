@@ -11,14 +11,14 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Post } from "@/lib/definitions";
 
-async function getPost(slug: string, lang: Locale): Promise<Post | null> {
+async function getPost(slug: string): Promise<Post | null> {
     // Pass the language to get the specific post version if slugs are different per language
-    const post = await getPostBySlug(slug, lang);
+    const post = await getPostBySlug(slug);
     return post;
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string, lang: Locale } }) {
-    const post = await getPost(params.slug, params.lang);
+    const post = await getPost(params.slug);
     const dictionary = await getDictionary(params.lang);
 
     if (!post) {
@@ -77,3 +77,4 @@ export default async function BlogPostPage({ params }: { params: { slug: string,
         </div>
     );
 }
+
