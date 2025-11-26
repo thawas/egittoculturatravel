@@ -21,6 +21,9 @@ import { Slider, Language } from '@/lib/definitions';
 import { saveSliderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
+import React from 'react';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -33,13 +36,13 @@ const getFormSchema = (locales: string[]) => z.object({
   imageUrl: z.string().min(1, 'Image URL is required.').url('Must be a valid URL.'),
   buttonUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   order: z.preprocess(
-    (a) => a === '' || a === null || a === undefined ? 0 : parseInt(z.string().parse(a), 10),
+    (a) => (a === '' || a === null || a === undefined) ? 0 : parseInt(z.string().parse(a), 10),
     z.number().min(0, 'Order must be a non-negative number').optional()
   ),
   overlayColor: z.string().optional(),
   overlayOpacity: z.preprocess(
-    (a) => a === '' || a === null || a === undefined ? 0 : Number(a),
-    z.number().min(0).max(100, 'Opacity must be between 0 and 100').optional()
+    (a) => (a === '' || a === null || a === undefined) ? undefined : Number(a),
+    z.number({ invalid_type_error: "Opacity must be a number" }).min(0).max(100, 'Opacity must be between 0 and 100').optional()
   ),
 });
 
@@ -68,7 +71,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       buttonUrl: slider.buttonUrl || '',
       order: slider.order || 0,
       overlayColor: slider.overlayColor || '#000000',
-      overlayOpacity: slider.overlayOpacity ?? 30,
+      overlayOpacity: slider.overlayOpacity,
     } : {
       title: emptyLocalized,
       description: emptyLocalized,
@@ -79,6 +82,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       overlayColor: '#000000',
       overlayOpacity: 30,
     },
+    mode: 'onChange', // Validate on change to enable/disable button
   });
 
   const processSubmit = (values: SliderFormValues) => {
@@ -87,7 +91,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
             const dataToSave = {
                 ...values,
                 order: Number(values.order) || 0,
-                overlayOpacity: Number(values.overlayOpacity) ?? 0,
+                overlayOpacity: values.overlayOpacity === undefined ? undefined : Number(values.overlayOpacity),
             };
             await saveSliderClient(dataToSave, slider?.id);
             toast({
@@ -96,15 +100,17 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
             });
             onFormSubmit();
         } catch (error) {
-            console.error(error);
+            console.error("Error saving slide:", error);
             toast({
                 variant: "destructive",
-                title: "Error",
-                description: `Failed to save slide.`,
+                title: "Error Saving Slide",
+                description: (error as Error).message || "An unexpected error occurred. Please check the console.",
             });
         }
     });
   }
+
+  const formErrors = form.formState.errors;
 
   return (
     <Form {...form}>
@@ -235,9 +241,28 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
             </FormItem>
           )}
         />
+        
+        {Object.keys(formErrors).length > 0 && (
+             <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Form Errors</AlertTitle>
+                <AlertDescription>
+                    <ul className="list-disc pl-5">
+                    {Object.entries(formErrors).map(([key, error]) => {
+                        if (error && 'message' in error) {
+                           return <li key={key}>{`${key}: ${error.message}`}</li>;
+                        }
+                        return null;
+                    })}
+                    </ul>
+                </AlertDescription>
+            </Alert>
+        )}
 
         <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Slide'}</Button>
       </form>
     </Form>
   );
 }
+
+    
