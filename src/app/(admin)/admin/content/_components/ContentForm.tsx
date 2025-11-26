@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useTransition } from 'react';
+import React, { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -96,7 +96,9 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
         <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
           <TabsList>
             {languages.map(lang => (
-              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
+              <React.Fragment key={lang.code}>
+                <TabsTrigger value={lang.code}>{lang.name}</TabsTrigger>
+              </React.Fragment>
             ))}
           </TabsList>
           {languages.map(lang => (
