@@ -157,12 +157,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                 />
             </aside>
             <main>
-                {filteredAndSortedTours.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-center bg-muted/50 p-8 rounded-lg">
-                    <h3 className="text-xl font-semibold">No tours found</h3>
-                    <p className="text-muted-foreground mt-2">Try adjusting your filters to find the perfect tour.</p>
-                </div>
-                ) : (
+                {filteredAndSortedTours.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                     {filteredAndSortedTours.map((tour, index) => {
                     const tourTitle = tour.title?.[lang] || tour.title?.['en'] || '';
@@ -206,6 +201,11 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                         </Card>
                     )
                     })}
+                </div>
+                ) : (
+                <div className="flex flex-col items-center justify-center h-full text-center bg-muted/50 p-8 rounded-lg">
+                    <h3 className="text-xl font-semibold">No tours found</h3>
+                    <p className="text-muted-foreground mt-2">Try adjusting your filters to find the perfect tour.</p>
                 </div>
                 )}
             </main>
