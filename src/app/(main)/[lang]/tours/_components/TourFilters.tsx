@@ -1,5 +1,6 @@
+
 'use client';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Category, Language } from '@/lib/definitions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -40,7 +41,33 @@ export default function TourFilters({
     setPriceRange(value as [number, number]);
   };
   
-  const rootCategories = categories.filter(c => !c.parentId);
+  const { parentCategories, childCategoriesByParentId } = useMemo(() => {
+    const parentCategories: Category[] = [];
+    const childCategoriesByParentId: Record<string, Category[]> = {};
+
+    categories.forEach(cat => {
+      if (cat.parentId) {
+        if (!childCategoriesByParentId[cat.parentId]) {
+          childCategoriesByParentId[cat.parentId] = [];
+        }
+        childCategoriesByParentId[cat.parentId].push(cat);
+      } else {
+        // This category might be a parent
+        parentCategories.push(cat);
+      }
+    });
+
+    // Sort parent categories alphabetically
+    parentCategories.sort((a, b) => (a.name?.[lang] || a.name?.['en'] || a.slug).localeCompare(b.name?.[lang] || b.name?.['en'] || b.slug));
+    
+    // Sort child categories alphabetically
+    for (const parentId in childCategoriesByParentId) {
+        childCategoriesByParentId[parentId].sort((a, b) => (a.name?.[lang] || a.name?.['en'] || a.slug).localeCompare(b.name?.[lang] || b.name?.['en'] || b.slug));
+    }
+
+    return { parentCategories, childCategoriesByParentId };
+  }, [categories, lang]);
+
 
   return (
     <div className="space-y-6 sticky top-24">
@@ -68,16 +95,27 @@ export default function TourFilters({
           <CardTitle>Category</CardTitle>
         </CardHeader>
         <CardContent>
-          <RadioGroup value={selectedCategory} onValueChange={setSelectedCategory}>
+          <RadioGroup value={selectedCategory} onValueChange={setSelectedCategory} className="space-y-2">
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="all" id="cat-all" />
               <Label htmlFor="cat-all" className="font-semibold">All Categories</Label>
             </div>
-            {rootCategories.map(cat => (
-              <div key={cat.id} className="flex items-center space-x-2">
-                <RadioGroupItem value={cat.id} id={`cat-${cat.id}`} />
-                <Label htmlFor={`cat-${cat.id}`}>{cat.name[lang] || cat.name['en']}</Label>
-              </div>
+            {parentCategories.map(parentCat => (
+                childCategoriesByParentId[parentCat.id] && (
+                    <div key={parentCat.id} className="space-y-2 pt-2">
+                        <Label className="font-semibold">{parentCat.name[lang] || parentCat.name['en']}</Label>
+                         <div className="pl-4 space-y-2">
+                            {childCategoriesByParentId[parentCat.id].map(childCat => (
+                                <div key={childCat.id} className="flex items-center space-x-2">
+                                    <RadioGroupItem value={childCat.id} id={`cat-${childCat.id}`} />
+                                    <Label htmlFor={`cat-${childCat.id}`} className="font-normal">
+                                        {childCat.name[lang] || childCat.name['en']}
+                                    </Label>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )
             ))}
           </RadioGroup>
         </CardContent>

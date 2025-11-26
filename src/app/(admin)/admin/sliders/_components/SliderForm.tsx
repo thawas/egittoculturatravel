@@ -38,7 +38,7 @@ const getFormSchema = (locales: string[]) => z.object({
   ),
   overlayColor: z.string().optional(),
   overlayOpacity: z.preprocess(
-    (a) => a === '' || a === null || a === undefined ? undefined : parseInt(z.string().parse(a), 10),
+    (a) => a === '' || a === null || a === undefined ? undefined : Number(a),
     z.number().min(0).max(100, 'Opacity must be between 0 and 100').optional()
   ),
 });
@@ -58,34 +58,52 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
 
   const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
-  const defaultValues: SliderFormValues = slider ? {
-    title: slider.title || emptyLocalized,
-    description: slider.description || emptyLocalized,
-    buttonText: slider.buttonText || emptyLocalized,
-    imageUrl: slider.imageUrl,
-    buttonUrl: slider.buttonUrl || '',
-    order: slider.order || 0,
-    overlayColor: slider.overlayColor || '#000000',
-    overlayOpacity: slider.overlayOpacity ?? 30,
-  } : {
-    title: emptyLocalized,
-    description: emptyLocalized,
-    buttonText: emptyLocalized,
-    imageUrl: '',
-    buttonUrl: '',
-    order: 0,
-    overlayColor: '#000000',
-    overlayOpacity: 30,
-  };
-
   const form = useForm<SliderFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues,
+    defaultValues: slider ? {
+      title: slider.title || emptyLocalized,
+      description: slider.description || emptyLocalized,
+      buttonText: slider.buttonText || emptyLocalized,
+      imageUrl: slider.imageUrl,
+      buttonUrl: slider.buttonUrl || '',
+      order: slider.order || 0,
+      overlayColor: slider.overlayColor || '#000000',
+      overlayOpacity: slider.overlayOpacity ?? 30,
+    } : {
+      title: emptyLocalized,
+      description: emptyLocalized,
+      buttonText: emptyLocalized,
+      imageUrl: '',
+      buttonUrl: '',
+      order: 0,
+      overlayColor: '#000000',
+      overlayOpacity: 30,
+    },
   });
 
   useEffect(() => {
-      form.reset(defaultValues as SliderFormValues);
-  }, [slider, form, defaultValues]);
+    const defaultValues: SliderFormValues = slider ? {
+      title: slider.title || emptyLocalized,
+      description: slider.description || emptyLocalized,
+      buttonText: slider.buttonText || emptyLocalized,
+      imageUrl: slider.imageUrl,
+      buttonUrl: slider.buttonUrl || '',
+      order: slider.order || 0,
+      overlayColor: slider.overlayColor || '#000000',
+      overlayOpacity: slider.overlayOpacity ?? 30,
+    } : {
+      title: emptyLocalized,
+      description: emptyLocalized,
+      buttonText: emptyLocalized,
+      imageUrl: '',
+      buttonUrl: '',
+      order: 0,
+      overlayColor: '#000000',
+      overlayOpacity: 30,
+    };
+    form.reset(defaultValues);
+  }, [slider, form, emptyLocalized]);
+
 
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
@@ -110,7 +128,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <Tabs defaultValue={languages[0]?.code} className="w-full">
+        <Tabs defaultValue={languages.length > 0 ? languages[0].code : 'en'} className="w-full">
           <TabsList>
             {languages.map(lang => (
               <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
@@ -239,5 +257,3 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
     </Form>
   );
 }
-
-    
