@@ -1,5 +1,4 @@
 
-
 'use client';
 import Link from "next/link";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -54,6 +53,13 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
   const searchParams = useSearchParams();
   const lang = pathname.split('/')[1] as Locale;
 
+  // Filter states
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
+  const [maxPrice, setMaxPrice] = useState(5000);
+  const [sortOrder, setSortOrder] = useState<string>('name-asc');
+
+
   useEffect(() => {
     const fetchToursData = async () => {
         setLoading(true);
@@ -63,10 +69,61 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
         ]);
         setTours(tourData);
         setCategories(categoryData);
+        
+        if (tourData.length > 0) {
+            const maxTourPrice = Math.max(...tourData.map(t => t.price || 0));
+            setMaxPrice(Math.ceil(maxTourPrice / 100) * 100); // Round up to nearest 100
+            setPriceRange([0, Math.ceil(maxTourPrice / 100) * 100]);
+        }
+        
+        // Initialize filters from URL
+        const urlCategories = searchParams.get('category');
+        if (urlCategories) {
+             const categoryFromSlug = categoryData.find(c => c.slug === urlCategories);
+            if (categoryFromSlug) {
+                setSelectedCategories([categoryFromSlug.id]);
+            }
+        }
+        
         setLoading(false);
     }
     fetchToursData();
   }, []); 
+
+  const filteredAndSortedTours = useMemo(() => {
+      let filtered = [...tours];
+      
+      // Category filter
+      if (selectedCategories.length > 0) {
+          filtered = filtered.filter(tour => 
+              tour.categoryIds && tour.categoryIds.some(catId => selectedCategories.includes(catId))
+          );
+      }
+      
+      // Price filter
+      filtered = filtered.filter(tour => {
+          const price = tour.price || 0;
+          return price >= priceRange[0] && price <= priceRange[1];
+      });
+
+      // Sorting
+      switch(sortOrder) {
+          case 'price-asc':
+              filtered.sort((a,b) => (a.price || Infinity) - (b.price || Infinity));
+              break;
+          case 'price-desc':
+              filtered.sort((a,b) => (b.price || 0) - (a.price || 0));
+              break;
+          case 'name-asc':
+              filtered.sort((a,b) => (a.title[lang] || a.title['en'] || '').localeCompare(b.title[lang] || b.title['en'] || ''));
+              break;
+          case 'name-desc':
+              filtered.sort((a,b) => (b.title[lang] || b.title['en'] || '').localeCompare(a.title[lang] || a.title['en'] || ''));
+              break;
+      }
+      
+      return filtered;
+  }, [tours, selectedCategories, priceRange, sortOrder, lang]);
 
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -84,19 +141,26 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
 
   return (
     <div className="container mx-auto py-12 px-4">
-        <pre className="bg-muted text-muted-foreground p-4 rounded-md mb-8 overflow-auto">
-            {JSON.stringify({
-                message: "Debugging Tour Data on Tours Page",
-                tourCount: tours.length,
-                tours: tours.map(t => ({id: t.id, title: t.title.en, isPublished: t.isPublished}))
-            }, null, 2)}
-        </pre>
         <h1 className="text-4xl font-bold text-center mb-12">{dictionary.navigation.tours}</h1>
-        <div className="grid md:grid-cols-1 gap-8">
+        <div className="grid md:grid-cols-[280px_1fr] gap-8">
+            <aside className="hidden md:block">
+                 <TourFilters 
+                    categories={categories}
+                    selectedCategories={selectedCategories}
+                    setSelectedCategories={setSelectedCategories}
+                    priceRange={priceRange}
+                    setPriceRange={setPriceRange}
+                    maxPrice={maxPrice}
+                    sortOrder={sortOrder}
+                    setSortOrder={setSortOrder}
+                    lang={lang}
+                    dictionary={dictionary}
+                />
+            </aside>
             <main>
-                {tours.length > 0 ? (
+                {filteredAndSortedTours.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                    {tours.map((tour, index) => {
+                    {filteredAndSortedTours.map((tour, index) => {
                     const tourTitle = tour.title?.[lang] || tour.title?.['en'] || '';
                     const tourSlug = tour.slug;
                     if (!tourSlug) return null;
@@ -142,7 +206,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                 ) : (
                 <div className="flex flex-col items-center justify-center h-full text-center bg-muted/50 p-8 rounded-lg">
                     <h3 className="text-xl font-semibold">No tours found</h3>
-                    <p className="text-muted-foreground mt-2">There are currently no tours available. Please check back later.</p>
+                    <p className="text-muted-foreground mt-2">Try adjusting your filters to find the perfect tour.</p>
                 </div>
                 )}
             </main>
