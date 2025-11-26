@@ -188,8 +188,8 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   if (!includeAll) {
       postsQuery = query(collection(firestore, "posts"), where('isPublished', '==', true));
   } else {
-    // For admin, sort by creation date
-    postsQuery = query(collection(firestore, "posts"), orderBy("createdAt", "desc"));
+    // For admin, just fetch all documents without ordering to avoid index issues.
+    postsQuery = query(collection(firestore, "posts"));
   }
   
   if (limitNum) {
@@ -200,14 +200,12 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
     const snapshot = await getDocs(postsQuery);
     let posts = snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
 
-    // Sort manually if we didn't do it in the query
-    if (!includeAll) {
-      posts.sort((a, b) => {
-        const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-        const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    // Sort manually by date
+    posts.sort((a, b) => {
+        const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime();
+        const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime();
         return dateB - dateA;
-      });
-    }
+    });
 
     return posts;
   } catch (e) {
