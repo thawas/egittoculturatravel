@@ -76,7 +76,11 @@ export default function AdminSlidersClientPage() {
                 </div>
             </div>
              {loading ? <Skeleton className="w-full h-screen" /> : (
-                <SliderForm slider={selectedItem} languages={languages} onFormSubmit={handleFormClose} />
+                <SliderForm 
+                    key={selectedItem?.id || 'new'}
+                    slider={selectedItem} 
+                    languages={languages} 
+                    onFormSubmit={handleFormClose} />
              )}
         </div>
     )

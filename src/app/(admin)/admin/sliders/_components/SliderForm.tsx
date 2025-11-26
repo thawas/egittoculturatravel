@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useTransition, useState, useEffect, useMemo } from 'react';
@@ -79,30 +80,6 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
       overlayOpacity: 30,
     },
   });
-
-  useEffect(() => {
-    const defaultValues: SliderFormValues = slider ? {
-      title: slider.title || emptyLocalized,
-      description: slider.description || emptyLocalized,
-      buttonText: slider.buttonText || emptyLocalized,
-      imageUrl: slider.imageUrl,
-      buttonUrl: slider.buttonUrl || '',
-      order: slider.order || 0,
-      overlayColor: slider.overlayColor || '#000000',
-      overlayOpacity: slider.overlayOpacity ?? 30,
-    } : {
-      title: emptyLocalized,
-      description: emptyLocalized,
-      buttonText: emptyLocalized,
-      imageUrl: '',
-      buttonUrl: '',
-      order: 0,
-      overlayColor: '#000000',
-      overlayOpacity: 30,
-    };
-    form.reset(defaultValues);
-  }, [slider, emptyLocalized]);
-
 
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
