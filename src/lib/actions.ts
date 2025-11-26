@@ -32,7 +32,7 @@ const ai = genkit({
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const modelName = 'gemini-2.0-flash';
+    const modelName = 'gemini-1.5-flash';
     console.log(`[AI DEBUG] Using model: ${modelName}`);
 
     const model = googleAI.model(modelName);
@@ -42,14 +42,19 @@ export async function generateItinerary(prompt: string, tours: Tour[], lang: str
     const fullPrompt = `
         You are an expert travel agent for a company specializing in tours of Egypt.
         A customer has a request: "${prompt}".
-        
-        Your task is to create a suggested travel itinerary based on the user's request.
-        Use the following list of available tours as a base for your suggestions. You can combine tours, suggest parts of tours, or suggest them as they are. Add custom activities or suggestions to meet the user's specific needs.
+
+        Your task is to create a suggested travel itinerary. Follow these rules strictly:
+        1.  Start with a short, catchy overall title for the trip.
+        2.  For each day, create a very short title that summarizes the main activity (e.g., "Day 1: Giza Pyramids & Sphinx").
+        3.  After the daily breakdown, add a section titled "### Similar Tours on Our Site".
+        4.  Under this new section, list the names of any tours from the "Available Tours" list below that are relevant to the user's request.
+
+        Use the following list of available tours as your reference for suggestions.
 
         Available Tours:
         ${tourList}
 
-        Present the response in clear, easy-to-read Markdown. For each suggested tour from the list, make sure to mention its name exactly as provided.
+        Present the entire response in clear, easy-to-read Markdown.
     `;
     
     try {
