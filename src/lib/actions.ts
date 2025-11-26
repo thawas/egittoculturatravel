@@ -32,7 +32,10 @@ const ai = genkit({
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const model = googleAI.model('gemini-2.5-flash');
+    const modelName = 'gemini-1.5-flash';
+    console.log(`[AI DEBUG] Using model: ${modelName}`);
+
+    const model = googleAI.model(modelName);
 
     const tourList = tours.map(tour => `- ${tour.title[lang as keyof typeof tour.title] || tour.title['en']}`).join('\n');
 
@@ -120,9 +123,10 @@ export async function deleteContentAction(id: string) {
 }
 
 export async function verifyRecaptcha(token: string | undefined) {
-    if (!process.env.RECAPTCHA_SECRET_KEY) {
-        console.warn("reCAPTCHA secret key not set. Skipping verification.");
-        return true; // In a real app, you might want to fail this.
+    const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+    if (!secretKey || secretKey === 'your_secret_key_here') {
+        console.warn("reCAPTCHA secret key not set or is a placeholder. Skipping verification.");
+        return true;
     }
     if (!token) {
         throw new Error("reCAPTCHA token is missing.");
@@ -133,7 +137,7 @@ export async function verifyRecaptcha(token: string | undefined) {
         headers: {
             "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: `secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`,
+        body: `secret=${secretKey}&response=${token}`,
     });
 
     const data = await response.json();
