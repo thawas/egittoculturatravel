@@ -54,9 +54,13 @@
   * {
     @apply border-border;
   }
+  html:not([lang='ar']) body {
+    @apply font-roboto;
+  }
+  html[lang='ar'] body {
+    @apply font-almarai;
+  }
   body {
     @apply bg-background text-foreground;
   }
 }
-
-    

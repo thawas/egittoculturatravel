@@ -1,4 +1,6 @@
+
 import type { Config } from "tailwindcss"
+const { fontFamily } = require("tailwindcss/defaultTheme")
 
 const config = {
   darkMode: ["class"],
@@ -18,6 +20,11 @@ const config = {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["Roboto", ...fontFamily.sans],
+        almarai: ["Almarai", "sans-serif"],
+        roboto: ["Roboto", "sans-serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

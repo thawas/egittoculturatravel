@@ -1,6 +1,5 @@
 
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
@@ -8,9 +7,6 @@ import { i18n, Locale } from '@/i18n-config';
 import { DynamicTheme } from '@/components/DynamicTheme';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
-
-
-const inter = Inter({ subsets: ['latin'] });
 
 // Return static metadata to avoid server-side data fetching and prevent crashes.
 export function generateMetadata(): Metadata {
@@ -35,9 +31,13 @@ export default async function RootLayout({
   return (
     <html lang={params.lang} suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
         <DynamicTheme />
       </head>
-      <body className={inter.className}>
+      <body>
         <FirebaseClientProvider>
            <CurrencyProvider>
              {children}
