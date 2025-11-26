@@ -24,26 +24,28 @@ import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import { useAuthorizedUser } from '@/hooks/useAdminUser';
 
-const navItems = [
-  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { name: 'Tours', href: '/admin/tours', icon: ShipWheel },
-  { name: 'Posts', href: '/admin/posts', icon: Newspaper },
-  { name: 'Content', href: '/admin/content', icon: FileText },
-  { name: 'Categories', href: '/admin/categories', icon: Palette },
-  { name: 'Sliders', href: '/admin/sliders', icon: Image },
-  { name: 'Testimonials', href: '/admin/testimonials', icon: Star },
-  { name: 'Subscribers', href: '/admin/subscribers', icon: Users },
-  { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-  { name: 'Users', href: '/admin/users', icon: UserCog },
-  { name: 'Localization', href: '/admin/localization', icon: Languages },
-  { name: 'Settings', href: '/admin/settings', icon: Settings },
+const allNavItems = [
+  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, roles: ['admin', 'editor'] },
+  { name: 'Tours', href: '/admin/tours', icon: ShipWheel, roles: ['admin', 'editor'] },
+  { name: 'Posts', href: '/admin/posts', icon: Newspaper, roles: ['admin', 'editor'] },
+  { name: 'Content', href: '/admin/content', icon: FileText, roles: ['admin', 'editor'] },
+  { name: 'Categories', href: '/admin/categories', icon: Palette, roles: ['admin', 'editor'] },
+  { name: 'Sliders', href: '/admin/sliders', icon: Image, roles: ['admin', 'editor'] },
+  { name: 'Testimonials', href: '/admin/testimonials', icon: Star, roles: ['admin', 'editor'] },
+  { name: 'Subscribers', href: '/admin/subscribers', icon: Users, roles: ['admin', 'editor'] },
+  { name: 'Orders', href: '/admin/orders', icon: ShoppingCart, roles: ['admin', 'editor'] },
+  { name: 'Users', href: '/admin/users', icon: UserCog, roles: ['admin'] },
+  { name: 'Localization', href: '/admin/localization', icon: Languages, roles: ['admin'] },
+  { name: 'Settings', href: '/admin/settings', icon: Settings, roles: ['admin'] },
 ];
 
 export function AdminNav() {
   const pathname = usePathname();
   const { auth } = useFirebase();
   const router = useRouter();
+  const { role } = useAuthorizedUser();
 
   const handleSignOut = async () => {
     if (auth) {
@@ -51,6 +53,8 @@ export function AdminNav() {
       router.push('/admin/login');
     }
   };
+
+  const navItems = allNavItems.filter(item => item.roles.includes(role || 'customer'));
 
   return (
     <nav className="grid items-start gap-2 p-4 text-sm font-medium">
