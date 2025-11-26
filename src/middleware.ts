@@ -72,6 +72,8 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Matcher ignoring `/_next/` and `/api/`
-  matcher: ['/((?!api|_next/static|_next/image|images|favicon.ico).*)'],
+  // Matcher ignoring `/api/`, `/_next/` and `/static/` and other static files
+  matcher: [
+    '/((?!api|_next/static|_next/image|images|favicon.ico|sw.js).*)',
+  ],
 }
