@@ -12,7 +12,7 @@ function getLocale(request: NextRequest): string {
   const negotiatorHeaders: Record<string, string> = {}
   request.headers.forEach((value, key) => (negotiatorHeaders[key] = value))
 
-  const locales: string[] = i18n.locales
+  const locales: string[] = i18n.locales as any
 
   let languages = new Negotiator({ headers: negotiatorHeaders }).languages(
     locales
@@ -52,7 +52,7 @@ export async function middleware(request: NextRequest) {
 
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
-    const locale = i18n.defaultLocale; // Always use the default locale from config
+    const locale = i18n.defaultLocale;
 
     // e.g. incoming request is /products
     // The new URL is now /en/products
