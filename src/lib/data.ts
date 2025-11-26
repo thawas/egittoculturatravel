@@ -64,6 +64,36 @@ export async function getTours(includeAll: boolean = false): Promise<Tour[]> {
     }
 }
 
+export async function getPosts(includeAll: boolean = false): Promise<Post[]> {
+    const { adminDb } = await getAdminServices();
+    let postsQuery: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = adminDb.collection("posts");
+    
+    if (!includeAll) {
+        postsQuery = postsQuery.where('isPublished', '==', true);
+    }
+
+    try {
+        const snapshot = await postsQuery.get();
+        if (snapshot.empty) {
+            return [];
+        }
+        const posts = await Promise.all(snapshot.docs.map(doc => mapAndSerialize<Post>(doc)));
+        
+        // Manual sort by date as Firestore requires an index for this
+        posts.sort((a, b) => {
+            const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : new Date(a.createdAt || 0).getTime();
+            const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : new Date(b.createdAt || 0).getTime();
+            return dateB - dateA;
+        });
+
+        return posts;
+    } catch (e) {
+        console.error("[data.ts] Firestore error getting posts:", e);
+        return [];
+    }
+}
+
+
 export async function getTour(id: string): Promise<Tour | null> {
     const { adminDb } = await getAdminServices();
     const tourDocRef = adminDb.doc(`tours/${id}`);

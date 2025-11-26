@@ -2,7 +2,7 @@
 
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/lib/get-dictionary';
-import { getPostsClient } from '@/lib/client-data';
+import { getPosts } from '@/lib/data';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 
 async function getAllPosts() {
     // Fetch all published posts, sorted by date
-    const posts = await getPostsClient(false);
+    const posts = await getPosts(false);
     return posts;
 }
 
