@@ -71,6 +71,8 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
     ];
 
     const whatsAppLink = settings?.contactPhone ? `https://wa.me/${settings.contactPhone.replace(/\D/g, '')}` : null;
+    
+    const currentCurrencySymbol = currencies.find(c => c.code === currency)?.symbol || '$';
 
     return (
         <div style={topbarStyle} className="text-sm">
@@ -113,8 +115,8 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
 
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                                <DollarSign className="h-4 w-4" /> 
+                            <Button variant="ghost" size="sm" className="h-8 px-2" style={linkStyle}>
+                                <span className="font-semibold">{currentCurrencySymbol}</span>
                             </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
@@ -124,7 +126,7 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
                                 onSelect={() => setCurrency(c.code as any)}
                                 disabled={currency === c.code}
                                 >
-                                {c.code.toUpperCase()}
+                                {c.symbol} {c.code.toUpperCase()}
                                 </DropdownMenuItem>
                             ))}
                             </DropdownMenuContent>
@@ -135,4 +137,3 @@ export const Topbar = ({ lang, dictionary }: { lang: Locale, dictionary: any }) 
         </div>
     );
 };
-
