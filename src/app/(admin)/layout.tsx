@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/resizable';
 import { AdminNav } from './_components/AdminNav';
 import { Loader } from 'lucide-react';
-import { useAdminUser } from '@/hooks/useAdminUser';
+import { useAuthorizedUser } from '@/hooks/useAdminUser';
 
 export default function AdminLayout({
   children,
@@ -19,11 +19,11 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { user, loading: authLoading } = useFirebase();
-  const { isAdmin, loading: adminCheckLoading } = useAdminUser();
+  const { isAuthorized, loading: authCheckLoading } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
 
-  const isLoading = authLoading || adminCheckLoading;
+  const isLoading = authLoading || authCheckLoading;
 
   useEffect(() => {
     // If not loading and no user, redirect to login (except for the login page itself)
@@ -32,26 +32,26 @@ export default function AdminLayout({
       return;
     }
 
-    // If user is logged in but is not an admin, redirect to not-authorized page
-    if (!isLoading && user && !isAdmin && pathname !== '/admin/not-authorized' && pathname !== '/admin/login') {
+    // If user is logged in but is not authorized, redirect to not-authorized page
+    if (!isLoading && user && !isAuthorized && pathname !== '/admin/not-authorized' && pathname !== '/admin/login') {
        router.replace('/admin/not-authorized');
        return;
     }
     
-    // If a non-admin tries to access the login page while logged in, send them to not-authorized
-    if (!isLoading && user && !isAdmin && pathname === '/admin/login') {
+    // If a non-authorized user tries to access the login page while logged in, send them to not-authorized
+    if (!isLoading && user && !isAuthorized && pathname === '/admin/login') {
          router.replace('/admin/not-authorized');
          return;
     }
     
-    // If an admin is logged in and tries to access login or not-authorized, send them to the dashboard
-    if (!isLoading && user && isAdmin && (pathname === '/admin/login' || pathname === '/admin/not-authorized')) {
+    // If an authorized user is logged in and tries to access login or not-authorized, send them to the dashboard
+    if (!isLoading && user && isAuthorized && (pathname === '/admin/login' || pathname === '/admin/not-authorized')) {
         router.replace('/admin');
         return;
     }
 
 
-  }, [user, isAdmin, isLoading, router, pathname]);
+  }, [user, isAuthorized, isLoading, router, pathname]);
 
   // Whitelist public admin routes
   const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
@@ -68,7 +68,7 @@ export default function AdminLayout({
     );
   }
 
-  if (!isAdmin) {
+  if (!isAuthorized) {
     // This should be handled by the redirect, but it's a good fallback.
     return (
        <div className="flex h-screen w-full items-center justify-center">
@@ -84,7 +84,7 @@ export default function AdminLayout({
       direction="horizontal"
       className="min-h-screen w-full rounded-lg border"
     >
-      <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto">
+      <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
         <AdminNav />
       </ResizablePanel>
       <ResizableHandle withHandle />

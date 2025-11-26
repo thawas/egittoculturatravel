@@ -8,14 +8,16 @@ import { firestore } from '@/firebase/client';
 import { UserProfile } from '@/lib/definitions';
 import { mapDocToData } from '@/lib/utils';
 
-type AdminCheckResult = {
-  isAdmin: boolean;
+type AuthorizedUserResult = {
+  isAuthorized: boolean;
   loading: boolean;
+  role: UserProfile['role'] | null;
 };
 
-export function useAdminUser(): AdminCheckResult {
+export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [role, setRole] = useState<UserProfile['role'] | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -25,12 +27,13 @@ export function useAdminUser(): AdminCheckResult {
     }
 
     if (!user) {
-      setIsAdmin(false);
+      setIsAuthorized(false);
+      setRole(null);
       setLoading(false);
       return;
     }
 
-    const checkAdminStatus = async () => {
+    const checkAuthStatus = async () => {
       setLoading(true);
       try {
         const userDocRef = doc(firestore, 'users', user.uid);
@@ -38,25 +41,30 @@ export function useAdminUser(): AdminCheckResult {
 
         if (userDoc.exists()) {
           const userProfile = mapDocToData<UserProfile>(userDoc as any);
-          if (userProfile.role === 'admin') {
-            setIsAdmin(true);
+          const userRole = userProfile.role || 'customer';
+          setRole(userRole);
+          // Allow access if the role is 'admin' or 'editor'
+          if (userRole === 'admin' || userRole === 'editor') {
+            setIsAuthorized(true);
           } else {
-            setIsAdmin(false);
+            setIsAuthorized(false);
           }
         } else {
-          // If no user profile exists in Firestore, they can't be an admin.
-          setIsAdmin(false);
+          // If no user profile exists in Firestore, they are not authorized.
+          setIsAuthorized(false);
+          setRole('customer');
         }
       } catch (error) {
-        console.error("Error checking admin status:", error);
-        setIsAdmin(false);
+        console.error("Error checking authorization status:", error);
+        setIsAuthorized(false);
+        setRole(null);
       } finally {
         setLoading(false);
       }
     };
 
-    checkAdminStatus();
+    checkAuthStatus();
   }, [user, authLoading]);
 
-  return { isAdmin, loading };
+  return { isAuthorized, loading, role };
 }
