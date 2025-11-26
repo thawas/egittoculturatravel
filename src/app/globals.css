@@ -54,12 +54,6 @@
   * {
     @apply border-border;
   }
-  html:not([dir='rtl']) body {
-    @apply font-roboto;
-  }
-  html[dir='rtl'] body {
-    @apply font-almarai;
-  }
   body {
     @apply bg-background text-foreground;
   }

@@ -1,6 +1,6 @@
 
 'use client';
-import { SiteSettings, LocalizationConfig, Language } from '@/lib/definitions';
+import { SiteSettings, LocalizationConfig } from '@/lib/definitions';
 import { useEffect, useState } from 'react';
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
@@ -74,8 +74,9 @@ export const DynamicTheme = ({ lang }: { lang: Locale }) => {
                 if (localizationSnap.exists()) {
                     setLocalizationConfig(localizationSnap.data() as LocalizationConfig);
                 }
+
             } catch (error) {
-                console.error("Failed to fetch site configs for theme:", error);
+                console.error("Failed to fetch site settings for theme:", error);
             }
         };
         fetchConfigs();

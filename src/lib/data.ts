@@ -173,9 +173,11 @@ export async function deleteTestimonial(id: string) {
 }
 
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
-    const { adminDb } = await getAdminServices();
-    const configDocRef = adminDb.doc("localization/site");
+    // This function may fail in some server environments due to auth issues.
+    // It's used for generateStaticParams, which can fall back to defaults.
     try {
+        const { adminDb } = await getAdminServices();
+        const configDocRef = adminDb.doc("localization/site");
         const docSnap = await configDocRef.get();
         if (docSnap.exists) {
             return mapAndSerialize<LocalizationConfig>(docSnap);
