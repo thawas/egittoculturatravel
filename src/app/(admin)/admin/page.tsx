@@ -324,13 +324,13 @@ export default function AdminPage() {
         </div>
         
         {role === 'admin' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <RecentVisitsChart visits={stats.visits} />
+                {stats.orders.length > 0 && <TopToursChart orders={stats.orders} />}
                 <ToursByParentCategoryChart tours={stats.tours} categories={stats.categories} />
                 {stats.tours.length > 0 && stats.categories.some(c => c.parentId) && (
                      <ToursBySubCategoryChart tours={stats.tours} categories={stats.categories} />
                 )}
-                 {stats.orders.length > 0 && <TopToursChart orders={stats.orders} />}
             </div>
         )}
 
