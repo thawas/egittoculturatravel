@@ -186,6 +186,46 @@ function RecentVisitsChart({ visits }: { visits: Visit[] }) {
     )
 }
 
+function TopToursChart({ orders }: { orders: Order[] }) {
+    const data = useMemo(() => {
+        const tourCounts: { [name: string]: number } = {};
+        orders.forEach(order => {
+            if (order.tourName !== 'General Inquiry' && order.tourName !== 'Custom AI Trip Plan') {
+                tourCounts[order.tourName] = (tourCounts[order.tourName] || 0) + 1;
+            }
+        });
+
+        return Object.entries(tourCounts)
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 5);
+    }, [orders]);
+
+    if (data.length === 0) return null;
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Top 5 Ordered Tours</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                    <RechartsPieChart>
+                        <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
+                            {data.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                        </Pie>
+                        <Tooltip />
+                        <Legend />
+                    </RechartsPieChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+    );
+}
+
+
 export default function AdminPage() {
   const { role, loading: userLoading } = useAuthorizedUser();
   const [isPending, startTransition] = useTransition();
@@ -283,7 +323,10 @@ export default function AdminPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <RecentVisitsChart visits={stats.visits} />
                 <ToursByParentCategoryChart tours={stats.tours} categories={stats.categories} />
-                <ToursBySubCategoryChart tours={stats.tours} categories={stats.categories} />
+                {stats.tours.length > 0 && stats.categories.some(c => c.parentId) && (
+                     <ToursBySubCategoryChart tours={stats.tours} categories={stats.categories} />
+                )}
+                 {stats.orders.length > 0 && <TopToursChart orders={stats.orders} />}
             </div>
         )}
 
