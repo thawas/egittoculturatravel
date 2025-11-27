@@ -18,14 +18,13 @@ import {
     saveUser,
     getLocalizationConfig,
 } from './data';
-import { Tour, Testimonial, Post, Category, Slider, SiteSettings, Subscriber, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
+import { Tour, Testimonial, Post, Category, Slider, SiteSettings, Subscriber, Order, LocalizationConfig, Language, LocalizationString, UserProfile } from './definitions';
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { format } from 'date-fns';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { adminStorage } from '@/firebase/admin';
+import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
 
 
 const ai = genkit({
@@ -33,35 +32,43 @@ const ai = genkit({
 });
 
 
-export async function migrateImageToServer(imageUrl: string): Promise<string> {
+export async function migrateImageToServer(imageUrl: string): Promise<{ newUrl: string, backupUrl: string }> {
     if (!imageUrl || !imageUrl.startsWith('http')) {
-        return imageUrl;
+        return { newUrl: imageUrl, backupUrl: '' };
     }
 
     try {
+        const { adminStorage } = await getAdminServices();
+
+        // Use a proxy if necessary, but for now we try direct fetch on server
         const response = await fetch(imageUrl);
         if (!response.ok) {
             throw new Error(`Failed to fetch image: ${response.statusText}`);
         }
         const arrayBuffer = await response.arrayBuffer();
         const blob = new Blob([arrayBuffer]);
-
+        
         const filename = new URL(imageUrl).pathname.split('/').pop()?.replace(/[^a-zA-Z0-9.\-_]/g, '-') || `migrated-image-${Date.now()}`;
         
-        const storageRef = ref(adminStorage.bucket().file(`migrated-images/${filename}`));
+        const fileRef = adminStorage.bucket().file(`migrated-images/${filename}`);
 
-        const snapshot = await uploadBytes(storageRef, blob, {
-            contentType: response.headers.get('content-type') || 'image/jpeg',
+        await fileRef.save(Buffer.from(arrayBuffer), {
+            metadata: {
+                contentType: response.headers.get('content-type') || 'image/jpeg',
+            },
         });
-        const downloadURL = await getDownloadURL(snapshot.ref);
+        
+        // Firebase Admin SDK doesn't have a direct getDownloadURL equivalent to the client SDK.
+        // We construct the public URL manually.
+        const downloadURL = `https://firebasestorage.googleapis.com/v0/b/${adminStorage.bucket().name}/o/${encodeURIComponent(fileRef.name)}?alt=media`;
 
         console.log(`Migrated image ${imageUrl} to ${downloadURL}`);
-        return downloadURL;
+        return { newUrl: downloadURL, backupUrl: imageUrl };
 
     } catch (error) {
         console.error(`[Server Action] Failed to migrate image ${imageUrl}:`, error);
         // Return original URL on failure so the process is not blocked
-        return imageUrl; 
+        return { newUrl: imageUrl, backupUrl: '' }; 
     }
 }
 

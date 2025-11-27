@@ -32,7 +32,7 @@ const adminDb = getFirestore(adminApp);
 const adminAuth = getAuth(adminApp);
 const adminStorage = getStorage(adminApp);
 
-const getAdminServices = async () => {
+export const getAdminServices = async () => {
     return {
         adminDb,
         adminAuth,
@@ -40,4 +40,3 @@ const getAdminServices = async () => {
     };
 };
 
-export { getAdminServices, adminStorage };
