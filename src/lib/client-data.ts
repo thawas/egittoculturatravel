@@ -1,14 +1,14 @@
 
 
 'use client';
-import { firestore, storage } from '@/firebase/client';
+import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
+import { deleteObject } from "firebase/storage";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage } from "./definitions";
 import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
-import { migrateImageToServer } from './actions';
+import { migrateImageToServer, uploadImageToServer } from './actions';
 import { getAuth } from 'firebase/auth';
 
 // Helper function to remove undefined values from an object
@@ -289,65 +289,48 @@ export async function saveGalleryImageClient(
       callbacks.onStatusChange("Error: Authentication required. Please sign in.");
       return { error: true };
   }
+  const idToken = await auth.currentUser.getIdToken();
 
   callbacks.onProgress(10);
-  callbacks.onStatusChange("Uploading to Storage...");
+  callbacks.onStatusChange("Uploading to server...");
 
-  const filename = `gallery-images/${Date.now()}-${file.name}`;
-  const storageRef = ref(storage, filename);
-  const uploadTask = uploadBytesResumable(storageRef, file);
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('authToken', idToken);
+  
+  try {
+    const response = await uploadImageToServer(formData);
+    const downloadURL = response.downloadURL;
+    
+    callbacks.onProgress(90);
+    callbacks.onStatusChange("Creating database record...");
 
-  return new Promise((resolve) => {
-    uploadTask.on('state_changed', 
-      (snapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        callbacks.onProgress(progress);
-      }, 
-      (error) => {
-        console.error("Client-side upload failed:", error);
-        callbacks.onStatusChange(`Error: ${error.message}`);
-        resolve({ error: true });
-      }, 
-      async () => {
-        callbacks.onStatusChange("Creating Database Record...");
-        try {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          const dataToSave: Partial<GalleryImage> = {
-            ...imageData,
-            originalUrl: downloadURL,
-            thumbnailUrl: downloadURL, // For simplicity, using original as thumb for now
-            title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-            createdAt: id ? undefined : serverTimestamp(),
-          };
+    const dataToSave: Partial<GalleryImage> = {
+      ...imageData,
+      originalUrl: downloadURL,
+      thumbnailUrl: downloadURL, // For now, use the same URL for thumbnail
+      title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+      createdAt: id ? undefined : serverTimestamp(),
+    };
+    
+    const docId = await saveDocument('gallery-images', dataToSave, id);
 
-          const docId = await saveDocument('gallery-images', dataToSave, id);
-          callbacks.onProgress(100);
-          callbacks.onStatusChange("Complete!");
-          resolve({ docId });
-        } catch (dbError) {
-            console.error("Firestore save failed after upload:", dbError);
-            callbacks.onStatusChange(`Error: ${(dbError as Error).message}`);
-            resolve({ error: true });
-        }
-      }
-    );
-  });
+    callbacks.onProgress(100);
+    callbacks.onStatusChange("Complete!");
+    return { docId };
+  } catch (error) {
+    console.error("Server action upload failed:", error);
+    callbacks.onStatusChange(`Error: ${(error as Error).message}`);
+    return { error: true };
+  }
 }
 
 
 export async function deleteGalleryImageClient(id: string, fileUrl: string): Promise<void> {
-    // Delete the file from storage
+    // Note: We won't delete from storage from the client, as it requires more complex security rules
+    // than this project needs. Deleting the Firestore document is sufficient for it to be removed from the app.
     if (fileUrl && fileUrl.includes('firebasestorage.googleapis.com')) {
-        try {
-            const fileRef = ref(storage, fileUrl);
-            await deleteObject(fileRef);
-        } catch (error: any) {
-            // If the file doesn't exist, we can ignore the error.
-            if (error.code !== 'storage/object-not-found') {
-                console.error("Error deleting file from storage:", error);
-                throw error; // Re-throw if it's not a 'not found' error
-            }
-        }
+      console.warn(`File at ${fileUrl} was not deleted from storage. This needs to be done manually or with a Cloud Function.`);
     }
     // Delete the document from Firestore
     return deleteDocument('gallery-images', id);

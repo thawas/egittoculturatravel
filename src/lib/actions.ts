@@ -25,19 +25,57 @@ import { googleAI } from '@genkit-ai/google-genai';
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { format } from 'date-fns';
+import { getAuth } from 'firebase-admin/auth';
 
 
 const ai = genkit({
     plugins: [googleAI()],
 });
 
-// This function is removed as it relies on a misconfigured server environment.
-// The upload logic is moved to `saveGalleryImageClient` in `client-data.ts`.
-// export async function uploadImageToServer(formData: FormData): Promise<{ downloadURL: string }> { ... }
+
+export async function uploadImageToServer(formData: FormData): Promise<{ downloadURL: string }> {
+  try {
+    const { adminStorage } = await getAdminServices();
+    const bucket = adminStorage.bucket();
+    const file = formData.get('file') as File;
+
+    if (!file) {
+      throw new Error('No file provided.');
+    }
+    
+    // Auth check on server
+    const authToken = formData.get('authToken') as string;
+     if (!authToken) {
+      throw new Error("Authentication token is required for upload.");
+    }
+    await getAuth().verifyIdToken(authToken);
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const filename = `gallery-images/${Date.now()}-${file.name.replace(/\s+/g, '_')}`;
+    const fileRef = bucket.file(filename);
+
+    await fileRef.save(buffer, {
+      metadata: { contentType: file.type },
+    });
+
+    await fileRef.makePublic();
+    
+    const downloadURL = fileRef.publicUrl();
+    
+    return { downloadURL };
+    
+  } catch (error) {
+    console.error('[uploadImageToServer Action Error]:', error);
+    if ((error as Error).message.includes('Firebase Admin SDK failed to initialize')) {
+        throw new Error('Cannot upload image: The server is not configured for Firebase Admin access. Please check server logs and credentials.');
+    }
+    throw new Error(`Failed to upload image due to a server error: ${(error as Error).message}`);
+  }
+}
 
 
 export async function migrateImageToServer(imageUrl: string): Promise<{ newUrl: string, backupUrl: string }> {
-    if (!imageUrl || !imageUrl.startsWith('http')) {
+    if (!imageUrl || !imageUrl.startsWith('http') || imageUrl.includes('firebasestorage.googleapis.com')) {
         return { newUrl: imageUrl, backupUrl: '' };
     }
 
@@ -228,3 +266,4 @@ export async function saveContent(contentData: Partial<LocalizationString>, id?:
     revalidatePath('/admin/content');
     revalidatePath(`/about`); // Revalidate about page
 }
+

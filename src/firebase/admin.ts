@@ -15,10 +15,10 @@ let adminStorage: admin.storage.Storage;
 let initError: Error | null = null;
 
 function initializeAdminApp() {
-    try {
-        if (getApps().length) {
-            adminApp = getApp();
-        } else {
+    if (getApps().length) {
+        adminApp = getApp();
+    } else {
+        try {
             const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
             if (serviceAccountJson) {
                 const serviceAccount = JSON.parse(serviceAccountJson);
@@ -27,24 +27,28 @@ function initializeAdminApp() {
                     storageBucket: firebaseConfig.storageBucket,
                 });
             } else {
+                 // Fallback for environments where Application Default Credentials are available
                  adminApp = initializeApp({
                     credential: admin.credential.applicationDefault(),
                     storageBucket: firebaseConfig.storageBucket,
                 });
             }
+        } catch (e: any) {
+             console.error('CRITICAL: Firebase admin initialization failed.', e.message);
+            // Set a specific, checkable error message
+            initError = new Error(
+                'Firebase Admin SDK failed to initialize. ' +
+                'This is likely due to missing or invalid server credentials. ' +
+                'Ensure the FIREBASE_SERVICE_ACCOUNT_JSON environment variable is correctly set for your deployment environment.'
+            );
+            return; // Stop initialization if it fails
         }
-        adminDb = getFirestore(adminApp);
-        adminAuth = getAuth(adminApp);
-        adminStorage = getStorage(adminApp);
-    } catch (e: any) {
-        console.error('CRITICAL: Firebase admin initialization failed.', e.message);
-        // Set a specific, checkable error message
-        initError = new Error(
-            'Firebase Admin SDK failed to initialize. ' +
-            'This is likely due to missing or invalid server credentials. ' +
-            'Ensure the FIREBASE_SERVICE_ACCOUNT_JSON environment variable is correctly set for your deployment environment.'
-        );
     }
+    
+    // These will only be set if initialization was successful
+    adminDb = getFirestore(adminApp);
+    adminAuth = getAuth(adminApp);
+    adminStorage = getStorage(adminApp);
 }
 
 // Call initialization
@@ -60,5 +64,3 @@ export const getAdminServices = async () => {
         adminStorage,
     };
 };
-
-    
