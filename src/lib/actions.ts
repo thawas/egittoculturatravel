@@ -24,11 +24,46 @@ import { googleAI } from '@genkit-ai/google-genai';
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { format } from 'date-fns';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { adminStorage } from '@/firebase/admin';
 
 
 const ai = genkit({
     plugins: [googleAI()],
 });
+
+
+export async function migrateImageToServer(imageUrl: string): Promise<string> {
+    if (!imageUrl || !imageUrl.startsWith('http')) {
+        return imageUrl;
+    }
+
+    try {
+        const response = await fetch(imageUrl);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch image: ${response.statusText}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        const blob = new Blob([arrayBuffer]);
+
+        const filename = new URL(imageUrl).pathname.split('/').pop()?.replace(/[^a-zA-Z0-9.\-_]/g, '-') || `migrated-image-${Date.now()}`;
+        
+        const storageRef = ref(adminStorage.bucket().file(`migrated-images/${filename}`));
+
+        const snapshot = await uploadBytes(storageRef, blob, {
+            contentType: response.headers.get('content-type') || 'image/jpeg',
+        });
+        const downloadURL = await getDownloadURL(snapshot.ref);
+
+        console.log(`Migrated image ${imageUrl} to ${downloadURL}`);
+        return downloadURL;
+
+    } catch (error) {
+        console.error(`[Server Action] Failed to migrate image ${imageUrl}:`, error);
+        // Return original URL on failure so the process is not blocked
+        return imageUrl; 
+    }
+}
 
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {

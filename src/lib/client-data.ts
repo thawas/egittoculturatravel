@@ -4,10 +4,11 @@
 import { firestore, storage } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage } from "./definitions";
 import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
+import { migrateImageToServer } from './actions';
 
 // Helper function to remove undefined values from an object
 function removeUndefinedValues(obj: any): any {
@@ -53,49 +54,58 @@ async function deleteDocument(collectionName: string, id: string): Promise<void>
 }
 
 // --- Smart Image Migration Logic ---
-async function migrateExternalImage(imageUrl: string): Promise<string> {
-    if (!imageUrl || !imageUrl.startsWith('http')) {
-        return imageUrl; // Not an external URL, do nothing
+async function migrateExternalImage(imageUrl: string, docId: string, fieldName: string): Promise<{ newUrl: string, backupUrl: string }> {
+    if (!imageUrl || !imageUrl.startsWith('http') || imageUrl.includes('firebasestorage.googleapis.com')) {
+        return { newUrl: imageUrl, backupUrl: '' }; // Not an external URL that needs migration
     }
 
     try {
-        // Use a proxy to fetch the image to avoid CORS issues
-        const proxyUrl = `https://cors-anywhere.herokuapp.com/${imageUrl}`;
-        const response = await fetch(proxyUrl);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch image: ${response.statusText}`);
-        }
-        const blob = await response.blob();
-        
-        // Create a clean, SEO-friendly filename
-        const filename = new URL(imageUrl).pathname.split('/').pop()?.replace(/[^a-zA-Z0-9.\-_]/g, '-') || `migrated-image-${Date.now()}`;
-        const storageRef = ref(storage, `migrated-images/${filename}`);
+        const newUrl = await migrateImageToServer(imageUrl);
 
-        const snapshot = await uploadBytes(storageRef, blob);
-        const downloadURL = await getDownloadURL(snapshot.ref);
-        
-        console.log(`Migrated image ${imageUrl} to ${downloadURL}`);
-        return downloadURL;
+        if (newUrl !== imageUrl) {
+             // Save a reference to the migrated image in the gallery
+            const galleryImage: Partial<GalleryImage> = {
+                originalUrl: newUrl,
+                optimizedUrl: newUrl,
+                thumbnailUrl: newUrl,
+                externalUrlBackup: imageUrl,
+                title: { en: `${fieldName} for ${docId}` },
+                createdAt: serverTimestamp() as any,
+                tags: [`migrated`, `docId:${docId}`, `field:${fieldName}`],
+            };
+            await addDoc(collection(firestore, "gallery-images"), galleryImage);
+            return { newUrl, backupUrl: imageUrl };
+        }
+        return { newUrl: imageUrl, backupUrl: '' };
 
     } catch (error) {
         console.error(`Failed to migrate image ${imageUrl}:`, error);
-        return imageUrl; // Return original URL on failure
+        return { newUrl: imageUrl, backupUrl: '' }; // Return original URL on failure
     }
 }
 
 
 // Tour Client Actions
 export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
+    const docId = id || `new-tour-${Date.now()}`;
     const dataToSave: any = { ...tourData };
     
     // --- Smart Image Migration ---
     if (dataToSave.imageUrl && dataToSave.imageUrl.startsWith('http')) {
-        dataToSave.imageUrl = await migrateExternalImage(dataToSave.imageUrl);
+        const { newUrl, backupUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'tour-imageUrl');
+        dataToSave.imageUrl = newUrl;
+        // The backup is saved in the gallery-images collection, not on the tour doc
+    }
+    if (dataToSave.gallery && typeof dataToSave.gallery === 'string') {
+        dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
     }
     if (dataToSave.gallery && Array.isArray(dataToSave.gallery)) {
-        dataToSave.gallery = await Promise.all(
-            dataToSave.gallery.map(url => migrateExternalImage(url))
+        const migratedGallery = await Promise.all(
+            dataToSave.gallery.map((url: string, index: number) => 
+                migrateExternalImage(url, docId, `tour-gallery-${index}`).then(res => res.newUrl)
+            )
         );
+        dataToSave.gallery = migratedGallery;
     }
     // --- End Smart Image Migration ---
 
@@ -108,9 +118,7 @@ export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
     if (typeof dataToSave.notIncluded === 'string') {
         dataToSave.notIncluded = dataToSave.notIncluded.split('\n').filter(s => s.trim());
     }
-     if (typeof dataToSave.gallery === 'string') {
-        dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
-    }
+    
     if (id && typeof dataToSave.isPublished === 'undefined') {
         const existingDoc = await getDoc(doc(firestore, 'tours', id));
         if (existingDoc.exists() && typeof existingDoc.data().isPublished === 'undefined') {
@@ -131,10 +139,12 @@ export async function deleteTourClient(id: string) {
 
 // Post Client Actions
 export async function savePostClient(postData: Partial<Post>, id?: string) {
+    const docId = id || `new-post-${Date.now()}`;
     const dataToSave: any = { ...postData };
      // --- Smart Image Migration ---
     if (dataToSave.imageUrl && dataToSave.imageUrl.startsWith('http')) {
-        dataToSave.imageUrl = await migrateExternalImage(dataToSave.imageUrl);
+        const { newUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'post-imageUrl');
+        dataToSave.imageUrl = newUrl;
     }
     // --- End Smart Image Migration ---
 
@@ -160,6 +170,7 @@ export async function deleteCategoryClient(id: string) {
 
 // Slider Client Actions
 export async function saveSliderClient(sliderData: Partial<Slider>, id?: string) {
+     const docId = id || `new-slider-${Date.now()}`;
      const dataToSave: any = {
         ...sliderData,
         order: Number(sliderData.order) || 0,
@@ -167,7 +178,8 @@ export async function saveSliderClient(sliderData: Partial<Slider>, id?: string)
     };
      // --- Smart Image Migration ---
     if (dataToSave.imageUrl && dataToSave.imageUrl.startsWith('http')) {
-        dataToSave.imageUrl = await migrateExternalImage(dataToSave.imageUrl);
+        const { newUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'slider-imageUrl');
+        dataToSave.imageUrl = newUrl;
     }
     // --- End Smart Image Migration ---
     return saveDocument('sliders', dataToSave, id);
@@ -191,7 +203,8 @@ export async function saveSiteSettingsClient(settingsData: Partial<SiteSettings>
     const imageFields: (keyof SiteSettings)[] = ['logoUrl', 'footerLogoUrl', 'faviconUrl', 'aiTripImageUrl'];
     for (const field of imageFields) {
         if (dataToSave[field] && typeof dataToSave[field] === 'string' && dataToSave[field].startsWith('http')) {
-            dataToSave[field] = await migrateExternalImage(dataToSave[field] as string);
+            const { newUrl } = await migrateExternalImage(dataToSave[field] as string, 'site-settings', field);
+            dataToSave[field] = newUrl;
         }
     }
     return saveDocument('settings', dataToSave, 'site');
@@ -638,3 +651,5 @@ export async function incrementPageVisitClient() {
         console.error("Failed to increment page visit count:", error);
     }
 }
+
+    
