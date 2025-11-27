@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -22,98 +21,14 @@ import {
 import { Tour, Testimonial, Post, Category, Slider, SiteSettings, Subscriber, Order, LocalizationConfig, Language, LocalizationString, UserProfile, GalleryImage } from './definitions';
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
-import { getAdminServices } from '@/firebase/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { format } from 'date-fns';
-import { getAuth } from 'firebase-admin/auth';
+import { getAdminServices } from '@/firebase/admin';
 
 
 const ai = genkit({
     plugins: [googleAI()],
 });
-
-
-export async function uploadImageToServer(formData: FormData): Promise<{ downloadURL: string }> {
-  try {
-    const { adminStorage } = await getAdminServices();
-    const bucket = adminStorage.bucket();
-    const file = formData.get('file') as File;
-
-    if (!file) {
-      throw new Error('No file provided.');
-    }
-    
-    // Auth check on server
-    const authToken = formData.get('authToken') as string;
-     if (!authToken) {
-      throw new Error("Authentication token is required for upload.");
-    }
-    await getAuth().verifyIdToken(authToken);
-
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const filename = `gallery-images/${Date.now()}-${file.name.replace(/\s+/g, '_')}`;
-    const fileRef = bucket.file(filename);
-
-    await fileRef.save(buffer, {
-      metadata: { contentType: file.type },
-    });
-
-    await fileRef.makePublic();
-    
-    const downloadURL = fileRef.publicUrl();
-    
-    return { downloadURL };
-    
-  } catch (error) {
-    console.error('[uploadImageToServer Action Error]:', error);
-    if ((error as Error).message.includes('Firebase Admin SDK failed to initialize')) {
-        throw new Error('Cannot upload image: The server is not configured for Firebase Admin access. Please check server logs and credentials.');
-    }
-    throw new Error(`Failed to upload image due to a server error: ${(error as Error).message}`);
-  }
-}
-
-
-export async function migrateImageToServer(imageUrl: string): Promise<{ newUrl: string, backupUrl: string }> {
-    if (!imageUrl || !imageUrl.startsWith('http') || imageUrl.includes('firebasestorage.googleapis.com')) {
-        return { newUrl: imageUrl, backupUrl: '' };
-    }
-
-    try {
-        const { adminStorage } = await getAdminServices();
-        const bucket = adminStorage.bucket();
-
-        // Use a proxy if necessary, but for now we try direct fetch on server
-        const response = await fetch(imageUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }});
-        if (!response.ok) {
-            throw new Error(`Failed to fetch image: ${response.statusText} from ${imageUrl}`);
-        }
-        const arrayBuffer = await response.arrayBuffer();
-        
-        const filename = new URL(imageUrl).pathname.split('/').pop()?.replace(/[^a-zA-Z0-9.\-_]/g, '-') || `migrated-image-${Date.now()}`;
-        
-        const fileRef = bucket.file(`migrated-images/${filename}`);
-
-        await fileRef.save(Buffer.from(arrayBuffer), {
-            metadata: {
-                contentType: response.headers.get('content-type') || 'image/jpeg',
-            },
-        });
-        
-        // Make the file publicly readable
-        await fileRef.makePublic();
-
-        const downloadURL = fileRef.publicUrl();
-
-        console.log(`Migrated image ${imageUrl} to ${downloadURL}`);
-        return { newUrl: downloadURL, backupUrl: imageUrl };
-
-    } catch (error) {
-        console.error(`[Server Action] Failed to migrate image ${imageUrl}:`, error);
-        // Return original URL on failure so the process is not blocked
-        return { newUrl: imageUrl, backupUrl: '' }; 
-    }
-}
 
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
@@ -221,8 +136,6 @@ export async function incrementPageVisit() {
 
     } catch (error) {
         console.error("Error incrementing page visit:", error);
-        // We don't want to throw an error here and break the app for the user.
-        // Just log it on the server.
     }
 }
 
@@ -264,6 +177,5 @@ export async function saveContent(contentData: Partial<LocalizationString>, id?:
     const dataToSave = { value: contentData.value };
     await adminDb.collection('content').doc(id).set(dataToSave, { merge: true });
     revalidatePath('/admin/content');
-    revalidatePath(`/about`); // Revalidate about page
+    revalidatePath(`/about`);
 }
-

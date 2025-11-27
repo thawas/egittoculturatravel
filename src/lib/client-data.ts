@@ -1,14 +1,12 @@
 
-
 'use client';
-import { firestore } from '@/firebase/client';
+import { firestore, storage } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
-import { deleteObject } from "firebase/storage";
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage } from "./definitions";
 import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
-import { migrateImageToServer, uploadImageToServer } from './actions';
 import { getAuth } from 'firebase/auth';
 
 // Helper function to remove undefined values from an object
@@ -60,28 +58,8 @@ async function migrateExternalImage(imageUrl: string, docId: string, fieldName: 
         return { newUrl: imageUrl, backupUrl: '' }; // Not an external URL that needs migration
     }
 
-    try {
-        const result = await migrateImageToServer(imageUrl);
-
-        if (result.newUrl !== imageUrl) {
-             // Save a reference to the migrated image in the gallery
-            const galleryImage: Partial<GalleryImage> = {
-                originalUrl: result.newUrl,
-                optimizedUrl: result.newUrl,
-                thumbnailUrl: result.newUrl,
-                externalUrlBackup: result.backupUrl,
-                title: { en: `${fieldName} for ${docId}` },
-                createdAt: serverTimestamp() as any,
-                tags: [`migrated`, `docId:${docId}`, `field:${fieldName}`],
-            };
-            await addDoc(collection(firestore, "gallery-images"), galleryImage);
-        }
-        return result;
-
-    } catch (error) {
-        console.error(`Failed to migrate image ${imageUrl}:`, error);
-        return { newUrl: imageUrl, backupUrl: '' }; // Return original URL on failure
-    }
+    console.warn(`Image migration on the client is not supported. Skipping migration for ${imageUrl}. Please upload the image manually.`);
+    return { newUrl: imageUrl, backupUrl: '' }; 
 }
 
 
@@ -283,46 +261,52 @@ export async function saveGalleryImageClient(
     onStatusChange: (status: string) => void;
   }
 ): Promise<{ docId?: string, error?: boolean }> {
-  
   const auth = getAuth();
   if (!auth.currentUser) {
-      callbacks.onStatusChange("Error: Authentication required. Please sign in.");
-      return { error: true };
-  }
-  const idToken = await auth.currentUser.getIdToken();
-
-  callbacks.onProgress(10);
-  callbacks.onStatusChange("Uploading to server...");
-
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('authToken', idToken);
-  
-  try {
-    const response = await uploadImageToServer(formData);
-    const downloadURL = response.downloadURL;
-    
-    callbacks.onProgress(90);
-    callbacks.onStatusChange("Creating database record...");
-
-    const dataToSave: Partial<GalleryImage> = {
-      ...imageData,
-      originalUrl: downloadURL,
-      thumbnailUrl: downloadURL, // For now, use the same URL for thumbnail
-      title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-      createdAt: id ? undefined : serverTimestamp(),
-    };
-    
-    const docId = await saveDocument('gallery-images', dataToSave, id);
-
-    callbacks.onProgress(100);
-    callbacks.onStatusChange("Complete!");
-    return { docId };
-  } catch (error) {
-    console.error("Server action upload failed:", error);
-    callbacks.onStatusChange(`Error: ${(error as Error).message}`);
+    callbacks.onStatusChange("Error: Authentication required. Please sign in.");
     return { error: true };
   }
+
+  const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
+  const uploadTask = uploadBytesResumable(storageRef, file);
+
+  return new Promise((resolve, reject) => {
+    uploadTask.on('state_changed', 
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        callbacks.onProgress(progress);
+        callbacks.onStatusChange('Uploading to Storage...');
+      }, 
+      (error) => {
+        console.error("Upload failed:", error);
+        callbacks.onStatusChange(`Error: ${error.message}`);
+        reject({ error: true });
+      }, 
+      async () => {
+        try {
+            callbacks.onStatusChange('Creating database record...');
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+
+            const dataToSave: Partial<GalleryImage> = {
+                ...imageData,
+                originalUrl: downloadURL,
+                thumbnailUrl: downloadURL,
+                title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+                createdAt: id ? undefined : serverTimestamp(),
+            };
+
+            const docId = await saveDocument('gallery-images', dataToSave, id);
+            callbacks.onProgress(100);
+            callbacks.onStatusChange('Complete!');
+            resolve({ docId });
+        } catch (dbError) {
+             console.error("Firestore save failed:", dbError);
+             callbacks.onStatusChange(`Error: ${(dbError as Error).message}`);
+             reject({ error: true });
+        }
+      }
+    );
+  });
 }
 
 
