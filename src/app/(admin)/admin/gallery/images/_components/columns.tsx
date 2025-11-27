@@ -1,4 +1,3 @@
-
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -87,6 +86,8 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
     header: 'Storage URL',
     cell: ({ row }) => {
         const url = row.original.originalUrl;
+        if (!url || typeof url !== 'string') return <span className="text-sm text-muted-foreground">-</span>;
+        
         return (
             <div className="flex items-center gap-2 max-w-xs">
                 <span className="truncate text-sm text-muted-foreground">{url}</span>
@@ -102,7 +103,7 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
     header: 'Original URL',
      cell: ({ row }) => {
         const url = row.original.externalUrlBackup;
-        if (!url) {
+        if (!url || typeof url !== 'string') {
             return <span className="text-sm text-muted-foreground">-</span>;
         }
         return (

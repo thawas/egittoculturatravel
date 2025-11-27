@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, X, Image as ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 import { saveGalleryImageClient } from '@/lib/client-data';
+import { Input } from '@/components/ui/input';
 
 interface FilePreview {
   file: File;
