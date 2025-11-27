@@ -66,7 +66,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
         setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'uploading' } : f));
         
         return saveGalleryImageClient(
-            { originalUrl: '' }, // Placeholder, will be replaced by server
+            { originalUrl: '' }, // Placeholder
             undefined,
             fileUpload.file,
             {
@@ -82,6 +82,8 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                               if (status === "Complete!") {
                                  return { ...f, status: 'complete', progress: 100 };
                              }
+                             // For other statuses like 'Authenticating...', 'Uploading to Server...' etc.
+                             return { ...f, status: 'uploading' }; // Keep it generic for now
                          }
                          return f;
                     }));
@@ -172,7 +174,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                                     {fileUpload.status === 'uploading' && <Loader2 className="h-3 w-3 animate-spin" />}
                                     {fileUpload.status === 'complete' && <CheckCircle className="h-3 w-3 text-green-500" />}
                                     {fileUpload.status === 'error' && <AlertCircle className="h-3 w-3 text-destructive" />}
-                                    <span>{statusText[fileUpload.status]}</span>
+                                    <span>{fileUpload.status === 'error' ? 'Error' : statusText[fileUpload.status]}</span>
                                 </div>
                                 {fileUpload.status === 'error' && (
                                     <p className="text-xs text-destructive">{fileUpload.error}</p>
@@ -202,5 +204,3 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
     </div>
   );
 }
-
-    

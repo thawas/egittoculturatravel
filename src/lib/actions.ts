@@ -26,6 +26,52 @@ import { format } from 'date-fns';
 import { getAdminServices } from '@/firebase/admin';
 
 
+export async function uploadImageToServer(formData: FormData): Promise<{ downloadURL: string }> {
+  try {
+    const { adminStorage } = await getAdminServices();
+    const file = formData.get('file') as File;
+    if (!file) {
+      throw new Error('No file provided.');
+    }
+
+    const bucket = adminStorage.bucket();
+    const fileName = `gallery-images/${Date.now()}-${file.name}`;
+    const fileUpload = bucket.file(fileName);
+
+    const stream = fileUpload.createWriteStream({
+      metadata: {
+        contentType: file.type,
+      },
+    });
+
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    stream.end(fileBuffer);
+
+    return new Promise((resolve, reject) => {
+      stream.on('finish', async () => {
+        try {
+          await fileUpload.makePublic(); // Make the file publicly readable
+          const downloadURL = fileUpload.publicUrl();
+          resolve({ downloadURL });
+        } catch (e) {
+          reject(new Error('Failed to make file public or get URL.'));
+        }
+      });
+      stream.on('error', (err) => {
+        reject(new Error(`Failed to upload to Firebase Storage: ${err.message}`));
+      });
+    });
+
+  } catch (error) {
+    console.error('[uploadImageToServer Action Error]:', error);
+    if ((error as Error).message.includes('Firebase Admin SDK failed to initialize')) {
+        throw new Error('Cannot upload image: The server is not configured for Firebase Admin access. Please check server logs and credentials.');
+    }
+    throw new Error(`Failed to upload image due to a server error: ${(error as Error).message}`);
+  }
+}
+
+
 const ai = genkit({
     plugins: [googleAI()],
 });
