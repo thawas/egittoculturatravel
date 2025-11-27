@@ -34,9 +34,9 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
         const image = row.original;
         
         let imageSrc: string | null = null;
-        if (typeof image.thumbnailUrl === 'string' && image.thumbnailUrl) {
+        if (typeof image.thumbnailUrl === 'string' && image.thumbnailUrl.trim() !== '') {
             imageSrc = image.thumbnailUrl;
-        } else if (typeof image.originalUrl === 'string' && image.originalUrl) {
+        } else if (typeof image.originalUrl === 'string' && image.originalUrl.trim() !== '') {
             imageSrc = image.originalUrl;
         }
 
