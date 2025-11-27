@@ -8,7 +8,6 @@ import { DynamicTheme } from '@/components/DynamicTheme';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
 import { BodyFontManager } from '@/components/BodyFontManager';
-import { getLocalizationConfig, getSiteSettings } from '@/lib/data';
 import VisitTracker from '@/components/VisitTracker';
 import { SiteSettings } from '@/lib/definitions';
 
@@ -20,45 +19,22 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
   // IMPORTANT: This function runs at build time and on the server.
   // It cannot reliably access Firebase Admin SDK due to auth issues in some build environments.
   // Therefore, we use hardcoded fallbacks to ensure the build never fails.
-  let settings: SiteSettings | null = null;
-  try {
-    settings = await getSiteSettings();
-  } catch (error) {
-    console.error("generateMetadata failed to fetch settings, using fallback.", error);
-  }
-
   const previousImages = (await parent).openGraph?.images || [];
 
   return {
-    title: settings?.siteName || 'Egitto Cultura Travel',
-    description: settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
+    title: 'Egitto Cultura Travel',
+    description: 'Your expert travel agency for tours in Egypt.',
     icons: {
-      icon: settings?.faviconUrl || '/favicon.ico',
+      icon: '/favicon.ico',
     },
     openGraph: {
-      images: [settings?.logoUrl || '', ...previousImages],
+      images: ['', ...previousImages],
     },
   };
 }
 
 export async function generateStaticParams() {
-    // IMPORTANT: This function also runs at build time and cannot reliably use Firebase Admin SDK.
-    // We will use the fallback locales from the config file to ensure the build is stable.
-    try {
-        const config = await getLocalizationConfig();
-        if (config && config.languages && config.languages.length > 0) {
-            const validLocales = config.languages
-                .filter(lang => lang.published)
-                .map(lang => lang.code)
-                .filter(code => i18n.locales.includes(code as any));
-            if (validLocales.length > 0) {
-                return validLocales.map((locale) => ({ lang: locale }));
-            }
-        }
-    } catch (error) {
-        console.error("Failed to generate static params from settings, falling back to default.", error);
-    }
-    // Fallback to default locales if any server-side fetching fails.
+    // This function must not perform data fetching. Fallback to static config.
     return i18n.locales.map((locale) => ({ lang: locale }));
 }
 
