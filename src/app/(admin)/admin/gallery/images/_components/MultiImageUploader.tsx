@@ -4,14 +4,17 @@ import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, X, Image as ImageIcon } from 'lucide-react';
+import { UploadCloud, X, Image as ImageIcon, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { saveGalleryImageClient } from '@/lib/client-data';
 import { Input } from '@/components/ui/input';
 
-interface FilePreview {
+interface FileUpload {
   file: File;
   previewUrl: string;
+  status: 'waiting' | 'uploading' | 'saving' | 'complete' | 'error';
+  progress: number;
+  error?: string;
 }
 
 interface MultiImageUploaderProps {
@@ -19,20 +22,29 @@ interface MultiImageUploaderProps {
   onClose: () => void;
 }
 
+const statusText: Record<FileUpload['status'], string> = {
+    waiting: 'Waiting...',
+    uploading: 'Uploading...',
+    saving: 'Creating database record...',
+    complete: 'Complete!',
+    error: 'Error'
+}
+
 export default function MultiImageUploader({ onUploadComplete, onClose }: MultiImageUploaderProps) {
-  const [files, setFiles] = useState<FilePreview[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
+  const [files, setFiles] = useState<FileUpload[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files || []);
-    const newFilePreviews = selectedFiles.map(file => ({
+    const newFileUploads: FileUpload[] = selectedFiles.map(file => ({
       file,
       previewUrl: URL.createObjectURL(file),
+      status: 'waiting',
+      progress: 0,
     }));
-    setFiles(prev => [...prev, ...newFilePreviews]);
+    setFiles(prev => [...prev, ...newFileUploads]);
   };
 
   const handleRemoveFile = (fileName: string) => {
@@ -40,31 +52,51 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
   };
 
   const handleUpload = async () => {
-    if (files.length === 0) {
-      toast({ variant: 'destructive', title: 'No files selected' });
+    const filesToUpload = files.filter(f => f.status !== 'complete');
+    if (filesToUpload.length === 0) {
+      toast({ variant: 'destructive', title: 'No new files selected' });
       return;
     }
 
-    setUploading(true);
-    setUploadProgress({});
+    setIsUploading(true);
 
-    const uploadPromises = files.map(filePreview => {
-      return saveGalleryImageClient(
-        { originalUrl: '' }, // Placeholder, will be replaced by upload URL
-        undefined,
-        filePreview.file,
-        (progress) => {
-          setUploadProgress(prev => ({ ...prev, [filePreview.file.name]: progress }));
-        }
-      ).catch(error => ({
-        fileName: filePreview.file.name,
-        error: error.message || 'Upload failed'
-      }));
+    const uploadPromises = filesToUpload.map(fileUpload => {
+        setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'uploading' } : f));
+        
+        return saveGalleryImageClient(
+            { originalUrl: '' },
+            undefined,
+            fileUpload.file,
+            {
+                onProgress: (progress) => {
+                    setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, progress } : f));
+                },
+                onStatusChange: (status) => {
+                     setFiles(prev => prev.map(f => {
+                         if (f.file.name === fileUpload.file.name) {
+                             if (status.startsWith('Error:')) {
+                                 return { ...f, status: 'error', error: status };
+                             }
+                             if (status === "Creating Database Record...") {
+                                 return { ...f, status: 'saving' };
+                             }
+                              if (status === "Complete!") {
+                                 return { ...f, status: 'complete', progress: 100 };
+                             }
+                         }
+                         return f;
+                    }));
+                }
+            }
+        ).catch(error => {
+            setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'error', error: error.message || 'Upload failed' } : f));
+            return { fileName: fileUpload.file.name, error: true };
+        });
     });
 
     const results = await Promise.all(uploadPromises);
     
-    setUploading(false);
+    setIsUploading(false);
     
     const successfulUploads = results.filter(r => r && !r.error);
     const failedUploads = results.filter(r => r && r.error);
@@ -81,27 +113,20 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
         toast({
             variant: 'destructive',
             title: 'Some Uploads Failed',
-            description: `Could not upload ${failedUploads.length} image(s). Please try them again.`,
+            description: `Could not upload ${failedUploads.length} image(s). Check status below.`,
         });
-        // Keep failed files in the list for re-attempt
-        setFiles(files.filter(f => failedUploads.some(failed => failed.fileName === f.file.name)));
     } else {
-        // All successful, close the dialog
         onClose();
     }
   };
 
-  const totalProgress = files.length > 0 
-    ? Object.values(uploadProgress).reduce((acc, curr) => acc + curr, 0) / files.length
-    : 0;
-
   return (
     <div className="space-y-4">
         <div 
-            className="w-full h-48 border-2 border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center cursor-pointer"
-            onClick={() => fileInputRef.current?.click()}
+            className="w-full h-32 border-2 border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center cursor-pointer hover:bg-muted transition-colors"
+            onClick={() => !isUploading && fileInputRef.current?.click()}
         >
-            <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
+            <UploadCloud className="mx-auto h-10 w-10 text-gray-400" />
             <p className="mt-2 text-sm text-gray-600">Click or drag files here to upload</p>
             <Input
                 type="file"
@@ -110,42 +135,55 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                 className="hidden"
                 accept="image/*"
                 multiple
+                disabled={isUploading}
             />
         </div>
 
         {files.length > 0 && (
             <div className="space-y-4">
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-h-64 overflow-y-auto pr-2">
-                    {files.map(filePreview => (
-                        <div key={filePreview.file.name} className="relative group aspect-square">
-                            <Image
-                                src={filePreview.previewUrl}
-                                alt={filePreview.file.name}
+                <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
+                    {files.map(fileUpload => (
+                        <div key={fileUpload.file.name} className="flex items-center gap-4 p-2 border rounded-md">
+                           <div className="relative w-16 h-16 rounded-md overflow-hidden shrink-0">
+                             <Image
+                                src={fileUpload.previewUrl}
+                                alt={fileUpload.file.name}
                                 fill
-                                className="rounded-md object-cover"
-                                sizes="(max-width: 640px) 50vw, 33vw"
+                                className="object-cover"
+                                sizes="64px"
                             />
-                            {!uploading && (
-                                <Button
-                                    variant="destructive"
-                                    size="icon"
-                                    className="absolute -top-2 -right-2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                                    onClick={() => handleRemoveFile(filePreview.file.name)}
-                                >
-                                    <X className="h-4 w-4" />
-                                </Button>
-                            )}
-                            {uploading && uploadProgress[filePreview.file.name] !== undefined && (
-                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-md">
-                                    <p className="text-white text-sm font-bold">{Math.round(uploadProgress[filePreview.file.name])}%</p>
+                           </div>
+                            <div className="flex-grow space-y-1">
+                                <div className="flex justify-between items-center">
+                                    <p className="text-sm font-medium truncate w-48" title={fileUpload.file.name}>{fileUpload.file.name}</p>
+                                    {!isUploading && fileUpload.status !== 'complete' && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-6 w-6"
+                                            onClick={() => handleRemoveFile(fileUpload.file.name)}
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    )}
                                 </div>
-                            )}
+                                
+                                <Progress value={fileUpload.progress} className={fileUpload.status === 'error' ? 'bg-destructive/20 [&>div]:bg-destructive' : ''} />
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    {fileUpload.status === 'uploading' && <Loader2 className="h-3 w-3 animate-spin" />}
+                                    {fileUpload.status === 'complete' && <CheckCircle className="h-3 w-3 text-green-500" />}
+                                    {fileUpload.status === 'error' && <AlertCircle className="h-3 w-3 text-destructive" />}
+                                    <span>{statusText[fileUpload.status]}</span>
+                                </div>
+                                {fileUpload.status === 'error' && (
+                                    <p className="text-xs text-destructive">{fileUpload.error}</p>
+                                )}
+                            </div>
                         </div>
                     ))}
                 </div>
-                 {uploading && <Progress value={totalProgress} className="w-full" />}
-                 <Button onClick={handleUpload} disabled={uploading || files.length === 0} className="w-full">
-                    {uploading ? `Uploading ${files.length} images...` : `Upload ${files.length} Image(s)`}
+                 <Button onClick={handleUpload} disabled={isUploading || files.every(f => f.status === 'complete')} className="w-full">
+                    {isUploading ? `Uploading...` : `Upload ${files.filter(f => f.status !== 'complete').length} Image(s)`}
                 </Button>
             </div>
         )}
@@ -158,3 +196,5 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
     </div>
   );
 }
+
+    

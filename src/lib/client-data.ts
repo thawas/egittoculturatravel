@@ -275,51 +275,69 @@ export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor'
 // Gallery Image Client Actions
 export async function saveGalleryImageClient(
   imageData: Partial<GalleryImage>,
-  id?: string,
-  file?: File,
-  onProgress?: (progress: number) => void
+  id: string | undefined,
+  file: File,
+  callbacks: {
+    onProgress: (progress: number) => void;
+    onStatusChange: (status: string) => void;
+  }
 ): Promise<string> {
-  const dataToSave: Partial<GalleryImage> = { ...imageData };
+    if (!file) {
+        throw new Error("A file is required to save a gallery image.");
+    }
 
-  if (file) {
+    callbacks.onStatusChange("Uploading to Storage...");
     const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
     const uploadTask = uploadBytesResumable(storageRef, file);
 
+    // 1. Upload to Storage and get URL
     const downloadURL = await new Promise<string>((resolve, reject) => {
-      uploadTask.on(
-        'state_changed',
-        (snapshot) => {
-          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          onProgress?.(progress);
-        },
-        (error) => {
-          console.error("Upload failed:", error);
-          reject(error);
-        },
-        async () => {
-          try {
-            const url = await getDownloadURL(uploadTask.snapshot.ref);
-            resolve(url);
-          } catch (error) {
-            reject(error);
-          }
-        }
-      );
+        uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                callbacks.onProgress(progress);
+            },
+            (error) => {
+                console.error("Upload to storage failed:", error);
+                callbacks.onStatusChange("Error: Storage upload failed.");
+                reject(error);
+            },
+            async () => {
+                try {
+                    const url = await getDownloadURL(uploadTask.snapshot.ref);
+                    callbacks.onStatusChange("Creating Database Record...");
+                    resolve(url);
+                } catch (error) {
+                    console.error("Failed to get download URL:", error);
+                    callbacks.onStatusChange("Error: Could not get URL.");
+                    reject(error);
+                }
+            }
+        );
     });
 
-    dataToSave.originalUrl = downloadURL;
-    dataToSave.thumbnailUrl = downloadURL; // For simplicity, use same URL for thumb
-    if (!dataToSave.title?.en) {
-      dataToSave.title = { en: file.name };
-    }
-  }
+    // 2. Prepare data for Firestore
+    const dataToSave: Partial<GalleryImage> = {
+        ...imageData,
+        originalUrl: downloadURL,
+        thumbnailUrl: downloadURL, // For simplicity, use same URL. Can be optimized later.
+        title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+        createdAt: id ? undefined : serverTimestamp(),
+    };
 
-  if (!id) {
-    dataToSave.createdAt = serverTimestamp();
-  }
-  
-  // Now that the file is uploaded and we have the URL, save the doc to Firestore
-  return saveDocument('gallery-images', dataToSave, id);
+    // 3. Save document to Firestore
+    try {
+        const docId = await saveDocument('gallery-images', dataToSave, id);
+        callbacks.onStatusChange("Complete!");
+        return docId;
+    } catch (error) {
+        console.error("Failed to save Firestore document:", error);
+        callbacks.onStatusChange("Error: Database save failed.");
+        // Optional: Clean up storage if Firestore write fails
+        deleteObject(ref(storage, downloadURL)).catch(e => console.error("Cleanup failed:", e));
+        throw error;
+    }
 }
 
 
@@ -730,4 +748,6 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
     return [];
   }
 }
+    
+
     
