@@ -11,22 +11,38 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 
-let initError: Error | null = new Error(
-    'Firebase Admin SDK initialization is disabled in this environment. ' +
-    'Server-side admin actions are not available.'
-);
+let initError: Error | null = null;
+let adminApp: admin.App | null = null;
 
-// Prevent initialization
 function initializeAdminApp() {
-    // Do nothing.
+    if (getApps().length > 0) {
+        adminApp = getApp();
+        return;
+    }
+    try {
+        // This will only work if the GOOGLE_APPLICATION_CREDENTIALS env var is set
+        // in the server environment, which is not guaranteed.
+        adminApp = initializeApp({
+            credential: admin.credential.applicationDefault(),
+            storageBucket: firebaseConfig.storageBucket,
+        });
+    } catch (e) {
+        initError = new Error(`Firebase Admin SDK failed to initialize: ${(e as Error).message}`);
+        console.error(initError);
+    }
 }
 
 initializeAdminApp();
 
 export const getAdminServices = async () => {
-    if (initError) {
-        throw initError;
+    if (initError || !adminApp) {
+        console.error("getAdminServices called but initialization failed or app is null.", initError);
+        throw new Error('Firebase Admin SDK failed to initialize');
     }
-    // This part will not be reached
-    return {} as any;
+    
+    return {
+        adminDb: getFirestore(adminApp),
+        adminAuth: getAuth(adminApp),
+        adminStorage: getStorage(adminApp),
+    };
 };

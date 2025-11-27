@@ -8,6 +8,7 @@ import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
+import { uploadImageAction } from './actions';
 
 // Helper function to remove undefined values from an object
 function removeUndefinedValues(obj: any): any {
@@ -213,7 +214,7 @@ export async function saveGalleryImageClient(
     onProgress: (progress: number) => void;
     onStatusChange: (status: string) => void;
   }
-): Promise<{ docId?: string, error?: boolean }> {
+): Promise<{ docId?: string; error?: boolean }> {
   callbacks.onStatusChange('Authenticating...');
   const auth = getAuth();
   if (!auth.currentUser) {
@@ -221,52 +222,40 @@ export async function saveGalleryImageClient(
     return { error: true };
   }
 
-  callbacks.onProgress(5);
-  callbacks.onStatusChange('Uploading to Storage...');
-  
-  const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
-  const uploadTask = uploadBytesResumable(storageRef, file);
+  callbacks.onProgress(10);
+  callbacks.onStatusChange('Uploading to Server...');
 
-  return new Promise((resolve) => {
-    uploadTask.on('state_changed', 
-      (snapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 90; // Upload is 90% of the work
-        callbacks.onProgress(5 + progress);
-      }, 
-      (error) => {
-        console.error("Upload failed:", error);
-        let errorMessage = "Upload failed. Check console for details.";
-        if (error.code === 'storage/unauthorized') {
-            errorMessage = "Permission denied. Check your Storage security rules.";
-        }
-        callbacks.onStatusChange(`Error: ${errorMessage}`);
-        resolve({ error: true });
-      }, 
-      async () => {
-        try {
-            callbacks.onStatusChange('Creating database record...');
-            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-            
-            const dataToSave: Partial<GalleryImage> = {
-              ...imageData,
-              originalUrl: downloadURL,
-              thumbnailUrl: downloadURL,
-              title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-              createdAt: id ? undefined : serverTimestamp(),
-            };
-            
-            const docId = await saveDocument('gallery-images', dataToSave, id);
-            callbacks.onProgress(100);
-            callbacks.onStatusChange('Complete!');
-            resolve({ docId });
-        } catch (dbError) {
-            console.error("Firestore save failed:", dbError);
-            callbacks.onStatusChange(`Error: Failed to save image record to database.`);
-            resolve({ error: true });
-        }
-      }
-    );
-  });
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const result = await uploadImageAction(formData);
+    callbacks.onProgress(50); // Server has the file
+
+    if (!result.success || !result.url) {
+      throw new Error(result.error || 'Server returned an error without a message.');
+    }
+    
+    callbacks.onStatusChange('Creating database record...');
+    const downloadURL = result.url;
+    const dataToSave: Partial<GalleryImage> = {
+      ...imageData,
+      originalUrl: downloadURL,
+      thumbnailUrl: downloadURL,
+      title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+      createdAt: id ? undefined : serverTimestamp(),
+    };
+
+    const docId = await saveDocument('gallery-images', dataToSave, id);
+    callbacks.onProgress(100);
+    callbacks.onStatusChange('Complete!');
+    return { docId };
+
+  } catch (serverError) {
+    console.error("Server action upload failed:", serverError);
+    callbacks.onStatusChange(`Error: ${(serverError as Error).message}`);
+    return { error: true };
+  }
 }
 
 

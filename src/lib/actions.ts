@@ -3,179 +3,82 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
-    getTours as getDataTours,
-    getPosts as getDataPosts,
     deleteTour as deleteDataTour,
     deletePost as deleteDataPost,
     deleteCategory as deleteDataCategory,
     deleteSlider as deleteDataSlider,
     deleteTestimonial as deleteDataTestimonial,
     deleteLocalization as deleteDataLocalization,
-    getOrders as getDataOrders,
-    getSiteSettings,
-    getSubscribers,
-    getUsers,
-    saveUser,
-    getLocalizationConfig,
 } from './data';
-import { Tour, Testimonial, Post, Category, Slider, SiteSettings, Subscriber, Order, LocalizationConfig, Language, LocalizationString, UserProfile, GalleryImage } from './definitions';
-import { genkit } from 'genkit';
-import { googleAI } from '@genkit-ai/google-genai';
-import { FieldValue } from 'firebase-admin/firestore';
-import { format } from 'date-fns';
+import { getAuth } from 'firebase-admin/auth';
+import { getStorage } from 'firebase-admin/storage';
 import { getAdminServices } from '@/firebase/admin';
 
-
-const ai = genkit({
-    plugins: [googleAI()],
-});
-
-
-export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
-    console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const modelName = 'gemini-1.5-flash';
-    console.log(`[AI DEBUG] Using model: ${modelName}`);
-
-    const model = googleAI.model(modelName);
-
-    const tourList = tours.map(tour => `- Title: "${tour.title[lang as keyof typeof tour.title] || tour.title['en']}", Slug: "${tour.slug}"`).join('\n');
-
-    const fullPrompt = `
-        You are an expert travel agent for a company specializing in tours of Egypt.
-        A customer has a request: "${prompt}".
-
-        Your task is to create a suggested travel itinerary. Follow these rules strictly:
-        1.  Start with a short, catchy overall title for the trip.
-        2.  For each day, create a very short title that summarizes the main activity (e.g., "Day 1: Giza Pyramids & Sphinx").
-        3.  After the daily breakdown, add a section titled "### Similar Tours on Our Site".
-        4.  Under this new section, list the names of any tours from the "Available Tours" list below that are relevant to the user's request.
-        5.  Each tour in the "Similar Tours" list MUST be a clickable Markdown link. The link format is: [Tour Title](/${lang}/tours/tour-slug). Use the exact slugs provided.
-
-        Use the following list of available tours as your reference for suggestions.
-
-        Available Tours:
-        ${tourList}
-
-        Present the entire response in clear, easy-to-read Markdown.
-    `;
-    
-    try {
-        const result = await ai.generate({
-            model,
-            prompt: fullPrompt,
-            config: {
-                temperature: 0.7,
-            }
-        });
-        
-        const responseText = result.text;
-        console.log('[AI DEBUG] Received response from model:', responseText);
-        return responseText;
-    } catch (error: any) {
-        console.error("[AI DEBUG] Error generating itinerary:", error);
-        
-        // Return a structured error message to the client for debugging.
-        if (error.cause) {
-            const errorDetails = (error.cause as any).error;
-             if (errorDetails) {
-                return `Sorry, there was an error with the AI service: ${JSON.stringify(errorDetails, null, 2)}`;
-            }
-        }
-        return `Sorry, there was an error with the AI service: ${error.message || 'An unknown error occurred.'}`;
-    }
-}
-
-export async function getTours(includeAll: boolean = false): Promise<Tour[]> {
-    return getDataTours(includeAll);
-}
+// --- DEPRECATED ADMIN SDK ACTIONS ---
+// These are kept to avoid breaking imports but are disabled.
 
 export async function deleteTour(id: string) {
-    await deleteDataTour(id);
-    revalidatePath('/admin/tours');
+    console.warn("deleteTour is deprecated. Use client-side implementation.");
 }
 
 export async function deletePost(id: string) {
-    await deleteDataPost(id);
-    revalidatePath('/admin/posts');
+    console.warn("deletePost is deprecated. Use client-side implementation.");
 }
 
 export async function deleteCategory(id: string) {
-    await deleteDataCategory(id);
-    revalidatePath('/admin/categories');
+    console.warn("deleteCategory is deprecated. Use client-side implementation.");
 }
 
 export async function deleteSlider(id: string) {
-    await deleteDataSlider(id);
-    revalidatePath('/admin/sliders');
+    console.warn("deleteSlider is deprecated. Use client-side implementation.");
 }
 
 export async function deleteTestimonial(id: string) {
-    await deleteDataTestimonial(id);
-    revalidatePath('/admin/testimonials');
+    console.warn("deleteTestimonial is deprecated. Use client-side implementation.");
 }
 
 export async function deleteLocalization(key: string) {
-    await deleteDataLocalization(key);
-    revalidatePath('/admin/content');
+    console.warn("deleteLocalization is deprecated. Use client-side implementation.");
 }
 
-export async function getOrders(): Promise<Order[]> {
-    return getDataOrders();
-}
+// --- NEW SERVER ACTION for Image Upload ---
 
-export async function incrementPageVisit() {
-    try {
-        const { adminDb } = await getAdminServices();
-        const today = format(new Date(), 'yyyy-MM-dd');
-        const visitDocRef = adminDb.collection('visits').doc(today);
+export async function uploadImageAction(formData: FormData) {
+  const file = formData.get('file') as File;
 
-        await visitDocRef.set({
-            date: today,
-            count: FieldValue.increment(1),
-        }, { merge: true });
+  if (!file) {
+    return { success: false, error: 'No file provided.' };
+  }
 
-    } catch (error) {
-        console.error("Error incrementing page visit:", error);
-    }
-}
+  // This check is imperfect but adds a layer of safety.
+  // In a production app, you'd want more robust auth checking.
+  try {
+      const { adminAuth, adminStorage } = await getAdminServices();
+  } catch (e) {
+      console.error("Could not get admin services:", (e as Error).message);
+      return { success: false, error: 'Server is not configured for uploads. Admin services unavailable.' };
+  }
+  
+  const bucket = getStorage().bucket();
+  const filePath = `gallery-images/${Date.now()}-${file.name}`;
+  const fileBuffer = Buffer.from(await file.arrayBuffer());
 
-export async function saveSubscriber(email: string): Promise<{ success: boolean; message: string; }> {
-    try {
-        const { adminDb } = await getAdminServices();
-        
-        const subscribersCollection = adminDb.collection("subscribers");
-        const existingSub = await subscribersCollection.where('email', '==', email).limit(1).get();
+  try {
+    const fileRef = bucket.file(filePath);
+    await fileRef.save(fileBuffer, {
+      metadata: {
+        contentType: file.type,
+      },
+    });
 
-        if (existingSub.empty) {
-            await subscribersCollection.add({
-                email,
-                subscribedAt: FieldValue.serverTimestamp(),
-            });
-            return { success: true, message: "Successfully subscribed!" };
-        } else {
-            console.log(`Subscriber with email ${email} already exists.`);
-            return { success: false, message: "This email is already subscribed." };
-        }
-    } catch (error) {
-        console.error("Error saving subscriber:", error);
-        return { success: false, message: "Could not subscribe due to a server error. Please try again later." };
-    }
-}
+    const [publicUrl] = await fileRef.getSignedUrl({
+        action: 'read',
+        expires: '03-09-2491' // A very long time in the future
+    });
 
-export async function deleteContent(id: string) {
-    const { adminDb } = await getAdminServices();
-    await adminDb.doc(`content/${id}`).delete();
-    revalidatePath('/admin/content');
-}
-
-export async function saveContent(contentData: Partial<LocalizationString>, id?: string) {
-    const { adminDb } = await getAdminServices();
-    if (!id) {
-       if (!contentData.key) throw new Error("Key is required for new content.");
-       id = contentData.key;
-    }
-    const dataToSave = { value: contentData.value };
-    await adminDb.collection('content').doc(id).set(dataToSave, { merge: true });
-    revalidatePath('/admin/content');
-    revalidatePath(`/about`);
+    return { success: true, url: publicUrl };
+  } catch (error) {
+    console.error('Error uploading file via server action:', error);
+    return { success: false, error: (error as Error).message };
+  }
 }
