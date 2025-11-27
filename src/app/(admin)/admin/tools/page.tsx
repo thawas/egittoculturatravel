@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { Image, BookType } from "lucide-react";
+import { Image, BookType, CaseSensitive } from "lucide-react";
 
 const tools = [
     {
@@ -17,6 +17,12 @@ const tools = [
         href: "/admin/tools/dictionary-migration",
         icon: BookType,
         description: "One-time migration of JSON dictionary files into the Firestore 'content' collection.",
+    },
+    {
+        name: "Slug Generator",
+        href: "/admin/tools/slug-generator",
+        icon: CaseSensitive,
+        description: "Auto-generate unique slugs for tours, posts, and categories that are missing them.",
     }
 ]
 
