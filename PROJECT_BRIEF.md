@@ -125,8 +125,6 @@ All data structures are defined in `docs/backend.json` and mapped to Firestore c
 *   **`Footer` (`src/components/Footer.tsx`)**: A simple server component with copyright information.
 *   **`Tour Card`**: Implemented directly in `src/app/(main)/[lang]/page.tsx`, this card displays a tour's featured image, title, duration, and price.
 
-## 8. Styling
+## 8. Asset URLs
 
-*   **Tailwind CSS**: Used for all styling.
-*   **Theme**: The core theme (colors, radius, etc.) is defined in `tailwind.config.ts` and `src/app/globals.css` using CSS variables, allowing for easy customization and dark mode support.
-*   **Components**: UI is built using pre-styled components from `shadcn/ui`.
+*   **Hawas Design Admin Logo**: `https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.appspot.com/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e`
