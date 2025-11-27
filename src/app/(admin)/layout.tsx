@@ -109,7 +109,7 @@ export default function AdminLayout({
         <div className="flex-grow h-0 overflow-y-auto">
           {children}
         </div>
-         <footer className="border-t p-3 text-center text-xs text-muted-foreground">
+         <footer className="border-t p-3 text-right text-xs text-muted-foreground">
             Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
           </footer>
       </ResizablePanel>
