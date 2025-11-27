@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -62,6 +63,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryAlb
   return [
     {
       accessorKey: 'title.en',
+      id: 'title.en',
       header: 'Title (EN)',
       cell: ({ row }) => <span className="font-medium">{row.original.title?.en || 'Untitled'}</span>
     },
