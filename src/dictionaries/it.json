@@ -71,6 +71,12 @@
             "description": "Leggi i nostri ultimi articoli e consigli di viaggio dai nostri esperti per aiutarti a pianificare il tuo prossimo viaggio nella terra dei faraoni.",
             "read_more": "Leggi di più",
             "view_all_button": "Vedi tutti gli articoli"
+        },
+        "ai_planner": {
+            "title": "Progetta il Tuo Viaggio Perfetto con l'IA",
+            "description": "Non trovi un pacchetto che fa per te? Descrivi la tua avventura egiziana ideale e la nostra IA creerà un itinerario personalizzato solo per te.",
+            "placeholder": "es. un viaggio in famiglia di 5 giorni al Cairo e Luxor con crociera sul Nilo...",
+            "button_text": "Pianifica il Mio Viaggio"
         }
     },
     "footer": {

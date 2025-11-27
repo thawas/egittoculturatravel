@@ -71,6 +71,12 @@
             "description": "Lisez nos derniers articles et conseils de voyage de nos experts pour vous aider à planifier votre prochain voyage au pays des pharaons.",
             "read_more": "Lire la suite",
             "view_all_button": "Voir tous les articles"
+        },
+        "ai_planner": {
+            "title": "Concevez Votre Voyage Parfait avec l'IA",
+            "description": "Vous ne trouvez pas de forfait qui vous convient ? Décrivez votre aventure égyptienne idéale, et notre IA élaborera un itinéraire personnalisé juste pour vous.",
+            "placeholder": "ex: un voyage en famille de 5 jours au Caire et à Louxor avec une croisière sur le Nil...",
+            "button_text": "Planifier Mon Voyage"
         }
     },
     "footer": {

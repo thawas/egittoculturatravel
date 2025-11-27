@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
@@ -13,11 +13,13 @@ import { Post, SiteSettings, Slider as SliderDef, Tour } from '@/lib/definitions
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/Slider';
 import FeaturedTours from './_components/FeaturedTours';
 import { DictionaryProvider, useDictionary } from '@/context/DictionaryContext';
+import { Send } from 'lucide-react';
 
-// --- Helper Components from previous ClientHomePage.tsx ---
+// --- Helper Components ---
 
 function HomePageSkeleton() {
   return (
@@ -35,7 +37,6 @@ function HomePageSkeleton() {
     </div>
   );
 }
-
 
 const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary: any, lang: Locale }) => {
     if (!posts || posts.length === 0) return null;
@@ -77,6 +78,53 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                             <Link href={`/${lang}/blog`}>{dictionary.home.discover.view_all_button}</Link>
                         </Button>
                     </div>
+            </div>
+        </div>
+    )
+}
+
+const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
+    const router = useRouter();
+    const [query, setQuery] = useState('');
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const handlePlanTrip = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (query.trim()) {
+            router.push(`/${lang}/trip-planner?q=${encodeURIComponent(query)}&lang=${lang}`);
+        }
+    };
+    
+    const title = settings?.aiTripTitle?.[lang] || settings?.aiTripTitle?.en || dictionary.home.ai_planner.title;
+    const description = settings?.aiTripDescription?.[lang] || settings?.aiTripDescription?.en || dictionary.home.ai_planner.description;
+    const imageUrl = settings?.aiTripImageUrl || "https://picsum.photos/seed/ai-planner-bg/1920/1080";
+
+    return (
+        <div className="relative py-20 bg-muted">
+             <Image 
+                src={imageUrl}
+                alt="AI Trip Planner Background"
+                fill
+                className="object-cover opacity-20"
+                data-ai-hint="egyptian landscape"
+            />
+            <div className="container mx-auto px-4 relative z-10 text-center">
+                <h2 className="text-3xl font-bold mb-2">{title}</h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto mb-8">{description}</p>
+                <form onSubmit={handlePlanTrip} className="max-w-2xl mx-auto flex gap-2">
+                    <Input 
+                        ref={inputRef}
+                        type="text"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={dictionary.home.ai_planner.placeholder}
+                        className="flex-grow h-12 text-base"
+                    />
+                    <Button type="submit" size="lg" className="h-12">
+                        <Send className="mr-2 h-5 w-5" />
+                        {dictionary.home.ai_planner.button_text}
+                    </Button>
+                </form>
             </div>
         </div>
     )
@@ -158,6 +206,7 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+      <AITripPlannerSection dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt
         posts={posts.slice(0, 3)}
         dictionary={dictionary}

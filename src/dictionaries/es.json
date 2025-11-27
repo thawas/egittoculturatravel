@@ -71,6 +71,12 @@
             "description": "Lea nuestros últimos artículos y consejos de viaje de nuestros expertos para ayudarle a planificar su próximo viaje.",
             "read_more": "Leer Más",
             "view_all_button": "Ver Todos los Artículos"
+        },
+        "ai_planner": {
+            "title": "Diseña tu Viaje Perfecto con IA",
+            "description": "¿No encuentras un paquete que se ajuste a tus necesidades? Describe tu aventura egipcia ideal y nuestra IA creará un itinerario personalizado solo para ti.",
+            "placeholder": "p.ej., un viaje familiar de 5 días a El Cairo y Luxor con un crucero por el Nilo...",
+            "button_text": "Planificar Mi Viaje"
         }
     },
     "footer": {
