@@ -9,7 +9,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -89,6 +89,9 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
                 )}
                 {['admin', 'editor'].includes(role || '') && (
                     <NavLink href="/admin/tours"><ShipWheel className="mr-2 h-4 w-4" />Tours</NavLink>
+                )}
+                 {['admin', 'editor'].includes(role || '') && (
+                    <NavLink href="/admin/gallery/images"><FolderKanban className="mr-2 h-4 w-4" />Gallery</NavLink>
                 )}
                 {['admin', 'editor'].includes(role || '') && (
                     <NavLink href="/admin/posts"><Newspaper className="mr-2 h-4 w-4" />Posts</NavLink>

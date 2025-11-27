@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -197,6 +198,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   });
   
   const watchedTitle = form.watch('title.en');
+  const watchedImageUrl = form.watch('imageUrl');
+  const watchedGallery = form.watch('gallery');
+
   useEffect(() => {
       if (!isSlugManuallyEdited && watchedTitle) {
           const newSlug = slugify(watchedTitle);
@@ -435,6 +439,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <FormControl>
                     <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ''} />
                 </FormControl>
+                {watchedImageUrl && (
+                    <div className="mt-2 relative h-48 w-full max-w-sm">
+                        <Image src={watchedImageUrl} alt="Featured image preview" fill className="object-contain rounded-md" />
+                    </div>
+                )}
                 <FormMessage />
             </FormItem>
           )}
@@ -450,8 +459,15 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <Textarea placeholder="Enter one image URL per line" {...field} rows={5} value={field.value ?? ''} />
               </FormControl>
               <FormDescription>
-                Paste image URLs, each on a new line.
+                Paste image URLs, each on a new line. Thumbnails of valid URLs will be shown below.
               </FormDescription>
+               <div className="mt-2 grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                    {(watchedGallery?.split('\n') || []).filter(url => url.trim()).map((url, index) => (
+                        <div key={index} className="relative h-24 w-full">
+                            <Image src={url} alt={`Gallery image ${index + 1}`} fill className="object-cover rounded-md" />
+                        </div>
+                    ))}
+                </div>
               <FormMessage />
             </FormItem>
           )}

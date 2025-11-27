@@ -24,6 +24,7 @@ import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import Image from 'next/image';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -108,6 +109,8 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
   }, [post, form.reset]);
   
   const watchedTitle = form.watch('title.en');
+  const watchedImageUrl = form.watch('imageUrl');
+
   useEffect(() => {
     if (!isSlugManuallyEdited && watchedTitle && !post) {
       form.setValue('slug.en', slugify(watchedTitle), { shouldValidate: true });
@@ -214,6 +217,11 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                 <FormControl>
                     <Input placeholder="https://example.com/image.jpg" {...field} />
                 </FormControl>
+                {watchedImageUrl && (
+                    <div className="mt-2 relative h-48 w-full max-w-sm">
+                        <Image src={watchedImageUrl} alt="Featured image preview" fill className="object-contain rounded-md" />
+                    </div>
+                )}
                 <FormMessage />
             </FormItem>
           )}
@@ -321,4 +329,3 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
     </Form>
   );
 }
-

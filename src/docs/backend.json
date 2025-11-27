@@ -191,6 +191,7 @@
         "metaDescription": { "type": "string" },
         "displaySiteName": { "type": "boolean" },
         "logoUrl": { "type": "string", "format": "uri" },
+        "footerLogoUrl": { "type": "string", "format": "uri" },
         "faviconUrl": { "type": "string", "format": "uri", "description": "URL of the site favicon." },
         "logoAltText": { "type": "string" },
         "contactEmail": { "type": "string", "format": "email" },
@@ -372,6 +373,74 @@
             }
         },
         "required": ["date", "count"]
+    },
+    "GalleryAlbum": {
+        "title": "Gallery Album",
+        "description": "An album to organize images and videos.",
+        "type": "object",
+        "properties": {
+            "title": {
+                "type": "object",
+                "description": "The multilingual title of the album.",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "description": {
+                "type": "object",
+                "description": "The multilingual description of the album.",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["title"]
+    },
+    "GalleryImage": {
+        "title": "Gallery Image",
+        "description": "An image in the gallery.",
+        "type": "object",
+        "properties": {
+            "originalUrl": { "type": "string", "format": "uri" },
+            "optimizedUrl": { "type": "string", "format": "uri" },
+            "thumbnailUrl": { "type": "string", "format": "uri" },
+            "externalUrlBackup": { "type": "string", "format": "uri", "description": "The original external URL if the image was migrated." },
+            "title": {
+                "type": "object",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "altText": {
+                "type": "object",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "description": {
+                "type": "object",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "albumId": { "type": "string" },
+            "categoryIds": { "type": "array", "items": { "type": "string" } },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["originalUrl"]
+    },
+    "GalleryVideo": {
+        "title": "Gallery Video",
+        "description": "A video in the gallery.",
+        "type": "object",
+        "properties": {
+            "videoUrl": { "type": "string", "format": "uri", "description": "URL for an uploaded video file in Firebase Storage." },
+            "youtubeUrl": { "type": "string", "format": "uri", "description": "URL for a YouTube video." },
+            "thumbnailUrl": { "type": "string", "format": "uri" },
+            "title": {
+                "type": "object",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "description": {
+                "type": "object",
+                "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+            },
+            "albumId": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["title"]
     }
   },
   "auth": {
@@ -389,6 +458,9 @@
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." },
     "/content/{contentId}": { "schema": { "$ref": "#/entities/LocalizationString" }, "description": "Stores generic content pages as key-value translation strings." },
-    "/visits/{visitId}": { "schema": { "$ref": "#/entities/Visit" }, "description": "Stores daily page visit counts." }
+    "/visits/{visitId}": { "schema": { "$ref": "#/entities/Visit" }, "description": "Stores daily page visit counts." },
+    "/gallery-albums/{albumId}": { "schema": { "$ref": "#/entities/GalleryAlbum" }, "description": "Stores gallery album documents." },
+    "/gallery-images/{imageId}": { "schema": { "$ref": "#/entities/GalleryImage" }, "description": "Stores gallery image documents." },
+    "/gallery-videos/{videoId}": { "schema": { "$ref": "#/entities/GalleryVideo" }, "description": "Stores gallery video documents." }
   }
 }
