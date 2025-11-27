@@ -58,16 +58,16 @@ function ToursByParentCategoryChart({ tours, categories }: { tours: Tour[], cate
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Tours by Parent Category</CardTitle>
+                <CardTitle className="text-base md:text-lg">Tours by Parent Category</CardTitle>
             </CardHeader>
             <CardContent>
-                 <ResponsiveContainer width="100%" height={300}>
-                    <RechartsBarChart data={data} layout="vertical">
+                 <ResponsiveContainer width="100%" height={150}>
+                    <RechartsBarChart data={data} layout="vertical" margin={{ top: 5, right: 10, left: 60, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis type="number" allowDecimals={false} />
-                        <YAxis dataKey="name" type="category" width={120} />
-                        <Tooltip />
-                        <Bar dataKey="value" name="Tours" barSize={30}>
+                        <XAxis type="number" allowDecimals={false} fontSize={12} />
+                        <YAxis dataKey="name" type="category" fontSize={12} />
+                        <Tooltip wrapperClassName="text-sm" />
+                        <Bar dataKey="value" name="Tours" barSize={20}>
                             {data.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
@@ -104,16 +104,16 @@ function ToursBySubCategoryChart({ tours, categories }: { tours: Tour[], categor
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Tours by Sub-Category</CardTitle>
+                <CardTitle className="text-base md:text-lg">Tours by Sub-Category</CardTitle>
             </CardHeader>
             <CardContent>
-                 <ResponsiveContainer width="100%" height={300}>
-                    <RechartsBarChart data={data} layout="vertical">
+                 <ResponsiveContainer width="100%" height={150}>
+                    <RechartsBarChart data={data} layout="vertical" margin={{ top: 5, right: 10, left: 60, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis type="number" allowDecimals={false} />
-                        <YAxis dataKey="name" type="category" width={120} />
-                        <Tooltip />
-                        <Bar dataKey="value" name="Tours" barSize={30}>
+                        <XAxis type="number" allowDecimals={false} fontSize={12} />
+                        <YAxis dataKey="name" type="category" fontSize={12} />
+                        <Tooltip wrapperClassName="text-sm" />
+                        <Bar dataKey="value" name="Tours" barSize={20}>
                             {data.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
@@ -158,10 +158,10 @@ function RecentVisitsChart({ visits }: { visits: Visit[] }) {
     
     return (
         <Card>
-            <CardHeader className="flex flex-row justify-between items-center">
-                <CardTitle>Recent Visits</CardTitle>
+            <CardHeader className="flex-col sm:flex-row justify-between items-start sm:items-center">
+                <CardTitle className="text-base md:text-lg">Recent Visits</CardTitle>
                 <Select value={timeframe} onValueChange={setTimeframe}>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[180px]">
                         <SelectValue placeholder="Select timeframe" />
                     </SelectTrigger>
                     <SelectContent>
@@ -173,12 +173,12 @@ function RecentVisitsChart({ visits }: { visits: Visit[] }) {
                 </Select>
             </CardHeader>
             <CardContent>
-                 <ResponsiveContainer width="100%" height={300}>
+                 <ResponsiveContainer width="100%" height={150}>
                     <RechartsBarChart data={data}>
-                        <XAxis dataKey="date" />
-                        <YAxis allowDecimals={false} />
-                        <Tooltip />
-                        <Bar dataKey="count" fill="#00C49F" name="Visits" />
+                        <XAxis dataKey="date" fontSize={12} tickLine={false} axisLine={false} />
+                        <YAxis allowDecimals={false} fontSize={12} tickLine={false} axisLine={false} />
+                        <Tooltip wrapperClassName="text-sm" />
+                        <Bar dataKey="count" fill="#00C49F" name="Visits" radius={[4, 4, 0, 0]} />
                     </RechartsBarChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -206,18 +206,18 @@ function TopToursChart({ orders }: { orders: Order[] }) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Top 5 Ordered Tours</CardTitle>
+                <CardTitle className="text-base md:text-lg">Top 5 Ordered Tours</CardTitle>
             </CardHeader>
             <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+                <ResponsiveContainer width="100%" height={150}>
                     <RechartsPieChart>
-                        <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
+                        <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={60} label>
                             {data.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
-                        <Tooltip />
-                        <Legend />
+                        <Tooltip wrapperClassName="text-sm" />
+                        <Legend wrapperStyle={{fontSize: '12px'}} />
                     </RechartsPieChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -261,7 +261,7 @@ export default function AdminPage() {
           <div className="container mx-auto py-8 w-full">
               <Skeleton className="h-10 w-1/3 mb-2" />
               <Skeleton className="h-6 w-1/2 mb-8" />
-               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+               <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                   <Skeleton className="h-24 w-full" />
                   <Skeleton className="h-24 w-full" />
                   <Skeleton className="h-24 w-full" />
@@ -281,10 +281,10 @@ export default function AdminPage() {
 
   return (
     <div className="container mx-auto py-8 w-full">
-      <h1 className="text-3xl font-bold mb-2">{dashboardTitle}</h1>
+      <h1 className="text-2xl md:text-3xl font-bold mb-2">{dashboardTitle}</h1>
       <p className="text-muted-foreground mb-8">Welcome! Here's a snapshot of your website's activity.</p>
       
-       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                     <CardTitle className="text-sm font-medium">Total Tours</CardTitle>
@@ -314,7 +314,7 @@ export default function AdminPage() {
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Visits (All Time)</CardTitle>
+                    <CardTitle className="text-sm font-medium">Total Visits</CardTitle>
                     <Eye className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
@@ -334,19 +334,19 @@ export default function AdminPage() {
             </div>
         )}
 
-      <h2 className="text-2xl font-bold mb-4 mt-12">Management Sections</h2>
+      <h2 className="text-xl md:text-2xl font-bold mb-4 mt-12">Management Sections</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {adminSections.map(section => (
             <Link href={section.href} key={section.href}>
                 <Card className="hover:shadow-lg transition-shadow duration-300 h-full">
                     <CardHeader className="flex flex-row items-center gap-4">
-                        <section.icon className="h-8 w-8 text-primary" />
+                        <section.icon className="h-6 w-6 md:h-8 md:w-8 text-primary" />
                         <div>
-                            <CardTitle>{section.name}</CardTitle>
+                            <CardTitle className="text-base md:text-lg">{section.name}</CardTitle>
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <CardDescription>{section.description}</CardDescription>
+                        <CardDescription className="text-xs md:text-sm">{section.description}</CardDescription>
                     </CardContent>
                 </Card>
             </Link>
