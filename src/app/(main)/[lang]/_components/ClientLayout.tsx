@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { getDictionary }s from '@/lib/get-dictionary';
+import { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { DictionaryProvider } from '@/context/DictionaryContext';
 import { Topbar } from '@/components/Topbar';
