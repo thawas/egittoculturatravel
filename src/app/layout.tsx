@@ -11,13 +11,21 @@ import React from 'react';
 import { BodyFontManager } from '@/components/BodyFontManager';
 import { getLocalizationConfig, getSiteSettings } from '@/lib/data';
 import VisitTracker from '@/components/VisitTracker';
+import { SiteSettings } from '@/lib/definitions';
 
 type Props = {
   params: { lang: Locale };
 };
 
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  let settings: SiteSettings | null = null;
+  try {
+    settings = await getSiteSettings();
+  } catch (error) {
+    console.error("Failed to fetch site settings for metadata:", error);
+    // Don't crash the build, fall back to defaults
+  }
+  
   const previousImages = (await parent).openGraph?.images || [];
 
   return {
