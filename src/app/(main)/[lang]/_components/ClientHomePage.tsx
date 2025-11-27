@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Bot } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/Slider";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import Link from "next/link";
 import FeaturedTours from "./FeaturedTours";
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
-
+import { Skeleton } from "@/components/ui/skeleton";
+import { getHomePageDataClient } from "@/lib/client-data";
 
 const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
     const router = useRouter();
@@ -130,28 +131,59 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
     )
 }
 
-interface ClientHomePageProps {
-  dictionary: any;
-  lang: Locale;
-  sliders: SliderDef[];
-  tours: Tour[];
-  posts: Post[];
-  settings: SiteSettings | null;
+function HomePageSkeleton() {
+  return (
+    <div className="space-y-8">
+      <Skeleton className="h-[70vh] w-full" />
+      <div className="container mx-auto py-12 px-4 space-y-4">
+        <Skeleton className="h-8 w-1/4 mx-auto" />
+        <Skeleton className="h-6 w-1/2 mx-auto" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
+          <Skeleton className="h-96 w-full" />
+          <Skeleton className="h-96 w-full" />
+          <Skeleton className="h-96 w-full" />
+        </div>
+      </div>
+    </div>
+  );
 }
+
 
 export default function ClientHomePage({
   dictionary,
   lang,
-  sliders,
-  tours,
-  posts,
-  settings,
-}: ClientHomePageProps) {
+}: {
+  dictionary: any;
+  lang: Locale;
+}) {
+  const [data, setData] = useState<{
+    sliders: SliderDef[];
+    tours: Tour[];
+    posts: Post[];
+    settings: SiteSettings | null;
+  }>({ sliders: [], tours: [], posts: [], settings: null });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      const homePageData = await getHomePageDataClient();
+      setData(homePageData);
+      setLoading(false);
+    };
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return <HomePageSkeleton />;
+  }
+
+  const { sliders, tours, posts, settings } = data;
   const publishedSliders = sliders.filter(s => s.isPublished);
 
   return (
     <>
-      <Slider dictionary={dictionary} lang={lang} sliders={publishedSliders} loading={false} />
+      <Slider dictionary={dictionary} lang={lang} sliders={publishedSliders} loading={loading} />
       <div className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-2">

@@ -318,6 +318,8 @@ export async function getSliders(): Promise<Slider[]> {
 }
 
 export async function getHomePageData() {
+   // This function is now designed to be safe for server-side execution at build time.
+   // It returns empty arrays to prevent crashes if called in an unauthenticated environment.
     try {
         const [sliders, tours, posts, settings] = await Promise.all([
             getSliders(),
@@ -327,7 +329,7 @@ export async function getHomePageData() {
         ]);
         return { sliders, tours, posts, settings };
     } catch (error) {
-        console.error("Error fetching home page data on server:", error);
+        console.error("Error fetching home page data on server. This may happen during build time. Returning empty data.", error);
         return { sliders: [], tours: [], posts: [], settings: null };
     }
 }

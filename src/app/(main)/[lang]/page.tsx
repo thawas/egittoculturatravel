@@ -1,26 +1,25 @@
 
+'use client';
 import { Locale } from '@/i18n-config';
-import { getHomePageData } from '@/lib/data';
 import ClientHomePage from './_components/ClientHomePage';
-import { getDictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryContext';
+import { useParams } from 'next/navigation';
 
-export default async function HomePage({
-  params: { lang },
-}: {
-  params: { lang: Locale };
-}) {
-  // Fetch all data on the server in one go.
-  const { sliders, tours, posts, settings } = await getHomePageData();
-  const dictionary = await getDictionary(lang);
+export default function HomePage() {
+  const params = useParams();
+  const lang = params.lang as Locale;
+  const { dictionary } = useDictionary();
+
+  // The parent layout will show a skeleton while the dictionary is loading.
+  // We just wait here until the dictionary is available.
+  if (!dictionary) {
+    return null;
+  }
 
   return (
     <ClientHomePage
       lang={lang}
       dictionary={dictionary}
-      sliders={sliders}
-      tours={tours}
-      posts={posts}
-      settings={settings}
     />
   );
 }
