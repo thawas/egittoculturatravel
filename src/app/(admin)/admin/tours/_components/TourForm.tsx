@@ -30,6 +30,7 @@ import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
+import ImageUploader from '../../../_components/ImageUploader';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -67,7 +68,7 @@ const getFormSchema = (locales: string[]) => z.object({
       z.number({ invalid_type_error: "Nights must be a number." }).min(0, 'Nights must be a non-negative number').optional()
     ),
     imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
-    gallery: z.string().optional(),
+    gallery: z.array(z.string()).optional(),
     itinerary: z.array(getItineraryItemSchema(locales)).optional(),
     categoryIds: z.array(z.string()).optional(),
     isPublished: z.boolean().default(true),
@@ -124,7 +125,7 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
       duration_days: tour?.duration_days,
       duration_nights: tour?.duration_nights,
       imageUrl: tour?.imageUrl || '',
-      gallery: Array.isArray(tour?.gallery) ? tour.gallery.join('\n') : (tour?.gallery || ''),
+      gallery: tour?.gallery || [],
       itinerary: itineraryData,
       categoryIds: tour?.categoryIds || [],
       isPublished: tour?.isPublished ?? true,
@@ -196,10 +197,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     control: form.control,
     name: "itinerary",
   });
+
+  const { fields: galleryFields, append: appendGallery, remove: removeGallery, update: updateGallery } = useFieldArray({
+    control: form.control,
+    name: "gallery",
+  });
   
   const watchedTitle = form.watch('title.en');
-  const watchedImageUrl = form.watch('imageUrl');
-  const watchedGallery = form.watch('gallery');
 
   useEffect(() => {
       if (!isSlugManuallyEdited && watchedTitle) {
@@ -430,48 +434,38 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             />
         </div>
         
-        <FormField
-          control={form.control}
-          name="imageUrl"
-          render={({ field }) => (
-            <FormItem>
-                <FormLabel>Featured Image URL</FormLabel>
-                <FormControl>
-                    <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ''} />
-                </FormControl>
-                {typeof watchedImageUrl === 'string' && watchedImageUrl && (
-                    <div className="mt-2 relative h-48 w-full max-w-sm">
-                        <Image src={watchedImageUrl} alt="Featured image preview" fill className="object-contain rounded-md" />
-                    </div>
-                )}
-                <FormMessage />
-            </FormItem>
-          )}
+        <ImageUploader 
+            label="Featured Image"
+            initialImageUrl={tour?.imageUrl}
+            onUploadComplete={(url) => form.setValue('imageUrl', url)}
         />
 
-        <FormField
-          control={form.control}
-          name="gallery"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Image Gallery</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Enter one image URL per line" {...field} rows={5} value={field.value ?? ''} />
-              </FormControl>
-              <FormDescription>
-                Paste image URLs, each on a new line. Thumbnails of valid URLs will be shown below.
-              </FormDescription>
-               <div className="mt-2 grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-                    {(watchedGallery?.split('\n') || []).filter(url => typeof url === 'string' && url.trim().startsWith('http')).map((url, index) => (
-                        <div key={index} className="relative h-24 w-full">
-                            <Image src={url} alt={`Gallery image ${index + 1}`} fill className="object-cover rounded-md" />
+        <Card>
+            <CardHeader>
+                <CardTitle>Image Gallery</CardTitle>
+                <FormDescription>Add images to the tour gallery.</FormDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {galleryFields.map((field, index) => (
+                    <div key={field.id} className="flex items-end gap-2">
+                        <div className="flex-grow">
+                             <ImageUploader
+                                label={`Gallery Image ${index + 1}`}
+                                initialImageUrl={field.value}
+                                onUploadComplete={(url) => updateGallery(index, url as any)}
+                            />
                         </div>
-                    ))}
-                </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                        <Button type="button" variant="destructive" size="icon" onClick={() => removeGallery(index)}>
+                            <Trash2 />
+                        </Button>
+                    </div>
+                ))}
+                <Button type="button" variant="outline" onClick={() => appendGallery('' as any)}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Gallery Image
+                </Button>
+            </CardContent>
+        </Card>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField

@@ -58,10 +58,6 @@ async function deleteDocument(collectionName: string, id: string): Promise<void>
 export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
     const dataToSave: any = { ...tourData };
     
-    if (dataToSave.gallery && typeof dataToSave.gallery === 'string') {
-        dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
-    }
-    
     if (dataToSave.itinerary && typeof dataToSave.itinerary !== 'string') {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
     }

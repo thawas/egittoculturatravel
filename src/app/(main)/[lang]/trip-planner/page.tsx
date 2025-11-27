@@ -3,7 +3,7 @@
 import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { generateItinerary } from '@/lib/actions';
+import { generateItinerary } from '@/lib/gen-itinerary';
 import { getTours } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Locale } from '@/i18n-config';
