@@ -31,6 +31,7 @@ import { i18n, Locale } from '@/i18n-config';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import ImageUploader from '../../../_components/ImageUploader';
+import ImageGalleryInput from './ImageGalleryInput';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -196,11 +197,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
     control: form.control,
     name: "itinerary",
-  });
-
-  const { fields: galleryFields, append: appendGallery, remove: removeGallery, update: updateGallery } = useFieldArray({
-    control: form.control,
-    name: "gallery",
   });
   
   const watchedTitle = form.watch('title.en');
@@ -440,32 +436,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             onUploadComplete={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
         />
 
-        <Card>
-            <CardHeader>
-                <CardTitle>Image Gallery</CardTitle>
-                <FormDescription>Add images to the tour gallery.</FormDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {galleryFields.map((field, index) => (
-                    <div key={field.id} className="flex items-end gap-2">
-                        <div className="flex-grow">
-                             <ImageUploader
-                                label={`Gallery Image ${index + 1}`}
-                                initialImageUrl={(field as any).value}
-                                onUploadComplete={(url) => updateGallery(index, url as any)}
-                            />
-                        </div>
-                        <Button type="button" variant="destructive" size="icon" onClick={() => removeGallery(index)}>
-                            <Trash2 />
-                        </Button>
-                    </div>
-                ))}
-                <Button type="button" variant="outline" onClick={() => appendGallery('' as any)}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Gallery Image
-                </Button>
-            </CardContent>
-        </Card>
+        <FormField
+            control={form.control}
+            name="gallery"
+            render={({ field }) => (
+                <ImageGalleryInput
+                    value={field.value || []}
+                    onChange={field.onChange}
+                />
+            )}
+        />
+        
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
