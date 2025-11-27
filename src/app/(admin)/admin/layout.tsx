@@ -75,7 +75,7 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
             <div className="p-4 border-b">
                 <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="flex justify-center">
                     <img
-                        src="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.appspot.com/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e"
+                        src="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.firebasestorage.app/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e"
                         alt="Hawas Design Logo"
                         width={150}
                         height={50}

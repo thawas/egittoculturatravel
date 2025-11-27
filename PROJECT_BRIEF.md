@@ -127,4 +127,4 @@ All data structures are defined in `docs/backend.json` and mapped to Firestore c
 
 ## 8. Asset URLs
 
-*   **Hawas Design Admin Logo**: `https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.appspot.com/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e`
+*   **Hawas Design Admin Logo**: `https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.firebasestorage.app/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e`
