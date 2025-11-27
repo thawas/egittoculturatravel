@@ -24,8 +24,8 @@ import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import SingleImageSelector from '../../../_components/ImageUploader';
-import MarkdownEditor from '../../../tours/_components/MarkdownEditor';
+import ImageUploader from '../../../_components/ImageUploader';
+import MarkdownEditor from '../../tours/_components/MarkdownEditor';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -219,7 +219,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
             ))}
         </Tabs>
         
-        <SingleImageSelector
+        <ImageUploader
             label="Featured Image"
             initialImageUrl={post?.imageUrl}
             onUploadComplete={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
