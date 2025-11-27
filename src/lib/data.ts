@@ -178,8 +178,6 @@ export async function deleteTestimonial(id: string) {
 }
 
 export async function getLocalizationConfig(): Promise<LocalizationConfig | null> {
-    // This function may fail in some server environments due to auth issues.
-    // It's used for generateStaticParams, which can fall back to defaults.
     try {
         const { adminDb } = await getAdminServices();
         const configDocRef = adminDb.doc("localization/site");
@@ -227,7 +225,6 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
         }
     } catch (error) {
         console.error("Could not fetch site settings from Firestore:", error);
-        // Return null instead of throwing an error to prevent crashes during build.
         return null;
     }
 }
@@ -305,4 +302,32 @@ export async function getUsers(): Promise<UserProfile[]> {
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {
     const { adminDb } = await getAdminServices();
     await adminDb.doc('settings/site').set(settings, { merge: true });
+}
+
+export async function getSliders(): Promise<Slider[]> {
+  const { adminDb } = await getAdminServices();
+  const slidersCollection = adminDb.collection("sliders");
+  const q = slidersCollection.orderBy("order", "asc");
+  try {
+    const snapshot = await q.get();
+    return await Promise.all(snapshot.docs.map(doc => mapAndSerialize<Slider>(doc)));
+  } catch (e) {
+    console.error("[data.ts] Firestore error getting sliders:", e);
+    return [];
+  }
+}
+
+export async function getHomePageData() {
+    try {
+        const [sliders, tours, posts, settings] = await Promise.all([
+            getSliders(),
+            getTours(),
+            getPosts(false),
+            getSiteSettings()
+        ]);
+        return { sliders, tours, posts, settings };
+    } catch (error) {
+        console.error("Error fetching home page data on server:", error);
+        return { sliders: [], tours: [], posts: [], settings: null };
+    }
 }

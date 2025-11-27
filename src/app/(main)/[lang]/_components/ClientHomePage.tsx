@@ -8,12 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Bot } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/Slider";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Skeleton } from "@/components/ui/skeleton";
 import FeaturedTours from "./FeaturedTours";
-import { getHomePageDataClient } from "@/lib/client-data";
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 
 
@@ -132,75 +130,56 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
     )
 }
 
-function HomePageSkeleton() {
-  return (
-    <div className="space-y-8">
-      <Skeleton className="h-[70vh] w-full" />
-      <div className="container mx-auto py-12 px-4 space-y-4">
-        <Skeleton className="h-8 w-1/4 mx-auto" />
-        <Skeleton className="h-6 w-1/2 mx-auto" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
-          <Skeleton className="h-96 w-full" />
-          <Skeleton className="h-96 w-full" />
-          <Skeleton className="h-96 w-full" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
 interface ClientHomePageProps {
   dictionary: any;
+  lang: Locale;
+  sliders: SliderDef[];
+  tours: Tour[];
+  posts: Post[];
+  settings: SiteSettings | null;
 }
 
-export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
-  const [loading, setLoading] = useState(true);
-  const [sliders, setSliders] = useState<SliderDef[]>([]);
-  const [tours, setTours] = useState<Tour[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  
-  const params = useParams();
-  const lang = params.lang as Locale;
-  
-  useEffect(() => {
-    // Ensure lang is available before fetching
-    if (!lang) return;
+export default function ClientHomePage({
+  dictionary,
+  lang,
+  sliders,
+  tours,
+  posts,
+  settings,
+}: ClientHomePageProps) {
+  const publishedSliders = sliders.filter(s => s.isPublished);
 
-    const fetchData = async () => {
-      setLoading(true);
-      const { sliders, tours, posts, settings } = await getHomePageDataClient();
-      setSliders(sliders.filter(s => s.isPublished));
-      setTours(tours);
-      setPosts(posts);
-      setSettings(settings);
-      setLoading(false);
-    }
-    fetchData();
-  }, [lang]);
-  
-  if (loading) {
-    return <HomePageSkeleton />;
-  }
-  
   return (
     <>
-      <Slider dictionary={dictionary} lang={lang} sliders={sliders} loading={loading} />
-        <div className="py-16 bg-white">
-            <div className="container mx-auto px-4">
-                <h2 className="text-3xl font-bold text-center mb-2">{dictionary.home.featured_tours.title}</h2>
-                <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.featured_tours.description}</p>
-                <FeaturedTours tours={tours.slice(0, 3)} dictionary={dictionary} lang={lang} />
-                <div className="text-center mt-12">
-                    <Button asChild variant="outline" size="lg">
-                        <Link href={`/${lang}/tours`}>{dictionary.home.featured_tours.view_all_button}</Link>
-                    </Button>
-                </div>
-            </div>
+      <Slider dictionary={dictionary} lang={lang} sliders={publishedSliders} loading={false} />
+      <div className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-2">
+            {dictionary.home.featured_tours.title}
+          </h2>
+          <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">
+            {dictionary.home.featured_tours.description}
+          </p>
+          <FeaturedTours
+            tours={tours.slice(0, 3)}
+            dictionary={dictionary}
+            lang={lang}
+          />
+          <div className="text-center mt-12">
+            <Button asChild variant="outline" size="lg">
+              <Link href={`/${lang}/tours`}>
+                {dictionary.home.featured_tours.view_all_button}
+              </Link>
+            </Button>
+          </div>
         </div>
+      </div>
       <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
-      <DiscoverEgypt posts={posts.slice(0, 3)} dictionary={dictionary} lang={lang} />
+      <DiscoverEgypt
+        posts={posts.slice(0, 3)}
+        dictionary={dictionary}
+        lang={lang}
+      />
     </>
   );
 }
