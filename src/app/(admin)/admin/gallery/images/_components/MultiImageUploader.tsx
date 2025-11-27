@@ -27,6 +27,7 @@ interface FileUpload {
 interface MultiImageUploaderProps {
   onUploadComplete: () => void;
   onClose: () => void;
+  albumId?: string;
 }
 
 const statusText: Record<FileUpload['status'], string> = {
@@ -38,7 +39,7 @@ const statusText: Record<FileUpload['status'], string> = {
 
 const storage = getStorage(app);
 
-export default function MultiImageUploader({ onUploadComplete, onClose }: MultiImageUploaderProps) {
+export default function MultiImageUploader({ onUploadComplete, onClose, albumId }: MultiImageUploaderProps) {
   const [files, setFiles] = useState<FileUpload[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -106,6 +107,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                 fileSize: file.size,
                 width: fileUpload.width,
                 height: fileUpload.height,
+                albumId: albumId, // Assign to album if ID is provided
               };
               await saveDocument('gallery-images', imageDoc);
               setFiles(prev => prev.map(f => f.file.name === file.name ? { ...f, status: 'complete', progress: 100 } : f));
@@ -184,7 +186,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                                 src={fileUpload.previewUrl}
                                 alt={fileUpload.file.name}
                                 fill
-                                className="object-cover"
+                                className="object-contain"
                                 sizes="64px"
                             />
                            </div>

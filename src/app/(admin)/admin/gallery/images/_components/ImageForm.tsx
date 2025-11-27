@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useTransition, useMemo } from 'react';
+import React, { useTransition, useMemo, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,11 +17,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { GalleryImage, Language } from '@/lib/definitions';
-import { saveDocument } from '@/lib/client-data';
+import { GalleryImage, Language, GalleryAlbum } from '@/lib/definitions';
+import { saveDocument, getDocuments } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Image from 'next/image';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -31,6 +33,7 @@ const getFormSchema = (locales: string[]) => z.object({
   title: createOptionalLocalizedStringSchema(locales),
   altText: createOptionalLocalizedStringSchema(locales),
   description: createOptionalLocalizedStringSchema(locales),
+  albumId: z.string().optional().nullable(),
 });
 
 type ImageFormProps = {
@@ -39,8 +42,13 @@ type ImageFormProps = {
   onFormSubmit: () => void;
 };
 
+const NONE_VALUE = "__none__";
+
 export default function ImageForm({ image, languages, onFormSubmit }: ImageFormProps) {
   const [isPending, startTransition] = useTransition();
+  const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
+  const [loading, setLoading] = useState(true);
+
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type ImageFormValues = z.infer<typeof formSchema>;
@@ -53,18 +61,33 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
       title: image.title || emptyLocalized,
       altText: image.altText || emptyLocalized,
       description: image.description || emptyLocalized,
+      albumId: image.albumId || '',
     } : {
       title: emptyLocalized,
       altText: emptyLocalized,
       description: emptyLocalized,
+      albumId: '',
     },
   });
+
+  useEffect(() => {
+      const fetchAlbums = async () => {
+          setLoading(true);
+          const albumData = await getDocuments<GalleryAlbum>('gallery-albums');
+          setAlbums(albumData);
+          setLoading(false);
+      };
+      fetchAlbums();
+  }, []);
 
   const processSubmit = (values: ImageFormValues) => {
     if (!image) return;
     startTransition(async () => {
         try {
-            await saveDocument<GalleryImage>('gallery-images', values, image.id);
+            await saveDocument<GalleryImage>('gallery-images', {
+                ...values,
+                albumId: values.albumId === NONE_VALUE ? null : values.albumId,
+            }, image.id);
             toast({
                 title: "Success",
                 description: `Image metadata has been updated.`,
@@ -167,6 +190,35 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
                     </TabsContent>
                 ))}
                 </Tabs>
+                
+                 <FormField
+                    control={form.control}
+                    name="albumId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Album</FormLabel>
+                        {loading ? <Skeleton className="h-10 w-full" /> : (
+                        <Select onValueChange={field.onChange} value={field.value || NONE_VALUE}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Assign to an album (optional)" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value={NONE_VALUE}>- No Album -</SelectItem>
+                                {albums.map(album => (
+                                    <SelectItem key={album.id} value={album.id}>
+                                    {album.title?.['en'] || album.id}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        )}
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
                 <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Metadata'}</Button>
             </form>
             </Form>

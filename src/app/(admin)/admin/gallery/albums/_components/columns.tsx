@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import Link from 'next/link';
 
 type ColumnsProps = {
   onEdit: (item: GalleryAlbum) => void;
@@ -65,7 +66,11 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryAlb
       accessorKey: 'title.en',
       id: 'title.en',
       header: 'Title (EN)',
-      cell: ({ row }) => <span className="font-medium">{row.original.title?.en || 'Untitled'}</span>
+      cell: ({ row }) => (
+          <Link href={`/admin/gallery/albums/${row.original.id}`} className="font-medium hover:underline">
+            {row.original.title?.en || 'Untitled'}
+          </Link>
+      )
     },
     {
       accessorKey: 'createdAt',

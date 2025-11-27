@@ -1,8 +1,10 @@
+
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { getGalleryImagesClient, getLocalizationConfigClient } from '@/lib/client-data';
-import { GalleryImage, Language } from '@/lib/definitions';
+import { useEffect, useState, useTransition, useMemo } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { getGalleryImagesClient, getLocalizationConfigClient, getDocuments } from '@/lib/client-data';
+import { GalleryImage, Language, GalleryAlbum } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
@@ -19,27 +21,52 @@ import {
 import MultiImageUploader from './_components/MultiImageUploader';
 import { Skeleton } from '@/components/ui/skeleton';
 import ImageForm from './_components/ImageForm';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
-type View = 'list' | 'form';
 
 export default function AdminGalleryImagesPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<GalleryImage[]>([]);
+  const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
   const [isUploaderOpen, setIsUploaderOpen] = useState(false);
-  const [currentView, setCurrentView] = useState<View>('list');
-  const [selectedItem, setSelectedItem] = useState<GalleryImage | null>(null);
+  const [selectedAlbum, setSelectedAlbum] = useState<string>('all');
+  
+  const editImageId = searchParams.get('edit');
+  const selectedItem = useMemo(() => items.find(item => item.id === editImageId), [items, editImageId]);
+  const currentView = editImageId ? 'form' : 'list';
+  
+  const filteredItems = useMemo(() => {
+    if (selectedAlbum === 'all') {
+      return items;
+    }
+    if (selectedAlbum === '__none__') {
+        return items.filter(item => !item.albumId);
+    }
+    return items.filter(item => item.albumId === selectedAlbum);
+  }, [items, selectedAlbum]);
+
 
   const fetchData = () => {
     startTransition(async () => {
       setLoading(true);
       try {
-        const [allItems, localizationConfig] = await Promise.all([
+        const [allItems, allAlbums, localizationConfig] = await Promise.all([
           getGalleryImagesClient(),
+          getDocuments<GalleryAlbum>('gallery-albums'),
           getLocalizationConfigClient()
         ]);
         setItems(allItems);
+        setAlbums(allAlbums);
         setLanguages(localizationConfig?.languages || []);
       } catch (error) {
         toast({
@@ -57,14 +84,8 @@ export default function AdminGalleryImagesPage() {
     fetchData();
   }, []);
   
-  const handleEdit = (item: GalleryImage) => {
-    setSelectedItem(item);
-    setCurrentView('form');
-  };
-
   const handleBackToList = () => {
-    setCurrentView('list');
-    setSelectedItem(null);
+    router.push('/admin/gallery/images');
   };
   
   const handleFormSubmit = () => {
@@ -89,7 +110,7 @@ export default function AdminGalleryImagesPage() {
             <Skeleton className="w-full h-96" />
         ) : (
             <ImageForm 
-                image={selectedItem}
+                image={selectedItem || null}
                 languages={languages}
                 onFormSubmit={handleFormSubmit}
             />
@@ -131,9 +152,27 @@ export default function AdminGalleryImagesPage() {
           </DialogContent>
         </Dialog>
       </div>
+      
+       <div className="mb-4">
+        <Select value={selectedAlbum} onValueChange={setSelectedAlbum}>
+            <SelectTrigger className="w-[280px]">
+                <SelectValue placeholder="Filter by album..." />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">All Albums</SelectItem>
+                <SelectItem value="__none__">Unassigned</SelectItem>
+                {albums.map(album => (
+                    <SelectItem key={album.id} value={album.id}>
+                        {album.title?.en || album.id}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+      </div>
+      
       <DataTable
-        columns={columns({ onEdit: handleEdit, refetch: fetchData })}
-        data={items}
+        columns={columns({ onEdit: (img) => router.push(`/admin/gallery/images?edit=${img.id}`), refetch: fetchData })}
+        data={filteredItems}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
         isLoading={loading || isPending}

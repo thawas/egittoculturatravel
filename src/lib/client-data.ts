@@ -92,6 +92,16 @@ export async function getDocuments<T>(collectionName: string): Promise<T[]> {
   }
 }
 
+export async function getDocument<T>(collectionName: string, id: string): Promise<T | null> {
+    const docRef = doc(firestore, collectionName, id);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+        return mapAndSerialize<T>(docSnap as any);
+    } else {
+        return null;
+    }
+}
+
 
 // Tour Client Actions
 export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
