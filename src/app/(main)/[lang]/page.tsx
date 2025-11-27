@@ -1,4 +1,3 @@
-
 'use client';
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
@@ -18,6 +17,7 @@ import { Slider } from '@/components/Slider';
 import FeaturedTours from './_components/FeaturedTours';
 import { DictionaryProvider, useDictionary } from '@/context/DictionaryContext';
 import { Send } from 'lucide-react';
+import AboutSection from './_components/AboutSection';
 
 // --- Helper Components ---
 
@@ -206,6 +206,7 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+      <AboutSection lang={lang} />
       <AITripPlannerSection dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt
         posts={posts.slice(0, 3)}
@@ -215,5 +216,3 @@ export default function HomePage() {
     </DictionaryProvider>
   );
 }
-
-    
