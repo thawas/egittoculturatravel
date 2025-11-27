@@ -1,6 +1,5 @@
 
 
-
 export type Direction = 'ltr' | 'rtl';
 
 export type Currency = {
@@ -190,4 +189,19 @@ export interface Visit {
     id: string;
     date: string; // YYYY-MM-DD
     count: number;
+}
+
+export interface GalleryImage {
+    id: string;
+    originalUrl: string;
+    optimizedUrl?: string;
+    thumbnailUrl?: string;
+    externalUrlBackup?: string;
+    title?: LocalizedString;
+    altText?: LocalizedString;
+    description?: LocalizedString;
+    albumId?: string;
+    categoryIds?: string[];
+    tags?: string[];
+    createdAt?: string; // ISO string
 }

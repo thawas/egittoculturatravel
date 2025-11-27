@@ -3,7 +3,7 @@
 'use client';
 import { firestore, storage } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage } from "./definitions";
 import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
@@ -270,6 +270,67 @@ export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor'
     }
     const userDocRef = doc(firestore, 'users', uid);
     await setDoc(userDocRef, { role }, { merge: true });
+}
+
+// Gallery Image Client Actions
+export async function saveGalleryImageClient(
+    imageData: Partial<GalleryImage>, 
+    id?: string, 
+    file?: File,
+    onProgress?: (progress: number) => void
+): Promise<string> {
+    const dataToSave: Partial<GalleryImage> = { ...imageData };
+    
+    if (file) {
+        const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, file);
+
+        await new Promise<void>((resolve, reject) => {
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    onProgress?.(progress);
+                },
+                (error) => {
+                    console.error("Upload failed:", error);
+                    reject(error);
+                },
+                async () => {
+                    const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                    dataToSave.originalUrl = downloadURL;
+                    dataToSave.thumbnailUrl = downloadURL; // For simplicity, use same URL for thumb
+                    if (!dataToSave.title?.en) {
+                       dataToSave.title = { en: file.name };
+                    }
+                    resolve();
+                }
+            );
+        });
+    }
+
+    if (!id) {
+        dataToSave.createdAt = serverTimestamp();
+    }
+
+    return saveDocument('gallery-images', dataToSave, id);
+}
+
+export async function deleteGalleryImageClient(id: string, fileUrl: string): Promise<void> {
+    // Delete the file from storage
+    if (fileUrl && fileUrl.includes('firebasestorage.googleapis.com')) {
+        try {
+            const fileRef = ref(storage, fileUrl);
+            await deleteObject(fileRef);
+        } catch (error: any) {
+            // If the file doesn't exist, we can ignore the error.
+            if (error.code !== 'storage/object-not-found') {
+                console.error("Error deleting file from storage:", error);
+                throw error; // Re-throw if it's not a 'not found' error
+            }
+        }
+    }
+    // Delete the document from Firestore
+    return deleteDocument('gallery-images', id);
 }
 
 
@@ -662,4 +723,3 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
   }
 }
     
-

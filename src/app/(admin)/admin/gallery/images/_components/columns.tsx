@@ -12,7 +12,22 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { deleteGalleryImageClient } from '@/lib/client-data';
+
 
 type ColumnsProps = {
   refetch: () => void;
@@ -91,6 +106,24 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
   {
     id: 'actions',
     cell: ({ row }) => {
+       const image = row.original;
+       const handleDelete = async () => {
+         try {
+            await deleteGalleryImageClient(image.id, image.originalUrl);
+            toast({
+                title: "Success",
+                description: "Image deleted successfully.",
+            });
+            refetch();
+         } catch (error) {
+             toast({
+                variant: "destructive",
+                title: "Error",
+                description: `Failed to delete image: ${(error as Error).message}`,
+            });
+         }
+       }
+
       return (
         <div className="text-right">
           <DropdownMenu>
@@ -101,8 +134,28 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem disabled>Edit (Phase 2)</DropdownMenuItem>
-              <DropdownMenuItem disabled className="text-red-600">Delete (Phase 2)</DropdownMenuItem>
+               <DropdownMenuLabel>Actions</DropdownMenuLabel>
+               <DropdownMenuItem disabled>Edit</DropdownMenuItem>
+               <DropdownMenuSeparator />
+               <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                     <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                      <span className="w-full text-red-600">Delete</span>
+                      </DropdownMenuItem>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the image from storage.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDelete} className='bg-red-600 hover:bg-red-700'>Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

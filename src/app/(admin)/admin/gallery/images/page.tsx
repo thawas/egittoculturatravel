@@ -9,11 +9,21 @@ import { columns } from './_components/columns';
 import { Button } from '@/components/ui/button';
 import { UploadCloud } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import MultiImageUploader from './_components/MultiImageUploader';
 
 export default function AdminGalleryImagesPage() {
   const [items, setItems] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
+  const [isUploaderOpen, setIsUploaderOpen] = useState(false);
 
   const fetchData = () => {
     startTransition(async () => {
@@ -46,10 +56,26 @@ export default function AdminGalleryImagesPage() {
             View all migrated and uploaded images.
           </p>
         </div>
-        <Button disabled>
-          <UploadCloud className="mr-2 h-4 w-4" />
-          Upload (Phase 2)
-        </Button>
+        <Dialog open={isUploaderOpen} onOpenChange={setIsUploaderOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <UploadCloud className="mr-2 h-4 w-4" />
+              Upload Images
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[625px]">
+            <DialogHeader>
+              <DialogTitle>Upload New Images</DialogTitle>
+              <DialogDescription>
+                Drag and drop files or click to select images to upload to your gallery.
+              </DialogDescription>
+            </DialogHeader>
+            <MultiImageUploader 
+                onUploadComplete={fetchData} 
+                onClose={() => setIsUploaderOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
       <DataTable
         columns={columns({ refetch: fetchData })}
