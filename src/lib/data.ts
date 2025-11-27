@@ -215,13 +215,19 @@ export async function deleteLocalization(key: string) {
 
 // Settings
 export async function getSiteSettings(): Promise<SiteSettings | null> {
-    const { adminDb } = await getAdminServices();
-    const settingsDocRef = adminDb.doc("settings/site");
-    const docSnap = await settingsDocRef.get();
-    if (docSnap.exists) {
-        return mapAndSerialize<SiteSettings>(docSnap);
-    } else {
-        console.warn("Site settings document not found at /settings/site");
+    try {
+        const { adminDb } = await getAdminServices();
+        const settingsDocRef = adminDb.doc("settings/site");
+        const docSnap = await settingsDocRef.get();
+        if (docSnap.exists) {
+            return mapAndSerialize<SiteSettings>(docSnap);
+        } else {
+            console.warn("Site settings document not found at /settings/site. This is normal on first run.");
+            return null;
+        }
+    } catch (error) {
+        console.error("Could not fetch site settings from Firestore:", error);
+        // Return null instead of throwing an error to prevent crashes during build.
         return null;
     }
 }
