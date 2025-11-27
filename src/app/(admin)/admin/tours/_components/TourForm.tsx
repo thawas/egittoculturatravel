@@ -32,6 +32,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import SingleImageSelector from './SingleImageSelector';
 import ImageGalleryInput from './ImageGalleryInput';
+import MarkdownEditor from './MarkdownEditor';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -337,7 +338,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                 <FormItem>
                                     <FormLabel>Description ({lang.name})</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder={`A brief description in ${lang.name}`} {...field} rows={10} value={field.value || ''} />
+                                        <MarkdownEditor placeholder={`A brief description in ${lang.name}`} {...field} rows={10} value={field.value || ''} />
                                     </FormControl>
                                     <FormDescription>Markdown is supported for rich text formatting.</FormDescription>
                                     <FormMessage />
@@ -540,7 +541,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                             <FormItem>
                                             <FormLabel>Description ({lang.name})</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder={`Day ${index + 1} activities in ${lang.name}`} {...field} rows={5} value={field.value ?? ''} />
+                                                <MarkdownEditor placeholder={`Day ${index + 1} activities in ${lang.name}`} {...field} rows={5} value={field.value ?? ''} />
                                             </FormControl>
                                             <FormMessage />
                                             </FormItem>
@@ -728,5 +729,4 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
-
     
