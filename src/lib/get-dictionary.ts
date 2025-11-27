@@ -47,7 +47,7 @@ export const getDictionary = async (locale: Locale) => {
                     Object.assign(target, { [key]: {} });
                 }
                 mergeDeep(target[key], source[key]);
-            } else {
+            } else if (source[key] !== undefined) { // Ensure not to merge undefined values
                 Object.assign(target, { [key]: source[key] });
             }
         }

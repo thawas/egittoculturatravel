@@ -102,7 +102,7 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
                     <NavLink href="/admin/content/about"><Info className="mr-2 h-4 w-4" />About Page</NavLink>
                 )}
                 {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/content"><FileText className="mr-2 h-4 w-4" />Content</NavLink>
+                    <NavLink href="/admin/content"><FileText className="mr-2 h-4 w-4" />Content Strings</NavLink>
                 )}
                 {['admin', 'editor'].includes(role || '') && (
                     <NavLink href="/admin/categories"><Palette className="mr-2 h-4 w-4" />Categories</NavLink>

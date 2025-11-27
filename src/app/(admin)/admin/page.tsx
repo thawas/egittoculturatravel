@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, UserCog, FileText, TrendingUp, Eye } from "lucide-react";
+import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, UserCog, FileText, TrendingUp, Eye, Wrench, Info } from "lucide-react";
 import { useAuthorizedUser } from "@/hooks/useAdminUser";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState, useTransition } from "react";
@@ -16,7 +16,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const allAdminSections = [
     { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages.", roles: ['admin', 'editor'] },
     { name: "Manage Posts", href: "/admin/posts", icon: Newspaper, description: "Write and manage blog posts.", roles: ['admin', 'editor'] },
-    { name: "Manage Content", href: "/admin/content", icon: FileText, description: "Manage site-wide text and translations.", roles: ['admin', 'editor'] },
+    { name: "About Page Content", href: "/admin/content/about", icon: Info, description: "Edit the content of the 'About Us' page.", roles: ['admin', 'editor'] },
+    { name: "Content Strings", href: "/admin/content", icon: FileText, description: "Manage site-wide text and translations.", roles: ['admin', 'editor'] },
     { name: "Manage Categories", href: "/admin/categories", icon: Palette, description: "Organize your tours and posts.", roles: ['admin', 'editor'] },
     { name: "Manage Sliders", href: "/admin/sliders", icon: Image, description: "Control the homepage hero slider.", roles: ['admin', 'editor'] },
     { name: "Manage Testimonials", href: "/admin/testimonials", icon: Star, description: "Curate customer testimonials.", roles: ['admin', 'editor'] },
@@ -24,6 +25,7 @@ const allAdminSections = [
     { name: "Manage Orders", href: "/admin/orders", icon: ShoppingCart, description: "View tour bookings and requests.", roles: ['admin', 'editor'] },
     { name: "Manage Users", href: "/admin/users", icon: UserCog, description: "Manage user roles and permissions.", roles: ['admin'] },
     { name: "Localization", href: "/admin/localization", icon: Languages, description: "Manage site languages and currencies.", roles: ['admin'] },
+    { name: "Tools", href: "/admin/tools", icon: Wrench, description: "One-off tools for site maintenance.", roles: ['admin'] },
     { name: "Site Settings", href: "/admin/settings", icon: Settings, description: "Configure global site settings.", roles: ['admin'] },
 ];
 
