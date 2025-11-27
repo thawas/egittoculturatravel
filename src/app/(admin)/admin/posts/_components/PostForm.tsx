@@ -217,7 +217,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                 <FormControl>
                     <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ''} />
                 </FormControl>
-                {watchedImageUrl && (
+                {typeof watchedImageUrl === 'string' && watchedImageUrl && (
                     <div className="mt-2 relative h-48 w-full max-w-sm">
                         <Image src={watchedImageUrl} alt="Featured image preview" fill className="object-contain rounded-md" />
                     </div>
