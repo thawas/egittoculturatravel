@@ -59,13 +59,14 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
             const buttonText = slider.buttonText?.[lang] || slider.buttonText?.['en'] || dictionary?.slider.default_cta;
             const overlayOpacity = (slider.overlayOpacity ?? 50) / 100;
             const overlayColor = hexToRgba(slider.overlayColor || '#000000', overlayOpacity);
+            const imageSrc = slider.imageUrl;
 
             return (
                 <CarouselItem key={slider.id}>
                     <div className="h-[70vh] md:h-[80vh] relative">
-                      {slider.imageUrl && (
+                      {imageSrc && (
                         <Image
-                            src={slider.imageUrl}
+                            src={imageSrc}
                             alt={title}
                             fill
                             className="object-cover"

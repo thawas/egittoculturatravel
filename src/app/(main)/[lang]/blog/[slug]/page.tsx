@@ -91,6 +91,7 @@ export default function BlogPostPage() {
 
     const title = post.title?.[lang] || post.title?.['en'] || '';
     const content = post.content?.[lang] || post.content?.['en'] || '';
+    const imageSrc = post.imageUrl;
 
     return (
         <div className="container mx-auto py-12 px-4 max-w-4xl">
@@ -125,10 +126,10 @@ export default function BlogPostPage() {
                     </div>
                 </header>
                 
-                {post.imageUrl && (
+                {imageSrc && (
                     <div className="relative h-96 rounded-lg overflow-hidden mb-8">
                         <Image 
-                            src={post.imageUrl}
+                            src={imageSrc}
                             alt={title || 'Blog post image'}
                             fill
                             className="object-cover"

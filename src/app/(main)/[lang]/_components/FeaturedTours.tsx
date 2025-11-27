@@ -29,13 +29,14 @@ export default function FeaturedTours({ tours, dictionary, lang }: FeaturedTours
                 if (!tourSlug || !lang) return null;
 
                 const linkHref = `/${lang}/tours/${tourSlug}`;
+                const imageSrc = tour.imageUrl ? tour.imageUrl : `https://picsum.photos/seed/${tour.id}/600/400`;
 
                 return (
                     <Card key={tour.id} className="overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300 flex flex-col">
                        <CardHeader className="p-0">
                          <Link href={linkHref} className="block relative h-60 w-full">
                             <Image
-                                src={tour.imageUrl ? tour.imageUrl : `https://picsum.photos/seed/${tour.id}/600/400`}
+                                src={imageSrc}
                                 alt={tourTitle || 'Tour image'}
                                 fill
                                 className="object-cover"

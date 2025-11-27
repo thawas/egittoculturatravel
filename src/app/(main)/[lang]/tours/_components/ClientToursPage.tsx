@@ -166,13 +166,14 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                     if (!tourSlug) return null;
                     const linkHref = `/${lang}/tours/${tourSlug}`;
                     const priceInfo = getFormattedPrice(tour.price);
+                    const imageSrc = tour.imageUrl ? tour.imageUrl : `https://picsum.photos/seed/${tour.id}/600/400`;
 
                     return (
                         <Card key={tour.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
                             <Link href={linkHref}>
                                 <div className="relative h-64 w-full">
                                 <Image
-                                    src={tour.imageUrl ? tour.imageUrl : `https://picsum.photos/seed/${tour.id}/600/400`}
+                                    src={imageSrc}
                                     alt={tourTitle || 'Tour image'}
                                     fill
                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
