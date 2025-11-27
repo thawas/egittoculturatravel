@@ -7,13 +7,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Image as ImageIcon, CheckCircle, AlertCircle, Loader2, Copy } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { getToursClient, saveTourClient, getPostsClient, savePostClient, getSlidersClient, saveSliderClient, getSiteSettingsClient, saveSiteSettingsClient } from '@/lib/client-data';
-import { Tour, Post, Slider, SiteSettings } from '@/lib/definitions';
+import { getToursClient, saveTourClient, getPostsClient, savePostClient, getSlidersClient, saveSliderClient, getSiteSettingsClient, saveSiteSettingsClient, saveDocument } from '@/lib/client-data';
+import { Tour, Post, Slider, SiteSettings, GalleryImage } from '@/lib/definitions';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { app } from '@/firebase/client';
 import { useToast } from '@/hooks/use-toast';
 import { fetchImageAction } from '@/lib/upload-action';
-import { saveDocument } from '@/lib/data';
 
 interface LogEntry {
   type: 'info' | 'success' | 'error';
@@ -44,8 +43,10 @@ const initialMigrationState: MigrationState = {
 const storage = getStorage(app);
 
 async function migrateImageClient(url: string, docId: string, fieldName: string): Promise<{ success: boolean; newUrl?: string; error?: string }> {
-    if (!url || typeof url !== 'string' || url.includes('firebasestorage.googleapis.com') || url.includes('storage.googleapis.com')) {
-        return { success: false, error: `Skipping (already in storage or empty/invalid url)` };
+    // Check if the URL is valid and if it's already in the correct gallery-images folder.
+    // The encoded version of '/' is '%2F'.
+    if (!url || typeof url !== 'string' || url.includes('/gallery-images%2F')) {
+        return { success: false, error: `Skipping (already in gallery-images or invalid URL)` };
     }
 
     try {
@@ -65,14 +66,17 @@ async function migrateImageClient(url: string, docId: string, fieldName: string)
         
         const newUrl = await getDownloadURL(snapshot.ref);
 
-        // Also create a document in gallery-images collection
-        await setDoc(doc(firestore, "gallery-images", `${docId}-${fieldName}`), {
+        // Create a document in gallery-images collection
+        const imageDoc: Partial<GalleryImage> = {
           originalUrl: newUrl,
           thumbnailUrl: newUrl,
           title: { en: fileName },
           externalUrlBackup: url,
           createdAt: new Date().toISOString(),
-        }, { merge: true });
+        };
+        
+        // Use the generic saveDocument from client-data
+        await saveDocument('gallery-images', imageDoc);
 
         return { success: true, newUrl };
 
@@ -425,7 +429,7 @@ export default function ImageMigrationPage() {
                 <ul className="list-disc pl-5 space-y-1">
                     <li>Run one migration at a time. This process can take a long time depending on the number of images.</li>
                     <li>Do not close this browser tab while a migration is in progress.</li>
-                    <li>The process is idempotent. It will skip images already in Firebase Storage.</li>
+                    <li>The process is idempotent. It will skip images already in the correct `gallery-images` folder.</li>
                 </ul>
             </AlertDescription>
         </Alert>
@@ -443,4 +447,3 @@ export default function ImageMigrationPage() {
     </div>
   );
 }
-
