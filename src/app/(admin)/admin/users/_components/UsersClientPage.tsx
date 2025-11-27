@@ -18,11 +18,11 @@ import {
 } from "@/components/ui/table"
 import { ShieldCheck, Edit, User, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { allAdminSections } from '../../roles/_components/RoleForm';
 
-const permissions = [
-    { role: 'Admin', description: 'Full access to all sections, including site settings, user management, and localization.', icon: ShieldCheck },
-    { role: 'Editor', description: 'Can create and manage content: Tours, Posts, Categories, Sliders, Testimonials, and Content pages.', icon: Edit },
-    { role: 'Customer', description: 'No access to the admin panel. This is the default role for any new user.', icon: User },
+const staticRolesForInfo = [
+    { name: 'Admin', description: 'Full access to all sections, including site settings, user management, and localization.', icon: ShieldCheck, permissions: ['all'] },
+    { name: 'Customer', description: 'No access to the admin panel. This is the default role for any new user.', icon: User, permissions: [] },
 ]
 
 export default function UsersClientPage() {
@@ -57,6 +57,21 @@ export default function UsersClientPage() {
     fetchData();
   }, []);
 
+  const getPermissionLabel = (permissionId: string) => {
+    const section = allAdminSections.find(s => s.id === permissionId);
+    return section?.label || permissionId;
+  };
+  
+  const displayedRoles = [
+      ...staticRolesForInfo,
+      ...roles.map(r => ({
+          name: r.name,
+          description: '',
+          icon: Edit,
+          permissions: r.permissions
+      }))
+  ]
+
   return (
     <div className="container mx-auto py-8 w-full">
       <div className="flex justify-between items-center mb-8">
@@ -66,7 +81,7 @@ export default function UsersClientPage() {
         </div>
       </div>
       
-      <div className="mb-8">
+       <div className="mb-8">
         <DataTable
           columns={columns({ refetch: fetchData, roles: roles })}
           data={users}
@@ -92,13 +107,25 @@ export default function UsersClientPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {permissions.map((perm) => (
-                        <TableRow key={perm.role}>
+                    {displayedRoles.map((role) => (
+                        <TableRow key={role.name}>
                             <TableCell className="font-semibold flex items-center gap-2">
-                                <perm.icon className="h-4 w-4 text-muted-foreground" />
-                                {perm.role}
+                                <role.icon className="h-4 w-4 text-muted-foreground" />
+                                {role.name}
                             </TableCell>
-                            <TableCell>{perm.description}</TableCell>
+                            <TableCell>
+                                {role.permissions.includes('all') ? (
+                                    <span className="font-medium text-primary">Full access to all sections</span>
+                                ) : role.permissions.length > 0 ? (
+                                    <div className="flex flex-wrap gap-1">
+                                        {role.permissions.map(p => (
+                                            <span key={p} className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded-full">{getPermissionLabel(p)}</span>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <span className="text-muted-foreground italic">No admin panel access</span>
+                                )}
+                            </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
