@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
@@ -39,6 +40,9 @@ async function getPageContent(lang: Locale) {
                 const docData = mapDocToData<Content>(docSnap as any);
                 const key = docData.id.replace(/-/g, '_');
                 contentData[key] = docData.value[lang] || docData.value['en'] || '';
+            } else {
+                const key = docSnap.id.replace(/-/g, '_');
+                contentData[key] = ''; // Set empty string if doc doesn't exist
             }
         });
         

@@ -61,11 +61,12 @@ export default function ClientTestimonialsPage({ lang, dictionary }: { testimoni
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial) => {
                 const authorName = testimonial.authorName?.[lang] || testimonial.authorName?.['en'];
+                const quote = testimonial.quote?.[lang] || testimonial.quote?.['en'];
                 return (
                     <Card key={testimonial.id} className="bg-card shadow-lg flex flex-col">
                     <CardContent className="p-6 flex flex-col flex-grow">
                         <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground flex-grow">
-                        {testimonial.quote?.[lang] || testimonial.quote?.['en']}
+                        {quote}
                         </blockquote>
                         <div className="flex items-center mt-6">
                         <Avatar className="h-12 w-12 mr-4">

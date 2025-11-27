@@ -89,8 +89,8 @@ export default function BlogPostPage() {
       );
   }
 
-    const title = post.title?.[lang] || post.title?.['en'];
-    const content = post.content?.[lang] || post.content?.['en'];
+    const title = post.title?.[lang] || post.title?.['en'] || '';
+    const content = post.content?.[lang] || post.content?.['en'] || '';
 
     return (
         <div className="container mx-auto py-12 px-4 max-w-4xl">

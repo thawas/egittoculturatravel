@@ -222,7 +222,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
                   {tourCategories.map(cat => (
                       <Link key={cat.id} href={`/${lang}/tours?category=${cat.slug}`}>
                          <span className="bg-secondary text-secondary-foreground text-sm font-medium me-2 px-2.5 py-0.5 rounded hover:bg-secondary/80 transition-colors">
-                          {cat.name[lang] || cat.name['en']}
+                          {cat.name?.[lang] || cat.name?.['en']}
                         </span>
                       </Link>
                   ))}

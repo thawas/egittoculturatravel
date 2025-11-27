@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -53,24 +54,25 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
     <Carousel className="w-full" opts={{ loop: true }}>
       <CarouselContent>
         {sliders.map((slider, index) => {
+            const title = slider.title?.[lang] || slider.title?.['en'] || '';
+            const description = slider.description?.[lang] || slider.description?.['en'] || '';
             const buttonText = slider.buttonText?.[lang] || slider.buttonText?.['en'] || dictionary?.slider.default_cta;
             const overlayOpacity = (slider.overlayOpacity ?? 50) / 100;
             const overlayColor = hexToRgba(slider.overlayColor || '#000000', overlayOpacity);
-            const description = slider.description?.[lang] || slider.description?.['en'];
 
             return (
                 <CarouselItem key={slider.id}>
                     <div className="h-[70vh] md:h-[80vh] relative">
                       <Image
                           src={slider.imageUrl}
-                          alt={slider.title?.[lang] || slider.title?.['en'] || 'Slider image'}
+                          alt={title}
                           fill
                           className="object-cover"
                           priority={index === 0}
                       />
                       <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white p-4" style={{ backgroundColor: overlayColor }}>
                           <h2 className="text-4xl md:text-6xl font-bold leading-tight">
-                            {slider.title?.[lang] || slider.title?.['en']}
+                            {title}
                           </h2>
                           <p className="text-lg md:text-2xl mt-4 max-w-3xl">
                             {trimText(description, 150)}

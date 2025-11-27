@@ -118,7 +118,7 @@ export default function TourFilters({
             {parentCategories.map(parentCat => (
                 childCategoriesByParentId[parentCat.id] && (
                     <div key={parentCat.id} className="space-y-2 pt-2">
-                        <Label className="font-semibold">{parentCat.name[lang] || parentCat.name['en']}</Label>
+                        <Label className="font-semibold">{parentCat.name?.[lang] || parentCat.name?.['en']}</Label>
                          <div className="pl-4 space-y-2">
                             {childCategoriesByParentId[parentCat.id].map(childCat => (
                                 <div key={childCat.id} className="flex items-center space-x-2">
@@ -128,7 +128,7 @@ export default function TourFilters({
                                         onCheckedChange={(checked) => handleCategoryChange(childCat.id, !!checked)}
                                     />
                                     <Label htmlFor={`cat-${childCat.id}`} className="font-normal">
-                                        {childCat.name[lang] || childCat.name['en']}
+                                        {childCat.name?.[lang] || childCat.name?.['en']}
                                     </Label>
                                 </div>
                             ))}

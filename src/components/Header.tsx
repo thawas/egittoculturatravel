@@ -113,7 +113,7 @@ export const Header = ({ lang }: { lang: Locale }) => {
                   className="hover:text-accent transition-colors"
                    style={headerStyle}
                 >
-                  {dictionary.navigation[link.label]}
+                  {dictionary.navigation[link.label] || link.label}
                 </Link>
               ))}
             </nav>
@@ -138,7 +138,7 @@ export const Header = ({ lang }: { lang: Locale }) => {
                         style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        {dictionary.navigation[link.label]}
+                        {dictionary.navigation[link.label] || link.label}
                       </Link>
                     ))}
                   </div>

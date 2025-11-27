@@ -115,10 +115,10 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
               filtered.sort((a,b) => (b.price || 0) - (a.price || 0));
               break;
           case 'name-asc':
-              filtered.sort((a,b) => (a.title[lang] || a.title['en'] || '').localeCompare(b.title[lang] || b.title['en'] || ''));
+              filtered.sort((a,b) => (a.title?.[lang] || a.title?.['en'] || '').localeCompare(b.title?.[lang] || b.title?.['en'] || ''));
               break;
           case 'name-desc':
-              filtered.sort((a,b) => (b.title[lang] || b.title['en'] || '').localeCompare(a.title[lang] || a.title['en'] || ''));
+              filtered.sort((a,b) => (b.title?.[lang] || b.title?.['en'] || '').localeCompare(a.title?.[lang] || a.title?.['en'] || ''));
               break;
       }
       

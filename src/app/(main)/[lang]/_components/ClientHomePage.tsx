@@ -38,6 +38,10 @@ const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Lo
             router.push(`/${lang}/trip-planner?${params.toString()}`);
         });
     };
+    
+    const aiTripTitle = settings?.aiTripTitle?.[lang] || settings?.aiTripTitle?.['en'] || dictionary.home.ai_trip.title;
+    const aiTripDescription = settings?.aiTripDescription?.[lang] || settings?.aiTripDescription?.['en'] || dictionary.home.ai_trip.description;
+
 
     return (
     <div className="bg-gray-50 py-16">
@@ -46,10 +50,10 @@ const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Lo
                 <div>
                     <h2 className="text-3xl font-bold mb-4 flex items-center gap-3">
                         <Bot className="h-8 w-8 text-primary" />
-                        {settings?.aiTripTitle?.[lang] || dictionary.home.ai_trip.title}
+                        {aiTripTitle}
                     </h2>
                     <div className="w-16 h-1 bg-accent mb-6"></div>
-                    <p className="text-muted-foreground mb-8">{settings?.aiTripDescription?.[lang] || dictionary.home.ai_trip.description}</p>
+                    <p className="text-muted-foreground mb-8">{aiTripDescription}</p>
                     <form className="space-y-4" onSubmit={handleSubmit}>
                         <Textarea 
                             placeholder={dictionary.home.ai_trip.placeholder} 
@@ -92,8 +96,8 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">{dictionary.home.discover.description}</p>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {posts.map(post => {
-                        const title = post.title?.[lang] || post.title?.['en'];
-                        const content = post.content?.[lang] || post.content?.['en'];
+                        const title = post.title?.[lang] || post.title?.['en'] || '';
+                        const content = post.content?.[lang] || post.content?.['en'] || '';
                         const slug = post.slug?.[lang] || post.slug?.['en'];
 
                         if (!slug) return null;
@@ -197,5 +201,3 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
     </>
   );
 }
-
-    
