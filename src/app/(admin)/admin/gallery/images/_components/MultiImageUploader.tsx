@@ -101,9 +101,6 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
             title: 'Some Uploads Failed',
             description: `Could not upload ${failedUploads.length} image(s). Check status below.`,
         });
-    } else if (successfulUploads.length > 0) {
-        // Only close if all uploads were successful
-        onClose();
     }
   };
 
@@ -183,7 +180,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">
-              Cancel
+              Close
             </Button>
           </DialogClose>
         </DialogFooter>

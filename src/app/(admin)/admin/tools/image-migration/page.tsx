@@ -13,6 +13,7 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { app } from '@/firebase/client';
 import { useToast } from '@/hooks/use-toast';
 import { fetchImageAction } from '@/lib/upload-action';
+import { saveDocument } from '@/lib/data';
 
 interface LogEntry {
   type: 'info' | 'success' | 'error';
@@ -57,12 +58,22 @@ async function migrateImageClient(url: string, docId: string, fieldName: string)
         
         const fileExtension = fetchResult.contentType?.split('/')[1] || 'jpg';
         const fileName = `${docId}-${fieldName}-${Date.now()}.${fileExtension}`;
-        const filePath = `migrated-images/${fileName}`;
+        const filePath = `gallery-images/${fileName}`;
         const storageRef = ref(storage, filePath);
 
         const snapshot = await uploadBytes(storageRef, imageBlob);
         
         const newUrl = await getDownloadURL(snapshot.ref);
+
+        // Also create a document in gallery-images collection
+        await setDoc(doc(firestore, "gallery-images", `${docId}-${fieldName}`), {
+          originalUrl: newUrl,
+          thumbnailUrl: newUrl,
+          title: { en: fileName },
+          externalUrlBackup: url,
+          createdAt: new Date().toISOString(),
+        }, { merge: true });
+
         return { success: true, newUrl };
 
     } catch (error) {
@@ -432,3 +443,4 @@ export default function ImageMigrationPage() {
     </div>
   );
 }
+

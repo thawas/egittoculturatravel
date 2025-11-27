@@ -593,3 +593,4 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
     return [];
   }
 }
+

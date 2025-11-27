@@ -70,7 +70,10 @@ export default function AdminGalleryImagesPage() {
               </DialogDescription>
             </DialogHeader>
             <MultiImageUploader 
-                onUploadComplete={fetchData} 
+                onUploadComplete={() => {
+                    fetchData();
+                    setIsUploaderOpen(false);
+                }} 
                 onClose={() => setIsUploaderOpen(false)}
             />
           </DialogContent>
@@ -86,3 +89,4 @@ export default function AdminGalleryImagesPage() {
     </div>
   );
 }
+
