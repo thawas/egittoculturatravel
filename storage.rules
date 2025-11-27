@@ -10,13 +10,17 @@ service firebase.storage {
       allow read;
     }
 
-    // Allow authenticated users to write to the gallery-images folder.
-    match /gallery-images/{userId}/{allPaths=**} {
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-    
+    // Allow authenticated users to write to the uploads folder.
+    // The server action will use admin privileges and bypass this, but it's good practice.
     match /uploads/{allPaths=**} {
       allow write: if request.auth != null;
+    }
+
+    // Allow writes to gallery-images folder by authenticated users.
+    // This is the rule that would be used for client-side uploads.
+    // The server-side upload will bypass this rule with admin privileges.
+    match /gallery-images/{allPaths=**} {
+        allow write: if request.auth != null;
     }
   }
 }
