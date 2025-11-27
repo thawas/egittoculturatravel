@@ -1,19 +1,19 @@
-'use client';
 
 import { Locale } from '@/i18n-config';
 import ClientLayout from './_components/ClientLayout';
-import { useParams } from 'next/navigation';
+import { getDictionary } from '@/lib/get-dictionary';
 
-export default function LangLayout({
+export default async function LangLayout({
   children,
+  params: { lang },
 }: {
   children: React.ReactNode;
+  params: { lang: Locale };
 }) {
-  const params = useParams();
-  const lang = params.lang as Locale;
+  const dictionary = await getDictionary(lang);
 
   return (
-      <ClientLayout lang={lang}>
+      <ClientLayout lang={lang} dictionary={dictionary}>
         {children}
       </ClientLayout>
   );

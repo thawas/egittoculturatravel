@@ -11,7 +11,7 @@ import { Post } from '@/lib/definitions';
 import { getPostsClient } from '@/lib/client-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useParams } from 'next/navigation';
-import { getDictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryContext';
 
 function BlogPageSkeleton() {
     return (
@@ -39,23 +39,17 @@ export default function BlogPage() {
   const [loading, setLoading] = useState(true);
   const params = useParams();
   const lang = params.lang as Locale;
-  const [dictionary, setDictionary] = useState<any>(null);
+  const { dictionary } = useDictionary();
 
 
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const [fetchedPosts, dict] = await Promise.all([
-        getPostsClient(false),
-        getDictionary(lang)
-      ]);
+      const fetchedPosts = await getPostsClient(false);
       setPosts(fetchedPosts);
-      setDictionary(dict);
       setLoading(false);
     }
-    if (lang) {
-      fetchData();
-    }
+    fetchData();
   }, [lang]);
 
   if (loading || !dictionary) {

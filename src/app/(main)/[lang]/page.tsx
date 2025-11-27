@@ -1,29 +1,14 @@
 
-'use client';
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import ClientHomePage from "./_components/ClientHomePage";
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 
-export default function HomePage() {
-  const params = useParams();
-  const lang = params.lang as Locale;
-  const [dictionary, setDictionary] = useState<any>(null);
-
-  useEffect(() => {
-    if (!lang) return;
-    const fetchDictionary = async () => {
-      const dict = await getDictionary(lang);
-      setDictionary(dict);
-    };
-    fetchDictionary();
-  }, [lang]);
-
-  if (!dictionary) {
-    return null; 
-  }
-
+export default async function HomePage({
+  params: { lang },
+}: {
+  params: { lang: Locale };
+}) {
+  const dictionary = await getDictionary(lang);
   return (
       <ClientHomePage dictionary={dictionary} />
   );

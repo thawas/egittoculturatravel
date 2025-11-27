@@ -12,19 +12,12 @@ import { Footer } from '@/components/Footer';
 export default function ClientLayout({
   children,
   lang,
+  dictionary
 }: {
   children: React.ReactNode;
   lang: Locale;
+  dictionary: any;
 }) {
-  const [dictionary, setDictionary] = useState<any>(null);
-
-  useEffect(() => {
-    const fetchDictionary = async () => {
-      const dict = await getDictionary(lang);
-      setDictionary(dict);
-    };
-    fetchDictionary();
-  }, [lang]);
 
   if (!dictionary) {
     return (

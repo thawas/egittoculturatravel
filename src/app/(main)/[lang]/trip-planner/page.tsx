@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import OrderForm from '../tours/[slug]/_components/OrderForm';
-import { getDictionary } from '@/lib/get-dictionary';
+import { useDictionary } from '@/context/DictionaryContext';
 import { toast } from '@/hooks/use-toast';
 
 function ItineraryResult() {
@@ -27,10 +27,10 @@ function ItineraryResult() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [showBookingForm, setShowBookingForm] = useState(false);
-    const [dictionary, setDictionary] = useState<any>(null);
+    const { dictionary } = useDictionary();
 
     useEffect(() => {
-        if (!lang) return;
+        if (!lang || !dictionary) return;
         
         const fetchDeps = async () => {
             if (!query) {
@@ -38,8 +38,6 @@ function ItineraryResult() {
                 setLoading(false);
                 return;
             }
-            const dict = await getDictionary(lang);
-            setDictionary(dict);
 
             setLoading(true);
             setError('');
@@ -58,7 +56,7 @@ function ItineraryResult() {
         };
 
         fetchDeps();
-    }, [query, lang]);
+    }, [query, lang, dictionary]);
 
     if (!dictionary) {
         return <Skeleton className="w-full h-screen" />;

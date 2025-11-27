@@ -1,25 +1,12 @@
 
 'use client';
-import { getDictionary } from "@/lib/get-dictionary";
-import { Locale } from "@/i18n-config";
 import ClientToursPage from "./_components/ClientToursPage";
-import { useEffect, useState, Suspense } from "react";
-import { useParams } from "next/navigation";
+import { Suspense } from "react";
+import { useDictionary } from "@/context/DictionaryContext";
 
 function ToursPageContent() {
-  const params = useParams();
-  const lang = params.lang as Locale | null;
-  const [dictionary, setDictionary] = useState<any>(null);
+  const { dictionary } = useDictionary();
   
-  useEffect(() => {
-    if (!lang) return;
-    const fetchDictionary = async () => {
-      const dict = await getDictionary(lang);
-      setDictionary(dict);
-    };
-    fetchDictionary();
-  }, [lang]);
-
   if (!dictionary) {
     return null;
   }
