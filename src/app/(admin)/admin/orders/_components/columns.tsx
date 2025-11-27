@@ -5,13 +5,6 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Order } from '@/lib/definitions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 
 interface ColumnsProps {
   onViewDetails: (order: Order) => void;
@@ -61,19 +54,9 @@ export const columns = ({ onViewDetails }: ColumnsProps): ColumnDef<Order>[] => 
         const order = row.original;
         return (
           <div className="text-right">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                  <span className="sr-only">Open menu</span>
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onViewDetails(order)}>
-                  View Details
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button variant="ghost" onClick={() => onViewDetails(order)}>
+              View Details
+            </Button>
           </div>
         );
       },
