@@ -14,6 +14,7 @@ import FirebaseUI from '../../_components/FirebaseUI';
 import { Loader } from 'lucide-react';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const { user, loading, auth } = useFirebase();
@@ -93,6 +94,9 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </div>
+       <div className="absolute bottom-4 right-4 z-10 text-xs text-center text-gray-500">
+            Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+        </div>
     </div>
   );
 }

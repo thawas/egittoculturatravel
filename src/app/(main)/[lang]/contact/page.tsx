@@ -14,6 +14,9 @@ import { saveOrderClient } from "@/lib/client-data";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { useParams } from "next/navigation";
+import { getSiteSettingsClient } from "@/lib/client-data";
+import { SiteSettings } from "@/lib/definitions";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const contactFormSchema = z.object({
     name: z.string().min(2, 'Name is required'),
@@ -118,17 +121,37 @@ export default function ContactPage() {
     const params = useParams();
     const lang = params.lang as Locale;
     const [dictionary, setDictionary] = useState<any>(null);
+    const [settings, setSettings] = useState<SiteSettings | null>(null);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (lang) {
-            getDictionary(lang).then(setDictionary);
-        }
+        const fetchData = async () => {
+            if (lang) {
+                setLoading(true);
+                const [dict, siteSettings] = await Promise.all([
+                    getDictionary(lang),
+                    getSiteSettingsClient()
+                ]);
+                setDictionary(dict);
+                setSettings(siteSettings);
+                setLoading(false);
+            }
+        };
+        fetchData();
     }, [lang]);
 
-    if (!dictionary) {
+    if (loading || !dictionary) {
         return (
             <div className="container mx-auto py-12 px-4">
-                {/* Skeleton state or loader */}
+                <Skeleton className="h-10 w-1/2 mx-auto mb-8" />
+                <div className="grid md:grid-cols-2 gap-12">
+                    <Skeleton className="h-96 w-full" />
+                    <div className="space-y-8">
+                        <Skeleton className="h-24 w-full" />
+                        <Skeleton className="h-24 w-full" />
+                        <Skeleton className="h-24 w-full" />
+                    </div>
+                </div>
             </div>
         );
     }
@@ -145,18 +168,24 @@ export default function ContactPage() {
           <ContactForm dictionary={dictionary} />
         </div>
         <div className="space-y-8">
-          <div className="bg-card p-8 rounded-lg shadow-md">
-            <h3 className="text-xl font-semibold">Our Office</h3>
-            <p className="text-muted-foreground mt-2">123 Nile Street, Cairo, Egypt</p>
-          </div>
-          <div className="bg-card p-8 rounded-lg shadow-md">
-            <h3 className="text-xl font-semibold">Email Us</h3>
-            <p className="text-muted-foreground mt-2">contact@egittoculturatravel.com</p>
-          </div>
-          <div className="bg-card p-8 rounded-lg shadow-md">
-            <h3 className="text-xl font-semibold">Call Us</h3>
-            <p className="text-muted-foreground mt-2">+20 123 456 7890</p>
-          </div>
+            {settings?.address && (
+                <div className="bg-card p-8 rounded-lg shadow-md">
+                    <h3 className="text-xl font-semibold">Our Office</h3>
+                    <p className="text-muted-foreground mt-2">{settings.address}</p>
+                </div>
+            )}
+             {settings?.contactEmail && (
+                <div className="bg-card p-8 rounded-lg shadow-md">
+                    <h3 className="text-xl font-semibold">Email Us</h3>
+                    <p className="text-muted-foreground mt-2">{settings.contactEmail}</p>
+                </div>
+             )}
+             {settings?.contactPhone && (
+                <div className="bg-card p-8 rounded-lg shadow-md">
+                    <h3 className="text-xl font-semibold">Call Us</h3>
+                    <p className="text-muted-foreground mt-2">{settings.contactPhone}</p>
+                </div>
+             )}
         </div>
       </div>
     </div>
