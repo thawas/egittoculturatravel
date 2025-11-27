@@ -14,36 +14,41 @@ let adminAuth: admin.auth.Auth;
 let adminStorage: admin.storage.Storage;
 let initError: Error | null = null;
 
-try {
-    if (getApps().length) {
-        adminApp = getApp();
-    } else {
-        const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-        if (serviceAccountJson) {
-            const serviceAccount = JSON.parse(serviceAccountJson);
-            adminApp = initializeApp({
-                credential: admin.credential.cert(serviceAccount),
-                storageBucket: firebaseConfig.storageBucket,
-            });
+function initializeAdminApp() {
+    try {
+        if (getApps().length) {
+            adminApp = getApp();
         } else {
-             adminApp = initializeApp({
-                credential: admin.credential.applicationDefault(),
-                storageBucket: firebaseConfig.storageBucket,
-            });
+            const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+            if (serviceAccountJson) {
+                const serviceAccount = JSON.parse(serviceAccountJson);
+                adminApp = initializeApp({
+                    credential: admin.credential.cert(serviceAccount),
+                    storageBucket: firebaseConfig.storageBucket,
+                });
+            } else {
+                 adminApp = initializeApp({
+                    credential: admin.credential.applicationDefault(),
+                    storageBucket: firebaseConfig.storageBucket,
+                });
+            }
         }
+        adminDb = getFirestore(adminApp);
+        adminAuth = getAuth(adminApp);
+        adminStorage = getStorage(adminApp);
+    } catch (e: any) {
+        console.error('CRITICAL: Firebase admin initialization failed.', e.message);
+        // Set a specific, checkable error message
+        initError = new Error(
+            'Firebase Admin SDK failed to initialize. ' +
+            'This is likely due to missing or invalid server credentials. ' +
+            'Ensure the FIREBASE_SERVICE_ACCOUNT_JSON environment variable is correctly set for your deployment environment.'
+        );
     }
-    adminDb = getFirestore(adminApp);
-    adminAuth = getAuth(adminApp);
-    adminStorage = getStorage(adminApp);
-} catch (e: any) {
-    console.error('CRITICAL: Firebase admin initialization failed.', e);
-    initError = new Error(
-        'Firebase Admin SDK failed to initialize. ' +
-        'This is likely due to missing or invalid server credentials. ' +
-        'Ensure the FIREBASE_SERVICE_ACCOUNT_JSON environment variable is correctly set for your deployment environment. ' +
-        `Original error: ${e.message}`
-    );
 }
+
+// Call initialization
+initializeAdminApp();
 
 export const getAdminServices = async () => {
     if (initError) {
@@ -55,3 +60,5 @@ export const getAdminServices = async () => {
         adminStorage,
     };
 };
+
+    

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -65,7 +66,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
         setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'uploading' } : f));
         
         return saveGalleryImageClient(
-            { originalUrl: '' },
+            { originalUrl: '' }, // Placeholder, will be replaced by server
             undefined,
             fileUpload.file,
             {
@@ -77,9 +78,6 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                          if (f.file.name === fileUpload.file.name) {
                              if (status.startsWith('Error:')) {
                                  return { ...f, status: 'error', error: status };
-                             }
-                             if (status === "Creating Database Record...") {
-                                 return { ...f, status: 'saving' };
                              }
                               if (status === "Complete!") {
                                  return { ...f, status: 'complete', progress: 100 };
@@ -116,7 +114,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
             title: 'Some Uploads Failed',
             description: `Could not upload ${failedUploads.length} image(s). Check status below.`,
         });
-    } else {
+    } else if (successfulUploads.length > 0) {
         onClose();
     }
   };
@@ -204,3 +202,5 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
     </div>
   );
 }
+
+    

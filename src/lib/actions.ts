@@ -31,6 +31,40 @@ const ai = genkit({
     plugins: [googleAI()],
 });
 
+export async function uploadImageToServer(formData: FormData): Promise<{ downloadURL: string }> {
+  try {
+    const { adminStorage } = await getAdminServices();
+    const bucket = adminStorage.bucket();
+
+    const file = formData.get('file') as File;
+    if (!file) {
+      throw new Error('No file provided.');
+    }
+
+    const filename = `gallery-images/${Date.now()}-${file.name}`;
+    const fileRef = bucket.file(filename);
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    await fileRef.save(buffer, {
+      metadata: { contentType: file.type },
+    });
+
+    await fileRef.makePublic();
+
+    const downloadURL = fileRef.publicUrl();
+    return { downloadURL };
+    
+  } catch (error) {
+    console.error('[uploadImageToServer Action Error]:', error);
+    if ((error as Error).message.includes('Firebase Admin SDK failed to initialize')) {
+        throw new Error('Cannot upload image: The server is not configured for Firebase Admin access. Please check server logs and credentials.');
+    }
+    throw new Error('Failed to upload image due to a server error.');
+  }
+}
+
 
 export async function migrateImageToServer(imageUrl: string): Promise<{ newUrl: string, backupUrl: string }> {
     if (!imageUrl || !imageUrl.startsWith('http')) {
@@ -224,3 +258,5 @@ export async function saveContent(contentData: Partial<LocalizationString>, id?:
     revalidatePath('/admin/content');
     revalidatePath(`/about`); // Revalidate about page
 }
+
+    
