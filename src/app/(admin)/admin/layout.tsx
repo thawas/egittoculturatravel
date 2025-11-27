@@ -9,7 +9,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -38,24 +38,28 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
         }
     };
 
-    const isLinkActive = (href: string) => {
-        if (href === '/admin') {
+    const isLinkActive = (href: string, exact: boolean = false) => {
+        if (exact) {
             return pathname === href;
         }
         return pathname.startsWith(href);
     };
 
-    const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+    const NavLink = ({ href, children, exact = false }: { href: string; children: React.ReactNode, exact?: boolean }) => (
         <Link
             href={href}
             className={cn(
-                buttonVariants({ variant: isLinkActive(href) ? 'default' : 'ghost', size: 'sm' }),
+                buttonVariants({ variant: isLinkActive(href, exact) ? 'default' : 'ghost', size: 'sm' }),
                 'justify-start'
             )}
             onClick={onLinkClick}
         >
             {children}
         </Link>
+    );
+
+    const NavGroupHeading = ({ children }: { children: React.ReactNode }) => (
+        <h4 className="px-4 pt-4 pb-2 text-sm font-semibold text-muted-foreground">{children}</h4>
     );
 
     const NavLinkBlank = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -83,53 +87,63 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
                     />
                 </Link>
             </div>
-            <nav className="flex-grow overflow-y-auto grid items-start gap-2 p-4 text-sm font-medium">
-                <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
+            <nav className="flex-grow overflow-y-auto grid items-start gap-1 p-2 text-sm font-medium">
+                <div className="p-2">
+                    <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
+                </div>
+
 
                 {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</NavLink>
+                    <>
+                        <NavLink href="/admin" exact={true}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</NavLink>
+                        <NavLink href="/admin/tours"><ShipWheel className="mr-2 h-4 w-4" />Tours</NavLink>
+                        <NavLink href="/admin/gallery/images"><FolderKanban className="mr-2 h-4 w-4" />Gallery</NavLink>
+                        <NavLink href="/admin/posts"><Newspaper className="mr-2 h-4 w-4" />Posts</NavLink>
+                    </>
                 )}
+
                 {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/tours"><ShipWheel className="mr-2 h-4 w-4" />Tours</NavLink>
+                    <div>
+                        <NavGroupHeading>CMS</NavGroupHeading>
+                        <div className="grid items-start gap-1">
+                            <NavLink href="/admin/content/about"><Info className="mr-2 h-4 w-4" />About Page</NavLink>
+                            <NavLink href="/admin/content" exact={true}><BookType className="mr-2 h-4 w-4" />Content Strings</NavLink>
+                        </div>
+                    </div>
                 )}
-                 {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/gallery/images"><FolderKanban className="mr-2 h-4 w-4" />Gallery</NavLink>
-                )}
+                
                 {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/posts"><Newspaper className="mr-2 h-4 w-4" />Posts</NavLink>
+                     <div>
+                        <NavGroupHeading>Site Content</NavGroupHeading>
+                        <div className="grid items-start gap-1">
+                            <NavLink href="/admin/categories"><Palette className="mr-2 h-4 w-4" />Categories</NavLink>
+                            <NavLink href="/admin/sliders"><FileImage className="mr-2 h-4 w-4" />Sliders</NavLink>
+                            <NavLink href="/admin/testimonials"><Star className="mr-2 h-4 w-4" />Testimonials</NavLink>
+                        </div>
+                    </div>
                 )}
+
                 {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/content/about"><Info className="mr-2 h-4 w-4" />About Page</NavLink>
+                     <div>
+                        <NavGroupHeading>Audience</NavGroupHeading>
+                        <div className="grid items-start gap-1">
+                            <NavLink href="/admin/subscribers"><Users className="mr-2 h-4 w-4" />Subscribers</NavLink>
+                            <NavLink href="/admin/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</NavLink>
+                        </div>
+                    </div>
                 )}
-                {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/content"><FileText className="mr-2 h-4 w-4" />Content Strings</NavLink>
-                )}
-                {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/categories"><Palette className="mr-2 h-4 w-4" />Categories</NavLink>
-                )}
-                {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/sliders"><FileImage className="mr-2 h-4 w-4" />Sliders</NavLink>
-                )}
-                {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/testimonials"><Star className="mr-2 h-4 w-4" />Testimonials</NavLink>
-                )}
-                {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/subscribers"><Users className="mr-2 h-4 w-4" />Subscribers</NavLink>
-                )}
-                {['admin', 'editor'].includes(role || '') && (
-                    <NavLink href="/admin/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</NavLink>
-                )}
+
+
                 {role === 'admin' && (
-                    <NavLink href="/admin/users"><UserCog className="mr-2 h-4 w-4" />Users</NavLink>
-                )}
-                {role === 'admin' && (
-                    <NavLink href="/admin/localization"><Languages className="mr-2 h-4 w-4" />Localization</NavLink>
-                )}
-                 {role === 'admin' && (
-                    <NavLink href="/admin/tools"><Wrench className="mr-2 h-4 w-4" />Tools</NavLink>
-                )}
-                {role === 'admin' && (
-                    <NavLink href="/admin/settings"><Settings className="mr-2 h-4 w-4" />Settings</NavLink>
+                     <div>
+                        <NavGroupHeading>Administration</NavGroupHeading>
+                        <div className="grid items-start gap-1">
+                            <NavLink href="/admin/users"><UserCog className="mr-2 h-4 w-4" />Users</NavLink>
+                            <NavLink href="/admin/localization"><Languages className="mr-2 h-4 w-4" />Localization</NavLink>
+                            <NavLink href="/admin/tools"><Wrench className="mr-2 h-4 w-4" />Tools</NavLink>
+                            <NavLink href="/admin/settings"><Settings className="mr-2 h-4 w-4" />Settings</NavLink>
+                        </div>
+                    </div>
                 )}
             </nav>
             <div className="mt-auto p-4 border-t">
