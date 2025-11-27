@@ -164,7 +164,7 @@ export const Footer = ({ lang }: { lang: Locale }) => {
       </div>
       <div className="border-t border-white/10">
         <div className="container mx-auto py-4 text-center text-xs">
-            <p>&copy; {new Date().getFullYear()} {siteName}. {dictionary.footer.rights}.</p>
+            <p>&copy; {new Date().getFullYear()} {siteName}. {dictionary.footer.rights}. Designed & powered by <a href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Hawas Design</a>.</p>
         </div>
       </div>
     </footer>
