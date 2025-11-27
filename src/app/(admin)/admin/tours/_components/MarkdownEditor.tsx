@@ -1,13 +1,17 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Bold, Italic, Heading1, Heading2, Heading3, Pilcrow, List, ListOrdered, Link as LinkIcon } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import ReactMarkdown from 'react-markdown';
+import { Card, CardContent } from '@/components/ui/card';
 
-interface MarkdownEditorProps extends React.ComponentPropsWithoutRef<typeof Textarea> {
-  // The component will accept all props that a normal Textarea accepts
+interface MarkdownEditorProps extends Omit<React.ComponentPropsWithoutRef<typeof Textarea>, 'onChange'> {
+  value: string;
+  onChange: (value: string) => void;
 }
 
 const MarkdownToolbar = ({ applyFormat }: { applyFormat: (type: string) => void }) => {
@@ -51,7 +55,7 @@ const MarkdownToolbar = ({ applyFormat }: { applyFormat: (type: string) => void 
 
 
 const MarkdownEditor = React.forwardRef<HTMLTextAreaElement, MarkdownEditorProps>(
-  ({ onChange, ...props }, ref) => {
+  ({ value, onChange, ...props }, ref) => {
     const internalRef = useRef<HTMLTextAreaElement>(null);
     const textareaRef = (ref || internalRef) as React.RefObject<HTMLTextAreaElement>;
 
@@ -67,15 +71,12 @@ const MarkdownEditor = React.forwardRef<HTMLTextAreaElement, MarkdownEditorProps
         let suffix = '';
         let replacement = 'text';
 
-        const applyAndDispatch = (newValue: string, newCursorPos: number) => {
-            const nativeTextareaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
-            nativeTextareaValueSetter?.call(textarea, newValue);
-
-            const event = new Event('input', { bubbles: true });
-            textarea.dispatchEvent(event);
-
-            textarea.focus();
-            textarea.setSelectionRange(newCursorPos, newCursorPos);
+        const applyAndDispatch = (newValue: string, newCursorPos: number, selectionEnd?: number) => {
+            onChange(newValue);
+            setTimeout(() => {
+                textarea.focus();
+                textarea.setSelectionRange(newCursorPos, selectionEnd || newCursorPos);
+            }, 0);
         };
 
         const handleLineFormatting = (prefix: string) => {
@@ -95,54 +96,76 @@ const MarkdownEditor = React.forwardRef<HTMLTextAreaElement, MarkdownEditorProps
 
         switch (type) {
             case 'bold':
-            prefix = '**';
-            suffix = '**';
-            replacement = selectedText || 'bold text';
-            break;
+                prefix = '**';
+                suffix = '**';
+                replacement = selectedText || 'bold text';
+                break;
             case 'italic':
-            prefix = '_';
-            suffix = '_';
-            replacement = selectedText || 'italic text';
-            break;
+                prefix = '_';
+                suffix = '_';
+                replacement = selectedText || 'italic text';
+                break;
             case 'link':
-            prefix = '[';
-            suffix = '](url)';
-            replacement = selectedText || 'link text';
-            break;
+                prefix = '[';
+                suffix = '](url)';
+                replacement = selectedText || 'link text';
+                break;
             case 'h1': handleLineFormatting('# '); return;
             case 'h2': handleLineFormatting('## '); return;
             case 'h3': handleLineFormatting('### '); return;
             case 'paragraph': handleLineFormatting(''); return;
             case 'ul': handleLineFormatting('- '); return;
             case 'ol': handleLineFormatting('1. '); return;
+            default:
+                return;
         }
 
         const newText = prefix + replacement + suffix;
         const newValue = textarea.value.substring(0, start) + newText + textarea.value.substring(end);
         
-        // After applying format, set cursor position.
-        // If there was a selection, place cursor after it.
-        // If not, place it inside the formatting for link, or after for bold/italic.
-        let newCursorPos = start + prefix.length;
-        if (selectedText) {
-            newCursorPos += selectedText.length + suffix.length;
-        } else if (type !== 'link') {
-            newCursorPos += replacement.length;
+        let newCursorStart = start + prefix.length;
+        let newCursorEnd = newCursorStart + replacement.length;
+        if (type === 'link' && !selectedText) {
+            newCursorStart = start + newText.length - 4;
+            newCursorEnd = start + newText.length - 1;
+        } else if (!selectedText) {
+            newCursorEnd = newCursorStart + replacement.length;
+        } else {
+            newCursorStart = start + newText.length;
+            newCursorEnd = newCursorStart;
         }
         
-        applyAndDispatch(newValue, newCursorPos);
+        applyAndDispatch(newValue, newCursorStart, newCursorEnd);
     };
 
     return (
-      <div>
-        <MarkdownToolbar applyFormat={applyFormat} />
-        <Textarea
-          ref={textareaRef}
-          className="rounded-t-none focus-visible:ring-offset-0 focus-visible:ring-0"
-          onChange={onChange}
-          {...props}
-        />
-      </div>
+      <Tabs defaultValue="write" className="w-full">
+        <div className="flex items-center justify-between">
+            <TabsList>
+                <TabsTrigger value="write">Write</TabsTrigger>
+                <TabsTrigger value="preview">Preview</TabsTrigger>
+            </TabsList>
+        </div>
+        <TabsContent value="write">
+           <div>
+                <MarkdownToolbar applyFormat={applyFormat} />
+                <Textarea
+                    ref={textareaRef}
+                    className="rounded-t-none focus-visible:ring-offset-0 focus-visible:ring-0"
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    {...props}
+                />
+            </div>
+        </TabsContent>
+         <TabsContent value="preview">
+            <Card className="min-h-[160px]">
+                <CardContent className="p-4 prose dark:prose-invert max-w-full">
+                    <ReactMarkdown>{value || "Nothing to preview..."}</ReactMarkdown>
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
     );
   }
 );

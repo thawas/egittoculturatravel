@@ -338,7 +338,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                 <FormItem>
                                     <FormLabel>Description ({lang.name})</FormLabel>
                                     <FormControl>
-                                        <MarkdownEditor placeholder={`A brief description in ${lang.name}`} {...field} rows={10} value={field.value || ''} />
+                                        <MarkdownEditor 
+                                            placeholder={`A brief description in ${lang.name}`}
+                                            value={field.value || ''}
+                                            onChange={field.onChange}
+                                            rows={10} 
+                                        />
                                     </FormControl>
                                     <FormDescription>Markdown is supported for rich text formatting.</FormDescription>
                                     <FormMessage />
@@ -541,7 +546,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                             <FormItem>
                                             <FormLabel>Description ({lang.name})</FormLabel>
                                             <FormControl>
-                                                <MarkdownEditor placeholder={`Day ${index + 1} activities in ${lang.name}`} {...field} rows={5} value={field.value ?? ''} />
+                                                <MarkdownEditor 
+                                                    placeholder={`Day ${index + 1} activities in ${lang.name}`}
+                                                    value={field.value || ''}
+                                                    onChange={field.onChange}
+                                                    rows={5} 
+                                                />
                                             </FormControl>
                                             <FormMessage />
                                             </FormItem>
