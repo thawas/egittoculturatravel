@@ -20,6 +20,8 @@ interface FileUpload {
   status: 'waiting' | 'uploading' | 'complete' | 'error';
   progress: number;
   error?: string;
+  width?: number;
+  height?: number;
 }
 
 interface MultiImageUploaderProps {
@@ -44,12 +46,31 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files || []);
-    const newFileUploads: FileUpload[] = selectedFiles.map(file => ({
-      file,
-      previewUrl: URL.createObjectURL(file),
-      status: 'waiting',
-      progress: 0,
-    }));
+    const newFileUploads: FileUpload[] = [];
+
+    selectedFiles.forEach(file => {
+        const previewUrl = URL.createObjectURL(file);
+        const newUpload: FileUpload = {
+            file,
+            previewUrl,
+            status: 'waiting',
+            progress: 0,
+        };
+        newFileUploads.push(newUpload);
+
+        // Get image dimensions
+        const img = document.createElement('img');
+        img.onload = () => {
+            setFiles(prev => prev.map(f => f.file.name === file.name ? { ...f, width: img.width, height: img.height } : f));
+            URL.revokeObjectURL(img.src);
+        };
+        img.onerror = () => {
+             console.error("Could not load image to get dimensions:", file.name);
+             URL.revokeObjectURL(img.src);
+        }
+        img.src = previewUrl;
+    });
+
     setFiles(prev => [...prev, ...newFileUploads]);
   };
 
@@ -79,9 +100,12 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
               const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
               const imageDoc: Partial<GalleryImage> = {
                 originalUrl: downloadURL,
-                thumbnailUrl: downloadURL,
+                thumbnailUrl: downloadURL, // Can be optimized later
                 title: { en: file.name.split('.').slice(0, -1).join('.') },
                 createdAt: new Date().toISOString(),
+                fileSize: file.size,
+                width: fileUpload.width,
+                height: fileUpload.height,
               };
               await saveDocument('gallery-images', imageDoc);
               setFiles(prev => prev.map(f => f.file.name === file.name ? { ...f, status: 'complete', progress: 100 } : f));

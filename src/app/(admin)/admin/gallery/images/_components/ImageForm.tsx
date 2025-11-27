@@ -80,6 +80,15 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
         }
     });
   }
+  
+  const formatFileSize = (bytes: number | undefined) => {
+    if (bytes === undefined) return 'N/A';
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
 
   if (!image) return null;
 
@@ -98,6 +107,8 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
             <div className="space-y-1 text-xs text-muted-foreground">
                 <p><strong>ID:</strong> {image.id}</p>
                 <p><strong>Created:</strong> {image.createdAt ? new Date(image.createdAt).toLocaleString() : 'N/A'}</p>
+                {image.width && image.height && <p><strong>Dimensions:</strong> {image.width} x {image.height}px</p>}
+                {image.fileSize && <p><strong>File Size:</strong> {formatFileSize(image.fileSize)}</p>}
             </div>
         </div>
         <div className="md:col-span-2">

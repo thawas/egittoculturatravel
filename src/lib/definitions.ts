@@ -221,6 +221,9 @@ export interface GalleryImage {
     categoryIds?: string[];
     tags?: string[];
     createdAt?: string; // ISO string
+    width?: number;
+    height?: number;
+    fileSize?: number; // in bytes
 }
 
 export interface ItineraryResult {

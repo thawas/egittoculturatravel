@@ -481,7 +481,10 @@
             "albumId": { "type": "string" },
             "categoryIds": { "type": "array", "items": { "type": "string" } },
             "tags": { "type": "array", "items": { "type": "string" } },
-            "createdAt": { "type": "string", "format": "date-time" }
+            "createdAt": { "type": "string", "format": "date-time" },
+            "width": { "type": "number" },
+            "height": { "type": "number" },
+            "fileSize": { "type": "number", "description": "File size in bytes." }
         },
         "required": ["originalUrl"]
     },
