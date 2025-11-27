@@ -5,13 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
-import { useDictionary } from "@/context/DictionaryContext";
+import { useState, useEffect } from "react";
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { saveOrderClient } from "@/lib/client-data";
+import { getDictionary } from "@/lib/get-dictionary";
+import { Locale } from "@/i18n-config";
+import { useParams } from "next/navigation";
 
 const contactFormSchema = z.object({
     name: z.string().min(2, 'Name is required'),
@@ -21,9 +23,8 @@ const contactFormSchema = z.object({
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
 
-const ContactForm = () => {
+const ContactForm = ({ dictionary }: { dictionary: any }) => {
   const { toast } = useToast();
-  const { dictionary } = useDictionary();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<ContactFormValues>({
@@ -114,6 +115,23 @@ const ContactForm = () => {
 
 
 export default function ContactPage() {
+    const params = useParams();
+    const lang = params.lang as Locale;
+    const [dictionary, setDictionary] = useState<any>(null);
+
+    useEffect(() => {
+        if (lang) {
+            getDictionary(lang).then(setDictionary);
+        }
+    }, [lang]);
+
+    if (!dictionary) {
+        return (
+            <div className="container mx-auto py-12 px-4">
+                {/* Skeleton state or loader */}
+            </div>
+        );
+    }
   
   return (
     <div className="container mx-auto py-12 px-4">
@@ -124,7 +142,7 @@ export default function ContactPage() {
       <div className="grid md:grid-cols-2 gap-12">
         <div className="bg-card p-8 rounded-lg shadow-md">
           <h2 className="text-2xl font-semibold mb-6">Send us a Message</h2>
-          <ContactForm />
+          <ContactForm dictionary={dictionary} />
         </div>
         <div className="space-y-8">
           <div className="bg-card p-8 rounded-lg shadow-md">
