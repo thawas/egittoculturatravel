@@ -24,7 +24,7 @@ import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import ImageUploader from '../../../_components/ImageUploader';
+import SingleImageSelector from '../../tours/_components/SingleImageSelector';
 import MarkdownEditor from '../../tours/_components/MarkdownEditor';
 
 
@@ -219,10 +219,16 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
             ))}
         </Tabs>
         
-        <ImageUploader
-            label="Featured Image"
-            initialImageUrl={post?.imageUrl}
-            onUploadComplete={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
+        <FormField
+            control={form.control}
+            name="imageUrl"
+            render={({ field }) => (
+                <SingleImageSelector
+                    label="Featured Image"
+                    value={field.value || ''}
+                    onChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
+                />
+            )}
         />
 
         <FormField
@@ -328,3 +334,5 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
     </Form>
   );
 }
+
+    

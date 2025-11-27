@@ -22,7 +22,7 @@ import { saveContentClient, getLocalizationsClient, getLocalizationConfigClient 
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import MarkdownEditor from '../../tours/_components/MarkdownEditor';
-import ImageUploader from '../../../_components/ImageUploader';
+import SingleImageSelector from '../../tours/_components/SingleImageSelector';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Award, Target, Users, Heart } from 'lucide-react';
@@ -210,7 +210,7 @@ export default function AboutPageAdmin() {
                                 ))}
                             </Tabs>
                             <FormField control={form.control} name="hero.imageUrl" render={({ field }) => (
-                                <ImageUploader label="Hero Image" initialImageUrl={field.value} onUploadComplete={url => field.onChange(url)} />
+                                <SingleImageSelector label="Hero Image" value={field.value || ''} onChange={url => field.onChange(url)} />
                             )} />
                         </CardContent>
                     </Card>
@@ -238,7 +238,7 @@ export default function AboutPageAdmin() {
                                 ))}
                             </Tabs>
                              <FormField control={form.control} name="mission.imageUrl" render={({ field }) => (
-                                <ImageUploader label="Mission Image" initialImageUrl={field.value} onUploadComplete={url => field.onChange(url)} />
+                                <SingleImageSelector label="Mission Image" value={field.value || ''} onChange={url => field.onChange(url)} />
                             )} />
                         </CardContent>
                     </Card>
@@ -320,7 +320,7 @@ export default function AboutPageAdmin() {
                                 <FormItem><FormLabel>Founder Name</FormLabel><FormControl><Input {...field} value={field.value || ''}/></FormControl></FormItem>
                             )} />
                              <FormField control={form.control} name="founder.imageUrl" render={({ field }) => (
-                                <ImageUploader label="Founder Image" initialImageUrl={field.value} onUploadComplete={url => field.onChange(url)} />
+                                <SingleImageSelector label="Founder Image" value={field.value || ''} onChange={url => field.onChange(url)} />
                             )} />
                         </CardContent>
                     </Card>
@@ -356,3 +356,5 @@ export default function AboutPageAdmin() {
         </div>
     );
 }
+
+    

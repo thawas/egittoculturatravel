@@ -31,7 +31,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import ImageUploader from '../../_components/ImageUploader';
+import SingleImageSelector from '../tours/_components/SingleImageSelector';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
@@ -152,10 +152,10 @@ export default function AdminSettingsPage() {
                 control={form.control}
                 name={name}
                 render={({ field }) => (
-                    <ImageUploader 
+                    <SingleImageSelector 
                         label={label}
-                        initialImageUrl={field.value as string}
-                        onUploadComplete={(url) => form.setValue(name, url, { shouldValidate: true })}
+                        value={field.value as string}
+                        onChange={(url) => form.setValue(name, url, { shouldValidate: true })}
                     />
                 )}
             />
@@ -432,10 +432,10 @@ export default function AdminSettingsPage() {
                       control={form.control}
                       name="aiTripImageUrl"
                       render={({ field }) => (
-                          <ImageUploader 
+                          <SingleImageSelector 
                               label="AI Planner Background Image"
-                              initialImageUrl={field.value as string}
-                              onUploadComplete={(url) => form.setValue("aiTripImageUrl", url, { shouldValidate: true })}
+                              value={field.value as string}
+                              onChange={(url) => form.setValue("aiTripImageUrl", url, { shouldValidate: true })}
                           />
                       )}
                   />
@@ -450,3 +450,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    
