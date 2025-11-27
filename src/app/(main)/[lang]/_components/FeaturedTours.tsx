@@ -35,7 +35,7 @@ export default function FeaturedTours({ tours, dictionary, lang }: FeaturedTours
                        <CardHeader className="p-0">
                          <Link href={linkHref} className="block relative h-60 w-full">
                             <Image
-                                src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
+                                src={tour.imageUrl ? tour.imageUrl : `https://picsum.photos/seed/${tour.id}/600/400`}
                                 alt={tourTitle || 'Tour image'}
                                 fill
                                 className="object-cover"

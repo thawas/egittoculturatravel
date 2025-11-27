@@ -172,7 +172,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                             <Link href={linkHref}>
                                 <div className="relative h-64 w-full">
                                 <Image
-                                    src={tour.imageUrl || `https://picsum.photos/seed/${tour.id}/600/400`}
+                                    src={tour.imageUrl ? tour.imageUrl : `https://picsum.photos/seed/${tour.id}/600/400`}
                                     alt={tourTitle || 'Tour image'}
                                     fill
                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

@@ -81,7 +81,7 @@ export default function BlogPage() {
                   <Card key={post.id} className="overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col">
                       <Link href={`/${lang}/blog/${slug}`} className="flex flex-col h-full">
                           <div className="relative h-56 w-full">
-                                  <Image src={post.imageUrl || `https://picsum.photos/seed/${post.id}/600/400`} alt={title || ''} fill className="object-cover" />
+                                  <Image src={post.imageUrl ? post.imageUrl : `https://picsum.photos/seed/${post.id}/600/400`} alt={title || ''} fill className="object-cover" />
                                   <div className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded">
                                   {new Date(post.createdAt || Date.now()).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
                                   </div>

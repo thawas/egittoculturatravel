@@ -63,13 +63,15 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
             return (
                 <CarouselItem key={slider.id}>
                     <div className="h-[70vh] md:h-[80vh] relative">
-                      <Image
-                          src={slider.imageUrl}
-                          alt={title}
-                          fill
-                          className="object-cover"
-                          priority={index === 0}
-                      />
+                      {slider.imageUrl && (
+                        <Image
+                            src={slider.imageUrl}
+                            alt={title}
+                            fill
+                            className="object-cover"
+                            priority={index === 0}
+                        />
+                      )}
                       <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white p-4" style={{ backgroundColor: overlayColor }}>
                           <h2 className="text-4xl md:text-6xl font-bold leading-tight">
                             {title}
