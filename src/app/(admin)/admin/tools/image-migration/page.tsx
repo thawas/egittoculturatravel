@@ -23,15 +23,11 @@ export default function ImageMigrationPage() {
     setLogs([]);
     setIsFinished(false);
     startTransition(async () => {
-      const logger = (entry: LogEntry) => {
-        setLogs(prev => [...prev, entry]);
-      };
-      
       try {
-        await migrateTourImagesAction(logger);
-        logger({ type: 'success', message: '🎉 Migration process completed! 🎉' });
+        const resultLogs = await migrateTourImagesAction();
+        setLogs(resultLogs);
       } catch (error) {
-        logger({ type: 'error', message: `Migration failed: ${(error as Error).message}` });
+        setLogs(prev => [...prev, { type: 'error', message: `Migration failed: ${(error as Error).message}` }]);
       } finally {
         setIsFinished(true);
       }
