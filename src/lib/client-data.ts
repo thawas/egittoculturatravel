@@ -3,7 +3,7 @@
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment, arrayUnion } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, Role, OrderLogEntry } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, GalleryAlbum, Role, OrderLogEntry } from "./definitions";
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
@@ -75,9 +75,21 @@ export async function saveDocument<T>(collectionName: string, data: Partial<T>, 
 }
 
 // Generic Delete
-async function deleteDocument(collectionName: string, id: string): Promise<void> {
+export async function deleteDocument(collectionName: string, id: string): Promise<void> {
     const docRef = doc(firestore, collectionName, id);
     await deleteDoc(docRef);
+}
+
+// Generic Fetch
+export async function getDocuments<T>(collectionName: string): Promise<T[]> {
+  const coll = collection(firestore, collectionName);
+  try {
+    const snapshot = await getDocs(coll);
+    return snapshot.docs.map(doc => mapAndSerialize<T>(doc as any));
+  } catch (e) {
+    console.error(`[client-data.ts] Firestore error getting collection '${collectionName}':`, e);
+    return [];
+  }
 }
 
 

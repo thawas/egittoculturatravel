@@ -1,28 +1,5 @@
+import AdminAlbumsClientPage from './_components/AlbumsClientPage';
 
-'use client';
-
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Construction } from "lucide-react";
-
-export default function AdminGalleryAlbumsPage() {
-    return (
-        <div className="container mx-auto py-8 w-full">
-            <div className="flex justify-between items-center mb-8">
-                <div>
-                <h1 className="text-3xl font-bold">Manage Albums</h1>
-                <p className="text-muted-foreground mt-2">Organize your images and videos into albums.</p>
-                </div>
-            </div>
-            <Card className="mt-8">
-                <CardHeader>
-                    <CardTitle>Under Construction</CardTitle>
-                    <CardDescription>This feature is currently being built.</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col items-center justify-center text-center text-muted-foreground py-16">
-                    <Construction className="h-16 w-16 mb-4" />
-                    <p>Album management is coming in Phase 3.</p>
-                </CardContent>
-            </Card>
-        </div>
-    );
+export default async function AdminGalleryAlbumsPage() {
+  return <AdminAlbumsClientPage />;
 }
