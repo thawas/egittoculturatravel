@@ -7,8 +7,8 @@ import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users,
 import { useAuthorizedUser } from "@/hooks/useAdminUser";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { getOrdersClient, getToursClient, getCategoriesClient, getSubscribersClient, getVisitsClient } from "@/lib/client-data";
-import { Order, Tour, Category, Subscriber, Visit } from "@/lib/definitions";
+import { getOrdersClient, getToursClient, getCategoriesClient, getSubscribersClient, getVisitsClient, getSiteSettingsClient } from "@/lib/client-data";
+import { Order, Tour, Category, Subscriber, Visit, SiteSettings } from "@/lib/definitions";
 import { Bar, BarChart as RechartsBarChart, Pie, PieChart as RechartsPieChart, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { format, subDays, startOfYear } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -229,6 +229,7 @@ function TopToursChart({ orders }: { orders: Order[] }) {
 export default function AdminPage() {
   const { role, loading: userLoading } = useAuthorizedUser();
   const [isPending, startTransition] = useTransition();
+  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const [stats, setStats] = useState({
       orders: [] as Order[],
       tours: [] as Tour[],
@@ -240,14 +241,16 @@ export default function AdminPage() {
 
   useEffect(() => {
       startTransition(async () => {
-          const [orders, tours, categories, subscribers, visits] = await Promise.all([
+          const [orders, tours, categories, subscribers, visits, settings] = await Promise.all([
               getOrdersClient(),
               getToursClient(true),
               getCategoriesClient(),
               getSubscribersClient(),
-              getVisitsClient(365) // Fetch up to a year of data for filtering
+              getVisitsClient(365), // Fetch up to a year of data for filtering
+              getSiteSettingsClient()
           ]);
           setStats({ orders, tours, categories, subscribers, visits });
+          setSiteSettings(settings);
       });
   }, []);
 
@@ -274,10 +277,11 @@ export default function AdminPage() {
   }
 
   const adminSections = allAdminSections.filter(section => role && section.roles.includes(role));
+  const dashboardTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Dashboard";
 
   return (
     <div className="container mx-auto py-8 w-full">
-      <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
+      <h1 className="text-3xl font-bold mb-2">{dashboardTitle}</h1>
       <p className="text-muted-foreground mb-8">Welcome! Here's a snapshot of your website's activity.</p>
       
        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

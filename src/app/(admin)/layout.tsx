@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/sheet"
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { SiteSettings } from '@/lib/definitions';
+import { getSiteSettingsClient } from '@/lib/client-data';
 
 
 const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: () => void; }) => {
@@ -141,8 +143,17 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { toast } = useToast();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
 
   const isLoading = authLoading || roleLoading;
+
+  useEffect(() => {
+    async function fetchSettings() {
+      const settings = await getSiteSettingsClient();
+      setSiteSettings(settings);
+    }
+    fetchSettings();
+  }, []);
 
   useEffect(() => {
     if (isLoading) {
@@ -209,6 +220,8 @@ export default function AdminLayout({
     );
   }
   
+  const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
+  
   // Render the main admin layout for authorized users
   return (
     <>
@@ -225,7 +238,7 @@ export default function AdminLayout({
              <AdminNav role={role} onLinkClick={() => setMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
-        <span className="font-bold text-lg">Admin Panel</span>
+        <span className="font-bold text-lg">{mobileTitle}</span>
         <div>{/* Placeholder for potential actions */}</div>
       </header>
 
