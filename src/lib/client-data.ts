@@ -1,4 +1,3 @@
-
 'use client';
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
@@ -32,7 +31,7 @@ function removeUndefinedValues(obj: any): any {
 
 
 // Generic Save
-async function saveDocument<T>(collectionName: string, data: Partial<T>, id?: string): Promise<string> {
+export async function saveDocument<T>(collectionName: string, data: Partial<T>, id?: string): Promise<string> {
     const cleanData = removeUndefinedValues(data);
     
     const dataToSave: any = { ...cleanData };
@@ -199,67 +198,6 @@ export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor'
     }
     const userDocRef = doc(firestore, 'users', uid);
     await setDoc(userDocRef, { role }, { merge: true });
-}
-
-// Gallery Image Client Actions
-export async function saveGalleryImageClient(
-  imageData: Partial<GalleryImage>,
-  id: string | undefined,
-  file: File,
-  callbacks: {
-    onProgress: (progress: number) => void;
-    onStatusChange: (status: string) => void;
-  }
-): Promise<{ docId?: string; error?: boolean }> {
-  callbacks.onStatusChange('Authenticating...');
-  const currentUser = auth.currentUser;
-  if (!currentUser) {
-    callbacks.onStatusChange("Error: Authentication required. Please sign in.");
-    return { error: true };
-  }
-
-  callbacks.onProgress(10);
-  callbacks.onStatusChange('Uploading to Storage...');
-
-  const storageRef = ref(storage, `gallery-images/${currentUser.uid}/${Date.now()}-${file.name}`);
-  const uploadTask = uploadBytesResumable(storageRef, file);
-
-  return new Promise((resolve, reject) => {
-    uploadTask.on('state_changed',
-      (snapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        callbacks.onProgress(progress);
-      },
-      (error) => {
-        console.error("Upload failed:", error);
-        callbacks.onStatusChange(`Error: ${error.message}`);
-        reject({ error: true });
-      },
-      async () => {
-        try {
-          callbacks.onStatusChange('Creating database record...');
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-
-          const dataToSave: Partial<GalleryImage> = {
-            ...imageData,
-            originalUrl: downloadURL,
-            thumbnailUrl: downloadURL, // For now, use the same URL. Thumbnails can be generated with extensions.
-            title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-            createdAt: id ? undefined : serverTimestamp(),
-          };
-
-          const docId = await saveDocument('gallery-images', dataToSave, id);
-          callbacks.onProgress(100);
-          callbacks.onStatusChange('Complete!');
-          resolve({ docId });
-        } catch (dbError) {
-          console.error("Database record creation failed:", dbError);
-          callbacks.onStatusChange(`Error: ${(dbError as Error).message}`);
-          reject({ error: true });
-        }
-      }
-    );
-  });
 }
 
 

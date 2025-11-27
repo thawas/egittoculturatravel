@@ -1,20 +1,19 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, X, Image as ImageIcon, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { UploadCloud, X, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import Image from 'next/image';
-import { saveGalleryImageClient } from '@/lib/client-data';
 import { Input } from '@/components/ui/input';
 import { DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { uploadImageAction } from '@/lib/upload-action';
 
 interface FileUpload {
   file: File;
   previewUrl: string;
-  status: 'waiting' | 'authenticating' | 'uploading' | 'saving' | 'complete' | 'error';
+  status: 'waiting' | 'uploading' | 'complete' | 'error';
   progress: number;
   error?: string;
 }
@@ -26,9 +25,7 @@ interface MultiImageUploaderProps {
 
 const statusText: Record<FileUpload['status'], string> = {
     waiting: 'Waiting...',
-    authenticating: 'Authenticating...',
     uploading: 'Uploading...',
-    saving: 'Creating database record...',
     complete: 'Complete!',
     error: 'Error'
 }
@@ -63,43 +60,24 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
 
     setIsUploading(true);
 
-    const uploadPromises = filesToUpload.map(fileUpload => {
-        setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'uploading' } : f));
+    const uploadPromises = filesToUpload.map(async (fileUpload) => {
+        setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'uploading', progress: 50 } : f));
         
-        return saveGalleryImageClient(
-            {}, // Empty initial data
-            undefined,
-            fileUpload.file,
-            {
-                onProgress: (progress) => {
-                    setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, progress } : f));
-                },
-                onStatusChange: (status) => {
-                     setFiles(prev => prev.map(f => {
-                         if (f.file.name === fileUpload.file.name) {
-                             if (status.startsWith('Error:')) {
-                                 return { ...f, status: 'error', error: status };
-                             }
-                              if (status === "Complete!") {
-                                 return { ...f, status: 'complete', progress: 100 };
-                             }
-                             if (status === "Authenticating...") {
-                               return { ...f, status: 'authenticating' };
-                             }
-                              if (status === "Creating database record...") {
-                               return { ...f, status: 'saving' };
-                             }
-                             return { ...f, status: 'uploading' };
-                         }
-                         return f;
-                    }));
-                }
+        const formData = new FormData();
+        formData.append('file', fileUpload.file);
+        
+        try {
+            const result = await uploadImageAction(formData);
+            if (result.error) {
+                throw new Error(result.error);
             }
-        ).catch(error => {
+            setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'complete', progress: 100 } : f));
+            return { fileName: fileUpload.file.name, error: false };
+        } catch (error) {
             console.error("Upload process failed for", fileUpload.file.name, error);
-            setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'error', error: error.message || 'Upload failed' } : f));
+            setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'error', error: (error as Error).message || 'Upload failed' } : f));
             return { fileName: fileUpload.file.name, error: true };
-        });
+        }
     });
 
     const results = await Promise.all(uploadPromises);
@@ -124,6 +102,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
             description: `Could not upload ${failedUploads.length} image(s). Check status below.`,
         });
     } else if (successfulUploads.length > 0) {
+        // Only close if all uploads were successful
         onClose();
     }
   };
@@ -179,8 +158,6 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                                 <Progress value={fileUpload.progress} className={fileUpload.status === 'error' ? 'bg-destructive/20 [&>div]:bg-destructive' : ''} />
                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                     {fileUpload.status === 'uploading' && <Loader2 className="h-3 w-3 animate-spin" />}
-                                     {fileUpload.status === 'authenticating' && <Loader2 className="h-3 w-3 animate-spin" />}
-                                     {fileUpload.status === 'saving' && <Loader2 className="h-3 w-3 animate-spin" />}
                                     {fileUpload.status === 'complete' && <CheckCircle className="h-3 w-3 text-green-500" />}
                                     {fileUpload.status === 'error' && <AlertCircle className="h-3 w-3 text-destructive" />}
                                     <span>{statusText[fileUpload.status]}</span>
@@ -199,7 +176,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
         )}
         {files.length === 0 && (
              <div className="w-full text-center text-muted-foreground p-8">
-                <ImageIcon className="mx-auto h-12 w-12" />
+                <UploadCloud className="mx-auto h-12 w-12" />
                 <p>No images selected.</p>
             </div>
         )}
