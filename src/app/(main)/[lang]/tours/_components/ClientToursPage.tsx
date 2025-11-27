@@ -77,9 +77,9 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
         }
         
         // Initialize filters from URL
-        const urlCategories = searchParams.get('category');
-        if (urlCategories) {
-             const categoryFromSlug = categoryData.find(c => c.slug === urlCategories);
+        const urlCategorySlug = searchParams.get('category');
+        if (urlCategorySlug) {
+             const categoryFromSlug = categoryData.find(c => c.slug?.[lang] === urlCategorySlug || c.slug?.['en'] === urlCategorySlug);
             if (categoryFromSlug) {
                 setSelectedCategories([categoryFromSlug.id]);
             }
@@ -88,6 +88,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
         setLoading(false);
     }
     fetchToursData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); 
 
   const filteredAndSortedTours = useMemo(() => {
@@ -162,7 +163,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                     {filteredAndSortedTours.map((tour, index) => {
                     const tourTitle = tour.title?.[lang] || tour.title?.['en'] || '';
-                    const tourSlug = tour.slug;
+                    const tourSlug = tour.slug?.[lang] || tour.slug?.['en'];
                     if (!tourSlug) return null;
                     const linkHref = `/${lang}/tours/${tourSlug}`;
                     const priceInfo = getFormattedPrice(tour.price);
@@ -215,3 +216,5 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
       </div>
   );
 }
+
+    

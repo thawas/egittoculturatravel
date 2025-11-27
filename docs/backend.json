@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Tour": {
@@ -16,8 +17,14 @@
           }
         },
         "slug": {
-          "type": "string",
-          "description": "The URL-friendly slug for the tour."
+          "type": "object",
+          "description": "The URL-friendly slug for the tour in multiple languages.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
         },
         "description": {
           "type": "object",
@@ -176,7 +183,11 @@
             "fr": { "type": "string" }
           }
         },
-        "slug": { "type": "string" },
+        "slug": {
+          "type": "object",
+          "description": "The multilingual slug for the category's URL.",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
         "parentId": { "type": "string", "description": "The ID of the parent category, if any." }
       },
       "required": ["name", "slug"]
@@ -463,3 +474,5 @@
     "/gallery-videos/{videoId}": { "schema": { "$ref": "#/entities/GalleryVideo" }, "description": "Stores gallery video documents." }
   }
 }
+
+    

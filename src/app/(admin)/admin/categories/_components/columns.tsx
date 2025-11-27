@@ -61,8 +61,9 @@ export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): Colum
       cell: ({ row }) => <span className="font-medium">{row.original.name?.['en']}</span>
     },
     {
-      accessorKey: 'slug',
-      header: 'Slug',
+      accessorKey: 'slug.en',
+      header: 'Slug (EN)',
+      cell: ({ row }) => row.original.slug?.['en']
     },
     {
       accessorKey: 'parentId',
@@ -100,7 +101,7 @@ export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): Colum
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                  <AlertDialog>
-                  <AlertDialogTrigger asChild>
+                  <DropdownMenuTrigger asChild>
                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                       <span className="w-full text-red-600">Delete</span>
                       </DropdownMenuItem>
@@ -126,3 +127,5 @@ export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): Colum
     },
   ];
 };
+
+    

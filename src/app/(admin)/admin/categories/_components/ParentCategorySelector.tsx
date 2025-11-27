@@ -50,7 +50,7 @@ export default function ParentCategorySelector({ category, allCategories, onPare
   
   const groupedParentCategories = useMemo(() => 
       parentCategories.reduce((acc, cat) => {
-          const group = (cat.slug || 'uncategorized').split('-')[0];
+          const group = (cat.slug?.['en'] || 'uncategorized').split('-')[0];
           if (!acc[group]) {
               acc[group] = [];
           }
@@ -64,7 +64,7 @@ export default function ParentCategorySelector({ category, allCategories, onPare
   // Find the display name for the currently selected parent
   const selectedParent = allCategories.find(c => c.id === category.parentId);
   const displayValue = selectedParent 
-      ? selectedParent.name?.['en'] || selectedParent.slug 
+      ? selectedParent.name?.['en'] || selectedParent.slug?.['en']
       : (category.parentId ? '...' : <Badge variant="secondary">Parent</Badge>);
 
   return (
@@ -87,7 +87,7 @@ export default function ParentCategorySelector({ category, allCategories, onPare
                     <p className="px-2 py-1.5 text-sm font-semibold capitalize text-muted-foreground">{group}</p>
                     {categories.map(parent => (
                         <SelectItem key={parent.id} value={parent.id}>
-                        {parent.name?.['en'] || parent.slug}
+                        {parent.name?.['en'] || parent.slug?.['en']}
                         </SelectItem>
                     ))}
                 </React.Fragment>
@@ -97,3 +97,5 @@ export default function ParentCategorySelector({ category, allCategories, onPare
     </div>
   );
 }
+
+    

@@ -35,7 +35,7 @@ export interface ItineraryItem {
 export interface Tour {
     id: string;
     title: LocalizedString;
-    slug: string;
+    slug: LocalizedString;
     description: LocalizedString;
     price?: number;
     duration_days: number;
@@ -73,7 +73,7 @@ export interface Post {
 export interface Category {
     id: string;
     name: LocalizedString;
-    slug: string;
+    slug: LocalizedString;
     parentId?: string | null;
 }
 
@@ -202,3 +202,5 @@ export interface GalleryImage {
     tags?: string[];
     createdAt?: string; // ISO string
 }
+
+    

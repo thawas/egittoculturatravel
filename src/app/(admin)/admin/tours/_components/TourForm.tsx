@@ -55,7 +55,7 @@ const getItineraryItemSchema = (locales: string[]) => z.object({
 
 const getFormSchema = (locales: string[]) => z.object({
     title: createRequiredLocalizedStringSchema(locales),
-    slug: z.string().min(1, 'Slug is required.'),
+    slug: createRequiredLocalizedStringSchema(locales),
     description: createOptionalLocalizedStringSchema(locales),
     price: z.preprocess(
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
@@ -121,7 +121,7 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
   
   return {
       title: tour?.title || emptyLocalized,
-      slug: tour?.slug || '',
+      slug: tour?.slug || emptyLocalized,
       description: tour?.description || emptyLocalized,
       price: tour?.price,
       duration_days: tour?.duration_days,
@@ -142,7 +142,9 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
 
 export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
-  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!tour);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState<{ [key: string]: boolean }>(
+    languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!tour?.slug?.[lang.code] }), {})
+  );
   const formRef = useRef<HTMLFormElement>(null);
 
   const locales = useMemo(() => languages.map(l => l.code), [languages]);
@@ -190,7 +192,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   
   useEffect(() => {
     form.reset(getInitialValues(tour, locales));
-    setIsSlugManuallyEdited(!!tour);
+    setIsSlugManuallyEdited(languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!tour?.slug?.[lang.code] }), {}));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour]);
 
@@ -200,14 +202,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     name: "itinerary",
   });
   
-  const watchedTitle = form.watch('title.en');
+  const watchedTitles = form.watch('title');
 
   useEffect(() => {
-      if (!isSlugManuallyEdited && watchedTitle) {
-          const newSlug = slugify(watchedTitle);
-          form.setValue('slug', newSlug, { shouldValidate: true });
-      }
-  }, [watchedTitle, isSlugManuallyEdited, form]);
+      languages.forEach(lang => {
+          const title = watchedTitles?.[lang.code];
+          if (title && !isSlugManuallyEdited[lang.code]) {
+              form.setValue(`slug.${lang.code}`, slugify(title), { shouldValidate: true });
+          }
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedTitles, isSlugManuallyEdited, form]);
 
 
   const processSubmit = async (values: TourFormValues) => {
@@ -333,6 +338,27 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                         />
                         <FormField
                             control={form.control}
+                            name={`slug.${lang.code}` as const}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Slug ({lang.name})</FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder={`tour-slug-in-${lang.name}`}
+                                            {...field}
+                                            value={field.value || ''}
+                                            onChange={(e) => {
+                                                setIsSlugManuallyEdited(prev => ({ ...prev, [lang.code]: true }));
+                                                field.onChange(e);
+                                            }}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
                             name={`description.${lang.code}` as const}
                             render={({ field }) => (
                                 <FormItem>
@@ -354,32 +380,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 </TabsContent>
             ))}
         </Tabs>
-        
-        <FormField
-            control={form.control}
-            name="slug"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Slug {requiredMarker}</FormLabel>
-                <FormControl>
-                    <Input 
-                        placeholder="unique-tour-slug" 
-                        {...field}
-                        value={field.value || ''}
-                        onChange={(e) => {
-                            setIsSlugManuallyEdited(true);
-                            field.onChange(e);
-                        }}
-                        disabled={!!tour} 
-                    />
-                </FormControl>
-                 <FormDescription>
-                    Must be unique. This is used in the URL.
-                </FormDescription>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
 
         <Card>
             <CardHeader><CardTitle>Pricing</CardTitle></CardHeader>
@@ -583,7 +583,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                         <FormItem className="space-y-4">
                             {parentCategories.map((parentCat) => (
                                 <div key={parentCat.id}>
-                                    <h3 className="font-semibold mb-2">{parentCat.name?.['en'] || parentCat.slug}</h3>
+                                    <h3 className="font-semibold mb-2">{parentCat.name?.['en'] || parentCat.slug?.['en']}</h3>
                                     <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 pl-4">
                                         {(childCategoriesByParentId[parentCat.id] || []).map(childCat => (
                                             <FormField
@@ -609,7 +609,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                                             />
                                                         </FormControl>
                                                         <FormLabel className="font-normal">
-                                                            {childCat.name?.['en'] || childCat.slug}
+                                                            {childCat.name?.['en'] || childCat.slug?.['en']}
                                                         </FormLabel>
                                                     </FormItem>
                                                 )}
@@ -646,7 +646,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                                         />
                                                     </FormControl>
                                                     <FormLabel className="font-normal">
-                                                        {cat.name?.['en'] || cat.slug}
+                                                        {cat.name?.['en'] || cat.slug?.['en']}
                                                     </FormLabel>
                                                 </FormItem>
                                             )}
@@ -739,4 +739,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
+    
+
     

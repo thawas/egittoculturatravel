@@ -28,7 +28,7 @@ const createLocalizedStringSchema = (locales: string[]) => z.object(
 
 const getFormSchema = (locales: string[]) => z.object({
   name: createLocalizedStringSchema(locales),
-  slug: z.string().min(1, 'Slug is required.'),
+  slug: createLocalizedStringSchema(locales),
   parentId: z.string().optional().nullable(),
 });
 
@@ -56,7 +56,9 @@ export default function CategoryForm({ category, allCategories, languages, onFor
   const [isPending, startTransition] = useTransition();
   const [parentCategories, setParentCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!category);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState<{ [key: string]: boolean }>(
+    languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!category?.slug?.[lang.code] }), {})
+  );
 
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -71,15 +73,15 @@ export default function CategoryForm({ category, allCategories, languages, onFor
     setLoading(false);
   }, [category, allCategories]);
 
-  const emptyNames = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const defaultValues: Partial<CategoryFormValues> = category ? {
-    name: category.name || emptyNames,
-    slug: category.slug,
+    name: category.name || emptyLocalized,
+    slug: category.slug || emptyLocalized,
     parentId: category.parentId || '',
   } : {
-    name: emptyNames,
-    slug: '',
+    name: emptyLocalized,
+    slug: emptyLocalized,
     parentId: '',
   };
 
@@ -90,16 +92,20 @@ export default function CategoryForm({ category, allCategories, languages, onFor
 
   useEffect(() => {
     form.reset(defaultValues);
+    setIsSlugManuallyEdited(languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!category?.slug?.[lang.code] }), {}));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category, form]);
 
-  const watchedTitle = form.watch('name.en');
+  const watchedNames = form.watch('name');
   useEffect(() => {
-      if (!isSlugManuallyEdited && watchedTitle) {
-          const newSlug = slugify(watchedTitle);
-          form.setValue('slug', newSlug, { shouldValidate: true });
-      }
-  }, [watchedTitle, isSlugManuallyEdited, form]);
+    languages.forEach(lang => {
+        const name = watchedNames?.[lang.code];
+        if (name && !isSlugManuallyEdited[lang.code]) {
+            form.setValue(`slug.${lang.code}`, slugify(name), { shouldValidate: true });
+        }
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedNames, isSlugManuallyEdited, form]);
 
   const processSubmit = (values: CategoryFormValues) => {
     startTransition(async () => {
@@ -126,7 +132,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
   }
   
   const groupedParentCategories = parentCategories.reduce((acc, cat) => {
-    const group = (cat.slug || 'uncategorized').split('-')[0];
+    const group = (cat.slug?.['en'] || 'uncategorized').split('-')[0];
     if (!acc[group]) {
         acc[group] = [];
     }
@@ -144,7 +150,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
             ))}
           </TabsList>
           {languages.map(lang => (
-            <TabsContent key={lang.code} value={lang.code}>
+            <TabsContent key={lang.code} value={lang.code} className="pt-4 space-y-4">
               <FormField
                 control={form.control}
                 name={`name.${lang.code}`}
@@ -158,30 +164,31 @@ export default function CategoryForm({ category, allCategories, languages, onFor
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name={`slug.${lang.code}`}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Slug ({lang.name})</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder={`category-slug-in-${lang.name}`} 
+                        {...field}
+                        value={field.value || ''}
+                        onChange={(e) => {
+                          setIsSlugManuallyEdited(prev => ({...prev, [lang.code]: true}));
+                          field.onChange(e);
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </TabsContent>
           ))}
         </Tabs>
-        <FormField
-          control={form.control}
-          name='slug'
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Slug</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder='e.g., activity-culinary' 
-                  {...field}
-                  value={field.value || ''}
-                  onChange={(e) => {
-                    setIsSlugManuallyEdited(true);
-                    field.onChange(e);
-                  }}
-                 />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        
         <FormField
           control={form.control}
           name="parentId"
@@ -202,7 +209,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
                         <FormLabel className="px-2 py-1.5 text-sm font-semibold capitalize">{group}</FormLabel>
                         {categories.map(parent => (
                             <SelectItem key={parent.id} value={parent.id}>
-                            {parent.name?.['en'] || parent.slug}
+                            {parent.name?.['en'] || parent.slug?.['en']}
                             </SelectItem>
                         ))}
                     </React.Fragment>
@@ -219,3 +226,5 @@ export default function CategoryForm({ category, allCategories, languages, onFor
     </Form>
   );
 }
+
+    

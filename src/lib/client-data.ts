@@ -1,3 +1,4 @@
+
 'use client';
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
@@ -364,14 +365,18 @@ export async function getTestimonialsClient(includeAll: boolean = false): Promis
 export async function getTourBySlugClient(slug: string): Promise<Tour | null> {
     if (!slug) return null;
     const toursCollection = collection(firestore, 'tours');
-    const q = query(toursCollection, where('slug', '==', slug), limit(1));
+    const localesToSearch = i18n.locales;
+
     try {
-        const snapshot = await getDocs(q);
-        if (snapshot.empty) {
-            console.warn(`[client-data.ts] Tour with slug "${slug}" not found.`);
-            return null;
+        for (const locale of localesToSearch) {
+            const q = query(toursCollection, where(`slug.${locale}`, '==', slug), limit(1));
+            const snapshot = await getDocs(q);
+            if (!snapshot.empty) {
+                return mapAndSerialize<Tour>(snapshot.docs[0] as any);
+            }
         }
-        return mapAndSerialize<Tour>(snapshot.docs[0] as any);
+        console.warn(`[client-data.ts] Tour with slug "${slug}" not found in any language.`);
+        return null;
     } catch (e) {
         console.error(`[client-data.ts] Firestore error getting tour by slug:`, e);
         return null;
@@ -623,3 +628,5 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
     return [];
   }
 }
+
+    

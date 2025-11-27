@@ -70,11 +70,11 @@ export default function TourFilters({
     });
 
     // Sort parent categories alphabetically
-    parentCategories.sort((a, b) => (a.name?.[lang] || a.name?.['en'] || a.slug).localeCompare(b.name?.[lang] || b.name?.['en'] || b.slug));
+    parentCategories.sort((a, b) => (a.name?.[lang] || a.name?.['en'] || '').localeCompare(b.name?.[lang] || b.name?.['en'] || ''));
     
     // Sort child categories alphabetically
     for (const parentId in childCategoriesByParentId) {
-        childCategoriesByParentId[parentId].sort((a, b) => (a.name?.[lang] || a.name?.['en'] || a.slug).localeCompare(b.name?.[lang] || b.name?.['en'] || b.slug));
+        childCategoriesByParentId[parentId].sort((a, b) => (a.name?.[lang] || a.name?.['en'] || '').localeCompare(b.name?.[lang] || b.name?.['en'] || ''));
     }
 
     return { parentCategories, childCategoriesByParentId };
@@ -160,3 +160,5 @@ export default function TourFilters({
     </div>
   );
 }
+
+    

@@ -152,7 +152,10 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
 
   const tourCategories = tour.categoryIds
     ? tour.categoryIds
-        .map(id => categories.find(c => c.id === id))
+        .map(id => {
+            const cat = categories.find(c => c.id === id);
+            return cat ? { ...cat, slug: cat.slug?.[lang] || cat.slug?.['en'] } : null;
+        })
         .filter((c): c is Category => !!c)
     : [];
 
@@ -300,4 +303,4 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
   );
 }
 
-  
+    
