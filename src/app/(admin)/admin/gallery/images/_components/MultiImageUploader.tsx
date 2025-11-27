@@ -8,6 +8,7 @@ import { UploadCloud, X, Image as ImageIcon, CheckCircle, AlertCircle, Loader2 }
 import Image from 'next/image';
 import { saveGalleryImageClient } from '@/lib/client-data';
 import { Input } from '@/components/ui/input';
+import { DialogFooter, DialogClose } from '@/components/ui/dialog';
 
 interface FileUpload {
   file: File;
@@ -193,8 +194,13 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                 <p>No images selected.</p>
             </div>
         )}
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              Cancel
+            </Button>
+          </DialogClose>
+        </DialogFooter>
     </div>
   );
 }
-
-    
