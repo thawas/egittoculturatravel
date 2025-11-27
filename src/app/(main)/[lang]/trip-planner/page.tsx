@@ -4,7 +4,7 @@ import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { generateItinerary } from '@/lib/gen-itinerary';
-import { getTours } from '@/lib/data';
+import { getToursClient } from '@/lib/client-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Locale } from '@/i18n-config';
 import { Tour } from '@/lib/definitions';
@@ -42,8 +42,8 @@ function ItineraryResult() {
             setLoading(true);
             setError('');
             try {
-                // Directly fetch tours on the server via the action
-                const tours: Tour[] = await getTours();
+                // Fetch tours on the client to avoid server auth issues
+                const tours: Tour[] = await getToursClient();
                 
                 const result = await generateItinerary(query, tours, lang);
                 setItinerary(result);
