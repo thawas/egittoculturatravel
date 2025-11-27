@@ -61,17 +61,15 @@ export default function AdminUsersPage() {
         </div>
       </div>
       
-       <Alert className="mb-8">
-            <Info className="h-4 w-4" />
-            <AlertTitle>How to Add a New Admin or Editor</AlertTitle>
-            <AlertDescription>
-                <ol className="list-decimal list-inside space-y-2 mt-2">
-                    <li>The new user must first sign in at least once using the regular login page (e.g., with their Google account). This registers them with the system.</li>
-                    <li>Once they have logged in, their account will appear in the user list below with the default 'Customer' role.</li>
-                    <li>You can then use the 'Actions' dropdown next to their name to promote them to either 'Admin' or 'Editor'.</li>
-                </ol>
-            </AlertDescription>
-        </Alert>
+      <div className="mb-8">
+        <DataTable
+          columns={columns({ refetch: fetchData })}
+          data={users}
+          filterColumn="email"
+          filterPlaceholder="Filter by email..."
+          isLoading={loading || isPending}
+        />
+      </div>
 
        <Card className="mb-8">
         <CardHeader>
@@ -102,14 +100,19 @@ export default function AdminUsersPage() {
             </Table>
         </CardContent>
       </Card>
+
+      <Alert className="mb-8">
+            <Info className="h-4 w-4" />
+            <AlertTitle>How to Add a New Admin or Editor</AlertTitle>
+            <AlertDescription>
+                <ol className="list-decimal list-inside space-y-2 mt-2">
+                    <li>The new user must first sign in at least once using the regular login page (e.g., with their Google account). This registers them with the system.</li>
+                    <li>Once they have logged in, their account will appear in the user list above with the default 'Customer' role.</li>
+                    <li>You can then use the 'Actions' dropdown next to their name to promote them to either 'Admin' or 'Editor'.</li>
+                </ol>
+            </AlertDescription>
+        </Alert>
       
-      <DataTable
-        columns={columns({ refetch: fetchData })}
-        data={users}
-        filterColumn="email"
-        filterPlaceholder="Filter by email..."
-        isLoading={loading || isPending}
-      />
     </div>
   );
 }
