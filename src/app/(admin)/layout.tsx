@@ -9,7 +9,6 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { AdminNav } from './_components/AdminNav';
 import { Loader, Menu } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
@@ -19,9 +18,130 @@ import {
     SheetContent,
     SheetTrigger,
 } from "@/components/ui/sheet"
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  LayoutDashboard,
+  Palette,
+  ShipWheel,
+  Newspaper,
+  Settings,
+  Star,
+  FileText,
+  Languages,
+  Users,
+  ShoppingCart,
+  Globe,
+  LogOut,
+  UserCog,
+  FileImage,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-const restrictedEditorRoutes = ['/admin/users', '/admin/settings', '/admin/localization'];
+// AdminNav component logic is now directly inside the layout
+function AdminNav({ role, onLinkClick }: { role: string | null, onLinkClick?: () => void }) {
+  const pathname = usePathname();
+  const { auth } = useFirebase();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    if (auth) {
+      await auth.signOut();
+      router.push('/admin/login');
+    }
+  };
+
+  const isLinkActive = (href: string) => {
+    if (href === '/admin') {
+      return pathname === href;
+    }
+    return pathname.startsWith(href);
+  };
+  
+  const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <Link 
+      href={href} 
+      className={cn(buttonVariants({ variant: isLinkActive(href) ? 'default' : 'ghost', size: 'sm' }), 'justify-start')}
+      onClick={onLinkClick}
+    >
+      {children}
+    </Link>
+  );
+
+  const NavLinkBlank = ({ href, children }: { href: string; children: React.ReactNode }) => (
+     <Link 
+        href={href} 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-start mb-4')}
+        onClick={onLinkClick}
+    >
+        {children}
+    </Link>
+  );
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="p-4 border-b">
+        <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="flex justify-center">
+          <img
+            src="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.firebasestorage.app/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e"
+            alt="Hawas Design Logo"
+            width={150}
+            height={50}
+            className="h-auto"
+          />
+        </Link>
+      </div>
+      <nav className="grid items-start gap-2 p-4 text-sm font-medium flex-grow">
+        <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
+        
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/tours"><ShipWheel className="mr-2 h-4 w-4" />Tours</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/posts"><Newspaper className="mr-2 h-4 w-4" />Posts</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/content"><FileText className="mr-2 h-4 w-4" />Content</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/categories"><Palette className="mr-2 h-4 w-4" />Categories</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/sliders"><FileImage className="mr-2 h-4 w-4" />Sliders</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/testimonials"><Star className="mr-2 h-4 w-4" />Testimonials</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/subscribers"><Users className="mr-2 h-4 w-4" />Subscribers</NavLink>
+        )}
+        {['admin', 'editor'].includes(role || '') && (
+          <NavLink href="/admin/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</NavLink>
+        )}
+        {role === 'admin' && (
+          <NavLink href="/admin/users"><UserCog className="mr-2 h-4 w-4" />Users</NavLink>
+        )}
+        {role === 'admin' && (
+          <NavLink href="/admin/localization"><Languages className="mr-2 h-4 w-4" />Localization</NavLink>
+        )}
+        {role === 'admin' && (
+          <NavLink href="/admin/settings"><Settings className="mr-2 h-4 w-4" />Settings</NavLink>
+        )}
+      </nav>
+      <div className="mt-auto p-4 border-t">
+        <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
+          <LogOut className="mr-2 h-4 w-4" />
+          Sign Out
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 
 export default function AdminLayout({
   children,
@@ -62,7 +182,7 @@ export default function AdminLayout({
              return;
         }
         // If user is an editor and trying to access a restricted route
-        if (role === 'editor' && restrictedEditorRoutes.some(route => pathname.startsWith(route))) {
+        if (role === 'editor' && ['/admin/users', '/admin/settings', '/admin/localization'].some(route => pathname.startsWith(route))) {
             toast({
                 variant: 'destructive',
                 title: 'Access Denied',
@@ -115,9 +235,7 @@ export default function AdminLayout({
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="p-0">
-             <div onClick={() => setMobileMenuOpen(false)}>
-                <AdminNav role={role} />
-            </div>
+             <AdminNav role={role} onLinkClick={() => setMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
         <span className="font-bold text-lg">Admin Panel</span>
