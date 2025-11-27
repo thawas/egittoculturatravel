@@ -643,20 +643,6 @@ export async function getLocalizationPageDataClient() {
     }
 }
 
-export async function incrementPageVisitClient() {
-    const today = format(new Date(), 'yyyy-MM-dd');
-    const visitDocRef = doc(firestore, 'visits', today);
-
-    try {
-        await setDoc(visitDocRef, {
-            date: today,
-            count: increment(1)
-        }, { merge: true });
-    } catch (error) {
-        console.error("Failed to increment page visit count:", error);
-    }
-}
-
 export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
   const imagesCollection = collection(firestore, "gallery-images");
   const q = query(imagesCollection, orderBy("createdAt", "desc"));

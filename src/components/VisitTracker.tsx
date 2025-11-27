@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { incrementPageVisitClient } from '@/lib/client-data';
+import { incrementPageVisitClient } from '@/lib/visits';
 
 export default function VisitTracker() {
   useEffect(() => {
