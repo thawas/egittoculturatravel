@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import {
   Select,
   SelectContent,
@@ -9,31 +8,39 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { updateUserRoleClient } from '@/lib/client-data';
+import { updateUserRoleClient, getRolesClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
-import { UserProfile } from '@/lib/definitions';
+import { UserProfile, Role } from '@/lib/definitions';
 
 interface RoleSelectorProps {
   user: UserProfile;
   onRoleChange: () => void;
 }
 
-const roles = ['admin', 'editor', 'customer'];
-
 export default function RoleSelector({ user, onRoleChange }: RoleSelectorProps) {
   const [isPending, startTransition] = useTransition();
-  const [currentRole, setCurrentRole] = useState(user.role || 'customer');
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [currentRole, setCurrentRole] = useState(user.roleId || 'customer');
 
-  const handleRoleChange = (newRole: string) => {
-    if (newRole === currentRole || !user.uid) return;
+  useEffect(() => {
+    async function fetchRoles() {
+      const fetchedRoles = await getRolesClient();
+      setRoles(fetchedRoles.filter(r => r.isActive));
+    }
+    fetchRoles();
+  }, []);
+
+  const handleRoleChange = (newRoleId: string) => {
+    if (newRoleId === currentRole || !user.uid) return;
 
     startTransition(async () => {
       try {
-        await updateUserRoleClient(user.uid, newRole as any);
-        setCurrentRole(newRole);
+        await updateUserRoleClient(user.uid, newRoleId);
+        setCurrentRole(newRoleId);
+        const roleName = roles.find(r => r.id === newRoleId)?.name || newRoleId;
         toast({
           title: 'Success',
-          description: `Role for ${user.email} updated to ${newRole}.`,
+          description: `Role for ${user.email} updated to ${roleName}.`,
         });
         onRoleChange();
       } catch (error) {
@@ -45,6 +52,13 @@ export default function RoleSelector({ user, onRoleChange }: RoleSelectorProps) 
       }
     });
   };
+  
+  const staticRoles = [
+      { id: 'admin', name: 'Admin' },
+      { id: 'customer', name: 'Customer' },
+  ];
+  
+  const allRoles = [...staticRoles, ...roles];
 
   return (
     <Select
@@ -56,9 +70,9 @@ export default function RoleSelector({ user, onRoleChange }: RoleSelectorProps) 
         <SelectValue placeholder="Select a role" />
       </SelectTrigger>
       <SelectContent>
-        {roles.map((role) => (
-          <SelectItem key={role} value={role} className="capitalize">
-            {role}
+        {allRoles.map((role) => (
+          <SelectItem key={role.id} value={role.id} className="capitalize">
+            {role.name}
           </SelectItem>
         ))}
       </SelectContent>

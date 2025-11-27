@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -9,7 +8,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -26,8 +25,30 @@ import { SiteSettings } from '@/lib/definitions';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
 
+const allAdminSections = [
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
+    { name: "Tours", href: "/admin/tours", icon: ShipWheel },
+    { name: "Categories", href: "/admin/categories", icon: Palette },
+    { name: "Gallery", href: "/admin/gallery/images", icon: FolderKanban },
+    { name: "Posts", href: "/admin/posts", icon: Newspaper },
+    // CMS Group
+    { name: "About Page", href: "/admin/content/about", icon: Info, group: "CMS" },
+    { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS" },
+    { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
+    { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },
+    // Audience Group
+    { name: "Subscribers", href: "/admin/subscribers", icon: Users, group: "Audience" },
+    { name: "Orders", href: "/admin/orders", icon: ShoppingCart, group: "Audience" },
+    // Admin Group
+    { name: "Users", href: "/admin/users", icon: UserCog, group: "Administration" },
+    { name: "Roles", href: "/admin/roles", icon: Shield, group: "Administration" },
+    { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
+    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
+    { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
+];
 
-const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: () => void; }) => {
+
+const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; permissions: string[]; onLinkClick?: () => void; }) => {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -74,6 +95,24 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
             {children}
         </Link>
     );
+    
+    const visibleSections = allAdminSections.filter(section => {
+        if (role === 'admin') return true;
+        if (section.href === '/admin') return true; // Dashboard is always visible
+        return permissions.some(p => section.href.startsWith(p));
+    });
+
+    const groupedSections = visibleSections.reduce((acc, section) => {
+        if (section.group) {
+            if (!acc[section.group]) acc[section.group] = [];
+            acc[section.group].push(section);
+        } else if (!section.group) {
+            if (!acc['Top-Level']) acc['Top-Level'] = [];
+            acc['Top-Level'].push(section);
+        }
+        return acc;
+    }, {} as Record<string, typeof visibleSections>);
+
 
     return (
         <div className="flex h-full flex-col">
@@ -92,58 +131,58 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
                 <div className="p-2">
                     <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
                 </div>
-
-
-                {['admin', 'editor'].includes(role || '') && (
-                    <>
-                        <NavLink href="/admin" exact={true}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</NavLink>
-                        <NavLink href="/admin/tours"><ShipWheel className="mr-2 h-4 w-4" />Tours</NavLink>
-                        <NavLink href="/admin/categories"><Palette className="mr-2 h-4 w-4" />Categories</NavLink>
-                        <NavLink href="/admin/gallery/images"><FolderKanban className="mr-2 h-4 w-4" />Gallery</NavLink>
-                        <NavLink href="/admin/posts"><Newspaper className="mr-2 h-4 w-4" />Posts</NavLink>
-                        <Separator className="my-2" />
-                    </>
-                )}
-
-                {['admin', 'editor'].includes(role || '') && (
+                
+                {groupedSections['Top-Level']?.map(section => (
+                    <NavLink key={section.href} href={section.href} exact={section.exact}>
+                        <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                    </NavLink>
+                ))}
+                
+                <Separator className="my-2" />
+                
+                {groupedSections['CMS'] && (
                     <div>
                         <NavGroupHeading>Site CMS</NavGroupHeading>
                         <div className="grid items-start gap-1 mt-1">
-                            <NavLink href="/admin/content/about"><Info className="mr-2 h-4 w-4" />About Page</NavLink>
-                            <NavLink href="/admin/content" exact={true}><BookType className="mr-2 h-4 w-4" />Content Strings</NavLink>
-                             <NavLink href="/admin/sliders"><FileImage className="mr-2 h-4 w-4" />Sliders</NavLink>
-                            <NavLink href="/admin/testimonials"><Star className="mr-2 h-4 w-4" />Testimonials</NavLink>
+                            {groupedSections['CMS'].map(section => (
+                                <NavLink key={section.href} href={section.href} exact={section.exact}>
+                                    <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                                </NavLink>
+                            ))}
                         </div>
                     </div>
                 )}
                 
                 <Separator className="my-2" />
 
-                {['admin', 'editor'].includes(role || '') && (
-                     <div>
+                {groupedSections['Audience'] && (
+                    <div>
                         <NavGroupHeading>Audience</NavGroupHeading>
                         <div className="grid items-start gap-1 mt-1">
-                            <NavLink href="/admin/subscribers"><Users className="mr-2 h-4 w-4" />Subscribers</NavLink>
-                            <NavLink href="/admin/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</NavLink>
+                            {groupedSections['Audience'].map(section => (
+                                <NavLink key={section.href} href={section.href} exact={section.exact}>
+                                    <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                                </NavLink>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                
+                <Separator className="my-2" />
+
+                {groupedSections['Administration'] && (
+                     <div>
+                        <NavGroupHeading>Administration</NavGroupHeading>
+                        <div className="grid items-start gap-1 mt-1">
+                             {groupedSections['Administration'].map(section => (
+                                <NavLink key={section.href} href={section.href} exact={section.exact}>
+                                    <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                                </NavLink>
+                            ))}
                         </div>
                     </div>
                 )}
 
-
-                {role === 'admin' && (
-                     <>
-                        <Separator className="my-2" />
-                        <div>
-                            <NavGroupHeading>Administration</NavGroupHeading>
-                            <div className="grid items-start gap-1 mt-1">
-                                <NavLink href="/admin/users"><UserCog className="mr-2 h-4 w-4" />Users</NavLink>
-                                <NavLink href="/admin/localization"><Languages className="mr-2 h-4 w-4" />Localization</NavLink>
-                                <NavLink href="/admin/tools"><Wrench className="mr-2 h-4 w-4" />Tools</NavLink>
-                                <NavLink href="/admin/settings"><Settings className="mr-2 h-4 w-4" />Settings</NavLink>
-                            </div>
-                        </div>
-                    </>
-                )}
             </nav>
             <div className="mt-auto p-4 border-t">
                 <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
@@ -162,7 +201,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { user, loading: authLoading } = useFirebase();
-  const { isAuthorized, loading: roleLoading, role } = useAuthorizedUser();
+  const { isAuthorized, loading: roleLoading, role, permissions } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
@@ -186,38 +225,36 @@ export default function AdminLayout({
 
     const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
 
-    // If no user is logged in and not on a public route, redirect to login
     if (!user && !publicAdminRoutes.includes(pathname)) {
       router.replace('/admin/login');
       return;
     }
     
     if (user) {
-        // If authorized and on a public route, redirect to dashboard
         if (isAuthorized && publicAdminRoutes.includes(pathname)) {
             router.replace('/admin');
             return;
         }
-        // If not authorized and not on the "not-authorized" page, redirect there
         if (!isAuthorized && !publicAdminRoutes.includes(pathname)) {
              router.replace('/admin/not-authorized');
              return;
         }
-        // If user is an editor and trying to access a restricted route
-        if (role === 'editor' && ['/admin/users', '/admin/settings', '/admin/localization', '/admin/tools'].some(route => pathname.startsWith(route))) {
-            toast({
-                variant: 'destructive',
-                title: 'Access Denied',
-                description: 'You are not authorized to access that page.',
-            });
-            router.replace('/admin');
-            return;
+        // New permission check for non-admin users
+        if (role !== 'admin' && !publicAdminRoutes.includes(pathname) && pathname !== '/admin') {
+            const hasAccess = permissions.some(p => pathname.startsWith(p));
+            if (!hasAccess) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Access Denied',
+                    description: 'You do not have permission to access this page.',
+                });
+                router.replace('/admin');
+            }
         }
     }
 
-  }, [user, isAuthorized, isLoading, router, pathname, role, toast]);
+  }, [user, isAuthorized, isLoading, router, pathname, role, permissions, toast]);
 
-  // Initial loading state for the entire admin section
   if (isLoading) {
      return (
       <div className="flex h-screen w-full items-center justify-center">
@@ -227,14 +264,11 @@ export default function AdminLayout({
     );
   }
 
-  // If we are on a public route, just render the children (e.g., login page)
   const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
   if (isPublicRoute) {
     return <>{children}</>;
   }
 
-  // If user is not authorized, they would have been redirected.
-  // This is a fallback to prevent rendering the layout for unauthorized users.
   if (!isAuthorized) {
     return (
        <div className="flex h-screen w-full items-center justify-center">
@@ -246,10 +280,8 @@ export default function AdminLayout({
   
   const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
   
-  // Render the main admin layout for authorized users
   return (
     <>
-      {/* Mobile Header */}
       <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
@@ -262,21 +294,20 @@ export default function AdminLayout({
             <SheetHeader>
                 <SheetTitle className="sr-only">Admin Menu</SheetTitle>
             </SheetHeader>
-            <AdminNav role={role} onLinkClick={() => setMobileMenuOpen(false)} />
+            <AdminNav role={role} permissions={permissions} onLinkClick={() => setMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
         <span className="font-bold text-lg">{mobileTitle}</span>
         <div>{/* Placeholder for potential actions */}</div>
       </header>
 
-      {/* Desktop Layout */}
       <div className="hidden md:block">
         <ResizablePanelGroup
           direction="horizontal"
           className="min-h-screen w-full rounded-lg border"
         >
           <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-            <AdminNav role={role} />
+            <AdminNav role={role} permissions={permissions} />
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize={80} className="flex flex-col">
@@ -290,7 +321,6 @@ export default function AdminLayout({
         </ResizablePanelGroup>
       </div>
 
-       {/* Mobile Content */}
         <main className="md:hidden flex flex-col flex-grow">
             <div className="flex-grow p-4 sm:p-6 lg:p-8">
                 {children}
@@ -302,5 +332,3 @@ export default function AdminLayout({
     </>
   );
 }
-
-    

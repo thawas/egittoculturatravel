@@ -174,8 +174,16 @@ export interface UserProfile {
     email: string;
     displayName: string;
     photoURL?: string;
-    role: 'admin' | 'editor' | 'customer';
+    roleId?: string; // e.g., 'admin', 'editor', or a custom role ID
 }
+
+export interface Role {
+    id: string;
+    name: string;
+    permissions: string[];
+    isActive: boolean;
+}
+
 
 export interface Content {
     id: string;
@@ -220,4 +228,3 @@ export interface ItineraryResult {
   } | null;
   error: string | null;
 }
-    

@@ -4,19 +4,21 @@ import { useState, useEffect } from 'react';
 import { useFirebase } from '@/firebase';
 import { collection, query, where, getDocs, limit, doc, getDoc } from 'firebase/firestore';
 import { firestore } from '@/firebase/client';
-import { UserProfile } from '@/lib/definitions';
+import { UserProfile, Role } from '@/lib/definitions';
 import { mapAndSerialize } from '@/lib/client-data';
 import { saveUserClient } from '@/lib/client-data';
 
 type AuthorizedUserResult = {
   isAuthorized: boolean;
   loading: boolean;
-  role: UserProfile['role'] | null;
+  role: string | null; // 'admin' or a custom role name
+  permissions: string[];
 };
 
 export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
-  const [role, setRole] = useState<UserProfile['role'] | null>(null);
+  const [role, setRole] = useState<string | null>(null);
+  const [permissions, setPermissions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,19 +30,20 @@ export function useAuthorizedUser(): AuthorizedUserResult {
 
       if (!user) {
         setRole(null);
+        setPermissions([]);
         setLoading(false);
         return;
       }
       
       setLoading(true);
       try {
-        const usersCollection = collection(firestore, 'users');
-        const q = query(usersCollection, where('uid', '==', user.uid), limit(1));
-        const userQuerySnap = await getDocs(q);
+        const userDocRef = doc(firestore, 'users', user.uid);
+        const userDocSnap = await getDoc(userDocRef);
 
-        if (!userQuerySnap.empty) {
-          const userProfile = mapAndSerialize<UserProfile>(userQuerySnap.docs[0] as any);
-          setRole(userProfile.role || 'customer');
+        let userProfile: UserProfile;
+
+        if (userDocSnap.exists()) {
+          userProfile = mapAndSerialize<UserProfile>(userDocSnap as any);
         } else {
            console.log(`No user profile found for uid: ${user.uid}. Creating new profile.`);
            const newUserProfile: UserProfile = {
@@ -48,14 +51,43 @@ export function useAuthorizedUser(): AuthorizedUserResult {
             email: user.email!,
             displayName: user.displayName || user.email!,
             photoURL: user.photoURL || '',
-            role: 'customer', // Default role for new users
+            roleId: 'customer', // Default role for new users
           };
           await saveUserClient(newUserProfile);
-          setRole('customer');
+          userProfile = newUserProfile;
         }
+
+        // Handle role and permissions
+        const roleId = userProfile.roleId || 'customer';
+        if (roleId === 'admin') {
+            setRole('admin');
+            setPermissions([]); // Admin has all permissions, checked implicitly
+        } else if (roleId === 'customer') {
+            setRole('customer');
+            setPermissions([]);
+        } else {
+            // It's a custom role, fetch its permissions
+            const roleDocRef = doc(firestore, 'roles', roleId);
+            const roleDocSnap = await getDoc(roleDocRef);
+            if (roleDocSnap.exists()) {
+                const roleData = roleDocSnap.data() as Role;
+                if (roleData.isActive) {
+                    setRole(roleData.name);
+                    setPermissions(roleData.permissions);
+                } else {
+                    setRole('customer'); // Role is inactive
+                    setPermissions([]);
+                }
+            } else {
+                setRole('customer'); // Role not found
+                setPermissions([]);
+            }
+        }
+
       } catch (error) {
         console.error("Error checking authorization status:", error);
         setRole('customer'); // Default to customer on error
+        setPermissions([]);
       } finally {
         setLoading(false);
       }
@@ -64,7 +96,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
     checkAuthStatus();
   }, [user, authLoading]);
   
-  const isAuthorized = role === 'admin' || role === 'editor';
+  const isAuthorized = role === 'admin' || permissions.length > 0;
   
-  return { isAuthorized, loading: authLoading || loading, role };
+  return { isAuthorized, loading: authLoading || loading, role, permissions };
 }
