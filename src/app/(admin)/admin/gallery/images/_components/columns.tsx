@@ -34,6 +34,11 @@ type ColumnsProps = {
 };
 
 const copyToClipboard = (text: string, title: string) => {
+    if (typeof text !== 'string') {
+        console.error("Attempted to copy non-string value:", text);
+        toast({ variant: 'destructive', title: "Copy Failed", description: "Invalid data format for URL."});
+        return;
+    }
     navigator.clipboard.writeText(text).then(() => {
         toast({ title: "Copied!", description: `${title} copied to clipboard.`});
     }, (err) => {
@@ -80,14 +85,17 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
    {
     accessorKey: 'originalUrl',
     header: 'Storage URL',
-    cell: ({ row }) => (
-        <div className="flex items-center gap-2 max-w-xs">
-            <span className="truncate text-sm text-muted-foreground">{row.original.originalUrl}</span>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(row.original.originalUrl, "Storage URL")}>
-                <Copy className="h-3 w-3" />
-            </Button>
-        </div>
-    )
+    cell: ({ row }) => {
+        const url = row.original.originalUrl;
+        return (
+            <div className="flex items-center gap-2 max-w-xs">
+                <span className="truncate text-sm text-muted-foreground">{url}</span>
+                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(url, "Storage URL")}>
+                    <Copy className="h-3 w-3" />
+                </Button>
+            </div>
+        );
+    }
   },
   {
     accessorKey: 'externalUrlBackup',
