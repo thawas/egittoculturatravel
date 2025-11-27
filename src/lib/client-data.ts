@@ -60,7 +60,7 @@ async function migrateExternalImage(imageUrl: string, docId: string, fieldName: 
     }
 
     try {
-        const newUrl = await migrateImageToServer(imageUrl);
+        const { newUrl, backupUrl } = await migrateImageToServer(imageUrl);
 
         if (newUrl !== imageUrl) {
              // Save a reference to the migrated image in the gallery
@@ -68,13 +68,13 @@ async function migrateExternalImage(imageUrl: string, docId: string, fieldName: 
                 originalUrl: newUrl,
                 optimizedUrl: newUrl,
                 thumbnailUrl: newUrl,
-                externalUrlBackup: imageUrl,
+                externalUrlBackup: backupUrl,
                 title: { en: `${fieldName} for ${docId}` },
                 createdAt: serverTimestamp() as any,
                 tags: [`migrated`, `docId:${docId}`, `field:${fieldName}`],
             };
             await addDoc(collection(firestore, "gallery-images"), galleryImage);
-            return { newUrl, backupUrl: imageUrl };
+            return { newUrl, backupUrl };
         }
         return { newUrl: imageUrl, backupUrl: '' };
 
@@ -652,4 +652,15 @@ export async function incrementPageVisitClient() {
     }
 }
 
+export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
+  const imagesCollection = collection(firestore, "gallery-images");
+  const q = query(imagesCollection, orderBy("createdAt", "desc"));
+  try {
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => mapDocToData<GalleryImage>(doc as any));
+  } catch (e) {
+    console.error("[client-data.ts] Firestore error getting gallery images:", e);
+    return [];
+  }
+}
     
