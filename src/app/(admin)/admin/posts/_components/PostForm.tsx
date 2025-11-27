@@ -25,7 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SingleImageSelector from '../../../_components/ImageUploader';
-import MarkdownEditor from '../../../_components/MarkdownEditor';
+import MarkdownEditor from '../../../tours/_components/MarkdownEditor';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -92,7 +92,9 @@ const getInitialValues = (post: Post | null | undefined, locales: string[]) => {
 
 export default function PostForm({ post, onFormSubmit, languages }: PostFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!post);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState<{ [key: string]: boolean }>(
+    languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!post?.slug?.[lang.code] }), {})
+  );
   
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -105,17 +107,21 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
 
   useEffect(() => {
       form.reset(getInitialValues(post, locales));
-      setIsSlugManuallyEdited(!!post);
+      setIsSlugManuallyEdited(languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!post?.slug?.[lang.code] }), {}));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post, form.reset]);
   
-  const watchedTitle = form.watch('title.en');
+  const watchedTitles = form.watch('title');
 
   useEffect(() => {
-    if (!isSlugManuallyEdited && watchedTitle && !post) {
-      form.setValue('slug.en', slugify(watchedTitle), { shouldValidate: true });
-    }
-  }, [watchedTitle, isSlugManuallyEdited, form, post]);
+      languages.forEach(lang => {
+          const title = watchedTitles?.[lang.code];
+          if (title && !isSlugManuallyEdited[lang.code]) {
+              form.setValue(`slug.${lang.code}`, slugify(title), { shouldValidate: true });
+          }
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedTitles, isSlugManuallyEdited, form]);
 
 
   const processSubmit = async (values: PostFormValues) => {
@@ -179,7 +185,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                                         placeholder={`my-awesome-post-in-${lang.name}`} 
                                         {...field} value={field.value || ''}
                                         onChange={(e) => {
-                                            setIsSlugManuallyEdited(true);
+                                            setIsSlugManuallyEdited(prev => ({...prev, [lang.code]: true}));
                                             field.onChange(e);
                                         }}
                                     />
