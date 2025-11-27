@@ -61,18 +61,18 @@ export const Footer = ({ lang }: { lang: Locale }) => {
 
   const onSubmit = (data: SubscriberFormValues) => {
     startTransition(async () => {
-      try {
-        await saveSubscriber(data.email);
+      const result = await saveSubscriber(data.email);
+      if (result.success) {
         toast({
           title: dictionary.footer.newsletter.success_title || "Subscribed!",
           description: dictionary.footer.newsletter.success_description || "Thank you for subscribing to our newsletter.",
         });
         form.reset();
-      } catch (error) {
+      } else {
         toast({
           variant: "destructive",
           title: dictionary.footer.newsletter.error_title || "Error",
-          description: dictionary.footer.newsletter.error_description || "Something went wrong. Please try again.",
+          description: result.message || dictionary.footer.newsletter.error_description,
         });
       }
     });
@@ -163,8 +163,9 @@ export const Footer = ({ lang }: { lang: Locale }) => {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container mx-auto py-4 text-center text-xs">
-            <p>&copy; {new Date().getFullYear()} {siteName}. {dictionary.footer.rights}. Designed & powered by <a href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Hawas Design</a>.</p>
+        <div className="container mx-auto py-4 px-4 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left text-xs">
+            <p>&copy; {new Date().getFullYear()} {siteName}. {dictionary.footer.rights}.</p>
+            <p className="mt-2 sm:mt-0">Designed & powered by <a href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Hawas Design</a>.</p>
         </div>
       </div>
     </footer>

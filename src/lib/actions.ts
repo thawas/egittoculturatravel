@@ -141,11 +141,10 @@ export async function incrementPageVisit() {
     }
 }
 
-export async function saveSubscriber(email: string) {
+export async function saveSubscriber(email: string): Promise<{ success: boolean; message: string; }> {
     try {
         const { adminDb } = await getAdminServices();
         
-        // Check if subscriber already exists
         const subscribersCollection = adminDb.collection("subscribers");
         const existingSub = await subscribersCollection.where('email', '==', email).limit(1).get();
 
@@ -154,12 +153,14 @@ export async function saveSubscriber(email: string) {
                 email,
                 subscribedAt: FieldValue.serverTimestamp(),
             });
+            return { success: true, message: "Successfully subscribed!" };
         } else {
             console.log(`Subscriber with email ${email} already exists.`);
+            return { success: false, message: "This email is already subscribed." };
         }
     } catch (error) {
         console.error("Error saving subscriber:", error);
-        throw new Error("Could not subscribe. Please try again later.");
+        return { success: false, message: "Could not subscribe due to a server error. Please try again later." };
     }
 }
 
