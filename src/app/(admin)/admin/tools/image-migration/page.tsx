@@ -12,6 +12,7 @@ import { Tour } from '@/lib/definitions';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { app } from '@/firebase/client';
 import { useToast } from '@/hooks/use-toast';
+import { fetchImageAction } from '@/lib/upload-action';
 
 interface LogEntry {
   type: 'info' | 'success' | 'error';
@@ -31,13 +32,14 @@ async function migrateImageClient(url: string, tourId: string, fieldName: string
     }
 
     try {
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error(`Failed to download image. Status: ${response.status}`);
+        const fetchResult = await fetchImageAction(url);
+        if (!fetchResult.success || !fetchResult.buffer) {
+            throw new Error(fetchResult.error || 'Server failed to fetch image');
         }
-        const imageBlob = await response.blob();
+
+        const imageBlob = new Blob([Buffer.from(fetchResult.buffer, 'base64')], { type: fetchResult.contentType });
         
-        const fileExtension = imageBlob.type.split('/')[1] || 'jpg';
+        const fileExtension = fetchResult.contentType?.split('/')[1] || 'jpg';
         const fileName = `${tourId}-${fieldName}-${Date.now()}.${fileExtension}`;
         const filePath = `migrated-images/${fileName}`;
         const storageRef = ref(storage, filePath);
@@ -59,7 +61,6 @@ export default function ImageMigrationPage() {
   const [isFinished, setIsFinished] = useState(false);
   const { toast } = useToast();
   
-  // State for the report
   const [successfulCount, setSuccessfulCount] = useState(0);
   const [failedCount, setFailedCount] = useState(0);
   const [failedImages, setFailedImages] = useState<FailedImage[]>([]);
@@ -76,7 +77,6 @@ export default function ImageMigrationPage() {
 
   const handleMigration = () => {
     startTransition(async () => {
-      // Reset state for a new run
       setLogs([]);
       setIsFinished(false);
       setSuccessfulCount(0);
@@ -100,7 +100,6 @@ export default function ImageMigrationPage() {
           let needsUpdate = false;
           const updates: Partial<Tour> = {};
 
-          // Migrate imageUrl
           const imageUrlResult = await migrateImageClient(tour.imageUrl || '', tour.id, 'featured');
           if (imageUrlResult.success && imageUrlResult.newUrl) {
               updates.imageUrl = imageUrlResult.newUrl;
@@ -113,7 +112,6 @@ export default function ImageMigrationPage() {
               addLog({ type: 'error', message: `Failed to migrate featured image: ${imageUrlResult.error}` });
           }
 
-          // Migrate gallery
           if (tour.gallery && Array.isArray(tour.gallery)) {
               const newGallery: string[] = [];
               let galleryUpdated = false;
@@ -127,7 +125,6 @@ export default function ImageMigrationPage() {
                        galleryUpdated = true;
                        setSuccessfulCount(prev => prev + 1);
                    } else {
-                        // Keep the old URL if migration was skipped or failed
                         newGallery.push(galleryUrl);
                         if(galleryResult.error && !galleryResult.error.startsWith('Skipping')) {
                            setFailedCount(prev => prev + 1);
