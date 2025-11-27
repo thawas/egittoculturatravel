@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -14,6 +15,8 @@ type AuthorizedUserResult = {
   role: string | null; // 'admin' or a custom role name
   permissions: string[];
 };
+
+const ADMIN_EMAIL = 'thawas@gmail.com';
 
 export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
@@ -33,6 +36,14 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         setPermissions([]);
         setLoading(false);
         return;
+      }
+      
+      // Explicitly grant admin role for the specified email
+      if (user.email === ADMIN_EMAIL) {
+          setRole('admin');
+          setPermissions([]);
+          setLoading(false);
+          return;
       }
       
       setLoading(true);
