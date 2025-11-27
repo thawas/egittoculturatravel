@@ -9,8 +9,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { getOrdersClient, getToursClient, getCategoriesClient, getSubscribersClient, getVisitsClient } from "@/lib/client-data";
 import { Order, Tour, Category, Subscriber, Visit } from "@/lib/definitions";
-import { Bar, BarChart as RechartsBarChart, Pie, PieChart as RechartsPieChart, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
-import { format, subDays } from 'date-fns';
+import { Bar, BarChart as RechartsBarChart, Pie, PieChart as RechartsPieChart, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
+import { format, subDays, startOfYear } from 'date-fns';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const allAdminSections = [
     { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages.", roles: ['admin', 'editor'] },
@@ -26,86 +27,97 @@ const allAdminSections = [
     { name: "Site Settings", href: "/admin/settings", icon: Settings, description: "Configure global site settings.", roles: ['admin'] },
 ];
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
+const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658'];
 
-function ToursByCategoryChart({ tours, categories }: { tours: Tour[], categories: Category[] }) {
+function ToursByParentCategoryChart({ tours, categories }: { tours: Tour[], categories: Category[] }) {
     const data = useMemo(() => {
-        const categoryCounts: { [key: string]: number } = {};
+        const parentCategories = categories.filter(c => !c.parentId);
+        const categoryMap = new Map(categories.map(c => [c.id, c]));
+
+        const tourCounts: { [key: string]: number } = {};
+
         tours.forEach(tour => {
             tour.categoryIds?.forEach(catId => {
-                categoryCounts[catId] = (categoryCounts[catId] || 0) + 1;
+                const category = categoryMap.get(catId);
+                const parentId = category?.parentId;
+                const key = parentId || catId;
+                tourCounts[key] = (tourCounts[key] || 0) + 1;
             });
         });
+        
+        return parentCategories
+            .map(pCat => ({
+                name: pCat.name?.['en'] || pCat.slug,
+                value: tourCounts[pCat.id] || 0
+            }))
+            .filter(item => item.value > 0)
+            .sort((a, b) => b.value - a.value);
 
-        return Object.entries(categoryCounts).map(([catId, count]) => {
-            const category = categories.find(c => c.id === catId);
-            return {
-                name: category?.name?.['en'] || 'Unknown',
-                value: count
-            };
-        }).filter(item => item.value > 0);
     }, [tours, categories]);
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Tours by Category</CardTitle>
+                <CardTitle>Tours by Parent Category</CardTitle>
             </CardHeader>
             <CardContent>
                  <ResponsiveContainer width="100%" height={300}>
-                    <RechartsPieChart>
-                        <Pie
-                            data={data}
-                            cx="50%"
-                            cy="50%"
-                            labelLine={false}
-                            outerRadius={80}
-                            fill="#8884d8"
-                            dataKey="value"
-                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                        >
+                    <RechartsBarChart data={data} layout="vertical">
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis type="number" allowDecimals={false} />
+                        <YAxis dataKey="name" type="category" width={120} />
+                        <Tooltip />
+                        <Bar dataKey="value" name="Tours" barSize={30}>
                             {data.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
-                        </Pie>
-                        <Tooltip />
-                        <Legend />
-                    </RechartsPieChart>
+                        </Bar>
+                    </RechartsBarChart>
                 </ResponsiveContainer>
             </CardContent>
         </Card>
     );
 }
 
-function RecentOrdersChart({ orders }: { orders: Order[] }) {
+function ToursBySubCategoryChart({ tours, categories }: { tours: Tour[], categories: Category[] }) {
     const data = useMemo(() => {
-        const last7Days = Array.from({ length: 7 }).map((_, i) => {
-            const d = subDays(new Date(), i);
-            return { date: format(d, 'MMM d'), count: 0 };
-        }).reverse();
+        const subCategories = categories.filter(c => c.parentId);
+        const tourCounts: { [key: string]: number } = {};
 
-        orders.forEach(order => {
-            const orderDate = new Date(order.createdAt);
-            const dayEntry = last7Days.find(d => new Date(d.date).toDateString() === orderDate.toDateString());
-            if (dayEntry) {
-                dayEntry.count++;
-            }
+        tours.forEach(tour => {
+            tour.categoryIds?.forEach(catId => {
+                tourCounts[catId] = (tourCounts[catId] || 0) + 1;
+            });
         });
-        return last7Days;
-    }, [orders]);
+
+        return subCategories
+            .map(subCat => ({
+                name: subCat.name?.['en'] || subCat.slug,
+                value: tourCounts[subCat.id] || 0,
+            }))
+            .filter(item => item.value > 0)
+            .sort((a,b) => b.value - a.value);
+    }, [tours, categories]);
     
+    if (data.length === 0) return null;
+
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Recent Orders (Last 7 Days)</CardTitle>
+                <CardTitle>Tours by Sub-Category</CardTitle>
             </CardHeader>
             <CardContent>
                  <ResponsiveContainer width="100%" height={300}>
-                    <RechartsBarChart data={data}>
-                        <XAxis dataKey="date" />
-                        <YAxis allowDecimals={false} />
+                    <RechartsBarChart data={data} layout="vertical">
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis type="number" allowDecimals={false} />
+                        <YAxis dataKey="name" type="category" width={120} />
                         <Tooltip />
-                        <Bar dataKey="count" fill="#8884d8" name="Orders" />
+                        <Bar dataKey="value" name="Tours" barSize={30}>
+                            {data.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                        </Bar>
                     </RechartsBarChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -114,28 +126,51 @@ function RecentOrdersChart({ orders }: { orders: Order[] }) {
 }
 
 function RecentVisitsChart({ visits }: { visits: Visit[] }) {
+    const [timeframe, setTimeframe] = useState<string>('30');
+    
     const data = useMemo(() => {
-        const last30Days = Array.from({ length: 30 }).map((_, i) => {
-            const d = subDays(new Date(), i);
-            return { date: format(d, 'MMM d'), count: 0 };
-        }).reverse();
+        const now = new Date();
+        let startDate: Date;
+        if (timeframe === 'all') {
+             if (visits.length === 0) return [];
+            startDate = new Date(visits[0].date); // Assumes visits are sorted
+        } else {
+            startDate = subDays(now, parseInt(timeframe));
+        }
 
-        const visitsByDate = new Map(visits.map(v => [v.date, v.count]));
+        const filteredVisits = visits.filter(v => new Date(v.date) >= startDate);
 
-        last30Days.forEach(day => {
-            const dateKey = format(new Date(day.date), 'yyyy-MM-dd');
-             if (visitsByDate.has(dateKey)) {
-                day.count = visitsByDate.get(dateKey)!;
-            }
-        });
+        const visitsByDate = new Map(filteredVisits.map(v => [format(new Date(v.date + 'T00:00:00Z'), 'MMM d'), v.count]));
 
-        return last30Days;
-    }, [visits]);
+        let dateArray = [];
+        let d = new Date(startDate);
+        while(d <= now) {
+            dateArray.push(format(d, 'MMM d'));
+            d.setDate(d.getDate() + 1);
+        }
+        
+        return dateArray.map(dateStr => ({
+            date: dateStr,
+            count: visitsByDate.get(dateStr) || 0
+        }));
+
+    }, [visits, timeframe]);
     
     return (
         <Card>
-            <CardHeader>
-                <CardTitle>Recent Visits (Last 30 Days)</CardTitle>
+            <CardHeader className="flex flex-row justify-between items-center">
+                <CardTitle>Recent Visits</CardTitle>
+                <Select value={timeframe} onValueChange={setTimeframe}>
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Select timeframe" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="7">Last 7 Days</SelectItem>
+                        <SelectItem value="30">Last 30 Days</SelectItem>
+                        <SelectItem value="90">Last 90 Days</SelectItem>
+                        <SelectItem value="all">All Time</SelectItem>
+                    </SelectContent>
+                </Select>
             </CardHeader>
             <CardContent>
                  <ResponsiveContainer width="100%" height={300}>
@@ -170,7 +205,7 @@ export default function AdminPage() {
               getToursClient(true),
               getCategoriesClient(),
               getSubscribersClient(),
-              getVisitsClient(30)
+              getVisitsClient(365) // Fetch up to a year of data for filtering
           ]);
           setStats({ orders, tours, categories, subscribers, visits });
       });
@@ -235,7 +270,7 @@ export default function AdminPage() {
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Visits (30 days)</CardTitle>
+                    <CardTitle className="text-sm font-medium">Total Visits (All Time)</CardTitle>
                     <Eye className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
@@ -247,7 +282,8 @@ export default function AdminPage() {
         {role === 'admin' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <RecentVisitsChart visits={stats.visits} />
-                <ToursByCategoryChart tours={stats.tours} categories={stats.categories} />
+                <ToursByParentCategoryChart tours={stats.tours} categories={stats.categories} />
+                <ToursBySubCategoryChart tours={stats.tours} categories={stats.categories} />
             </div>
         )}
 

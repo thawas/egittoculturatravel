@@ -420,13 +420,15 @@ export async function getOrdersClient(): Promise<Order[]> {
     }
 }
 
-export async function getVisitsClient(days: number): Promise<Visit[]> {
+export async function getVisitsClient(days?: number): Promise<Visit[]> {
     const visitsCollection = collection(firestore, 'visits');
-    const endDate = new Date();
-    const startDate = subDays(endDate, days - 1);
-    const startDateString = format(startDate, 'yyyy-MM-dd');
+    let q = query(visitsCollection, orderBy('date', 'asc'));
 
-    const q = query(visitsCollection, where('date', '>=', startDateString), orderBy('date', 'asc'));
+    if (days) {
+        const startDate = subDays(new Date(), days - 1);
+        const startDateString = format(startDate, 'yyyy-MM-dd');
+        q = query(q, where('date', '>=', startDateString));
+    }
     
     try {
         const snapshot = await getDocs(q);
