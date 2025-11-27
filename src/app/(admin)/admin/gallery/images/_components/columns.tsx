@@ -32,7 +32,7 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
     header: 'Image',
     cell: ({ row }) => {
         const image = row.original;
-        const imageSrc = image.thumbnailUrl || image.originalUrl;
+        const imageSrc = image.thumbnailUrl || image.originalUrl || null;
         return (
             <div className="w-24 h-16 relative rounded-md bg-muted flex items-center justify-center">
                 {imageSrc ? (
