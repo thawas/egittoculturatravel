@@ -29,6 +29,7 @@ import { deleteGalleryImageClient } from '@/lib/client-data';
 
 
 type ColumnsProps = {
+  onEdit: (image: GalleryImage) => void;
   refetch: () => void;
 };
 
@@ -45,7 +46,7 @@ const copyToClipboard = (text: string, title: string) => {
     })
 }
 
-export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] => [
+export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryImage>[] => [
   {
     accessorKey: 'thumbnailUrl',
     header: 'Image',
@@ -90,31 +91,13 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
         
         return (
             <div className="flex items-center gap-2 max-w-xs">
-                <span className="truncate text-sm text-muted-foreground">{url}</span>
-                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(url, "Storage URL")}>
-                    <Copy className="h-3 w-3" />
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => copyToClipboard(url, "Storage URL")}>
+                    <Copy className="h-4 w-4" />
+                    <span className="sr-only">Copy URL</span>
                 </Button>
             </div>
         );
     }
-  },
-  {
-    accessorKey: 'externalUrlBackup',
-    header: 'Original URL',
-     cell: ({ row }) => {
-        const url = row.original.externalUrlBackup;
-        if (!url || typeof url !== 'string') {
-            return <span className="text-sm text-muted-foreground">-</span>;
-        }
-        return (
-            <div className="flex items-center gap-2 max-w-xs">
-                <span className="truncate text-sm text-muted-foreground">{url}</span>
-                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(url, "Original URL")}>
-                    <Copy className="h-3 w-3" />
-                </Button>
-            </div>
-        );
-     }
   },
   {
     id: 'actions',
@@ -148,7 +131,7 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-               <DropdownMenuItem disabled>Edit</DropdownMenuItem>
+               <DropdownMenuItem onClick={() => onEdit(image)}>Edit Metadata</DropdownMenuItem>
                <DropdownMenuSeparator />
                <AlertDialog>
                   <AlertDialogTrigger asChild>
