@@ -1,5 +1,4 @@
 
-
 import type { Metadata, ResolvingMetadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -21,7 +20,6 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
   // IMPORTANT: This function runs at build time and on the server.
   // It cannot reliably access Firebase Admin SDK due to auth issues in some build environments.
   // Therefore, we use hardcoded fallbacks to ensure the build never fails.
-  // Dynamic metadata will be handled on the client-side or in runtime server components if needed.
   let settings: SiteSettings | null = null;
   try {
     settings = await getSiteSettings();
