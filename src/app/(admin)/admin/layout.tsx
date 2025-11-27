@@ -8,7 +8,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -24,12 +24,17 @@ import { cn } from '@/lib/utils';
 import { SiteSettings } from '@/lib/definitions';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ChevronDown } from 'lucide-react';
 
 const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { name: "Tours", href: "/admin/tours", icon: ShipWheel },
     { name: "Categories", href: "/admin/categories", icon: Palette },
-    { name: "Gallery", href: "/admin/gallery/albums", icon: FolderKanban },
+    // Gallery Group
+    { name: "Albums", href: "/admin/gallery/albums", icon: FolderKanban, group: "Gallery" },
+    { name: "Images", href: "/admin/gallery/images", icon: Images, group: "Gallery" },
+    { name: "Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
     { name: "Posts", href: "/admin/posts", icon: Newspaper },
     // CMS Group
     { name: "About Page", href: "/admin/content/about", icon: Info, group: "CMS" },
@@ -67,12 +72,13 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
         return pathname.startsWith(href);
     };
 
-    const NavLink = ({ href, children, exact = false }: { href: string; children: React.ReactNode, exact?: boolean }) => (
+    const NavLink = ({ href, children, exact = false, isCollapsible = false }: { href: string; children: React.ReactNode, exact?: boolean, isCollapsible?: boolean }) => (
         <Link
             href={href}
             className={cn(
-                buttonVariants({ variant: isLinkActive(href, exact) ? 'default' : 'ghost', size: 'sm' }),
-                'justify-start'
+                buttonVariants({ variant: isLinkActive(href, exact) ? 'secondary' : 'ghost', size: 'sm' }),
+                'justify-start',
+                isCollapsible && 'pl-10'
             )}
             onClick={onLinkClick}
         >
@@ -99,20 +105,18 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
     const visibleSections = allAdminSections.filter(section => {
         if (role === 'admin') return true;
         if (section.href === '/admin') return true; // Dashboard is always visible
-        return permissions.some(p => section.href.startsWith(p));
+        const sectionBase = section.href.replace(/\/albums$|\/images$|\/videos$/, '');
+        return permissions.some(p => sectionBase.startsWith(p));
     });
 
     const groupedSections = visibleSections.reduce((acc, section) => {
-        if (section.group) {
-            if (!acc[section.group]) acc[section.group] = [];
-            acc[section.group].push(section);
-        } else if (!section.group) {
-            if (!acc['Top-Level']) acc['Top-Level'] = [];
-            acc['Top-Level'].push(section);
-        }
+        const groupName = section.group || 'Top-Level';
+        if (!acc[groupName]) acc[groupName] = [];
+        acc[groupName].push(section);
         return acc;
     }, {} as Record<string, typeof visibleSections>);
 
+    const isGalleryActive = isLinkActive('/admin/gallery');
 
     return (
         <div className="flex h-full flex-col">
@@ -133,10 +137,31 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
                 </div>
                 
                 {groupedSections['Top-Level']?.map(section => (
+                    section.href === '/admin/gallery/albums' ? null : // Handled separately
                     <NavLink key={section.href} href={section.href} exact={section.exact}>
                         <section.icon className="mr-2 h-4 w-4" /> {section.name}
                     </NavLink>
                 ))}
+                
+                {groupedSections['Gallery'] && (
+                     <Collapsible defaultOpen={isGalleryActive}>
+                        <CollapsibleTrigger asChild>
+                            <Button variant={isGalleryActive ? 'secondary': 'ghost'} size="sm" className="w-full justify-between">
+                                <span className="flex items-center gap-2">
+                                     <FolderKanban className="h-4 w-4" /> Gallery
+                                </span>
+                                <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
+                            </Button>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="py-1 space-y-1">
+                            {groupedSections['Gallery'].map(section => (
+                                <NavLink key={section.href} href={section.href} isCollapsible>
+                                   <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                                </NavLink>
+                            ))}
+                        </CollapsibleContent>
+                    </Collapsible>
+                )}
                 
                 <Separator className="my-2" />
                 

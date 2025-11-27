@@ -147,5 +147,4 @@ export default function MediaLibraryDialog({ isOpen, onClose, onSelect, multiSel
         </Dialog>
     );
 }
-
     

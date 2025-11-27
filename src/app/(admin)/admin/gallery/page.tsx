@@ -8,7 +8,7 @@ export default function AdminGalleryPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/admin/gallery/albums');
+    router.replace('/admin/gallery/images');
   }, [router]);
 
   return (

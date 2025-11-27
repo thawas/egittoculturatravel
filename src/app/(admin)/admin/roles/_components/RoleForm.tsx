@@ -25,10 +25,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 export const allAdminSections = [
     { id: "/admin/tours", label: "Tours" },
     { id: "/admin/categories", label: "Categories" },
-    { id: "/admin/gallery/images", label: "Gallery" },
+    { id: "/admin/gallery", label: "Gallery" },
     { id: "/admin/posts", label: "Posts" },
-    { id: "/admin/content/about", label: "About Page" },
-    { id: "/admin/content", label: "Content Strings" },
+    { id: "/admin/content", label: "Content (All)" },
     { id: "/admin/sliders", label: "Sliders" },
     { id: "/admin/testimonials", label: "Testimonials" },
     { id: "/admin/subscribers", label: "Subscribers" },
