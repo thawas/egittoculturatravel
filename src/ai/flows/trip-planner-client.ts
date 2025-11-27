@@ -1,5 +1,7 @@
 
-import { ai } from '@/ai/genkit-client';
+'use client';
+
+import { generate } from '@genkit-ai/google-genai';
 import { ItineraryDay, Tour, ItineraryResult } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 import { z } from 'zod';
@@ -27,7 +29,8 @@ export async function generateItineraryClient(
     .join('\n');
 
   try {
-    const { output } = await ai.generate({
+    const { output } = await generate({
+      model: 'gemini-1.5-flash',
       prompt: `
         You are a tour planner for a travel agency in Egypt. Your task is to create a custom travel itinerary based on a user's request.
         The user's request is: "${query}"
