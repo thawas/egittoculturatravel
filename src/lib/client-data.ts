@@ -8,7 +8,7 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
-import { uploadImageToServer, migrateImageToServer } from './actions';
+import { migrateImageToServer } from './actions';
 import { getAuth } from 'firebase/auth';
 
 // Helper function to remove undefined values from an object
@@ -283,37 +283,55 @@ export async function saveGalleryImageClient(
     onStatusChange: (status: string) => void;
   }
 ): Promise<{ docId?: string, error?: boolean }> {
-  callbacks.onProgress(10);
-  callbacks.onStatusChange("Uploading to Server...");
-
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    callbacks.onProgress(30);
-    const { downloadURL } = await uploadImageToServer(formData);
-    callbacks.onProgress(70);
-
-    callbacks.onStatusChange("Creating Database Record...");
-    const dataToSave: Partial<GalleryImage> = {
-      ...imageData,
-      originalUrl: downloadURL,
-      thumbnailUrl: downloadURL,
-      title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-      createdAt: id ? undefined : serverTimestamp(),
-    };
-
-    const docId = await saveDocument('gallery-images', dataToSave, id);
-    callbacks.onProgress(100);
-    callbacks.onStatusChange("Complete!");
-    return { docId };
-
-  } catch (error) {
-    console.error("saveGalleryImageClient failed:", error);
-    const errorMessage = (error as Error).message || 'An unknown error occurred.';
-    callbacks.onStatusChange(`Error: ${errorMessage}`);
-    return { error: true };
+  
+  const auth = getAuth();
+  if (!auth.currentUser) {
+      callbacks.onStatusChange("Error: Authentication required. Please sign in.");
+      return { error: true };
   }
+
+  callbacks.onProgress(10);
+  callbacks.onStatusChange("Uploading to Storage...");
+
+  const filename = `gallery-images/${Date.now()}-${file.name}`;
+  const storageRef = ref(storage, filename);
+  const uploadTask = uploadBytesResumable(storageRef, file);
+
+  return new Promise((resolve) => {
+    uploadTask.on('state_changed', 
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        callbacks.onProgress(progress);
+      }, 
+      (error) => {
+        console.error("Client-side upload failed:", error);
+        callbacks.onStatusChange(`Error: ${error.message}`);
+        resolve({ error: true });
+      }, 
+      async () => {
+        callbacks.onStatusChange("Creating Database Record...");
+        try {
+          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+          const dataToSave: Partial<GalleryImage> = {
+            ...imageData,
+            originalUrl: downloadURL,
+            thumbnailUrl: downloadURL, // For simplicity, using original as thumb for now
+            title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+            createdAt: id ? undefined : serverTimestamp(),
+          };
+
+          const docId = await saveDocument('gallery-images', dataToSave, id);
+          callbacks.onProgress(100);
+          callbacks.onStatusChange("Complete!");
+          resolve({ docId });
+        } catch (dbError) {
+            console.error("Firestore save failed after upload:", dbError);
+            callbacks.onStatusChange(`Error: ${(dbError as Error).message}`);
+            resolve({ error: true });
+        }
+      }
+    );
+  });
 }
 
 
@@ -724,8 +742,3 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
     return [];
   }
 }
-    
-
-    
-
-    
