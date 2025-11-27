@@ -38,6 +38,20 @@ service cloud.firestore {
         allow write: if request.auth != null;
     }
 
+    // Gallery collections - Read for public, Write for authenticated users
+    match /gallery-albums/{albumId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /gallery-images/{imageId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /gallery-videos/{videoId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
     // Collections allowing public writes for forms
     match /orders/{orderId} {
       allow read: if request.auth != null;
