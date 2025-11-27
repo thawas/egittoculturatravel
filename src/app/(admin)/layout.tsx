@@ -16,6 +16,8 @@ import Link from 'next/link';
 import {
     Sheet,
     SheetContent,
+    SheetHeader,
+    SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet"
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -238,7 +240,10 @@ export default function AdminLayout({
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="p-0 flex flex-col">
-             <AdminNav role={role} onLinkClick={() => setMobileMenuOpen(false)} />
+            <SheetHeader>
+                <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+            </SheetHeader>
+            <AdminNav role={role} onLinkClick={() => setMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
         <span className="font-bold text-lg">{mobileTitle}</span>
