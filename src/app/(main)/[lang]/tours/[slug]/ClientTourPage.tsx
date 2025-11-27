@@ -299,3 +299,5 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
     </div>
   );
 }
+
+  
