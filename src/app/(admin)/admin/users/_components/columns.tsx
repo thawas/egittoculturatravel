@@ -2,13 +2,15 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { UserProfile } from '@/lib/definitions';
+import { UserProfile, Role } from '@/lib/definitions';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import RoleSelector from './RoleSelector';
+import { useMemo } from 'react';
 
 type ColumnsProps = {
   refetch: () => void;
+  roles: Role[];
 };
 
 const getInitials = (name: string | undefined) => {
@@ -21,7 +23,7 @@ const getInitials = (name: string | undefined) => {
 }
 
 
-export const columns = ({ refetch }: ColumnsProps): ColumnDef<UserProfile>[] => [
+export const columns = ({ refetch, roles }: ColumnsProps): ColumnDef<UserProfile>[] => [
   {
     accessorKey: 'email',
     header: 'User',
@@ -42,16 +44,26 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<UserProfile>[] => 
     },
   },
   {
-    accessorKey: 'role',
+    accessorKey: 'roleId',
     header: 'Role',
     cell: ({ row }) => {
-      const role = row.original.role || 'customer';
-      return <Badge variant={role === 'admin' ? 'default' : 'secondary'} className="capitalize">{role}</Badge>;
+      const roleId = row.original.roleId || 'customer';
+      const roleMap = useMemo(() => {
+          const map = new Map<string, string>();
+          map.set('admin', 'Admin');
+          map.set('customer', 'Customer');
+          roles.forEach(r => map.set(r.id, r.name));
+          return map;
+      }, [roles]);
+
+      const roleName = roleMap.get(roleId) || 'Customer';
+
+      return <Badge variant={roleId === 'admin' ? 'default' : 'secondary'} className="capitalize">{roleName}</Badge>;
     },
   },
   {
       id: 'actions',
       header: 'Actions',
-      cell: ({ row }) => <RoleSelector user={row.original} onRoleChange={refetch} />,
+      cell: ({ row }) => <RoleSelector user={row.original} roles={roles} onRoleChange={refetch} />,
   }
 ];

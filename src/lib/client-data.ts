@@ -3,7 +3,7 @@
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, Role } from "./definitions";
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
@@ -215,21 +215,33 @@ export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'cre
 }
 
 // User Client Actions
-export async function saveUserClient(userData: UserProfile) {
-    if (!userData.uid) {
-        throw new Error("UID is required to create a user profile.");
+export async function saveUserClient(userData: Partial<UserProfile>, id?: string) {
+    const userId = id || userData.uid;
+    if (!userId) {
+        throw new Error("UID is required to create or update a user profile.");
     }
-    const userDocRef = doc(firestore, 'users', userData.uid);
+    const userDocRef = doc(firestore, 'users', userId);
     await setDoc(userDocRef, userData, { merge: true });
-    return userData.uid;
+    return userId;
 }
 
-export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor' | 'customer') {
+export async function updateUserRoleClient(uid: string, roleId: string) {
     if (!uid) {
         throw new Error("User UID is required to update a role.");
     }
-    const userDocRef = doc(firestore, 'users', uid);
-    await setDoc(userDocRef, { role }, { merge: true });
+    return saveUserClient({ roleId }, uid);
+}
+
+// Role Client Actions
+export async function saveRoleClient(roleData: Partial<Role>, id?: string) {
+    return saveDocument('roles', roleData, id);
+}
+
+export async function deleteRoleClient(id: string) {
+    // Before deleting a role, you might want to re-assign users with this role to a default role.
+    // This logic is complex for a simple delete, so for now we just delete the role.
+    // A more robust solution would query users by roleId and update them.
+    return deleteDocument('roles', id);
 }
 
 
@@ -448,6 +460,17 @@ export async function getUsersClient(): Promise<UserProfile[]> {
     }
 }
 
+export async function getRolesClient(): Promise<Role[]> {
+  const rolesCollection = collection(firestore, "roles");
+  try {
+    const snapshot = await getDocs(rolesCollection);
+    return snapshot.docs.map(doc => mapAndSerialize<Role>(doc as any));
+  } catch (e) {
+    console.error("Error getting roles:", e);
+    return [];
+  }
+}
+
 export async function getSubscribersClient(): Promise<Subscriber[]> {
     const subscribersCollection = collection(firestore, "subscribers");
     const q = query(subscribersCollection, orderBy("subscribedAt", "desc"));
@@ -628,5 +651,3 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
     return [];
   }
 }
-
-    

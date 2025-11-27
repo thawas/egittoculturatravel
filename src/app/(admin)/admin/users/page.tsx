@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import { getUsersClient } from '@/lib/client-data';
-import { UserProfile } from '@/lib/definitions';
+import { getUsersClient, getRolesClient } from '@/lib/client-data';
+import { UserProfile, Role } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './_components/columns';
 import { toast } from '@/hooks/use-toast';
@@ -27,6 +28,7 @@ const permissions = [
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
 
@@ -34,12 +36,16 @@ export default function AdminUsersPage() {
     startTransition(async () => {
       setLoading(true);
       try {
-        const allUsers = await getUsersClient();
+        const [allUsers, allRoles] = await Promise.all([
+          getUsersClient(),
+          getRolesClient()
+        ]);
         setUsers(allUsers);
+        setRoles(allRoles.filter(r => r.isActive));
       } catch (error) {
         toast({
           variant: 'destructive',
-          title: 'Error fetching users',
+          title: 'Error fetching data',
           description: (error as Error).message,
         });
       } finally {
@@ -56,14 +62,14 @@ export default function AdminUsersPage() {
     <div className="container mx-auto py-8 w-full">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Manage Users</h1>
+          <h1 className="text-3xl font-bold">Manage Users & Roles</h1>
           <p className="text-muted-foreground mt-2">View and manage user roles and permissions.</p>
         </div>
       </div>
       
       <div className="mb-8">
         <DataTable
-          columns={columns({ refetch: fetchData })}
+          columns={columns({ refetch: fetchData, roles: roles })}
           data={users}
           filterColumn="email"
           filterPlaceholder="Filter by email..."
@@ -108,7 +114,7 @@ export default function AdminUsersPage() {
                 <ol className="list-decimal list-inside space-y-2 mt-2">
                     <li>The new user must first sign in at least once using the regular login page (e.g., with their Google account). This registers them with the system.</li>
                     <li>Once they have logged in, their account will appear in the user list above with the default 'Customer' role.</li>
-                    <li>You can then use the 'Actions' dropdown next to their name to promote them to either 'Admin' or 'Editor'.</li>
+                    <li>You can then use the 'Actions' dropdown next to their name to promote them to any active role.</li>
                 </ol>
             </AlertDescription>
         </Alert>
