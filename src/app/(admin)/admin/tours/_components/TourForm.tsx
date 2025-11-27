@@ -462,7 +462,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 Paste image URLs, each on a new line. Thumbnails of valid URLs will be shown below.
               </FormDescription>
                <div className="mt-2 grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-                    {(watchedGallery?.split('\n') || []).filter(url => url && url.trim()).map((url, index) => (
+                    {(watchedGallery?.split('\n') || []).filter(url => typeof url === 'string' && url.trim().startsWith('http')).map((url, index) => (
                         <div key={index} className="relative h-24 w-full">
                             <Image src={url} alt={`Gallery image ${index + 1}`} fill className="object-cover rounded-md" />
                         </div>
