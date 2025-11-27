@@ -24,6 +24,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 
 
 const getInitials = (name: string | undefined) => {
@@ -33,6 +34,13 @@ const getInitials = (name: string | undefined) => {
       return (names[0][0] + names[names.length - 1][0]).toUpperCase();
     }
     return name.charAt(0).toUpperCase();
+}
+
+const statusBadgeVariant: Record<OrderStatus, "default" | "secondary" | "destructive" | "outline"> = {
+    'confirmed': 'default',
+    'pending': 'secondary',
+    'cancelled': 'destructive',
+    'inquiry': 'outline'
 }
 
 
@@ -99,6 +107,24 @@ export default function OrderDetailsView({ order, onStatusChange }: OrderDetails
         return dateString;
     }
   }
+
+  const formatLogDate = (dateString: string | undefined) => {
+    if (!dateString) return 'N/A';
+    try {
+      return format(new Date(dateString), 'MMM d, yyyy');
+    } catch (e) {
+      return 'Invalid Date';
+    }
+  };
+
+  const formatLogTime = (dateString: string | undefined) => {
+    if (!dateString) return 'N/A';
+    try {
+      return format(new Date(dateString), 'p');
+    } catch (e) {
+      return 'Invalid Time';
+    }
+  };
   
   const formatTravelDate = (dateString: string | undefined) => {
     if (!dateString) return 'N/A';
@@ -107,6 +133,13 @@ export default function OrderDetailsView({ order, onStatusChange }: OrderDetails
     } catch (e) {
         return dateString;
     }
+  }
+
+  const getStatusFromAction = (action: string): OrderStatus | null => {
+      const match = action.match(/to (\w+)$/);
+      if (match) return match[1] as OrderStatus;
+      if (action.includes('Inquiry')) return 'inquiry';
+      return null;
   }
 
   return (
@@ -203,27 +236,36 @@ export default function OrderDetailsView({ order, onStatusChange }: OrderDetails
                 <CardContent>
                     <ScrollArea className="h-72 w-full">
                         <div className="space-y-6">
-                            {order.history.slice().reverse().map((log, index) => (
+                            {order.history.slice().reverse().map((log, index) => {
+                                const status = getStatusFromAction(log.action);
+                                return (
                                 <div key={index} className="flex gap-4">
                                     <Avatar>
                                         <AvatarFallback>{getInitials(log.userEmail)}</AvatarFallback>
                                     </Avatar>
-                                    <div className="space-y-1">
-                                        <p className="text-sm font-medium leading-none">
-                                            {log.action}
-                                            <span className="text-xs text-muted-foreground ml-2">by {log.userEmail}</span>
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {formatDate(log.timestamp)}
-                                        </p>
+                                    <div className="space-y-1 w-full">
+                                        <div className="flex justify-between items-center">
+                                            <div className="flex items-center gap-2 text-sm">
+                                                {status ? (
+                                                    <Badge variant={statusBadgeVariant[status]} className="capitalize">{status}</Badge>
+                                                ) : (
+                                                    <span className="font-medium">{log.action}</span>
+                                                )}
+                                                <span className="text-muted-foreground">by {log.userEmail}</span>
+                                            </div>
+                                            <div className="text-xs text-muted-foreground text-right">
+                                                <span>{formatLogDate(log.timestamp)}</span> at <span>{formatLogTime(log.timestamp)}</span>
+                                            </div>
+                                        </div>
                                         {log.comment && (
-                                            <div className="text-sm text-foreground border-l-2 pl-3 mt-1 italic">
+                                            <div className="text-sm text-foreground border-l-2 pl-3 mt-1 italic bg-muted/50 p-2 rounded-r-md">
                                                 {log.comment}
                                             </div>
                                         )}
                                     </div>
                                 </div>
-                            ))}
+                                )}
+                            )}
                         </div>
                     </ScrollArea>
                 </CardContent>

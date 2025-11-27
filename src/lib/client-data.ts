@@ -201,13 +201,20 @@ export async function saveSubscriberClient(email: string) {
 
 // Order Client Action
 export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'createdAt'>>, id?: string) {
-    const dataToSave: any = {
-        ...orderData,
-    };
+    const dataToSave: any = { ...orderData };
     if (!id) {
         dataToSave.status = 'inquiry';
         dataToSave.createdAt = serverTimestamp();
-        dataToSave.history = orderData.history ? arrayUnion(orderData.history[0]) : [];
+        
+        // Create initial log entry for a new order
+        const initialLog: Partial<OrderLogEntry> = {
+            action: 'Order created as Inquiry',
+            timestamp: new Date().toISOString(), // Use client time for immediate log
+            userEmail: orderData.customerEmail || 'Customer',
+            userId: orderData.customerEmail || 'customer-unauthed', // Placeholder for unauthenticated users
+        };
+        dataToSave.history = [initialLog];
+
         return addDoc(collection(firestore, "orders"), dataToSave);
     } else {
         const docRef = doc(firestore, 'orders', id);
