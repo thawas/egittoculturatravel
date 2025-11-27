@@ -1,17 +1,15 @@
 
 'use server';
 
-import { genkit, configureGenkit } from 'genkit';
+import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { ItineraryDay, Tour, ItineraryResult } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 import { z } from 'zod';
 
 
-configureGenkit({
+const ai = genkit({
   plugins: [googleAI()],
-  logLevel: 'debug',
-  enableTracingAndMetrics: true,
 });
 
 const ItinerarySuggestionSchema = z.object({
@@ -36,7 +34,7 @@ export async function generateItinerary(
     .join('\n');
 
   try {
-    const llmResponse = await genkit.generate({
+    const llmResponse = await ai.generate({
       model: 'gemini-1.5-flash',
       prompt: `
         You are a tour planner for a travel agency in Egypt. Your task is to create a custom travel itinerary based on a user's request.
@@ -55,7 +53,7 @@ export async function generateItinerary(
       }
     });
 
-    const output = llmResponse.output();
+    const output = llmResponse.output;
     
     if (!output) {
       throw new Error("AI failed to generate a valid itinerary.");
@@ -98,4 +96,3 @@ export async function generateItinerary(
     };
   }
 }
-
