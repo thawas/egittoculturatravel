@@ -557,3 +557,17 @@ export async function getLocalizationPageDataClient() {
         return { localizations: [], localizationConfig: null };
     }
 }
+
+export async function incrementPageVisitClient() {
+    const today = format(new Date(), 'yyyy-MM-dd');
+    const visitDocRef = doc(firestore, 'visits', today);
+
+    try {
+        await setDoc(visitDocRef, {
+            date: today,
+            count: increment(1)
+        }, { merge: true });
+    } catch (error) {
+        console.error("Failed to increment page visit count:", error);
+    }
+}

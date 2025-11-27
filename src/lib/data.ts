@@ -1,7 +1,7 @@
 
 'use server';
 
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit } from "./definitions";
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { mapDocToData } from './utils';
@@ -307,4 +307,9 @@ export async function getUsers(): Promise<UserProfile[]> {
 export async function deleteContentAction(id: string) {
     const { adminDb } = await getAdminServices();
     await adminDb.doc(`content/${id}`).delete();
+}
+
+export async function saveSiteSettings(settings: Partial<SiteSettings>) {
+    const { adminDb } = await getAdminServices();
+    await adminDb.doc('settings/site').set(settings, { merge: true });
 }
