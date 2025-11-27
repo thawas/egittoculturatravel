@@ -2,7 +2,7 @@
 'use server';
 
 import { getAdminServices } from '@/firebase/admin';
-import { saveDocument } from '@/lib/client-data';
+import { saveDocument } from '@/lib/data'; // Correctly import from server-side data file
 import { GalleryImage } from './definitions';
 
 export async function uploadImageAction(formData: FormData): Promise<{ url?: string; error?: string }> {
@@ -29,14 +29,15 @@ export async function uploadImageAction(formData: FormData): Promise<{ url?: str
         await fileUpload.makePublic();
         const publicUrl = fileUpload.publicUrl();
         
-        // Save the image metadata to Firestore
+        // Save the image metadata to Firestore using the server-side saveDocument
         const imageDoc: Partial<GalleryImage> = {
             originalUrl: publicUrl,
-            thumbnailUrl: publicUrl,
+            thumbnailUrl: publicUrl, // For now, use the same URL for thumbnail
             title: { en: file.name.split('.').slice(0, -1).join('.') },
             createdAt: new Date().toISOString(),
         };
 
+        // This now calls the server-side function
         await saveDocument('gallery-images', imageDoc);
 
         return { url: publicUrl };
