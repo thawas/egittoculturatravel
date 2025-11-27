@@ -164,6 +164,9 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
   const lang = params.lang as Locale;
   
   useEffect(() => {
+    // Ensure lang is available before fetching
+    if (!lang) return;
+
     const fetchData = async () => {
       setLoading(true);
       const { sliders, tours, posts, settings } = await getHomePageDataClient();
@@ -174,7 +177,7 @@ export default function ClientHomePage({ dictionary }: ClientHomePageProps) {
       setLoading(false);
     }
     fetchData();
-  }, []);
+  }, [lang]);
   
   if (loading) {
     return <HomePageSkeleton />;

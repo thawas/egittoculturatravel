@@ -1,17 +1,18 @@
 'use client';
-
-import ClientHomePage from "./_components/ClientHomePage";
 import { useDictionary } from "@/context/DictionaryContext";
+import ClientHomePage from "./_components/ClientHomePage";
 
 export default function HomePage() {
   const { dictionary } = useDictionary();
   
-  // The dictionary is now loaded in the layout, so it should be available.
-  // We pass it down to the main client component which handles its own loading for content.
+  // Let the parent ClientLayout handle the main loading skeleton
+  // until the dictionary is ready.
   if (!dictionary) {
-    return null; // Let the parent ClientLayout handle the loading skeleton
+    return null;
   }
   
+  // Once the dictionary is available, render the page component,
+  // which will handle its own content fetching and loading state.
   return (
       <ClientHomePage dictionary={dictionary} />
   );
