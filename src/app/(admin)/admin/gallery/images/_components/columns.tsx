@@ -5,7 +5,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { GalleryImage } from '@/lib/definitions';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Copy } from 'lucide-react';
+import { MoreHorizontal, Copy, ImageOff } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import {
   DropdownMenu,
@@ -32,14 +32,19 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
     header: 'Image',
     cell: ({ row }) => {
         const image = row.original;
+        const imageSrc = image.thumbnailUrl || image.originalUrl;
         return (
-            <div className="w-24 h-16 relative">
-                <Image 
-                    src={image.thumbnailUrl || image.originalUrl}
-                    alt={image.altText?.en || image.title?.en || 'Gallery image'}
-                    fill
-                    className="object-cover rounded-md"
-                />
+            <div className="w-24 h-16 relative rounded-md bg-muted flex items-center justify-center">
+                {imageSrc ? (
+                    <Image 
+                        src={imageSrc}
+                        alt={image.altText?.en || image.title?.en || 'Gallery image'}
+                        fill
+                        className="object-cover rounded-md"
+                    />
+                ) : (
+                    <ImageOff className="h-6 w-6 text-muted-foreground" />
+                )}
             </div>
         )
     }
