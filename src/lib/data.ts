@@ -1,29 +1,9 @@
-
 'use server';
 
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { mapDocToData } from './utils';
 import { Locale, i18n } from "@/i18n-config";
-
-// NEW Server-side saveDocument function
-export async function saveDocument<T>(collectionName: string, data: Partial<T>, id?: string): Promise<string> {
-    const { adminDb } = await getAdminServices();
-    const dataToSave: any = { ...data };
-
-    if (id) {
-        const docRef = adminDb.collection(collectionName).doc(id);
-        await docRef.set(dataToSave, { merge: true });
-        return id;
-    } else {
-        if (!dataToSave.createdAt) {
-           dataToSave.createdAt = FieldValue.serverTimestamp();
-        }
-        const docRef = await adminDb.collection(collectionName).add(dataToSave);
-        return docRef.id;
-    }
-}
 
 // A helper function to safely convert Firestore Timestamps to ISO strings
 function serializeTimestamps(data: any): any {
@@ -59,11 +39,30 @@ function serializeTimestamps(data: any): any {
 
 
 // Generic function to map a document snapshot to our data types, now with serialization
-async function mapAndSerialize<T>(doc: FirebaseFirestore.DocumentSnapshot): Promise<T> {
+export async function mapAndSerialize<T>(doc: FirebaseFirestore.DocumentSnapshot): Promise<T> {
     const data = doc.data();
     const serializedData = serializeTimestamps(data);
     return { id: doc.id, ...serializedData } as T;
 }
+
+// NEW Server-side saveDocument function
+export async function saveDocument<T>(collectionName: string, data: Partial<T>, id?: string): Promise<string> {
+    const { adminDb } = await getAdminServices();
+    const dataToSave: any = { ...data };
+
+    if (id) {
+        const docRef = adminDb.collection(collectionName).doc(id);
+        await docRef.set(dataToSave, { merge: true });
+        return id;
+    } else {
+        if (!dataToSave.createdAt) {
+           dataToSave.createdAt = FieldValue.serverTimestamp();
+        }
+        const docRef = await adminDb.collection(collectionName).add(dataToSave);
+        return docRef.id;
+    }
+}
+
 
 export async function getTours(includeAll: boolean = false): Promise<Tour[]> {
     const { adminDb } = await getAdminServices();

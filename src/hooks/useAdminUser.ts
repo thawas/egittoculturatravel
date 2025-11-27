@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,7 +5,7 @@ import { useFirebase } from '@/firebase';
 import { collection, query, where, getDocs, limit, doc, getDoc } from 'firebase/firestore';
 import { firestore } from '@/firebase/client';
 import { UserProfile } from '@/lib/definitions';
-import { mapDocToData } from '@/lib/utils';
+import { mapAndSerialize } from '@/lib/client-data';
 import { saveUserClient } from '@/lib/client-data';
 
 type AuthorizedUserResult = {
@@ -40,7 +39,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         const userQuerySnap = await getDocs(q);
 
         if (!userQuerySnap.empty) {
-          const userProfile = mapDocToData<UserProfile>(userQuerySnap.docs[0] as any);
+          const userProfile = mapAndSerialize<UserProfile>(userQuerySnap.docs[0] as any);
           setRole(userProfile.role || 'customer');
         } else {
            console.log(`No user profile found for uid: ${user.uid}. Creating new profile.`);

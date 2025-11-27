@@ -1,13 +1,39 @@
-
 'use client';
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage } from "./definitions";
-import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
+
+
+// Client-side helper to map and serialize document data
+export function mapAndSerialize<T>(doc: { id: string; data: () => any }): T {
+  const data = doc.data();
+  // Helper to convert Timestamps
+  const convertTimestamps = (data: any): any => {
+    if (!data) return data;
+    if (Array.isArray(data)) {
+      return data.map(item => convertTimestamps(item));
+    }
+    if (data instanceof Timestamp) {
+      return data.toDate().toISOString();
+    }
+    if (typeof data === 'object' && data !== null) {
+      const newObj: { [key: string]: any } = {};
+      for (const key in data) {
+        if (Object.prototype.hasOwnProperty.call(data, key)) {
+          newObj[key] = convertTimestamps(data[key]);
+        }
+      }
+      return newObj;
+    }
+    return data;
+  }
+  const serializedData = convertTimestamps(data);
+  return { id: doc.id, ...serializedData } as T;
+}
 
 
 // Helper function to remove undefined values from an object
@@ -237,7 +263,7 @@ export async function getToursClient(includeAll: boolean = false): Promise<Tour[
       console.warn("[client-data.ts] getToursClient: No tours found with current query.", { includeAll });
       return [];
     }
-    return snapshot.docs.map(doc => mapDocToData<Tour>(doc as any));
+    return snapshot.docs.map(doc => mapAndSerialize<Tour>(doc as any));
   } catch (e) {
     console.error("[client-data.ts] Firestore error getting tours:", e);
     return [];
@@ -261,7 +287,7 @@ export async function getPostsClient(includeAll: boolean = false, limitNum?: num
   
   try {
     const snapshot = await getDocs(postsQuery);
-    let posts = snapshot.docs.map(doc => mapDocToData<Post>(doc as any));
+    let posts = snapshot.docs.map(doc => mapAndSerialize<Post>(doc as any));
     
     // Always sort client-side to avoid index issues and ensure consistency,
     // especially for the public site where we filter and sort.
@@ -293,7 +319,7 @@ export async function getPostBySlugClient(slug: string, lang: Locale): Promise<P
             const q = query(postsCollection, where(`slug.${locale}`, '==', slug), limit(1));
             const snapshot = await getDocs(q);
             if (!snapshot.empty) {
-                return mapDocToData<Post>(snapshot.docs[0] as any);
+                return mapAndSerialize<Post>(snapshot.docs[0] as any);
             }
         }
         console.warn(`[client-data.ts] Post with slug "${slug}" not found in any language.`);
@@ -309,7 +335,7 @@ export async function getSlidersClient(): Promise<Slider[]> {
   const slidersQuery = query(collection(firestore, "sliders"), orderBy('order'));
   try {
     const snapshot = await getDocs(slidersQuery);
-    return snapshot.docs.map(doc => mapDocToData<Slider>(doc as any));
+    return snapshot.docs.map(doc => mapAndSerialize<Slider>(doc as any));
   } catch (e) {
     console.error("[client-data.ts] Firestore error getting sliders:", e);
     return [];
@@ -323,7 +349,7 @@ export async function getTestimonialsClient(includeAll: boolean = false): Promis
     }
     try {
         const snapshot = await getDocs(testimonialsQuery);
-        return snapshot.docs.map(doc => mapDocToData<Testimonial>(doc as any));
+        return snapshot.docs.map(doc => mapAndSerialize<Testimonial>(doc as any));
     } catch (e) {
         console.error("[client-data.ts] Firestore error getting testimonials:", e);
         return [];
@@ -341,7 +367,7 @@ export async function getTourBySlugClient(slug: string): Promise<Tour | null> {
             console.warn(`[client-data.ts] Tour with slug "${slug}" not found.`);
             return null;
         }
-        return mapDocToData<Tour>(snapshot.docs[0] as any);
+        return mapAndSerialize<Tour>(snapshot.docs[0] as any);
     } catch (e) {
         console.error(`[client-data.ts] Firestore error getting tour by slug:`, e);
         return null;
@@ -394,7 +420,7 @@ export async function getCategoriesClient(): Promise<Category[]> {
   const categoriesCollection = collection(firestore, "categories");
   try {
     const snapshot = await getDocs(categoriesCollection);
-    return snapshot.docs.map((doc) => mapDocToData<Category>(doc as any));
+    return snapshot.docs.map((doc) => mapAndSerialize<Category>(doc as any));
   } catch (e) {
     console.error("Error getting categories:", e)
     return [];
@@ -406,7 +432,7 @@ export async function getUsersClient(): Promise<UserProfile[]> {
     const usersCollection = collection(firestore, "users");
     try {
         const snapshot = await getDocs(usersCollection);
-        return snapshot.docs.map(doc => mapDocToData<UserProfile>(doc as any));
+        return snapshot.docs.map(doc => mapAndSerialize<UserProfile>(doc as any));
     } catch (e) {
         console.error("Error getting users:", e);
         return [];
@@ -418,7 +444,7 @@ export async function getSubscribersClient(): Promise<Subscriber[]> {
     const q = query(subscribersCollection, orderBy("subscribedAt", "desc"));
     try {
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => mapDocToData<Subscriber>(doc as any));
+        return snapshot.docs.map(doc => mapAndSerialize<Subscriber>(doc as any));
     } catch (e) {
         console.error("Error getting subscribers:", e);
         return [];
@@ -430,7 +456,7 @@ export async function getOrdersClient(): Promise<Order[]> {
     const q = query(ordersCollection, orderBy("createdAt", "desc"));
     try {
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => mapDocToData<Order>(doc as any));
+        return snapshot.docs.map(doc => mapAndSerialize<Order>(doc as any));
     } catch (e) {
         console.error("Error getting orders:", e);
         return [];
@@ -449,7 +475,7 @@ export async function getVisitsClient(days?: number): Promise<Visit[]> {
     
     try {
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => mapDocToData<Visit>(doc as any));
+        return snapshot.docs.map(doc => mapAndSerialize<Visit>(doc as any));
     } catch (e) {
         console.error("Error getting visits:", e);
         return [];
@@ -587,10 +613,9 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
   const q = query(imagesCollection, orderBy("createdAt", "desc"));
   try {
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => mapDocToData<GalleryImage>(doc as any));
+    return snapshot.docs.map(doc => mapAndSerialize<GalleryImage>(doc as any));
   } catch (e) {
     console.error("[client-data.ts] Firestore error getting gallery images:", e);
     return [];
   }
 }
-
