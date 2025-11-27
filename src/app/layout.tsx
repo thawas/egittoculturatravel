@@ -19,12 +19,8 @@ type Props = {
 
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
   let settings: SiteSettings | null = null;
-  try {
-    settings = await getSiteSettings();
-  } catch (error) {
-    console.error("Failed to fetch site settings for metadata:", error);
-    // Don't crash the build, fall back to defaults
-  }
+  // This function now safely returns null on failure instead of throwing.
+  settings = await getSiteSettings();
   
   const previousImages = (await parent).openGraph?.images || [];
 
