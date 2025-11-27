@@ -18,15 +18,17 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
+  // IMPORTANT: This function runs at build time and on the server.
+  // It cannot reliably access Firebase Admin SDK due to auth issues in some build environments.
+  // Therefore, we use hardcoded fallbacks to ensure the build never fails.
+  // Dynamic metadata will be handled on the client-side or in runtime server components if needed.
   let settings: SiteSettings | null = null;
-  
   try {
-    // This function now safely returns null on failure instead of throwing.
     settings = await getSiteSettings();
   } catch (error) {
     console.error("generateMetadata failed to fetch settings, using fallback.", error);
   }
-  
+
   const previousImages = (await parent).openGraph?.images || [];
 
   return {
@@ -42,6 +44,8 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
 }
 
 export async function generateStaticParams() {
+    // IMPORTANT: This function also runs at build time and cannot reliably use Firebase Admin SDK.
+    // We will use the fallback locales from the config file to ensure the build is stable.
     try {
         const config = await getLocalizationConfig();
         if (config && config.languages && config.languages.length > 0) {
