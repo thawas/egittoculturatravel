@@ -192,6 +192,21 @@
           "description": "The multilingual slug for the category's URL.",
           "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
+        "description": {
+          "type": "object",
+          "description": "A multilingual description for the category.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the category's image."
+        },
         "parentId": { "type": "string", "description": "The ID of the parent category, if any." }
       },
       "required": ["name", "slug"]

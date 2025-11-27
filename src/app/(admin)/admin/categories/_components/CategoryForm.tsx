@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useTransition, useState, useEffect } from 'react';
@@ -21,14 +22,21 @@ import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import SingleImageSelector from '../../tours/_components/SingleImageSelector';
 
-const createLocalizedStringSchema = (locales: string[]) => z.object(
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
+const createRequiredLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().min(1, 'This field is required') }), {})
 );
 
 const getFormSchema = (locales: string[]) => z.object({
-  name: createLocalizedStringSchema(locales),
-  slug: createLocalizedStringSchema(locales),
+  name: createRequiredLocalizedStringSchema(locales),
+  slug: createRequiredLocalizedStringSchema(locales),
+  description: createOptionalLocalizedStringSchema(locales),
+  imageUrl: z.string().url().or(z.literal('')).optional(),
   parentId: z.string().optional().nullable(),
 });
 
@@ -78,10 +86,14 @@ export default function CategoryForm({ category, allCategories, languages, onFor
   const defaultValues: Partial<CategoryFormValues> = category ? {
     name: category.name || emptyLocalized,
     slug: category.slug || emptyLocalized,
+    description: category.description || emptyLocalized,
+    imageUrl: category.imageUrl || '',
     parentId: category.parentId || '',
   } : {
     name: emptyLocalized,
     slug: emptyLocalized,
+    description: emptyLocalized,
+    imageUrl: '',
     parentId: '',
   };
 
@@ -111,8 +123,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
     startTransition(async () => {
         try {
             await saveCategoryClient({
-                name: values.name,
-                slug: values.slug,
+                ...values,
                 parentId: values.parentId === NONE_VALUE ? null : values.parentId,
             }, category?.id);
             toast({
@@ -185,10 +196,35 @@ export default function CategoryForm({ category, allCategories, languages, onFor
                   </FormItem>
                 )}
               />
+               <FormField
+                control={form.control}
+                name={`description.${lang.code}`}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description ({lang.name})</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder={`Category description in ${lang.name}`} {...field} value={field.value || ''} rows={5} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </TabsContent>
           ))}
         </Tabs>
         
+        <FormField
+            control={form.control}
+            name="imageUrl"
+            render={({ field }) => (
+                <SingleImageSelector 
+                    label="Category Image"
+                    value={field.value || ''}
+                    onChange={url => field.onChange(url)}
+                />
+            )}
+        />
+
         <FormField
           control={form.control}
           name="parentId"
@@ -226,5 +262,3 @@ export default function CategoryForm({ category, allCategories, languages, onFor
     </Form>
   );
 }
-
-    

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -12,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, ImageOff } from 'lucide-react';
 import { deleteCategoryClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import ParentCategorySelector from './ParentCategorySelector';
+import Image from 'next/image';
 
 type ColumnsProps = {
   onEdit: (category: Category) => void;
@@ -54,6 +56,27 @@ export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): Colum
   }
 
   return [
+    {
+        accessorKey: 'imageUrl',
+        header: 'Image',
+        cell: ({ row }) => {
+            const imageUrl = row.original.imageUrl;
+            return (
+                <div className="w-16 h-16 relative rounded-md bg-muted flex items-center justify-center">
+                    {imageUrl ? (
+                        <Image 
+                            src={imageUrl}
+                            alt={row.original.name?.en || 'Category image'}
+                            fill
+                            className="object-cover rounded-md"
+                        />
+                    ) : (
+                        <ImageOff className="h-6 w-6 text-muted-foreground" />
+                    )}
+                </div>
+            )
+        }
+    },
     {
       accessorKey: 'name.en',
       id: 'name.en',

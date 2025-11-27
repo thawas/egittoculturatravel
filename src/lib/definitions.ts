@@ -75,6 +75,8 @@ export interface Category {
     id: string;
     name: LocalizedString;
     slug: LocalizedString;
+    description?: LocalizedString;
+    imageUrl?: string;
     parentId?: string | null;
 }
 
