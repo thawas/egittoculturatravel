@@ -14,7 +14,7 @@ import { DialogFooter, DialogClose } from '@/components/ui/dialog';
 interface FileUpload {
   file: File;
   previewUrl: string;
-  status: 'waiting' | 'uploading' | 'saving' | 'complete' | 'error';
+  status: 'waiting' | 'authenticating' | 'uploading' | 'saving' | 'complete' | 'error';
   progress: number;
   error?: string;
 }
@@ -26,6 +26,7 @@ interface MultiImageUploaderProps {
 
 const statusText: Record<FileUpload['status'], string> = {
     waiting: 'Waiting...',
+    authenticating: 'Authenticating...',
     uploading: 'Uploading...',
     saving: 'Creating database record...',
     complete: 'Complete!',
@@ -81,6 +82,12 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                              }
                               if (status === "Complete!") {
                                  return { ...f, status: 'complete', progress: 100 };
+                             }
+                             if (status === "Authenticating...") {
+                               return { ...f, status: 'authenticating' };
+                             }
+                              if (status === "Creating database record...") {
+                               return { ...f, status: 'saving' };
                              }
                              return { ...f, status: 'uploading' };
                          }
@@ -172,9 +179,11 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                                 <Progress value={fileUpload.progress} className={fileUpload.status === 'error' ? 'bg-destructive/20 [&>div]:bg-destructive' : ''} />
                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                     {fileUpload.status === 'uploading' && <Loader2 className="h-3 w-3 animate-spin" />}
+                                     {fileUpload.status === 'authenticating' && <Loader2 className="h-3 w-3 animate-spin" />}
+                                     {fileUpload.status === 'saving' && <Loader2 className="h-3 w-3 animate-spin" />}
                                     {fileUpload.status === 'complete' && <CheckCircle className="h-3 w-3 text-green-500" />}
                                     {fileUpload.status === 'error' && <AlertCircle className="h-3 w-3 text-destructive" />}
-                                    <span>{fileUpload.status === 'error' ? 'Error' : statusText[fileUpload.status]}</span>
+                                    <span>{statusText[fileUpload.status]}</span>
                                 </div>
                                 {fileUpload.status === 'error' && (
                                     <p className="text-xs text-destructive">{fileUpload.error}</p>
