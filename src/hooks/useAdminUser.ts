@@ -96,7 +96,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
     checkAuthStatus();
   }, [user, authLoading]);
   
-  const isAuthorized = role === 'admin' || permissions.length > 0;
+  const isAuthorized = role === 'admin' || (permissions && permissions.length > 0);
   
   return { isAuthorized, loading: authLoading || loading, role, permissions };
 }
