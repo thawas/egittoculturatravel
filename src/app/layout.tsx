@@ -9,32 +9,33 @@ import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
 import { BodyFontManager } from '@/components/BodyFontManager';
 import VisitTracker from '@/components/VisitTracker';
-import { SiteSettings } from '@/lib/definitions';
+import { getSiteSettings } from '@/lib/data';
 
 type Props = {
   params: { lang: Locale };
 };
 
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
-  // IMPORTANT: This function runs at build time and on the server.
-  // It cannot reliably access Firebase Admin SDK due to auth issues in some build environments.
-  // Therefore, we use hardcoded fallbacks to ensure the build never fails.
   const previousImages = (await parent).openGraph?.images || [];
+  
+  // Fetch settings at build time
+  const settings = await getSiteSettings();
 
   return {
-    title: 'Egitto Cultura Travel',
-    description: 'Your expert travel agency for tours in Egypt.',
+    title: settings?.siteName || 'Egitto Cultura Travel',
+    description: settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
     icons: {
-      icon: '/favicon.ico',
+      icon: settings?.faviconUrl || '/favicon.ico',
     },
     openGraph: {
-      images: ['', ...previousImages],
+      title: settings?.siteName || 'Egitto Cultura Travel',
+      description: settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
+      images: [settings?.logoUrl || '', ...previousImages],
     },
   };
 }
 
 export async function generateStaticParams() {
-    // This function must not perform data fetching. Fallback to static config.
     return i18n.locales.map((locale) => ({ lang: locale }));
 }
 

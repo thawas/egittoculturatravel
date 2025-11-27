@@ -26,6 +26,7 @@ export default function ImageUploader({ initialImageUrl, onUploadComplete, label
   const [progress, setProgress] = useState(0);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
