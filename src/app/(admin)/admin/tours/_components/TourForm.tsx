@@ -30,7 +30,7 @@ import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
-import ImageUploader from '../../../_components/ImageUploader';
+import SingleImageSelector from './SingleImageSelector';
 import ImageGalleryInput from './ImageGalleryInput';
 
 
@@ -430,10 +430,16 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             />
         </div>
         
-        <ImageUploader 
-            label="Featured Image"
-            initialImageUrl={tour?.imageUrl}
-            onUploadComplete={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
+        <FormField
+            control={form.control}
+            name="imageUrl"
+            render={({ field }) => (
+                <SingleImageSelector
+                    label="Featured Image"
+                    value={field.value || ''}
+                    onChange={field.onChange}
+                />
+            )}
         />
 
         <FormField
@@ -722,3 +728,5 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
+
+    

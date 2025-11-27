@@ -16,27 +16,36 @@ interface MediaLibraryDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (urls: string[]) => void;
+  multiSelect?: boolean;
 }
 
-function GalleryView({ onSelect, closeDialog }: { onSelect: (urls: string[]) => void, closeDialog: () => void }) {
+function GalleryView({ onSelect, closeDialog, multiSelect = true }: { onSelect: (urls: string[]) => void, closeDialog: () => void, multiSelect?: boolean }) {
     const [images, setImages] = useState<GalleryImage[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
+    const [isFetching, startFetching] = useTransition();
 
-    useEffect(() => {
-        const fetchImages = async () => {
+    const fetchImages = () => {
+        startFetching(async () => {
             setLoading(true);
             const items = await getGalleryImagesClient();
             setImages(items);
             setLoading(false);
-        };
+        });
+    }
+
+    useEffect(() => {
         fetchImages();
     }, []);
 
     const toggleSelection = (url: string) => {
-        setSelectedImages(prev => 
-            prev.includes(url) ? prev.filter(u => u !== url) : [...prev, url]
-        );
+        setSelectedImages(prev => {
+            if (multiSelect) {
+                return prev.includes(url) ? prev.filter(u => u !== url) : [...prev, url]
+            }
+            // Single select mode
+            return prev.includes(url) ? [] : [url];
+        });
     };
 
     const handleConfirmSelection = () => {
@@ -106,7 +115,7 @@ function GalleryView({ onSelect, closeDialog }: { onSelect: (urls: string[]) => 
 }
 
 
-export default function MediaLibraryDialog({ isOpen, onClose, onSelect }: MediaLibraryDialogProps) {
+export default function MediaLibraryDialog({ isOpen, onClose, onSelect, multiSelect = true }: MediaLibraryDialogProps) {
     const [activeTab, setActiveTab] = useState('gallery');
 
     const handleUploadComplete = () => {
@@ -126,7 +135,7 @@ export default function MediaLibraryDialog({ isOpen, onClose, onSelect }: MediaL
                         <TabsTrigger value="upload">Upload New</TabsTrigger>
                     </TabsList>
                     <TabsContent value="gallery">
-                        <GalleryView onSelect={onSelect} closeDialog={onClose} />
+                        <GalleryView onSelect={onSelect} closeDialog={onClose} multiSelect={multiSelect} />
                     </TabsContent>
                     <TabsContent value="upload">
                         <div className="p-4">
@@ -138,3 +147,5 @@ export default function MediaLibraryDialog({ isOpen, onClose, onSelect }: MediaL
         </Dialog>
     );
 }
+
+    
