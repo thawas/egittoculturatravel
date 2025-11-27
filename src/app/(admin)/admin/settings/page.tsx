@@ -32,6 +32,8 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import ImageUploader from '../../_components/ImageUploader';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -67,6 +69,9 @@ const getFormSchema = (locales: string[]) => z.object({
     socialYoutube: z.string().url().or(z.literal('')).optional(),
     facebookPixelId: z.string().optional(),
     googleAnalyticsId: z.string().optional(),
+    aiTripTitle: createOptionalLocalizedStringSchema(locales).optional(),
+    aiTripDescription: createOptionalLocalizedStringSchema(locales).optional(),
+    aiTripImageUrl: z.string().url().or(z.literal('')).optional(),
 });
 
 
@@ -111,6 +116,8 @@ export default function AdminSettingsPage() {
       if (fetchedSettings) {
         form.reset({
           ...fetchedSettings,
+           aiTripTitle: fetchedSettings.aiTripTitle || emptyLocalized,
+           aiTripDescription: fetchedSettings.aiTripDescription || emptyLocalized,
         });
       }
       setLoading(false);
@@ -381,6 +388,58 @@ export default function AdminSettingsPage() {
                 {renderField('facebookPixelId', fieldLabels.facebookPixelId, 'text', 'Your Facebook Pixel tracking ID.')}
                 {renderField('googleAnalyticsId', fieldLabels.googleAnalyticsId, 'text', 'Your Google Analytics tracking ID (e.g., G-XXXXXXXXXX).')}
             </CardContent>
+          </Card>
+           <Card>
+              <CardHeader>
+                  <CardTitle>AI Trip Planner</CardTitle>
+                  <CardDescription>Customize the AI trip planner section on the homepage.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                  <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
+                      <TabsList>
+                          {languages.map(lang => (
+                              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
+                          ))}
+                      </TabsList>
+                      {languages.map(lang => (
+                          <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
+                              <FormField
+                                  control={form.control}
+                                  name={`aiTripTitle.${lang.code}`}
+                                  render={({ field }) => (
+                                      <FormItem>
+                                          <FormLabel>AI Planner Title ({lang.name})</FormLabel>
+                                          <FormControl><Input placeholder={`Title in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
+                                          <FormMessage />
+                                      </FormItem>
+                                  )}
+                              />
+                              <FormField
+                                  control={form.control}
+                                  name={`aiTripDescription.${lang.code}`}
+                                  render={({ field }) => (
+                                      <FormItem>
+                                          <FormLabel>AI Planner Description ({lang.name})</FormLabel>
+                                          <FormControl><Textarea placeholder={`Description in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
+                                          <FormMessage />
+                                      </FormItem>
+                                  )}
+                              />
+                          </TabsContent>
+                      ))}
+                  </Tabs>
+                   <FormField
+                      control={form.control}
+                      name="aiTripImageUrl"
+                      render={({ field }) => (
+                          <ImageUploader 
+                              label="AI Planner Background Image"
+                              initialImageUrl={field.value as string}
+                              onUploadComplete={(url) => form.setValue("aiTripImageUrl", url, { shouldValidate: true })}
+                          />
+                      )}
+                  />
+              </CardContent>
           </Card>
 
           <Button type="submit" disabled={isPending}>
