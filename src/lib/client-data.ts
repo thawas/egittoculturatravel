@@ -88,10 +88,14 @@ export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
     }
     if (typeof dataToSave.included === 'string') {
-        dataToSave.included = dataToSave.included.split('\n').filter(s => s.trim());
+        dataToSave.included = dataToSave.included.split('\n').filter(s => s.trim() !== '');
+    } else {
+        dataToSave.included = [];
     }
     if (typeof dataToSave.notIncluded === 'string') {
-        dataToSave.notIncluded = dataToSave.notIncluded.split('\n').filter(s => s.trim());
+        dataToSave.notIncluded = dataToSave.notIncluded.split('\n').filter(s => s.trim() !== '');
+    } else {
+        dataToSave.notIncluded = [];
     }
     
     if (id && typeof dataToSave.isPublished === 'undefined') {

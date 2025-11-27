@@ -146,8 +146,9 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
       }
   }
   
-  const includedItems = Array.isArray(tour.included) ? tour.included : [];
-  const notIncludedItems = Array.isArray(tour.notIncluded) ? tour.notIncluded : [];
+  const includedItems = Array.isArray(tour.included) ? tour.included : (typeof tour.included === 'string' ? tour.included.split('\n').filter(s => s.trim() !== '') : []);
+  const notIncludedItems = Array.isArray(tour.notIncluded) ? tour.notIncluded : (typeof tour.notIncluded === 'string' ? tour.notIncluded.split('\n').filter(s => s.trim() !== '') : []);
+
 
   const tourCategories = tour.categoryIds
     ? tour.categoryIds

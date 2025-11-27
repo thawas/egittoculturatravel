@@ -3,7 +3,7 @@
 import React, { useRef } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Bold, Italic, Heading1, Heading2, List, ListOrdered, Link as LinkIcon } from 'lucide-react';
+import { Bold, Italic, Heading1, Heading2, Heading3, Pilcrow, List, ListOrdered, Link as LinkIcon } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface MarkdownEditorProps extends React.ComponentPropsWithoutRef<typeof Textarea> {
@@ -16,6 +16,8 @@ const MarkdownToolbar = ({ applyFormat }: { applyFormat: (type: string) => void 
     { type: 'italic', icon: Italic, tooltip: 'Italic' },
     { type: 'h1', icon: Heading1, tooltip: 'Heading 1' },
     { type: 'h2', icon: Heading2, tooltip: 'Heading 2' },
+    { type: 'h3', icon: Heading3, tooltip: 'Heading 3' },
+    { type: 'paragraph', icon: Pilcrow, tooltip: 'Paragraph' },
     { type: 'ul', icon: List, tooltip: 'Bulleted List' },
     { type: 'ol', icon: ListOrdered, tooltip: 'Numbered List' },
     { type: 'link', icon: LinkIcon, tooltip: 'Link' },
@@ -54,57 +56,81 @@ const MarkdownEditor = React.forwardRef<HTMLTextAreaElement, MarkdownEditorProps
     const textareaRef = (ref || internalRef) as React.RefObject<HTMLTextAreaElement>;
 
     const applyFormat = (type: string) => {
-      const textarea = textareaRef.current;
-      if (!textarea) return;
+        const textarea = textareaRef.current;
+        if (!textarea) return;
 
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      const selectedText = textarea.value.substring(start, end);
-      
-      let prefix = '';
-      let suffix = '';
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = textarea.value.substring(start, end);
 
-      switch (type) {
-        case 'bold':
-          prefix = '**';
-          suffix = '**';
-          break;
-        case 'italic':
-          prefix = '_';
-          suffix = '_';
-          break;
-        case 'h1':
-          prefix = '# ';
-          break;
-        case 'h2':
-          prefix = '## ';
-          break;
-        case 'ul':
-          prefix = '- ';
-          break;
-        case 'ol':
-           prefix = '1. ';
-           break;
-        case 'link':
+        let prefix = '';
+        let suffix = '';
+        let replacement = 'text';
+
+        const applyAndDispatch = (newValue: string, newCursorPos: number) => {
+            const nativeTextareaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+            nativeTextareaValueSetter?.call(textarea, newValue);
+
+            const event = new Event('input', { bubbles: true });
+            textarea.dispatchEvent(event);
+
+            textarea.focus();
+            textarea.setSelectionRange(newCursorPos, newCursorPos);
+        };
+
+        const handleLineFormatting = (prefix: string) => {
+            let lineStart = textarea.value.lastIndexOf('\n', start - 1) + 1;
+            let lineEnd = textarea.value.indexOf('\n', start);
+            if (lineEnd === -1) lineEnd = textarea.value.length;
+            
+            let currentLine = textarea.value.substring(lineStart, lineEnd);
+            
+            // Remove existing heading/list markers
+            currentLine = currentLine.replace(/^(#+\s*|-\s*|\d+\.\s*)/, '');
+            
+            const newLine = prefix + currentLine;
+            const newValue = textarea.value.substring(0, lineStart) + newLine + textarea.value.substring(lineEnd);
+            applyAndDispatch(newValue, lineStart + newLine.length);
+        }
+
+        switch (type) {
+            case 'bold':
+            prefix = '**';
+            suffix = '**';
+            replacement = selectedText || 'bold text';
+            break;
+            case 'italic':
+            prefix = '_';
+            suffix = '_';
+            replacement = selectedText || 'italic text';
+            break;
+            case 'link':
             prefix = '[';
             suffix = '](url)';
+            replacement = selectedText || 'link text';
             break;
-      }
-      
-      const newText = `${prefix}${selectedText || 'text'}${suffix}`;
-      const newValue = textarea.value.substring(0, start) + newText + textarea.value.substring(end);
+            case 'h1': handleLineFormatting('# '); return;
+            case 'h2': handleLineFormatting('## '); return;
+            case 'h3': handleLineFormatting('### '); return;
+            case 'paragraph': handleLineFormatting(''); return;
+            case 'ul': handleLineFormatting('- '); return;
+            case 'ol': handleLineFormatting('1. '); return;
+        }
 
-      // We need to manually trigger the onChange event for react-hook-form
-      const nativeTextareaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
-      nativeTextareaValueSetter?.call(textarea, newValue);
-
-      const event = new Event('input', { bubbles: true });
-      textarea.dispatchEvent(event);
-
-      // Set cursor position after modification
-      textarea.focus();
-      const newCursorPos = start + prefix.length + (selectedText ? selectedText.length : 4);
-      textarea.setSelectionRange(newCursorPos, newCursorPos);
+        const newText = prefix + replacement + suffix;
+        const newValue = textarea.value.substring(0, start) + newText + textarea.value.substring(end);
+        
+        // After applying format, set cursor position.
+        // If there was a selection, place cursor after it.
+        // If not, place it inside the formatting for link, or after for bold/italic.
+        let newCursorPos = start + prefix.length;
+        if (selectedText) {
+            newCursorPos += selectedText.length + suffix.length;
+        } else if (type !== 'link') {
+            newCursorPos += replacement.length;
+        }
+        
+        applyAndDispatch(newValue, newCursorPos);
     };
 
     return (
