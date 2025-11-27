@@ -3,7 +3,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { generateItineraryClient } from '@/ai/flows/trip-planner-client';
+import { generateItinerary } from '@/ai/flows/trip-planner-server';
 import { getToursClient } from '@/lib/client-data';
 import { ItineraryResult, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
@@ -29,11 +29,13 @@ function TripPlannerContent() {
       const fetchItinerary = async () => {
         setLoading(true);
         try {
+          // 1. Fetch tours on the client
           const tours = await getToursClient();
-          const itineraryResult = await generateItineraryClient(q, l, tours);
+          // 2. Call the server action with the tours data
+          const itineraryResult = await generateItinerary(q, l, tours);
           setResult(itineraryResult);
         } catch (e) {
-          console.error('Error generating itinerary on client:', e);
+          console.error('Error generating itinerary:', e);
           setResult({
             itinerary: null,
             error: 'Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.',
@@ -126,4 +128,3 @@ export default function TripPlannerPage() {
         </Suspense>
     );
 }
-
