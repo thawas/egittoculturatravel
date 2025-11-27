@@ -17,8 +17,14 @@
           }
         },
         "slug": {
-          "type": "string",
-          "description": "The URL-friendly slug for the tour."
+          "type": "object",
+          "description": "The URL-friendly slug for the tour in multiple languages.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
         },
         "description": {
           "type": "object",
@@ -32,7 +38,11 @@
         },
         "price": {
           "type": "number",
-          "description": "The price of the tour in the default currency."
+          "description": "The price of the tour in the specified currency."
+        },
+        "priceCurrency": {
+            "type": "string",
+            "description": "The currency code (e.g., USD, EUR) for the price."
         },
         "duration_days": {
             "type": "number",
@@ -177,7 +187,11 @@
             "fr": { "type": "string" }
           }
         },
-        "slug": { "type": "string" },
+        "slug": {
+          "type": "object",
+          "description": "The multilingual slug for the category's URL.",
+          "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
+        },
         "parentId": { "type": "string", "description": "The ID of the parent category, if any." }
       },
       "required": ["name", "slug"]

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
@@ -10,7 +11,7 @@ import { doc, getDoc } from 'firebase/firestore';
 type CurrencyContextType = {
   currency: string;
   setCurrency: (currency: string) => void;
-  getFormattedPrice: (priceValue: number | undefined | null) => { price: string | null; hasPrice: boolean };
+  getFormattedPrice: (priceValue: number | undefined | null, baseCurrency?: string) => { price: string | null; hasPrice: boolean };
   currencies: Currency[];
 };
 
@@ -63,28 +64,48 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const getFormattedPrice = useCallback((basePrice: number | undefined | null) => {
-    if (basePrice === null || basePrice === undefined || basePrice <= 0) {
-      return { price: null, hasPrice: false };
-    }
-    
-    const effectiveCurrency = !hasMounted ? defaultCurrency : currency;
-    const selectedCurrencyInfo = allCurrencies.find(c => c.code.toLowerCase() === effectiveCurrency.toLowerCase());
-    
-    let finalPrice = basePrice;
-    if (selectedCurrencyInfo && effectiveCurrency.toLowerCase() !== defaultCurrency.toLowerCase()) {
-        const conversionRate = selectedCurrencyInfo.rate;
-        finalPrice = basePrice * conversionRate;
+  const getFormattedPrice = useCallback((price: number | undefined | null, baseCurrencyCode?: string) => {
+    if (price === null || price === undefined || price <= 0) {
+        return { price: null, hasPrice: false };
     }
 
+    const userSelectedCurrencyCode = !hasMounted ? defaultCurrency : currency;
+    const tourBaseCurrencyCode = (baseCurrencyCode || defaultCurrency).toLowerCase();
+
+    // Find the currency objects
+    const siteBaseCurrencyInfo = allCurrencies.find(c => c.code.toLowerCase() === defaultCurrency.toLowerCase());
+    const tourBaseCurrencyInfo = allCurrencies.find(c => c.code.toLowerCase() === tourBaseCurrencyCode);
+    const userSelectedCurrencyInfo = allCurrencies.find(c => c.code.toLowerCase() === userSelectedCurrencyCode.toLowerCase());
+
+    if (!siteBaseCurrencyInfo) {
+        console.error("Site base currency info not found.");
+        return { price: null, hasPrice: false };
+    }
+
+    // Convert the tour's price to the site's base currency first.
+    // The rates in the DB are relative to the site's base currency.
+    let priceInSiteBase;
+    if (tourBaseCurrencyInfo) {
+        priceInSiteBase = price / tourBaseCurrencyInfo.rate;
+    } else {
+        // If tour's currency isn't found, assume its price is already in the site's base currency.
+        priceInSiteBase = price;
+    }
+
+    // Now convert from the site's base currency to the user's selected currency.
+    let finalPrice = priceInSiteBase;
+    if (userSelectedCurrencyInfo) {
+        finalPrice = priceInSiteBase * userSelectedCurrencyInfo.rate;
+    }
+    
     return {
         price: new Intl.NumberFormat('en-US', {
             style: 'currency',
-            currency: effectiveCurrency.toUpperCase(),
+            currency: userSelectedCurrencyCode.toUpperCase(),
         }).format(finalPrice),
         hasPrice: true,
     };
-  }, [currency, allCurrencies, defaultCurrency, hasMounted]);
+}, [currency, allCurrencies, defaultCurrency, hasMounted]);
   
   const value = {
     currency: !hasMounted ? defaultCurrency : currency,

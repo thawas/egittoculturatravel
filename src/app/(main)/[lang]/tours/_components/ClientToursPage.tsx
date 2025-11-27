@@ -1,4 +1,5 @@
 
+
 'use client';
 import Link from "next/link";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -166,7 +167,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                     const tourSlug = tour.slug?.[lang] || tour.slug?.['en'];
                     if (!tourSlug) return null;
                     const linkHref = `/${lang}/tours/${tourSlug}`;
-                    const priceInfo = getFormattedPrice(tour.price);
+                    const priceInfo = getFormattedPrice(tour.price, tour.priceCurrency);
                     const imageSrc = tour.imageUrl ? tour.imageUrl : `https://picsum.photos/seed/${tour.id}/600/400`;
 
                     return (

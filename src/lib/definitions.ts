@@ -38,6 +38,7 @@ export interface Tour {
     slug: LocalizedString;
     description: LocalizedString;
     price?: number;
+    priceCurrency?: string;
     duration_days: number;
     duration_nights: number;
     imageUrl?: string;
@@ -203,4 +204,20 @@ export interface GalleryImage {
     createdAt?: string; // ISO string
 }
 
+export interface ItineraryResult {
+  itinerary: {
+    title: string;
+    description: string;
+    days: {
+      day: number;
+      title: string;
+      description: string;
+      tourSuggestions: {
+        title: string;
+        slug: LocalizedString;
+      }[];
+    }[];
+  } | null;
+  error: string | null;
+}
     

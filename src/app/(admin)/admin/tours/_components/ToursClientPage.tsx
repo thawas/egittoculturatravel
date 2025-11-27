@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
 import { getToursClient, getCategoriesClient, getLocalizationConfigClient } from '@/lib/client-data';
-import { Tour, Category, Language, ItineraryItem } from '@/lib/definitions';
+import { Tour, Category, Language, ItineraryItem, Currency } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ export default function AdminToursClientPage() {
   const [tours, setTours] = useState<Tour[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [languages, setLanguages] = useState<Language[]>([]);
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
@@ -40,9 +42,12 @@ export default function AdminToursClientPage() {
         return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
       }).filter((lang: Language) => lang && lang.code && lang.name);
 
+      const validCurrencies: Currency[] = (localizationConfig?.currencies || []).filter(c => c.published);
+
       setTours(allTours);
       setCategories(allCategories);
       setLanguages(validLanguages);
+      setCurrencies(validCurrencies);
       setLoading(false);
     });
   }
@@ -145,6 +150,7 @@ export default function AdminToursClientPage() {
                   onFormSubmit={handleFormSubmit}
                   onCancel={handleCancel}
                   allCategories={categories}
+                  allCurrencies={currencies}
                   languages={languages}
               />
             )}

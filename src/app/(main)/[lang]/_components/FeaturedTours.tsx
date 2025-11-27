@@ -1,4 +1,5 @@
 
+
 'use client';
 import Link from "next/link";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,9 +23,9 @@ export default function FeaturedTours({ tours, dictionary, lang }: FeaturedTours
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {tours.map((tour) => {
-                const priceInfo = getFormattedPrice(tour.price);
+                const priceInfo = getFormattedPrice(tour.price, tour.priceCurrency);
                 const tourTitle = tour.title?.[lang] || tour.title?.['en'] || '';
-                const tourSlug = tour.slug;
+                const tourSlug = tour.slug?.[lang] || tour.slug?.['en'];
                 
                 if (!tourSlug || !lang) return null;
 

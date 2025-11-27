@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tour, Category, ItineraryItem, Language, LocalizedString } from '@/lib/definitions';
+import { Tour, Category, ItineraryItem, Language, LocalizedString, Currency } from '@/lib/definitions';
 import { saveTourClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -33,6 +33,7 @@ import { Switch } from '@/components/ui/switch';
 import SingleImageSelector from './SingleImageSelector';
 import ImageGalleryInput from './ImageGalleryInput';
 import MarkdownEditor from './MarkdownEditor';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -61,6 +62,7 @@ const getFormSchema = (locales: string[]) => z.object({
         (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
         z.number({ invalid_type_error: 'Price must be a number' }).positive('Price must be a positive number').optional()
     ),
+    priceCurrency: z.string().optional(),
     duration_days: z.preprocess(
       (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
       z.number({ invalid_type_error: "Days must be a number." }).min(0, 'Days must be a non-negative number').optional()
@@ -85,6 +87,7 @@ const getFormSchema = (locales: string[]) => z.object({
 type TourFormProps = {
   tour?: Tour | null;
   allCategories: Category[];
+  allCurrencies: Currency[];
   languages: Language[];
   onFormSubmit: (stay?: boolean) => void;
   onCancel: () => void;
@@ -101,7 +104,7 @@ function slugify(text: string): string {
         .substring(0, 75); // Truncate to 75 chars
 }
 
-const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.infer<ReturnType<typeof getFormSchema>> => {
+const getInitialValues = (tour: Tour | null | undefined, locales: string[], currencies: Currency[]): z.infer<ReturnType<typeof getFormSchema>> => {
   const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
   let itineraryData: ItineraryItem[] = [];
   if (tour?.itinerary) {
@@ -124,6 +127,7 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
       slug: tour?.slug || emptyLocalized,
       description: tour?.description || emptyLocalized,
       price: tour?.price,
+      priceCurrency: tour?.priceCurrency || currencies[0]?.code,
       duration_days: tour?.duration_days,
       duration_nights: tour?.duration_nights,
       imageUrl: tour?.imageUrl || '',
@@ -140,7 +144,7 @@ const getInitialValues = (tour: Tour | null | undefined, locales: string[]): z.i
 }
 
 
-export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, languages }: TourFormProps) {
+export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, allCurrencies, languages }: TourFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState<{ [key: string]: boolean }>(
     languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!tour?.slug?.[lang.code] }), {})
@@ -187,11 +191,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: getInitialValues(tour, locales),
+    defaultValues: getInitialValues(tour, locales, allCurrencies),
   });
   
   useEffect(() => {
-    form.reset(getInitialValues(tour, locales));
+    form.reset(getInitialValues(tour, locales, allCurrencies));
     setIsSlugManuallyEdited(languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!tour?.slug?.[lang.code] }), {}));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour]);
@@ -389,7 +393,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     name="price"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Price (USD)</FormLabel>
+                            <FormLabel>Base Price</FormLabel>
                             <FormControl>
                                 <Input
                                     type="number"
@@ -399,7 +403,30 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                     value={field.value ?? ''}
                                 />
                             </FormControl>
-                            <FormDescription>Base price in USD.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="priceCurrency"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Currency</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a currency" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {allCurrencies.map((curr) => (
+                                        <SelectItem key={curr.code} value={curr.code}>
+                                            {curr.code.toUpperCase()} ({curr.symbol})
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <FormMessage />
                         </FormItem>
                     )}

@@ -1,4 +1,5 @@
 
+
 'use client';
 import Image from "next/image";
 import {
@@ -118,7 +119,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
     return <TourPageSkeleton />;
   }
 
-  const priceInfo = getFormattedPrice(tour.price as number);
+  const priceInfo = getFormattedPrice(tour.price, tour.priceCurrency);
 
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
