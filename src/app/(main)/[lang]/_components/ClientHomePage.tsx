@@ -148,7 +148,6 @@ function HomePageSkeleton() {
   );
 }
 
-
 export default function ClientHomePage({
   dictionary,
   lang,
@@ -161,21 +160,60 @@ export default function ClientHomePage({
     tours: Tour[];
     posts: Post[];
     settings: SiteSettings | null;
-  }>({ sliders: [], tours: [], posts: [], settings: null });
+  } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
 
   useEffect(() => {
     const fetchData = async () => {
+      console.log('DEBUG: [ClientHomePage] Starting to fetch data...');
       setLoading(true);
-      const homePageData = await getHomePageDataClient();
-      setData(homePageData);
-      setLoading(false);
+      setError(null);
+      try {
+        const homePageData = await getHomePageDataClient();
+        console.log('DEBUG: [ClientHomePage] Received data:', JSON.stringify(homePageData, null, 2));
+        setData(homePageData);
+      } catch (e) {
+          console.error('DEBUG: [ClientHomePage] Error fetching data:', e);
+          setError((e as Error).message || 'An unknown error occurred');
+      } finally {
+        console.log('DEBUG: [ClientHomePage] Finished fetching data.');
+        setLoading(false);
+      }
     };
     fetchData();
   }, []);
 
   if (loading) {
-    return <HomePageSkeleton />;
+    return (
+        <div>
+            <div className="fixed top-20 left-4 bg-yellow-300 text-black p-4 rounded-lg shadow-lg z-50">
+                <h3 className="font-bold">DEBUG MODE</h3>
+                <p>Status: Loading data...</p>
+            </div>
+            <HomePageSkeleton />
+        </div>
+    );
+  }
+
+  if (error) {
+    return (
+         <div className="fixed top-20 left-4 bg-red-500 text-white p-4 rounded-lg shadow-lg z-50 w-1/2">
+            <h3 className="font-bold">DEBUG MODE: ERROR</h3>
+            <p>An error occurred while fetching data:</p>
+            <pre className="mt-2 text-xs bg-red-700 p-2 rounded whitespace-pre-wrap">{error}</pre>
+        </div>
+    );
+  }
+  
+   if (!data) {
+    return (
+       <div className="fixed top-20 left-4 bg-gray-500 text-white p-4 rounded-lg shadow-lg z-50">
+          <h3 className="font-bold">DEBUG MODE</h3>
+          <p>Status: No data received, but no error was caught.</p>
+        </div>
+    );
   }
 
   const { sliders, tours, posts, settings } = data;
@@ -183,6 +221,17 @@ export default function ClientHomePage({
 
   return (
     <>
+      <div className="fixed top-20 left-4 bg-green-500 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm max-h-96 overflow-auto">
+          <h3 className="font-bold">DEBUG MODE: SUCCESS</h3>
+          <p>Status: Data loaded successfully.</p>
+          <pre className="mt-2 text-xs bg-green-700 p-2 rounded whitespace-pre-wrap">
+              Sliders: {sliders.length} (Published: {publishedSliders.length}){'\n'}
+              Tours: {tours.length}{'\n'}
+              Posts: {posts.length}{'\n'}
+              Settings found: {settings ? 'Yes' : 'No'}
+          </pre>
+      </div>
+
       <Slider dictionary={dictionary} lang={lang} sliders={publishedSliders} loading={loading} />
       <div className="py-16 bg-white">
         <div className="container mx-auto px-4">
