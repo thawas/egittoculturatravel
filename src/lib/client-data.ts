@@ -1,5 +1,4 @@
 
-
 'use client';
 import { firestore } from '@/firebase/client';
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
@@ -169,13 +168,18 @@ export async function saveSubscriberClient(email: string) {
 }
 
 // Order Client Action
-export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'createdAt' | 'status'>>) {
-    const dataToSave = {
+export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'createdAt'>>, id?: string) {
+    const dataToSave: any = {
         ...orderData,
-        status: 'pending' as const,
-        createdAt: serverTimestamp(),
     };
-    return addDoc(collection(firestore, "orders"), dataToSave);
+    if (!id) {
+        dataToSave.status = 'pending';
+        dataToSave.createdAt = serverTimestamp();
+        return addDoc(collection(firestore, "orders"), dataToSave);
+    } else {
+        const docRef = doc(firestore, 'orders', id);
+        return setDoc(docRef, dataToSave, { merge: true });
+    }
 }
 
 // User Client Actions

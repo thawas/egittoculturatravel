@@ -20,7 +20,7 @@ const ai = genkit({
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const modelName = 'gemini-1.5-flash';
+    const modelName = 'gemini-2.5-flash';
     console.log(`[AI DEBUG] Using model: ${modelName}`);
 
     const model = googleAI.model(modelName);
