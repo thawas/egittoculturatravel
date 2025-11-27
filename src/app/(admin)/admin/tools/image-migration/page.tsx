@@ -21,7 +21,8 @@ const storage = getStorage(app);
 
 async function migrateImageClient(url: string, tourId: string, fieldName: string, addLog: (log: LogEntry) => void): Promise<string | null> {
     if (!url || typeof url !== 'string' || url.includes('firebasestorage.googleapis.com') || url.includes('storage.googleapis.com')) {
-        addLog({ type: 'info', message: `Skipping (already in storage or empty): ${url.substring(0, 50)}...` });
+        const messageUrl = typeof url === 'string' ? url.substring(0, 50) : 'Invalid URL';
+        addLog({ type: 'info', message: `Skipping (already in storage or empty/invalid): ${messageUrl}...` });
         return null;
     }
 
@@ -107,7 +108,8 @@ export default function ImageMigrationPage() {
                   if (newGalleryUrl) {
                       newGallery.push(newGalleryUrl);
                       galleryUpdated = true;
-                  } else {
+                  } else if (typeof galleryUrl === 'string' && galleryUrl) {
+                      // Keep the old URL if migration was skipped or failed but it was a valid string
                       newGallery.push(galleryUrl);
                   }
               }
