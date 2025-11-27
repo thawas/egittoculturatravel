@@ -57,27 +57,37 @@ function GalleryView({ onSelect, closeDialog }: { onSelect: (urls: string[]) => 
     return (
         <div>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 p-4 max-h-[60vh] overflow-y-auto">
-                {images.length > 0 ? images.map(image => (
-                     <button
-                        key={image.id}
-                        onClick={() => toggleSelection(image.originalUrl)}
-                        className="relative group aspect-square focus:outline-none"
-                    >
-                        <Image
-                            src={image.thumbnailUrl || image.originalUrl}
-                            alt={image.title?.en || 'Gallery image'}
-                            fill
-                            sizes="(max-width: 768px) 33vw, 20vw"
-                            className="object-cover rounded-md border"
-                        />
-                         {selectedImages.includes(image.originalUrl) && (
-                            <div className="absolute inset-0 bg-sky-500/50 flex items-center justify-center">
-                                <CheckCircle className="h-8 w-8 text-white" />
-                            </div>
-                        )}
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </button>
-                )) : (
+                {images.length > 0 ? images.map(image => {
+                    const imageSrc = image.thumbnailUrl || image.originalUrl;
+                    return (
+                        <button
+                            key={image.id}
+                            onClick={() => imageSrc && toggleSelection(image.originalUrl)}
+                            className="relative group aspect-square focus:outline-none bg-muted rounded-md border"
+                            disabled={!imageSrc}
+                        >
+                            {imageSrc ? (
+                                <Image
+                                    src={imageSrc}
+                                    alt={image.title?.en || 'Gallery image'}
+                                    fill
+                                    sizes="(max-width: 768px) 33vw, 20vw"
+                                    className="object-cover rounded-md"
+                                />
+                            ) : (
+                                <div className="flex items-center justify-center h-full">
+                                    <ImageOff className="h-8 w-8 text-muted-foreground" />
+                                </div>
+                            )}
+                             {selectedImages.includes(image.originalUrl) && (
+                                <div className="absolute inset-0 bg-sky-500/50 flex items-center justify-center rounded-md">
+                                    <CheckCircle className="h-8 w-8 text-white" />
+                                </div>
+                            )}
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md" />
+                        </button>
+                    )
+                }) : (
                      <div className="col-span-full flex flex-col items-center justify-center text-center text-muted-foreground p-8">
                         <ImageOff className="h-12 w-12 mb-2" />
                         <p>No images in library.</p>
