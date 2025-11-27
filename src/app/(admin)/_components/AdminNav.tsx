@@ -27,19 +27,34 @@ import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 
+const icons = {
+  LayoutDashboard,
+  ShipWheel,
+  Newspaper,
+  FileText,
+  Palette,
+  ImageIcon,
+  Star,
+  Users,
+  ShoppingCart,
+  UserCog,
+  Languages,
+  Settings,
+};
+
 const allNavItems = [
-  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, roles: ['admin', 'editor'] },
-  { name: 'Tours', href: '/admin/tours', icon: ShipWheel, roles: ['admin', 'editor'] },
-  { name: 'Posts', href: '/admin/posts', icon: Newspaper, roles: ['admin', 'editor'] },
-  { name: 'Content', href: '/admin/content', icon: FileText, roles: ['admin', 'editor'] },
-  { name: 'Categories', href: '/admin/categories', icon: Palette, roles: ['admin', 'editor'] },
-  { name: 'Sliders', href: '/admin/sliders', icon: ImageIcon, roles: ['admin', 'editor'] },
-  { name: 'Testimonials', href: '/admin/testimonials', icon: Star, roles: ['admin', 'editor'] },
-  { name: 'Subscribers', href: '/admin/subscribers', icon: Users, roles: ['admin', 'editor'] },
-  { name: 'Orders', href: '/admin/orders', icon: ShoppingCart, roles: ['admin', 'editor'] },
-  { name: 'Users', href: '/admin/users', icon: UserCog, roles: ['admin'] },
-  { name: 'Localization', href: '/admin/localization', icon: Languages, roles: ['admin'] },
-  { name: 'Settings', href: '/admin/settings', icon: Settings, roles: ['admin'] },
+  { name: 'Dashboard', href: '/admin', icon: 'LayoutDashboard', roles: ['admin', 'editor'] },
+  { name: 'Tours', href: '/admin/tours', icon: 'ShipWheel', roles: ['admin', 'editor'] },
+  { name: 'Posts', href: '/admin/posts', icon: 'Newspaper', roles: ['admin', 'editor'] },
+  { name: 'Content', href: '/admin/content', icon: 'FileText', roles: ['admin', 'editor'] },
+  { name: 'Categories', href: '/admin/categories', icon: 'Palette', roles: ['admin', 'editor'] },
+  { name: 'Sliders', href: '/admin/sliders', icon: 'ImageIcon', roles: ['admin', 'editor'] },
+  { name: 'Testimonials', href: '/admin/testimonials', icon: 'Star', roles: ['admin', 'editor'] },
+  { name: 'Subscribers', href: '/admin/subscribers', icon: 'Users', roles: ['admin', 'editor'] },
+  { name: 'Orders', href: '/admin/orders', icon: 'ShoppingCart', roles: ['admin', 'editor'] },
+  { name: 'Users', href: '/admin/users', icon: 'UserCog', roles: ['admin'] },
+  { name: 'Localization', href: '/admin/localization', icon: 'Languages', roles: ['admin'] },
+  { name: 'Settings', href: '/admin/settings', icon: 'Settings', roles: ['admin'] },
 ];
 
 export function AdminNav() {
@@ -82,7 +97,9 @@ export function AdminNav() {
           <Globe className="mr-2 h-4 w-4" />
           View Website
         </Link>
-        {navItems.map((item) => (
+        {navItems.map((item) => {
+          const Icon = icons[item.icon as keyof typeof icons];
+          return (
           <Link
             key={item.href}
             href={item.href}
@@ -98,10 +115,10 @@ export function AdminNav() {
               'justify-start'
             )}
           >
-            <item.icon className="mr-2 h-4 w-4" />
+            <Icon className="mr-2 h-4 w-4" />
             {item.name}
           </Link>
-        ))}
+        )})}
         </nav>
          <div className="mt-auto p-4 border-t">
             <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
