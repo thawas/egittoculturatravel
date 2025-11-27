@@ -72,16 +72,24 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Tour>[] =>
       },
       {
         accessorKey: 'price',
-        header: () => <div className="text-right">Price (USD)</div>,
+        header: () => <div className="text-right">Price</div>,
         cell: ({ row }) => {
           const price = row.original.price;
-          if (price === null || price === undefined) return <div className="text-right text-muted-foreground">N/A</div>;
+          const currency = row.original.priceCurrency || 'USD';
+
+          if (price === null || price === undefined || price <= 0) {
+            return <div className="text-right text-muted-foreground">N/A</div>;
+          }
           
-          const formatted = new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD',
-          }).format(price);
-          return <div className="text-right font-medium">{formatted}</div>;
+          try {
+            const formatted = new Intl.NumberFormat('en-US', {
+              style: 'currency',
+              currency: currency,
+            }).format(price);
+            return <div className="text-right font-medium">{formatted}</div>;
+          } catch (e) {
+             return <div className="text-right font-medium">{price} {currency.toUpperCase()}</div>;
+          }
         },
       },
       {
