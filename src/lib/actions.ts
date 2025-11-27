@@ -18,7 +18,7 @@ import {
     saveUser,
     getLocalizationConfig,
 } from './data';
-import { Tour, Testimonial, Post, Category, Slider, SiteSettings, Subscriber, Order, LocalizationConfig, Language } from './definitions';
+import { Tour, Testimonial, Post, Category, Slider, SiteSettings, Subscriber, Order, LocalizationConfig, Language, LocalizationString } from './definitions';
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { getAdminServices } from '@/firebase/admin';
@@ -116,7 +116,7 @@ export async function deleteTestimonial(id: string) {
 
 export async function deleteLocalization(key: string) {
     await deleteDataLocalization(key);
-    revalidatePath('/admin/localization');
+    revalidatePath('/admin/content');
 }
 
 export async function getOrders(): Promise<Order[]> {
@@ -164,13 +164,13 @@ export async function saveSubscriber(email: string): Promise<{ success: boolean;
     }
 }
 
-export async function deleteContentAction(id: string) {
+export async function deleteContent(id: string) {
     const { adminDb } = await getAdminServices();
     await adminDb.doc(`content/${id}`).delete();
     revalidatePath('/admin/content');
 }
 
-export async function saveContentAction(contentData: Partial<LocalizationString>, id?: string) {
+export async function saveContent(contentData: Partial<LocalizationString>, id?: string) {
     const { adminDb } = await getAdminServices();
     if (!id) {
        if (!contentData.key) throw new Error("Key is required for new content.");

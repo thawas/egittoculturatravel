@@ -104,51 +104,17 @@
     "slider": {
         "default_cta": "Esplora"
     },
-    "about_page": {
-        "hero": {
-            "subtitle": "La Nostra Storia",
-            "title": "Creare Viaggi Indimenticabili Attraverso l'Egitto",
-            "imageUrl": "https://picsum.photos/seed/about-hero/1200/800"
-        },
-        "mission": {
-            "title": "La Nostra Missione",
-            "text": "La nostra missione è svelare la magia dell'Egitto al mondo, un viaggiatore alla volta. Crediamo nella creazione di esperienze che vanno oltre la semplice vacanza; creiamo esperienze culturali immersive che ti mettono in contatto con la ricca storia, la vibrante cultura e la calorosa ospitalità dell'Egitto. Ci impegniamo per un turismo responsabile, sostenendo le comunità locali e assicurando che il tuo viaggio sia mozzafiato e sostenibile.",
-            "imageUrl": "https://picsum.photos/seed/about-mission/1200/800"
-        },
-        "why_choose_us": {
-            "title": "Perché Scegliere Egitto Cultura Travel?",
-            "points": [
-                {
-                    "icon": "Award",
-                    "title": "Guide Locali Esperte",
-                    "description": "Le nostre guide sono egittologi certificati, appassionati nel condividere la loro profonda conoscenza e le loro storie personali."
-                },
-                {
-                    "icon": "Target",
-                    "title": "Itinerari Personalizzati",
-                    "description": "Adattiamo ogni viaggio ai tuoi interessi, al tuo budget e al tuo stile di viaggio, garantendo un'avventura unica e personale."
-                },
-                {
-                    "icon": "Users",
-                    "title": "Esperienze Autentiche",
-                    "description": "Vai oltre i sentieri turistici. Offriamo accesso a case locali, gemme nascoste e laboratori culturali."
-                },
-                {
-                    "icon": "Heart",
-                    "title": "Servizio Eccezionale",
-                    "description": "Dalla tua prima richiesta fino al tuo ritorno a casa, il nostro team fornisce supporto 24/7 e un servizio impeccabile."
-                }
-            ]
-        },
-        "founder": {
-            "title": "Una Parola dal Nostro Fondatore",
-            "name": "Hassan Al-Fayed",
-            "text": "Ho fondato Egitto Cultura Travel per un profondo amore per la mia terra. Volevo condividere l'Egitto che conosco: non solo i templi e le tombe monumentali, ma la vibrante vita di strada, i sapori della nostra cucina e il calore della nostra gente. Ogni tour che progettiamo è un invito a vedere l'Egitto attraverso i nostri occhi, a connettersi con la sua anima e a partire con ricordi che dureranno una vita. Non siamo solo un'agenzia di viaggi; siamo i vostri padroni di casa in Egitto.",
-            "imageUrl": "https://picsum.photos/seed/about-founder/400/400"
-        },
-        "cta": {
-            "title": "La Tua Avventura Egiziana Ti Aspetta",
-            "subtitle": "Lasciati aiutare a pianificare il viaggio di una vita. Esplora i nostri tour o contattaci per un itinerario personalizzato."
-        }
+     "contact_page": {
+        "title": "Contattaci",
+        "description": "Hai una domanda o sei pronto a prenotare la tua prossima avventura? Compila il modulo sottostante o contattaci direttamente. Il nostro team è qui per aiutarti a pianificare il viaggio perfetto in Egitto.",
+        "form_title": "Inviaci un Messaggio",
+        "info_office": "Il Nostro Ufficio",
+        "info_email": "Scrivici un'Email",
+        "info_call": "Chiamaci",
+        "send_button": "Invia Messaggio",
+        "success_title": "Messaggio Inviato!",
+        "success_description": "Grazie per averci contattato. Ti risponderemo al più presto.",
+        "error_title": "Errore",
+        "error_description": "Impossibile inviare il tuo messaggio. Per favore, riprova più tardi."
     }
 }

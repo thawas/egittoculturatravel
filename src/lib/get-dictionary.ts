@@ -1,21 +1,57 @@
 
-import type { Locale } from '@/i18n-config'
+import 'server-only';
+import { Locale } from '@/i18n-config';
+import { getLocalizations } from './data';
+import { Content } from './definitions';
 
-// @ts-ignore
-const dictionaries = {
-  en: () => import('@/dictionaries/en.json').then((module) => module.default),
-  it: () => import('@/dictionaries/it.json').then((module) => module.default),
-  ar: () => import('@/dictionaries/ar.json').then((module) => module.default),
-  fr: () => import('@/dictionaries/fr.json').then((module) => module.default),
-  es: () => import('@/dictionaries/es.json').then((module) => module.default),
-}
-
+// This function now fetches from Firestore
 export const getDictionary = async (locale: Locale) => {
-    const dictionaryLoader = dictionaries[locale] || dictionaries.en;
+    let firestoreContent: Content[] = [];
     try {
-        return await dictionaryLoader();
+        firestoreContent = await getLocalizations();
     } catch (error) {
-        console.error(`Failed to load dictionary for locale "${locale}", falling back to 'en'.`, error);
-        return await dictionaries.en();
+        console.error("Could not fetch dynamic localizations from Firestore, will use fallback JSON files.", error);
     }
-}
+    
+    // Dynamically import the fallback JSON dictionary
+    const fallbackDictionary = await import(`@/dictionaries/${locale}.json`).then((module) => module.default);
+
+    if (!firestoreContent || firestoreContent.length === 0) {
+        return fallbackDictionary;
+    }
+
+    // Convert Firestore content array to a nested object structure, similar to JSON files
+    const dynamicDictionary = firestoreContent.reduce((acc, item) => {
+        const keys = item.key.split('.');
+        let currentLevel = acc;
+        keys.forEach((key, index) => {
+            if (index === keys.length - 1) {
+                // Last key, assign the value for the current locale
+                currentLevel[key] = item.value[locale] || item.value['en'] || ''; // Fallback to English
+            } else {
+                if (!currentLevel[key]) {
+                    currentLevel[key] = {};
+                }
+                currentLevel = currentLevel[key];
+            }
+        });
+        return acc;
+    }, {} as any);
+
+    // Deep merge dynamic dictionary on top of the fallback
+    const mergeDeep = (target: any, source: any) => {
+        for (const key in source) {
+            if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+                if (!target[key]) {
+                    Object.assign(target, { [key]: {} });
+                }
+                mergeDeep(target[key], source[key]);
+            } else {
+                Object.assign(target, { [key]: source[key] });
+            }
+        }
+        return target;
+    }
+
+    return mergeDeep(fallbackDictionary, dynamicDictionary);
+};

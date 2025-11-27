@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,7 +15,7 @@ import { format, subDays } from 'date-fns';
 const allAdminSections = [
     { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages.", roles: ['admin', 'editor'] },
     { name: "Manage Posts", href: "/admin/posts", icon: Newspaper, description: "Write and manage blog posts.", roles: ['admin', 'editor'] },
-    { name: "Manage Content", href: "/admin/content", icon: FileText, description: "Create and manage generic content pages.", roles: ['admin', 'editor'] },
+    { name: "Manage Content", href: "/admin/content", icon: FileText, description: "Manage site-wide text and translations.", roles: ['admin', 'editor'] },
     { name: "Manage Categories", href: "/admin/categories", icon: Palette, description: "Organize your tours and posts.", roles: ['admin', 'editor'] },
     { name: "Manage Sliders", href: "/admin/sliders", icon: Image, description: "Control the homepage hero slider.", roles: ['admin', 'editor'] },
     { name: "Manage Testimonials", href: "/admin/testimonials", icon: Star, description: "Curate customer testimonials.", roles: ['admin', 'editor'] },
@@ -273,4 +272,3 @@ export default function AdminPage() {
     </div>
   );
 }
-

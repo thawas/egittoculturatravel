@@ -209,7 +209,7 @@ export async function getLocalizations(): Promise<Content[]> {
 
 export async function deleteLocalization(key: string) {
     const { adminDb } = await getAdminServices();
-    await adminDb.doc(`localization/${key}`).delete();
+    await adminDb.doc(`content/${key}`).delete();
 }
 
 

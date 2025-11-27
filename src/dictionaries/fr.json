@@ -104,51 +104,17 @@
     "slider": {
         "default_cta": "Explorer"
     },
-    "about_page": {
-        "hero": {
-            "subtitle": "Notre Histoire",
-            "title": "Créer des Voyages Inoubliables à travers l'Égypte",
-            "imageUrl": "https://picsum.photos/seed/about-hero/1200/800"
-        },
-        "mission": {
-            "title": "Notre Mission",
-            "text": "Notre mission est de dévoiler la magie de l'Égypte au monde, un voyageur à la fois. Nous croyons en la création de plus que de simples vacances ; nous élaborons des expériences culturelles immersives qui vous connectent à la riche histoire, à la culture vibrante et à l'hospitalité chaleureuse de l'Égypte. Nous nous engageons en faveur d'un tourisme responsable, en soutenant les communautés locales et en veillant à ce que votre voyage soit à la fois époustouflant et durable.",
-            "imageUrl": "https://picsum.photos/seed/about-mission/1200/800"
-        },
-        "why_choose_us": {
-            "title": "Pourquoi Choisir Egitto Cultura Travel ?",
-            "points": [
-                {
-                    "icon": "Award",
-                    "title": "Guides Locaux Experts",
-                    "description": "Nos guides sont des égyptologues certifiés, passionnés par le partage de leurs connaissances approfondies et de leurs histoires personnelles."
-                },
-                {
-                    "icon": "Target",
-                    "title": "Itinéraires Personnalisés",
-                    "description": "Nous adaptons chaque voyage à vos intérêts, votre budget et votre style de voyage, garantissant une aventure unique et personnelle."
-                },
-                {
-                    "icon": "Users",
-                    "title": "Expériences Authentiques",
-                    "description": "Sortez des sentiers battus. Nous offrons un accès à des foyers locaux, des trésors cachés et des ateliers culturels."
-                },
-                {
-                    "icon": "Heart",
-                    "title": "Service Exceptionnel",
-                    "description": "De votre première demande jusqu'à votre retour, notre équipe fournit un soutien 24/7 et un service sans faille."
-                }
-            ]
-        },
-        "founder": {
-            "title": "Un Mot de Notre Fondateur",
-            "name": "Hassan Al-Fayed",
-            "text": "J'ai créé Egitto Cultura Travel par amour profond pour ma patrie. Je voulais partager l'Égypte que je connais — non seulement les temples et tombeaux monumentaux, mais aussi la vie de rue animée, les saveurs de notre cuisine et la chaleur de notre peuple. Chaque circuit que nous concevons est une invitation à voir l'Égypte à travers nos yeux, à se connecter avec son âme et à repartir avec des souvenirs qui dureront toute une vie. Nous ne sommes pas seulement une agence de voyage ; nous sommes vos hôtes en Égypte.",
-            "imageUrl": "https://picsum.photos/seed/about-founder/400/400"
-        },
-        "cta": {
-            "title": "Votre Aventure Égyptienne Vous Attend",
-            "subtitle": "Laissez-nous vous aider à planifier le voyage d'une vie. Explorez nos circuits ou contactez-nous pour un itinéraire personnalisé."
-        }
+    "contact_page": {
+        "title": "Contactez-nous",
+        "description": "Vous avez une question ou êtes prêt à réserver votre prochaine aventure ? Remplissez le formulaire ci-dessous ou contactez-nous directement. Notre équipe est là pour vous aider à planifier le voyage parfait en Égypte.",
+        "form_title": "Envoyez-nous un Message",
+        "info_office": "Notre Bureau",
+        "info_email": "Envoyez-nous un Email",
+        "info_call": "Appelez-nous",
+        "send_button": "Envoyer le Message",
+        "success_title": "Message Envoyé !",
+        "success_description": "Merci de nous avoir contactés. Nous vous répondrons dans les plus brefs délais.",
+        "error_title": "Erreur",
+        "error_description": "Impossible d'envoyer votre message. Veuillez réessayer plus tard."
     }
 }

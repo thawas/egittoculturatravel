@@ -6,6 +6,7 @@ import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { Award, Target, Users, Heart } from 'lucide-react';
 import { getDictionary } from '@/lib/get-dictionary';
+import { getLocalizations } from '@/lib/data';
 
 const icons: { [key: string]: React.ElementType } = {
   Award,
@@ -13,6 +14,28 @@ const icons: { [key: string]: React.ElementType } = {
   Users,
   Heart,
 };
+
+function parseStructuredContent(rawContent: string) {
+    if (!rawContent) return {};
+    const lines = rawContent.split('---').map(line => line.trim());
+    const contentObject: { [key: string]: any } = {};
+    lines.forEach(line => {
+        const [fullKey, ...valueParts] = line.split(':');
+        const value = valueParts.join(':').trim();
+        if (!fullKey) return;
+        const keys = fullKey.split('.');
+        let current = contentObject;
+        keys.forEach((key, index) => {
+            if (index === keys.length - 1) {
+                current[key] = value;
+            } else {
+                current[key] = current[key] || {};
+                current = current[key];
+            }
+        });
+    });
+    return contentObject;
+}
 
 export default async function AboutPage({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
@@ -83,7 +106,7 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
                         <h2 className="text-3xl font-bold">{content.why_choose_us.title}</h2>
                     </div>
                     <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
-                        {content.why_choose_us.points.map((point: any, index: number) => {
+                        {Object.values(content.why_choose_us.points).map((point: any, index: number) => {
                             const Icon = icons[point.icon] || Heart;
                             return (
                                 <div key={index} className="text-center p-6 bg-card rounded-lg shadow-sm border">

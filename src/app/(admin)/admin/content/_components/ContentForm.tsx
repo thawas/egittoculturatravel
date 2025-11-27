@@ -86,7 +86,7 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
             <FormItem>
               <FormLabel>Key</FormLabel>
               <FormControl>
-                <Input placeholder='e.g., about-us-page' {...field} disabled={!!contentItem}/>
+                <Input placeholder='e.g., about-us-page.title' {...field} disabled={!!contentItem}/>
               </FormControl>
               <FormDescription>A unique identifier for this content string. Cannot be changed after creation.</FormDescription>
               <FormMessage />
@@ -110,9 +110,6 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
                     <FormControl>
                       <Textarea placeholder={`Translated text in ${lang.name}`} {...field} value={field.value || ''} rows={15} />
                     </FormControl>
-                     <FormDescription>
-                        For complex pages like 'About Us', use key-value pairs separated by '---'. Example: `hero.title: Our Story --- hero.subtitle: Egitto Cultura Travel --- hero.imageUrl: http://...`
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
