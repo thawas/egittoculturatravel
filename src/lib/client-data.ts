@@ -274,46 +274,54 @@ export async function updateUserRoleClient(uid: string, role: 'admin' | 'editor'
 
 // Gallery Image Client Actions
 export async function saveGalleryImageClient(
-    imageData: Partial<GalleryImage>, 
-    id?: string, 
-    file?: File,
-    onProgress?: (progress: number) => void
+  imageData: Partial<GalleryImage>,
+  id?: string,
+  file?: File,
+  onProgress?: (progress: number) => void
 ): Promise<string> {
-    const dataToSave: Partial<GalleryImage> = { ...imageData };
-    
-    if (file) {
-        const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
-        const uploadTask = uploadBytesResumable(storageRef, file);
+  const dataToSave: Partial<GalleryImage> = { ...imageData };
 
-        await new Promise<void>((resolve, reject) => {
-            uploadTask.on('state_changed',
-                (snapshot) => {
-                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                    onProgress?.(progress);
-                },
-                (error) => {
-                    console.error("Upload failed:", error);
-                    reject(error);
-                },
-                async () => {
-                    const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                    dataToSave.originalUrl = downloadURL;
-                    dataToSave.thumbnailUrl = downloadURL; // For simplicity, use same URL for thumb
-                    if (!dataToSave.title?.en) {
-                       dataToSave.title = { en: file.name };
-                    }
-                    resolve();
-                }
-            );
-        });
+  if (file) {
+    const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
+    const uploadTask = uploadBytesResumable(storageRef, file);
+
+    const downloadURL = await new Promise<string>((resolve, reject) => {
+      uploadTask.on(
+        'state_changed',
+        (snapshot) => {
+          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+          onProgress?.(progress);
+        },
+        (error) => {
+          console.error("Upload failed:", error);
+          reject(error);
+        },
+        async () => {
+          try {
+            const url = await getDownloadURL(uploadTask.snapshot.ref);
+            resolve(url);
+          } catch (error) {
+            reject(error);
+          }
+        }
+      );
+    });
+
+    dataToSave.originalUrl = downloadURL;
+    dataToSave.thumbnailUrl = downloadURL; // For simplicity, use same URL for thumb
+    if (!dataToSave.title?.en) {
+      dataToSave.title = { en: file.name };
     }
+  }
 
-    if (!id) {
-        dataToSave.createdAt = serverTimestamp();
-    }
-
-    return saveDocument('gallery-images', dataToSave, id);
+  if (!id) {
+    dataToSave.createdAt = serverTimestamp();
+  }
+  
+  // Now that the file is uploaded and we have the URL, save the doc to Firestore
+  return saveDocument('gallery-images', dataToSave, id);
 }
+
 
 export async function deleteGalleryImageClient(id: string, fileUrl: string): Promise<void> {
     // Delete the file from storage
