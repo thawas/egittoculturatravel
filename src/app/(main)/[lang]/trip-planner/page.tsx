@@ -3,7 +3,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { generateItinerary } from '@/ai/flows/trip-planner-server';
+import { generateItinerary } from '@/ai/flows/trip-planner-client';
 import { getToursClient } from '@/lib/client-data';
 import { ItineraryResult, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
@@ -31,7 +31,7 @@ function TripPlannerContent() {
         try {
           // 1. Fetch tours on the client
           const tours = await getToursClient();
-          // 2. Call the server action with the tours data
+          // 2. Call the client-side AI flow with the tours data
           const itineraryResult = await generateItinerary(q, l, tours);
           setResult(itineraryResult);
         } catch (e) {
