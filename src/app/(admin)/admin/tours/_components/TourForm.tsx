@@ -451,7 +451,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                         <div className="flex-grow">
                              <ImageUploader
                                 label={`Gallery Image ${index + 1}`}
-                                initialImageUrl={field.value}
+                                initialImageUrl={(field as any).value}
                                 onUploadComplete={(url) => updateGallery(index, url as any)}
                             />
                         </div>
