@@ -142,6 +142,14 @@ export interface Subscriber {
     subscribedAt: string; // ISO string
 }
 
+export interface OrderLogEntry {
+    timestamp: string; // ISO string
+    userId: string;
+    userEmail: string;
+    action: string;
+    comment?: string;
+}
+
 export interface Order {
     id: string;
     tourId: string;
@@ -154,8 +162,9 @@ export interface Order {
     departureCity?: string;
     travelDate: string; // ISO string
     message?: string;
-    status: 'pending' | 'confirmed' | 'cancelled';
+    status: 'inquiry' | 'pending' | 'confirmed' | 'cancelled';
     createdAt: string; // ISO string
+    history?: OrderLogEntry[];
 }
 
 export interface Inquiry {

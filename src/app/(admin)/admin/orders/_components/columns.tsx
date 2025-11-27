@@ -41,9 +41,10 @@ export const columns = ({ onViewDetails }: ColumnsProps): ColumnDef<Order>[] => 
       header: 'Status',
        cell: ({ row }) => {
          const status = row.original.status;
-         let variant: "default" | "secondary" | "destructive" = "secondary";
+         let variant: "default" | "secondary" | "destructive" | "outline" = "secondary";
          if (status === 'confirmed') variant = 'default';
          if (status === 'cancelled') variant = 'destructive';
+         if (status === 'inquiry') variant = 'outline';
          
          return <Badge variant={variant} className="capitalize">{status}</Badge>
        }

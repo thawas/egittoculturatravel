@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Tour": {
@@ -358,10 +359,30 @@
             "numChildren": { "type": "number" },
             "travelDate": { "type": "string", "format": "date" },
             "message": { "type": "string" },
-            "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
-            "createdAt": { "type": "string", "format": "date-time" }
+            "status": { "type": "string", "enum": ["inquiry", "pending", "confirmed", "cancelled"] },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "history": {
+                "type": "array",
+                "description": "An audit log of changes to the order.",
+                "items": {
+                    "$ref": "#/entities/OrderLogEntry"
+                }
+            }
         },
         "required": ["tourId", "customerName", "customerEmail", "travelDate", "status", "createdAt"]
+    },
+    "OrderLogEntry": {
+        "title": "Order Log Entry",
+        "description": "A single entry in an order's audit log.",
+        "type": "object",
+        "properties": {
+            "timestamp": { "type": "string", "format": "date-time" },
+            "userId": { "type": "string" },
+            "userEmail": { "type": "string" },
+            "action": { "type": "string" },
+            "comment": { "type": "string" }
+        },
+        "required": ["timestamp", "userId", "userEmail", "action"]
     },
     "LocalizationString": {
       "title": "Localization String",

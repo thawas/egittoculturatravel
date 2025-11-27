@@ -1,9 +1,9 @@
 
 'use client';
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
-import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment, arrayUnion } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, Role } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, Role, OrderLogEntry } from "./definitions";
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
@@ -205,14 +205,22 @@ export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'cre
         ...orderData,
     };
     if (!id) {
-        dataToSave.status = 'pending';
+        dataToSave.status = 'inquiry';
         dataToSave.createdAt = serverTimestamp();
+        dataToSave.history = orderData.history ? arrayUnion(orderData.history[0]) : [];
         return addDoc(collection(firestore, "orders"), dataToSave);
     } else {
         const docRef = doc(firestore, 'orders', id);
+        if (dataToSave.history) {
+            // Use arrayUnion to add new history entries without overwriting existing ones.
+            const newHistoryEntry = dataToSave.history[dataToSave.history.length - 1];
+            delete dataToSave.history; // Remove history from main object
+            return setDoc(docRef, { ...dataToSave, history: arrayUnion(newHistoryEntry) }, { merge: true });
+        }
         return setDoc(docRef, dataToSave, { merge: true });
     }
 }
+
 
 // User Client Actions
 export async function saveUserClient(userData: Partial<UserProfile>, id?: string) {
@@ -236,7 +244,6 @@ export async function updateUserRoleClient(uid: string, roleId: string) {
 export async function saveRoleClient(roleData: Partial<Role>, id?: string) {
     return saveDocument('roles', roleData, id);
 }
-
 export async function deleteRoleClient(id: string) {
     // Before deleting a role, you might want to re-assign users with this role to a default role.
     // This logic is complex for a simple delete, so for now we just delete the role.
