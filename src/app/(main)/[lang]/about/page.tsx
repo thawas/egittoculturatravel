@@ -43,7 +43,7 @@ export default function AboutPage() {
                  <div className="grid md:grid-cols-2 gap-12 items-center">
                     <div className="prose dark:prose-invert max-w-full">
                         <p className="text-primary font-semibold">{content.hero.subtitle}</p>
-                        <h1>{content.hero.title}</h1>
+                        <ReactMarkdown components={{ h1: ({node, ...props}) => <h1 className="text-4xl font-bold" {...props} /> }}>{content.hero.title}</ReactMarkdown>
                     </div>
                     {content.hero.imageUrl && (
                          <div className="relative h-96 rounded-lg overflow-hidden shadow-lg">
@@ -75,7 +75,7 @@ export default function AboutPage() {
                             </div>
                         )}
                         <div className="prose dark:prose-invert max-w-full">
-                             <h2>{content.mission.title}</h2>
+                             <ReactMarkdown components={{ h2: ({node, ...props}) => <h2 className="text-3xl font-bold" {...props} /> }}>{content.mission.title}</ReactMarkdown>
                             {content.mission.text && <ReactMarkdown>{content.mission.text}</ReactMarkdown>}
                         </div>
                     </div>
@@ -86,7 +86,7 @@ export default function AboutPage() {
             {content.why_choose_us && content.why_choose_us.points && (
                 <section className="container mx-auto px-4">
                     <div className="text-center max-w-3xl mx-auto">
-                        <h2 className="text-3xl font-bold">{content.why_choose_us.title}</h2>
+                         <ReactMarkdown components={{ h2: ({node, ...props}) => <h2 className="text-3xl font-bold" {...props} /> }}>{content.why_choose_us.title}</ReactMarkdown>
                     </div>
                     <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
                         {Object.values(content.why_choose_us.points).map((point: any, index: number) => {
@@ -113,7 +113,7 @@ export default function AboutPage() {
                     <div className="container mx-auto px-4">
                         <div className="grid md:grid-cols-3 gap-12 items-center">
                             <div className="md:col-span-2 prose dark:prose-invert max-w-full">
-                                <h2>{content.founder.title}</h2>
+                                 <ReactMarkdown components={{ h2: ({node, ...props}) => <h2 className="text-3xl font-bold" {...props} /> }}>{content.founder.title}</ReactMarkdown>
                                 {content.founder.text && <ReactMarkdown>{content.founder.text}</ReactMarkdown>}
                             </div>
                             {content.founder.imageUrl && (
@@ -140,7 +140,7 @@ export default function AboutPage() {
              {/* CTA Section */}
             <section className="bg-primary text-primary-foreground py-16">
                 <div className="container mx-auto px-4 text-center">
-                    <h2 className="text-3xl font-bold">{content.cta.title}</h2>
+                    <ReactMarkdown components={{ h2: ({node, ...props}) => <h2 className="text-3xl font-bold" {...props} /> }}>{content.cta.title}</ReactMarkdown>
                     <p className="mt-2 text-lg max-w-2xl mx-auto">{content.cta.subtitle}</p>
                     <div className="mt-8">
                        <Button asChild variant="secondary" size="lg">
