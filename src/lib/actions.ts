@@ -89,3 +89,35 @@ export async function incrementPageVisit() {
         // Just log it on the server.
     }
 }
+
+export async function saveSubscriber(email: string) {
+    try {
+        const { adminDb } = await getAdminServices();
+        
+        // Check if subscriber already exists
+        const subscribersCollection = adminDb.collection("subscribers");
+        const existingSub = await subscribersCollection.where('email', '==', email).limit(1).get();
+
+        if (existingSub.empty) {
+            await subscribersCollection.add({
+                email,
+                subscribedAt: FieldValue.serverTimestamp(),
+            });
+        } else {
+            console.log(`Subscriber with email ${email} already exists.`);
+        }
+    } catch (error) {
+        console.error("Error saving subscriber:", error);
+        throw new Error("Could not subscribe. Please try again later.");
+    }
+}
+
+export async function deleteContentAction(id: string) {
+    const { adminDb } = await getAdminServices();
+    await adminDb.doc(`content/${id}`).delete();
+}
+
+export async function deleteTestimonial(testimonialId: string) {
+    const { adminDb } = await getAdminServices();
+    await adminDb.doc(`testimonials/${testimonialId}`).delete();
+}
