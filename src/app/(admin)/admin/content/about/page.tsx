@@ -21,7 +21,7 @@ import { Language } from '@/lib/definitions';
 import { saveContentClient, getLocalizationsClient, getLocalizationConfigClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import MarkdownEditor from '../../../tours/_components/MarkdownEditor';
+import MarkdownEditor from '../../tours/_components/MarkdownEditor';
 import ImageUploader from '../../../_components/ImageUploader';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
