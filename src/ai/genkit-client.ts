@@ -6,4 +6,7 @@ export const ai = genkit({
   plugins: [
     googleAI(),
   ],
+  flowStateStore: "local",
+  traceStore: "local",
+  enableTracing: false,
 });
