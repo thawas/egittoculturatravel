@@ -27,11 +27,11 @@ function slugify(text: string): string {
     return text
       .toString()
       .trim()
-      .replace(/\s+/g, '-') // Replace spaces with -
-      .replace(/[^\w\u0600-\u06FF\-]/g, '') // Remove all non-word chars except Arabic and hyphen
-      .replace(/\-\-+/g, '-') // Replace multiple - with single -
-      .replace(/^-+/, '') // Trim - from start
-      .replace(/-+$/, '') // Trim - from end
+      .replace(/\s+/g, '-') // Replace spaces with hyphens
+      .replace(/[^\u0621-\u064A0-9\-]/g, '') // Keep Arabic letters, numbers, and hyphens
+      .replace(/\-\-+/g, '-') // Replace multiple hyphens with a single one
+      .replace(/^-+/, '') // Trim hyphens from the start
+      .replace(/-+$/, '') // Trim hyphens from the end
       .substring(0, 75);
   } else {
     // Latin character slugification
