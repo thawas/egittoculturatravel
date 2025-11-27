@@ -60,23 +60,22 @@ async function migrateExternalImage(imageUrl: string, docId: string, fieldName: 
     }
 
     try {
-        const { newUrl, backupUrl } = await migrateImageToServer(imageUrl);
+        const result = await migrateImageToServer(imageUrl);
 
-        if (newUrl !== imageUrl) {
+        if (result.newUrl !== imageUrl) {
              // Save a reference to the migrated image in the gallery
             const galleryImage: Partial<GalleryImage> = {
-                originalUrl: newUrl,
-                optimizedUrl: newUrl,
-                thumbnailUrl: newUrl,
-                externalUrlBackup: backupUrl,
+                originalUrl: result.newUrl,
+                optimizedUrl: result.newUrl,
+                thumbnailUrl: result.newUrl,
+                externalUrlBackup: result.backupUrl,
                 title: { en: `${fieldName} for ${docId}` },
                 createdAt: serverTimestamp() as any,
                 tags: [`migrated`, `docId:${docId}`, `field:${fieldName}`],
             };
             await addDoc(collection(firestore, "gallery-images"), galleryImage);
-            return { newUrl, backupUrl };
         }
-        return { newUrl: imageUrl, backupUrl: '' };
+        return result;
 
     } catch (error) {
         console.error(`Failed to migrate image ${imageUrl}:`, error);
@@ -92,9 +91,8 @@ export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
     
     // --- Smart Image Migration ---
     if (dataToSave.imageUrl && dataToSave.imageUrl.startsWith('http')) {
-        const { newUrl, backupUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'tour-imageUrl');
+        const { newUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'tour-imageUrl');
         dataToSave.imageUrl = newUrl;
-        // The backup is saved in the gallery-images collection, not on the tour doc
     }
     if (dataToSave.gallery && typeof dataToSave.gallery === 'string') {
         dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());

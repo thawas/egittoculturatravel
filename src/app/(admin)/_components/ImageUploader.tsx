@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, X } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
