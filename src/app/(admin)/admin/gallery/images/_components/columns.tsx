@@ -92,16 +92,20 @@ export const columns = ({ refetch }: ColumnsProps): ColumnDef<GalleryImage>[] =>
   {
     accessorKey: 'externalUrlBackup',
     header: 'Original URL',
-     cell: ({ row }) => (
-        row.original.externalUrlBackup ? (
-        <div className="flex items-center gap-2 max-w-xs">
-            <span className="truncate text-sm text-muted-foreground">{row.original.externalUrlBackup}</span>
-             <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(row.original.externalUrlBackup!, "Original URL")}>
-                <Copy className="h-3 w-3" />
-            </Button>
-        </div>
-        ) : <span className="text-sm text-muted-foreground">-</span>
-    )
+     cell: ({ row }) => {
+        const url = row.original.externalUrlBackup;
+        if (!url) {
+            return <span className="text-sm text-muted-foreground">-</span>;
+        }
+        return (
+            <div className="flex items-center gap-2 max-w-xs">
+                <span className="truncate text-sm text-muted-foreground">{url}</span>
+                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(url, "Original URL")}>
+                    <Copy className="h-3 w-3" />
+                </Button>
+            </div>
+        );
+     }
   },
   {
     id: 'actions',
