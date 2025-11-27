@@ -9,16 +9,15 @@ import {
   Newspaper,
   Settings,
   Star,
-  FileImage,
+  FileText,
   Languages,
   Users,
   ShoppingCart,
   Globe,
   LogOut,
   UserCog,
-  FileText,
+  FileImage,
 } from 'lucide-react';
-import NextImage from 'next/image';
 
 import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -48,7 +47,7 @@ export function AdminNav({ role }: { role: string | null }) {
     <div className="flex h-full flex-col">
       <div className="p-4 border-b">
         <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="flex justify-center">
-          <NextImage
+          <img
             src="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.firebasestorage.app/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e"
             alt="Hawas Design Logo"
             width={150}
