@@ -11,7 +11,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
-import { saveSubscriber } from "@/lib/actions";
+import { saveSubscriberClient } from "@/lib/client-data";
 import { useToast } from "@/hooks/use-toast";
 import { useTransition, useState, useEffect } from "react";
 import { firestore } from '@/firebase/client';
@@ -61,18 +61,18 @@ export const Footer = ({ lang }: { lang: Locale }) => {
 
   const onSubmit = (data: SubscriberFormValues) => {
     startTransition(async () => {
-      const result = await saveSubscriber(data.email);
-      if (result.success) {
+      try {
+        await saveSubscriberClient(data.email);
         toast({
           title: dictionary.footer.newsletter.success_title || "Subscribed!",
           description: dictionary.footer.newsletter.success_description || "Thank you for subscribing to our newsletter.",
         });
         form.reset();
-      } else {
+      } catch (error) {
         toast({
           variant: "destructive",
           title: dictionary.footer.newsletter.error_title || "Error",
-          description: result.message || dictionary.footer.newsletter.error_description,
+          description: (error as Error).message || dictionary.footer.newsletter.error_description,
         });
       }
     });
