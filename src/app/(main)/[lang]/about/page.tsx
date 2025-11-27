@@ -50,6 +50,48 @@ interface AboutPageContent {
     }
 }
 
+function parseAboutContent(rawContent: string): AboutPageContent {
+    const content: any = {
+        hero: {},
+        mission: {},
+        why_choose_us: { points: [] },
+        founder: {},
+        cta: {},
+    };
+
+    const sections = rawContent.split('---').map(s => s.trim());
+
+    sections.forEach(section => {
+        const lines = section.split('\n');
+        lines.forEach(line => {
+            const separatorIndex = line.indexOf(':');
+            if (separatorIndex === -1) return;
+
+            const key = line.substring(0, separatorIndex).trim();
+            const value = line.substring(separatorIndex + 1).trim();
+
+            if (key.startsWith('hero.')) content.hero[key.replace('hero.', '')] = value;
+            else if (key.startsWith('mission.')) content.mission[key.replace('mission.', '')] = value;
+            else if (key.startsWith('why_choose_us.')) {
+                if (key.endsWith('.title')) {
+                    content.why_choose_us.title = value;
+                } else if (key.endsWith('.points')) {
+                    try {
+                        content.why_choose_us.points = JSON.parse(value);
+                    } catch (e) {
+                        console.error("Failed to parse why_choose_us.points JSON", e);
+                    }
+                }
+            }
+            else if (key.startsWith('founder.')) content.founder[key.replace('founder.', '')] = value;
+            else if (key.startsWith('cta.')) content.cta[key.replace('cta.', '')] = value;
+        });
+    });
+
+    return content as AboutPageContent;
+}
+
+
 async function getPageContent(lang: Locale): Promise<AboutPageContent | null> {
     const docRef = doc(firestore, 'content', 'about-us-page');
     try {
@@ -67,63 +109,7 @@ async function getPageContent(lang: Locale): Promise<AboutPageContent | null> {
             return null;
         }
         
-        const sections = rawContent.split('---');
-        const content: any = {};
-        
-        sections.forEach(section => {
-            const lines = section.trim().split('\n');
-            const keyLine = lines[0];
-            if (!keyLine || !keyLine.includes(':')) return;
-
-            const [key, value] = keyLine.split(':').map(s => s.trim());
-            const restOfContent = lines.slice(1).join('\n').trim();
-
-            if (key.includes('.')) {
-                const [mainKey, subKey] = key.split('.');
-                if (!content[mainKey]) content[mainKey] = {};
-                if (subKey === 'points' || subKey === 'founder' || subKey === 'cta') {
-                     // For complex objects, we might need a more robust parser
-                     // For now, this handles simple key-value pairs
-                } else if (subKey) {
-                    content[mainKey][subKey] = value || restOfContent;
-                }
-            } else {
-                 if (restOfContent) {
-                    content[key] = restOfContent;
-                }
-            }
-        });
-
-        // A simplified parser based on the expected structure
-        // This is not a full-fledged YAML/JSON parser but works for the defined format
-        const heroTitle = sections.find(s => s.includes("hero.title:"))?.split(":")[1]?.trim() || '';
-        const heroSubtitle = sections.find(s => s.includes("hero.subtitle:"))?.split(":")[1]?.trim() || '';
-        const heroImageUrl = sections.find(s => s.includes("hero.imageUrl:"))?.split(":")[1]?.trim() || '';
-        
-        const missionTitle = sections.find(s => s.includes("mission.title:"))?.split(":")[1]?.trim() || '';
-        const missionImageUrl = sections.find(s => s.includes("mission.imageUrl:"))?.split(":")[1]?.trim() || '';
-        const missionText = sections.find(s => s.startsWith("mission.text:"))?.substring("mission.text:".length).trim() || '';
-
-        const whyChooseUsTitle = sections.find(s => s.includes("why_choose_us.title:"))?.split(":")[1]?.trim() || '';
-        const whyChooseUsPointsRaw = sections.find(s => s.startsWith("why_choose_us.points:"))?.substring("why_choose_us.points:".length).trim();
-        const whyChooseUsPoints = whyChooseUsPointsRaw ? JSON.parse(whyChooseUsPointsRaw) : [];
-        
-        const founderTitle = sections.find(s => s.includes("founder.title:"))?.split(":")[1]?.trim() || '';
-        const founderName = sections.find(s => s.includes("founder.name:"))?.split(":")[1]?.trim() || '';
-        const founderImageUrl = sections.find(s => s.includes("founder.imageUrl:"))?.split(":")[1]?.trim() || '';
-        const founderText = sections.find(s => s.startsWith("founder.text:"))?.substring("founder.text:".length).trim() || '';
-        
-        const ctaTitle = sections.find(s => s.includes("cta.title:"))?.split(":")[1]?.trim() || '';
-        const ctaSubtitle = sections.find(s => s.includes("cta.subtitle:"))?.split(":")[1]?.trim() || '';
-
-
-        return {
-            hero: { title: heroTitle, subtitle: heroSubtitle, imageUrl: heroImageUrl },
-            mission: { title: missionTitle, text: missionText, imageUrl: missionImageUrl },
-            why_choose_us: { title: whyChooseUsTitle, points: whyChooseUsPoints },
-            founder: { title: founderTitle, name: founderName, text: founderText, imageUrl: founderImageUrl },
-            cta: { title: ctaTitle, subtitle: ctaSubtitle }
-        };
+        return parseAboutContent(rawContent);
 
     } catch (error) {
         console.error("Error fetching or parsing 'about-us-page' content:", error);
@@ -140,7 +126,7 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
         return (
             <div className="container mx-auto py-12 px-4 text-center">
                 <h1 className="text-3xl font-bold">About Us</h1>
-                <p className="mt-4 text-muted-foreground">The content for this page is not available yet. Please check back later or contact us for more information.</p>
+                <p className="mt-4 text-muted-foreground">The content for this page has not been configured yet. Please visit the admin panel under 'Content' to create the 'about-us-page' entry.</p>
                  <Button asChild className="mt-8">
                     <Link href={`/${lang}`}>Back to Home</Link>
                 </Button>

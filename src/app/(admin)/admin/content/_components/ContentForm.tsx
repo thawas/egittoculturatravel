@@ -110,7 +110,9 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
                     <FormControl>
                       <Textarea placeholder={`Translated text in ${lang.name}`} {...field} value={field.value || ''} rows={15} />
                     </FormControl>
-                     <FormDescription>Use Markdown for formatting. For pages, you can use a format like: `title: [Title text]\n---\nimageUrl: [URL]\n---\n[Main content text starts here...]`</FormDescription>
+                     <FormDescription>
+                        For complex pages like 'About Us', use key-value pairs separated by '---'. Example: `hero.title: Our Story --- hero.subtitle: Egitto Cultura Travel --- hero.imageUrl: http://...`
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
