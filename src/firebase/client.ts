@@ -1,14 +1,13 @@
-
 // src/firebase/client.ts
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage'; // Import getStorage
+import { getStorage } from 'firebase/storage';
 import { firebaseConfig } from './config';
 
 let app: FirebaseApp;
 
-// Ensure initialization is only done once on the client
+// This pattern ensures we only initialize the app once
 if (!getApps().length) {
   app = initializeApp(firebaseConfig);
 } else {
@@ -17,6 +16,7 @@ if (!getApps().length) {
 
 const auth = getAuth(app);
 const firestore = getFirestore(app);
-const storage = getStorage(app); // Initialize storage
+const storage = getStorage(app);
 
-export { app, auth, firestore, storage }; // Export storage
+// Export the initialized services
+export { app, auth, firestore, storage };

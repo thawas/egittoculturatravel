@@ -66,7 +66,7 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
         setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'uploading' } : f));
         
         return saveGalleryImageClient(
-            { originalUrl: '' }, // Placeholder
+            {}, // Empty initial data
             undefined,
             fileUpload.file,
             {
@@ -82,14 +82,14 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
                               if (status === "Complete!") {
                                  return { ...f, status: 'complete', progress: 100 };
                              }
-                             // For other statuses like 'Authenticating...', 'Uploading to Server...' etc.
-                             return { ...f, status: 'uploading' }; // Keep it generic for now
+                             return { ...f, status: 'uploading' };
                          }
                          return f;
                     }));
                 }
             }
         ).catch(error => {
+            console.error("Upload process failed for", fileUpload.file.name, error);
             setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'error', error: error.message || 'Upload failed' } : f));
             return { fileName: fileUpload.file.name, error: true };
         });

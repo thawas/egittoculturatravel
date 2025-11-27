@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal, CheckCircle, XCircle } from 'lucide-react';
-import { deleteTestimonial } from '@/lib/actions';
+import { deleteTestimonialClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -36,7 +36,7 @@ type ColumnsProps = {
 export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Testimonial>[] => {
   const handleDelete = async (testimonialId: string) => {
     try {
-        await deleteTestimonial(testimonialId);
+        await deleteTestimonialClient(testimonialId);
         toast({
             title: "Success",
             description: "Testimonial deleted successfully.",

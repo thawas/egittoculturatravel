@@ -1,0 +1,26 @@
+
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Allow public read access for all files. 
+    // This allows images and other assets to be displayed on your website.
+    match /{allPaths=**} {
+      allow read: if true;
+    }
+
+    // Only allow authenticated users to write to their own subdirectory within gallery-images.
+    // This is a common pattern to ensure users can only upload files for themselves.
+    match /gallery-images/{userId}/{allPaths=**} {
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+     match /migrated-images/{allPaths=**} {
+      allow write: if request.auth != null;
+    }
+     match /uploads/{allPaths=**} {
+      allow write: if request.auth != null;
+    }
+  }
+}
