@@ -73,6 +73,42 @@ export async function migrateImageToServer(imageUrl: string): Promise<{ newUrl: 
 }
 
 
+export async function uploadImageToServer(formData: FormData): Promise<{ downloadURL: string }> {
+    console.log('[uploadImageToServer] Started...');
+    const file = formData.get('file') as File;
+    if (!file) {
+        throw new Error('No file provided.');
+    }
+
+    try {
+        const { adminStorage } = await getAdminServices();
+        const bucket = adminStorage.bucket();
+        
+        const filename = `gallery-images/${Date.now()}-${file.name}`;
+        const fileRef = bucket.file(filename);
+
+        const fileBuffer = Buffer.from(await file.arrayBuffer());
+
+        console.log(`[uploadImageToServer] Uploading ${file.name} to gs://${bucket.name}/${filename}`);
+        await fileRef.save(fileBuffer, {
+            metadata: {
+                contentType: file.type,
+            },
+        });
+        
+        await fileRef.makePublic();
+        const downloadURL = fileRef.publicUrl();
+        console.log(`[uploadImageToServer] Upload complete. URL: ${downloadURL}`);
+
+        return { downloadURL };
+
+    } catch (error) {
+        console.error('[uploadImageToServer] Error:', error);
+        throw new Error('Failed to upload image.');
+    }
+}
+
+
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
     const modelName = 'gemini-1.5-flash';

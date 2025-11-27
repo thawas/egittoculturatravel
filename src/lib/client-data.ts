@@ -8,7 +8,7 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
-import { migrateImageToServer } from './actions';
+import { migrateImageToServer, uploadImageToServer } from './actions';
 import { getAuth } from 'firebase/auth';
 
 // Helper function to remove undefined values from an object
@@ -293,60 +293,33 @@ export async function saveGalleryImageClient(
         throw new Error("A file is required to save a gallery image.");
     }
 
-    callbacks.onStatusChange("Uploading to Storage...");
-    const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
-    const uploadTask = uploadBytesResumable(storageRef, file);
-
-    // 1. Upload to Storage and get URL
-    const downloadURL = await new Promise<string>((resolve, reject) => {
-        uploadTask.on(
-            'state_changed',
-            (snapshot) => {
-                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                callbacks.onProgress(progress);
-            },
-            (error) => {
-                console.error("Upload to storage failed:", error);
-                let errorMessage = "Error: Storage upload failed.";
-                if (error.code === 'storage/unauthorized') {
-                    errorMessage = "Error: You do not have permission to upload files.";
-                }
-                callbacks.onStatusChange(errorMessage);
-                reject(error);
-            },
-            async () => {
-                try {
-                    const url = await getDownloadURL(uploadTask.snapshot.ref);
-                    callbacks.onStatusChange("Creating Database Record...");
-                    resolve(url);
-                } catch (error) {
-                    console.error("Failed to get download URL:", error);
-                    callbacks.onStatusChange("Error: Could not get URL.");
-                    reject(error);
-                }
-            }
-        );
-    });
-
-    // 2. Prepare data for Firestore
-    const dataToSave: Partial<GalleryImage> = {
-        ...imageData,
-        originalUrl: downloadURL,
-        thumbnailUrl: downloadURL, // For simplicity, use same URL. Can be optimized later.
-        title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-        createdAt: id ? undefined : serverTimestamp(),
-    };
-
-    // 3. Save document to Firestore
+    callbacks.onStatusChange("Uploading to Server...");
+    callbacks.onProgress(50); // Simulate progress
+    
     try {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const { downloadURL } = await uploadImageToServer(formData);
+
+        callbacks.onStatusChange("Creating Database Record...");
+        callbacks.onProgress(100);
+
+        const dataToSave: Partial<GalleryImage> = {
+            ...imageData,
+            originalUrl: downloadURL,
+            thumbnailUrl: downloadURL,
+            title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+            createdAt: id ? undefined : serverTimestamp(),
+        };
+
         const docId = await saveDocument('gallery-images', dataToSave, id);
         callbacks.onStatusChange("Complete!");
         return docId;
+
     } catch (error) {
-        console.error("Failed to save Firestore document:", error);
-        callbacks.onStatusChange("Error: Database save failed.");
-        // Optional: Clean up storage if Firestore write fails
-        deleteObject(ref(storage, downloadURL)).catch(e => console.error("Cleanup failed:", e));
+        console.error("Failed to save gallery image:", error);
+        callbacks.onStatusChange("Error: Upload failed.");
         throw error;
     }
 }
