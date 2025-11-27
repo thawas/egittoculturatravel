@@ -96,12 +96,12 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
     <div className="grid md:grid-cols-3 gap-8">
         <div className="md:col-span-1 space-y-4">
             <h3 className="font-semibold text-lg">Image Preview</h3>
-             <div className="relative aspect-video w-full rounded-md border bg-muted overflow-hidden">
+             <div className="relative aspect-video w-full rounded-md border bg-muted overflow-hidden p-2">
                 <Image
                     src={image.thumbnailUrl || image.originalUrl}
                     alt={image.altText?.en || image.title?.en || "Image preview"}
                     fill
-                    className="object-cover"
+                    className="object-contain"
                 />
             </div>
             <div className="space-y-1 text-xs text-muted-foreground">

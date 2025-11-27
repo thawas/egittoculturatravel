@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -8,7 +9,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -25,7 +26,7 @@ import { SiteSettings } from '@/lib/definitions';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown } from 'lucide-react';
+
 
 const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -52,6 +53,42 @@ const allAdminSections = [
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
 
+const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: string, sections: typeof allAdminSections, isInitiallyOpen: boolean, onLinkClick?: () => void; }) => {
+    const isLinkActive = (href: string, exact: boolean = false) => {
+        const pathname = usePathname();
+        if (exact) {
+            return pathname === href;
+        }
+        return pathname.startsWith(href);
+    };
+
+    return (
+         <Collapsible defaultOpen={isInitiallyOpen}>
+            <CollapsibleTrigger asChild>
+                <Button variant='ghost' size="sm" className="w-full justify-between px-2">
+                    <span className="text-sm font-semibold text-muted-foreground">{title}</span>
+                    <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
+                </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="py-1 space-y-1">
+                {sections.map(section => (
+                     <Link
+                        key={section.href}
+                        href={section.href}
+                        className={cn(
+                            buttonVariants({ variant: isLinkActive(section.href, section.exact) ? 'secondary' : 'ghost', size: 'sm' }),
+                            'justify-start pl-6'
+                        )}
+                        onClick={onLinkClick}
+                    >
+                        <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                    </Link>
+                ))}
+            </CollapsibleContent>
+        </Collapsible>
+    )
+}
+
 
 const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; permissions: string[]; onLinkClick?: () => void; }) => {
     const pathname = usePathname();
@@ -72,22 +109,17 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
         return pathname.startsWith(href);
     };
 
-    const NavLink = ({ href, children, exact = false, isCollapsible = false }: { href: string; children: React.ReactNode, exact?: boolean, isCollapsible?: boolean }) => (
+    const NavLink = ({ href, children, exact = false }: { href: string; children: React.ReactNode, exact?: boolean }) => (
         <Link
             href={href}
             className={cn(
                 buttonVariants({ variant: isLinkActive(href, exact) ? 'secondary' : 'ghost', size: 'sm' }),
-                'justify-start',
-                isCollapsible && 'pl-10'
+                'justify-start'
             )}
             onClick={onLinkClick}
         >
             {children}
         </Link>
-    );
-
-    const NavGroupHeading = ({ children }: { children: React.ReactNode }) => (
-        <h4 className="px-4 py-2 text-sm font-semibold rounded-md bg-muted text-muted-foreground">{children}</h4>
     );
 
     const NavLinkBlank = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -116,7 +148,9 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
         return acc;
     }, {} as Record<string, typeof visibleSections>);
 
-    const isGalleryActive = isLinkActive('/admin/gallery');
+    const topLevelSections = groupedSections['Top-Level'] || [];
+    delete groupedSections['Top-Level'];
+
 
     return (
         <div className="flex h-full flex-col">
@@ -136,77 +170,23 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
                     <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
                 </div>
                 
-                {groupedSections['Top-Level']?.map(section => (
-                    section.href === '/admin/gallery/albums' ? null : // Handled separately
+                {topLevelSections.map(section => (
                     <NavLink key={section.href} href={section.href} exact={section.exact}>
                         <section.icon className="mr-2 h-4 w-4" /> {section.name}
                     </NavLink>
                 ))}
                 
-                {groupedSections['Gallery'] && (
-                     <Collapsible defaultOpen={isGalleryActive}>
-                        <CollapsibleTrigger asChild>
-                            <Button variant={isGalleryActive ? 'secondary': 'ghost'} size="sm" className="w-full justify-between">
-                                <span className="flex items-center gap-2">
-                                     <FolderKanban className="h-4 w-4" /> Gallery
-                                </span>
-                                <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
-                            </Button>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className="py-1 space-y-1">
-                            {groupedSections['Gallery'].map(section => (
-                                <NavLink key={section.href} href={section.href} isCollapsible>
-                                   <section.icon className="mr-2 h-4 w-4" /> {section.name}
-                                </NavLink>
-                            ))}
-                        </CollapsibleContent>
-                    </Collapsible>
-                )}
-                
                 <Separator className="my-2" />
                 
-                {groupedSections['CMS'] && (
-                    <div>
-                        <NavGroupHeading>Site CMS</NavGroupHeading>
-                        <div className="grid items-start gap-1 mt-1">
-                            {groupedSections['CMS'].map(section => (
-                                <NavLink key={section.href} href={section.href} exact={section.exact}>
-                                    <section.icon className="mr-2 h-4 w-4" /> {section.name}
-                                </NavLink>
-                            ))}
-                        </div>
-                    </div>
-                )}
-                
-                <Separator className="my-2" />
-
-                {groupedSections['Audience'] && (
-                    <div>
-                        <NavGroupHeading>Audience</NavGroupHeading>
-                        <div className="grid items-start gap-1 mt-1">
-                            {groupedSections['Audience'].map(section => (
-                                <NavLink key={section.href} href={section.href} exact={section.exact}>
-                                    <section.icon className="mr-2 h-4 w-4" /> {section.name}
-                                </NavLink>
-                            ))}
-                        </div>
-                    </div>
-                )}
-                
-                <Separator className="my-2" />
-
-                {groupedSections['Administration'] && (
-                     <div>
-                        <NavGroupHeading>Administration</NavGroupHeading>
-                        <div className="grid items-start gap-1 mt-1">
-                             {groupedSections['Administration'].map(section => (
-                                <NavLink key={section.href} href={section.href} exact={section.exact}>
-                                    <section.icon className="mr-2 h-4 w-4" /> {section.name}
-                                </NavLink>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                {Object.entries(groupedSections).map(([groupName, sections]) => (
+                    <NavGroup 
+                        key={groupName}
+                        title={groupName}
+                        sections={sections}
+                        isInitiallyOpen={true}
+                        onLinkClick={onLinkClick}
+                    />
+                ))}
 
             </nav>
             <div className="mt-auto p-4 border-t">
