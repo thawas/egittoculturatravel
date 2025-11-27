@@ -144,7 +144,8 @@ export async function saveLocalizationConfigClient(config: Partial<LocalizationC
     });
     const configToSave = {
         ...config,
-        languages: config.languages?.map(l => ({ code: l.code, name: l.name, direction: l.direction || 'ltr' })) || [],
+        languages: config.languages?.map(l => ({ code: l.code, name: l.name, direction: l.direction || 'ltr', published: l.published ?? true })) || [],
+        currencies: config.currencies?.map(c => ({...c, published: c.published ?? true})) || []
     }
     return saveDocument('localization', configToSave, 'site');
 }
@@ -445,9 +446,9 @@ export async function getCategoriesPageDataClient() {
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
              if (typeof lang === 'string') {
                 const [code, name] = lang.split(',');
-                return { code, name, direction: 'ltr' };
+                return { code, name, direction: 'ltr', published: true };
             }
-            return { ...lang, direction: lang.direction || 'ltr' };
+            return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
         }).filter((lang: Language) => lang && lang.code && lang.name);
         
         return { allCategories, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -476,9 +477,9 @@ export async function getSlidersPageDataClient() {
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
             if (typeof lang === 'string') {
               const [code, name] = lang.split(',');
-              return { code, name, direction: 'ltr' };
+              return { code, name, direction: 'ltr', published: true };
             }
-            return { ...lang, direction: lang.direction || 'ltr' };
+            return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { allSliders, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -497,9 +498,9 @@ export async function getTestimonialsPageDataClient() {
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
              if (typeof lang === 'string') {
               const [code, name] = lang.split(',');
-              return { code, name, direction: 'ltr' };
+              return { code, name, direction: 'ltr', published: true };
             }
-            return { ...lang, direction: lang.direction || 'ltr' };
+            return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { allTestimonials, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
@@ -518,9 +519,9 @@ export async function getSettingsPageDataClient() {
         const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
             if (typeof lang === 'string') {
                 const [code, name] = lang.split(',');
-                return { code, name, direction: 'ltr' };
+                return { code, name, direction: 'ltr', published: true };
             }
-            return { ...lang, direction: lang.direction || 'ltr' };
+            return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
         }).filter((lang: Language) => lang && lang.code && lang.name);
 
         return { settings, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };

@@ -26,7 +26,16 @@ export default function AdminSlidersClientPage() {
       setLoading(true);
       const { allSliders, localizationConfig } = await getSlidersPageDataClient();
       setItems(allSliders);
-      setLanguages(localizationConfig?.languages || []);
+      
+      const validLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
+        if (typeof lang === 'string') {
+          const [code, name] = lang.split(',');
+          return { code, name, direction: 'ltr', published: true };
+        }
+        return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
+      }).filter((lang: Language) => lang && lang.code && lang.name);
+
+      setLanguages(validLanguages);
       setLoading(false);
     });
   }
@@ -104,4 +113,3 @@ export default function AdminSlidersClientPage() {
     </div>
   );
 }
-

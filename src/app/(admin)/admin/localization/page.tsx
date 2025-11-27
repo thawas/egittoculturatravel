@@ -84,10 +84,12 @@ export default function AdminLocalizationPage() {
                 const [code, name] = lang.split(',');
                 return { code, name, direction: 'ltr', published: true };
               }
+              // Ensure defaults for older data that might be missing these fields
               return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
           }).filter(lang => lang && lang.code && lang.name);
 
           const parsedCurrencies = (fetchedConfig.currencies || []).map((curr: any): Currency => {
+              // Ensure default for older data
               return { ...curr, published: curr.published ?? true };
           });
 

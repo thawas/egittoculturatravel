@@ -95,14 +95,17 @@ export default function AdminSettingsPage() {
       const { settings: fetchedSettings, localizationConfig } = await getSettingsPageDataClient();
 
       const availableLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
-        if (typeof lang === 'string') {
-            const [code, name] = lang.split(',');
-            return { code, name };
-        }
-        return lang; // Already an object
+          if (typeof lang === 'string') {
+              const [code, name] = lang.split(',');
+              return { code, name, direction: 'ltr', published: true };
+          }
+           return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
       }).filter((lang: Language) => lang && lang.code && lang.name);
 
-      const availableCurrencies = localizationConfig?.currencies || [];
+      const availableCurrencies = (localizationConfig?.currencies || []).map(c => ({
+        ...c,
+        published: c.published ?? true,
+      }));
       
       setLanguages(availableLanguages);
       setCurrencies(availableCurrencies);
@@ -412,5 +415,3 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
-
-    

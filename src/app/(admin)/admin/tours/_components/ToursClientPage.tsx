@@ -35,9 +35,9 @@ export default function AdminToursClientPage() {
       const validLanguages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
         if (typeof lang === 'string') {
             const [code, name] = lang.split(',');
-            return { code, name };
+            return { code, name, direction: 'ltr', published: true };
         }
-        return lang; // Already an object
+        return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
       }).filter((lang: Language) => lang && lang.code && lang.name);
 
       setTours(allTours);

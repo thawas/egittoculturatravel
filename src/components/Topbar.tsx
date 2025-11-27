@@ -82,9 +82,13 @@ export const Topbar = ({ lang }: { lang: Locale }) => {
 
     const whatsAppLink = settings?.contactPhone ? `https://wa.me/${settings.contactPhone.replace(/\D/g, '')}` : null;
     
-    const allLanguages = localizationConfig?.languages || [];
+    const allLanguages = (localizationConfig?.languages || []).map(l => ({
+      ...l,
+      published: l.published ?? true
+    }));
+    
     const publishedLanguages = allLanguages.filter(l => l.published);
-    const publishedCurrencies = currencies.filter(c => c.published) || [];
+    const publishedCurrencies = (currencies || []).filter(c => c.published ?? true);
     const currentCurrencySymbol = publishedCurrencies.find(c => c.code === currency)?.symbol || '$';
 
 
