@@ -439,7 +439,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 <FormControl>
                     <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ''} />
                 </FormControl>
-                {watchedImageUrl && watchedImageUrl.trim() !== '' && (
+                {watchedImageUrl && (
                     <div className="mt-2 relative h-48 w-full max-w-sm">
                         <Image src={watchedImageUrl} alt="Featured image preview" fill className="object-contain rounded-md" />
                     </div>
@@ -462,7 +462,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 Paste image URLs, each on a new line. Thumbnails of valid URLs will be shown below.
               </FormDescription>
                <div className="mt-2 grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-                    {(watchedGallery?.split('\n') || []).filter(url => url.trim()).map((url, index) => (
+                    {(watchedGallery?.split('\n') || []).filter(url => url && url.trim()).map((url, index) => (
                         <div key={index} className="relative h-24 w-full">
                             <Image src={url} alt={`Gallery image ${index + 1}`} fill className="object-cover rounded-md" />
                         </div>
