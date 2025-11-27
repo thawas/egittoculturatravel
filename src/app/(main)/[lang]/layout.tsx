@@ -9,6 +9,7 @@ import { DictionaryProvider } from '@/context/DictionaryContext';
 import { getDictionary } from '@/lib/get-dictionary';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useParams } from 'next/navigation';
 
 function LangLayoutSkeleton() {
     return (
@@ -21,12 +22,12 @@ function LangLayoutSkeleton() {
 }
 
 export default function LangLayout({
-  children,
-  params: { lang },
+  children
 }: {
   children: React.ReactNode;
-  params: { lang: Locale };
 }) {
+  const params = useParams();
+  const lang = params.lang as Locale;
   const [dictionary, setDictionary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
