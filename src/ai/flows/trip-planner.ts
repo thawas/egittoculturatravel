@@ -1,4 +1,4 @@
 
-// This file is now deprecated and has been replaced by trip-planner-client.ts
-// It is intentionally left blank to remove the server-side implementation.
+// This file is now deprecated and is no longer used.
+// The logic has been moved to src/app/api/generate-itinerary/route.ts
 export {};

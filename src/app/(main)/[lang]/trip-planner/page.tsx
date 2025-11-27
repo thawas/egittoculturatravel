@@ -3,7 +3,6 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { generateItinerary } from '@/ai/flows/trip-planner-client';
 import { getToursClient } from '@/lib/client-data';
 import { ItineraryResult, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
@@ -11,6 +10,38 @@ import { Skeleton } from '@/components/ui/skeleton';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+
+async function generateItineraryOnClient(
+  query: string,
+  lang: Locale,
+  tours: Tour[]
+): Promise<ItineraryResult> {
+  try {
+    const response = await fetch('/api/generate-itinerary', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query, lang, tours }),
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.json();
+      throw new Error(errorBody.error || 'Failed to generate itinerary');
+    }
+
+    const result = await response.json();
+    return { itinerary: result.itinerary, error: null };
+
+  } catch (e) {
+    console.error('Error calling itinerary API:', e);
+    return {
+      itinerary: null,
+      error: 'Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.',
+    };
+  }
+}
+
 
 function TripPlannerContent() {
   const searchParams = useSearchParams();
@@ -31,8 +62,8 @@ function TripPlannerContent() {
         try {
           // 1. Fetch tours on the client
           const tours = await getToursClient();
-          // 2. Call the client-side AI flow with the tours data
-          const itineraryResult = await generateItinerary(q, l, tours);
+          // 2. Call the API route with the tours data
+          const itineraryResult = await generateItineraryOnClient(q, l, tours);
           setResult(itineraryResult);
         } catch (e) {
           console.error('Error generating itinerary:', e);
