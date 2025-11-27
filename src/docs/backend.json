@@ -191,6 +191,7 @@
         "metaDescription": { "type": "string" },
         "displaySiteName": { "type": "boolean" },
         "logoUrl": { "type": "string", "format": "uri" },
+        "faviconUrl": { "type": "string", "format": "uri", "description": "URL of the site favicon." },
         "logoAltText": { "type": "string" },
         "contactEmail": { "type": "string", "format": "email" },
         "contactPhone": { "type": "string" },

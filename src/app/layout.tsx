@@ -1,6 +1,6 @@
 
 
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
@@ -9,15 +9,27 @@ import { DynamicTheme } from '@/components/DynamicTheme';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
 import { BodyFontManager } from '@/components/BodyFontManager';
-import { getLocalizationConfig } from '@/lib/data';
+import { getLocalizationConfig, getSiteSettings } from '@/lib/data';
 import VisitTracker from '@/components/VisitTracker';
 
-// Return static metadata to avoid server-side data fetching and prevent crashes.
-export function generateMetadata(): Metadata {
-    return {
-      title: 'Egitto Cultura Travel',
-      description: 'Your expert travel agency for tours in Egypt.',
-    };
+type Props = {
+  params: { lang: Locale };
+};
+
+export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const previousImages = (await parent).openGraph?.images || [];
+
+  return {
+    title: settings?.siteName || 'Egitto Cultura Travel',
+    description: settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
+    icons: {
+      icon: settings?.faviconUrl || '/favicon.ico',
+    },
+    openGraph: {
+      images: [settings?.logoUrl || '', ...previousImages],
+    },
+  };
 }
 
 export async function generateStaticParams() {
@@ -50,7 +62,6 @@ export default async function RootLayout({
   return (
     <html lang={params.lang} suppressHydrationWarning>
       <head>
-        <link rel="icon" href="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.firebasestorage.app/o/Logo-Icon.png?alt=media&token=103dfe3b-21a7-40da-b461-ecdee070a749" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet" />

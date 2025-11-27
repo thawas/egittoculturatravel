@@ -40,6 +40,7 @@ const getFormSchema = (locales: string[]) => z.object({
     metaDescription: z.string().optional(),
     displaySiteName: z.boolean().optional(),
     logoUrl: z.string().url().or(z.literal('')).optional(),
+    faviconUrl: z.string().url().or(z.literal('')).optional(),
     logoAltText: z.string().optional(),
     contactEmail: z.string().email().or(z.literal('')).optional(),
     contactPhone: z.string().optional(),
@@ -272,6 +273,7 @@ export default function AdminSettingsPage() {
     metaDescription: "Site Meta Description",
     displaySiteName: "Display Site Name in Header",
     logoUrl: "Logo URL",
+    faviconUrl: "Favicon URL",
     logoAltText: "Logo Alt Text",
     contactEmail: "Contact Email",
     contactPhone: "Contact Phone",
@@ -326,6 +328,7 @@ export default function AdminSettingsPage() {
                 {renderField('metaDescription', fieldLabels.metaDescription, 'textarea')}
                 {renderField('displaySiteName', fieldLabels.displaySiteName, 'switch')}
                 {renderField('logoUrl', fieldLabels.logoUrl)}
+                {renderField('faviconUrl', fieldLabels.faviconUrl)}
                 {renderField('logoAltText', fieldLabels.logoAltText)}
                 {renderField('defaultLanguage', fieldLabels.defaultLanguage)}
                 {renderField('defaultCurrency', fieldLabels.defaultCurrency)}
