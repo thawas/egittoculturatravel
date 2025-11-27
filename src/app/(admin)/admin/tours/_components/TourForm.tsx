@@ -437,7 +437,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         <ImageUploader 
             label="Featured Image"
             initialImageUrl={tour?.imageUrl}
-            onUploadComplete={(url) => form.setValue('imageUrl', url)}
+            onUploadComplete={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
         />
 
         <Card>

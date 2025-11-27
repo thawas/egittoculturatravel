@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -30,6 +31,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import ImageUploader from '../../_components/ImageUploader';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -144,6 +146,22 @@ export default function AdminSettingsPage() {
   };
 
   const renderField = (name: keyof SettingsFormValues, label: string, type: string = 'text', description?: string) => {
+    if (type === 'image') {
+        return (
+            <FormField
+                key={name}
+                control={form.control}
+                name={name}
+                render={({ field }) => (
+                    <ImageUploader 
+                        label={label}
+                        initialImageUrl={field.value as string}
+                        onUploadComplete={(url) => form.setValue(name, url, { shouldValidate: true })}
+                    />
+                )}
+            />
+        )
+    }
     if (type === 'color') {
         return (
              <FormField
@@ -329,9 +347,9 @@ export default function AdminSettingsPage() {
                 {renderField('siteName', fieldLabels.siteName)}
                 {renderField('metaDescription', fieldLabels.metaDescription, 'textarea')}
                 {renderField('displaySiteName', fieldLabels.displaySiteName, 'switch')}
-                {renderField('logoUrl', fieldLabels.logoUrl)}
-                {renderField('footerLogoUrl', fieldLabels.footerLogoUrl)}
-                {renderField('faviconUrl', fieldLabels.faviconUrl)}
+                {renderField('logoUrl', fieldLabels.logoUrl, 'image')}
+                {renderField('footerLogoUrl', fieldLabels.footerLogoUrl, 'image')}
+                {renderField('faviconUrl', fieldLabels.faviconUrl, 'image')}
                 {renderField('logoAltText', fieldLabels.logoAltText)}
                 {renderField('defaultLanguage', fieldLabels.defaultLanguage)}
                 {renderField('defaultCurrency', fieldLabels.defaultCurrency)}
@@ -398,7 +416,7 @@ export default function AdminSettingsPage() {
                     />
                    </div>
                 ))}
-                {renderField('aiTripImageUrl', "AI Section Image URL")}
+                {renderField('aiTripImageUrl', "AI Section Image", 'image')}
             </CardContent>
           </Card>
            <Card>

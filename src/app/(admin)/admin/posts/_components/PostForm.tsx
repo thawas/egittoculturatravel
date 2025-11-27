@@ -24,7 +24,7 @@ import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import Image from 'next/image';
+import ImageUploader from '../../../_components/ImageUploader';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -109,7 +109,6 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
   }, [post, form.reset]);
   
   const watchedTitle = form.watch('title.en');
-  const watchedImageUrl = form.watch('imageUrl');
 
   useEffect(() => {
     if (!isSlugManuallyEdited && watchedTitle && !post) {
@@ -208,24 +207,12 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
             ))}
         </Tabs>
         
-        <FormField
-          control={form.control}
-          name='imageUrl'
-          render={({ field }) => (
-             <FormItem>
-                <FormLabel>Featured Image URL</FormLabel>
-                <FormControl>
-                    <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ''} />
-                </FormControl>
-                {typeof watchedImageUrl === 'string' && watchedImageUrl && (
-                    <div className="mt-2 relative h-48 w-full max-w-sm">
-                        <Image src={watchedImageUrl} alt="Featured image preview" fill className="object-contain rounded-md" />
-                    </div>
-                )}
-                <FormMessage />
-            </FormItem>
-          )}
+        <ImageUploader
+            label="Featured Image"
+            initialImageUrl={post?.imageUrl}
+            onUploadComplete={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
         />
+
         <FormField
           control={form.control}
           name='author'

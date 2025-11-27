@@ -25,6 +25,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import React from 'react';
 import { Switch } from '@/components/ui/switch';
+import ImageUploader from '../../../_components/ImageUploader';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -165,21 +166,11 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
           ))}
         </Tabs>
         
-        <FormField
-            control={form.control}
-            name="imageUrl"
-            render={({ field }) => (
-                <FormItem>
-                    <FormLabel>Image URL</FormLabel>
-                    <FormControl>
-                        <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
-                    </FormControl>
-                    <FormDescription>The full URL for the background image.</FormDescription>
-                    <FormMessage />
-                </FormItem>
-            )}
+        <ImageUploader
+            label="Image URL"
+            initialImageUrl={slider?.imageUrl}
+            onUploadComplete={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
         />
-
 
         <FormField
           control={form.control}
