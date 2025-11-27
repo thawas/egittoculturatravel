@@ -1,4 +1,3 @@
-
 import type { Metadata, ResolvingMetadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -15,22 +14,27 @@ type Props = {
   params: { lang: Locale };
 };
 
+// Remove the server-side data fetching from generateMetadata to prevent build errors.
+// The dynamic title and favicon are handled on the client-side via DynamicTheme and useEffect.
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
-  const previousImages = (await parent).openGraph?.images || [];
+  // Static fallback metadata
+  const siteName = "Egitto Cultura Travel";
+  const description = "Your expert travel agency for tours in Egypt.";
+  const logoUrl = "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE.png";
+  const faviconUrl = '/favicon.ico';
   
-  // Fetch settings at build time
-  const settings = await getSiteSettings();
+  const previousImages = (await parent).openGraph?.images || [];
 
   return {
-    title: settings?.siteName || 'Egitto Cultura Travel',
-    description: settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
+    title: siteName,
+    description: description,
     icons: {
-      icon: settings?.faviconUrl || '/favicon.ico',
+      icon: faviconUrl,
     },
     openGraph: {
-      title: settings?.siteName || 'Egitto Cultura Travel',
-      description: settings?.metaDescription || 'Your expert travel agency for tours in Egypt.',
-      images: [settings?.logoUrl || '', ...previousImages],
+      title: siteName,
+      description: description,
+      images: [logoUrl, ...previousImages],
     },
   };
 }
