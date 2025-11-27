@@ -19,8 +19,13 @@ type Props = {
 
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
   let settings: SiteSettings | null = null;
-  // This function now safely returns null on failure instead of throwing.
-  settings = await getSiteSettings();
+  
+  try {
+    // This function now safely returns null on failure instead of throwing.
+    settings = await getSiteSettings();
+  } catch (error) {
+    console.error("generateMetadata failed to fetch settings, using fallback.", error);
+  }
   
   const previousImages = (await parent).openGraph?.images || [];
 
