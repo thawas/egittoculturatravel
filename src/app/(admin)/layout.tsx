@@ -9,7 +9,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -75,7 +75,7 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
             <div className="p-4 border-b">
                 <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="flex justify-center">
                     <img
-                        src="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.firebasestorage.app/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e"
+                        src="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.appspot.com/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e"
                         alt="Hawas Design Logo"
                         width={150}
                         height={50}
@@ -121,6 +121,9 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
                 )}
                 {role === 'admin' && (
                     <NavLink href="/admin/localization"><Languages className="mr-2 h-4 w-4" />Localization</NavLink>
+                )}
+                 {role === 'admin' && (
+                    <NavLink href="/admin/tools"><Wrench className="mr-2 h-4 w-4" />Tools</NavLink>
                 )}
                 {role === 'admin' && (
                     <NavLink href="/admin/settings"><Settings className="mr-2 h-4 w-4" />Settings</NavLink>
@@ -185,7 +188,7 @@ export default function AdminLayout({
              return;
         }
         // If user is an editor and trying to access a restricted route
-        if (role === 'editor' && ['/admin/users', '/admin/settings', '/admin/localization'].some(route => pathname.startsWith(route))) {
+        if (role === 'editor' && ['/admin/users', '/admin/settings', '/admin/localization', '/admin/tools'].some(route => pathname.startsWith(route))) {
             toast({
                 variant: 'destructive',
                 title: 'Access Denied',
