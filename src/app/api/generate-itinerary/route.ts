@@ -1,16 +1,9 @@
 
 import { NextRequest, NextResponse } from 'next/server';
-import { genkit } from 'genkit';
-import { googleAI } from '@genkit-ai/google-genai';
+import { ai, googleAI } from '@/ai/genkit'; // Import from the new central file
 import { z } from 'zod';
 import { ItineraryDay, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
-
-// Initialize Genkit on the server
-const ai = genkit({
-  plugins: [googleAI()],
-});
-
 
 const ItinerarySuggestionSchema = z.object({
   title: z.string().describe('A catchy, descriptive title for the entire trip plan. Example: "A 3-Day Historical Journey Through Cairo"'),
@@ -47,7 +40,7 @@ async function generateItinerary(
   `;
 
   const llmResponse = await ai.generate({
-    model: 'gemini-pro',
+    model: googleAI.model('gemini-pro'), // Use explicit model reference
     prompt: prompt,
     output: {
       schema: ItinerarySuggestionSchema,
