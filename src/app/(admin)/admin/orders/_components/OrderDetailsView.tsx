@@ -45,7 +45,8 @@ export default function OrderDetailsView({ order, onStatusChange }: OrderDetails
   const formatDate = (dateString: string | undefined) => {
     if (!dateString) return 'N/A';
     try {
-        return format(new Date(dateString), 'PPP p');
+        // Adding 'Z' to treat the string as UTC and avoid timezone issues.
+        return format(new Date(dateString.includes('T') ? dateString : dateString + 'T00:00:00Z'), 'PPP p');
     } catch (e) {
         return dateString;
     }
@@ -54,8 +55,8 @@ export default function OrderDetailsView({ order, onStatusChange }: OrderDetails
   const formatTravelDate = (dateString: string | undefined) => {
     if (!dateString) return 'N/A';
     try {
-        // Travel date is just a date, no time
-        return format(new Date(dateString + 'T00:00:00'), 'PPP');
+        // Travel date is just a date, no time. Treat as UTC.
+        return format(new Date(dateString + 'T00:00:00Z'), 'PPP');
     } catch (e) {
         return dateString;
     }
@@ -73,7 +74,7 @@ export default function OrderDetailsView({ order, onStatusChange }: OrderDetails
             <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                     <h3 className="font-semibold text-lg">Customer Details</h3>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <div className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 text-sm">
                         <Label>Name:</Label>
                         <span>{order.customerName}</span>
                         <Label>Email:</Label>
@@ -84,7 +85,7 @@ export default function OrderDetailsView({ order, onStatusChange }: OrderDetails
                 </div>
                  <div className="space-y-4">
                     <h3 className="font-semibold text-lg">Booking Details</h3>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <div className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 text-sm">
                         <Label>Travel Date:</Label>
                         <span>{formatTravelDate(order.travelDate)}</span>
                         <Label>Adults:</Label>

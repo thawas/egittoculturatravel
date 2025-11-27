@@ -30,7 +30,7 @@ const allNavItems = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, roles: ['admin', 'editor'] },
   { name: 'Tours', href: '/admin/tours', icon: ShipWheel, roles: ['admin', 'editor'] },
   { name: 'Posts', href: '/admin/posts', icon: Newspaper, roles: ['admin', 'editor'] },
-  { name: 'Content', href: '/admin/content', icon: FileText, roles: ['admin', 'editor'] },
+  // { name: 'Content', href: '/admin/content', icon: FileText, roles: ['admin', 'editor'] },
   { name: 'Categories', href: '/admin/categories', icon: Palette, roles: ['admin', 'editor'] },
   { name: 'Sliders', href: '/admin/sliders', icon: Image, roles: ['admin', 'editor'] },
   { name: 'Testimonials', href: '/admin/testimonials', icon: Star, roles: ['admin', 'editor'] },

@@ -5,12 +5,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { Award, Target, Users, Heart } from 'lucide-react';
-import { firestore } from '@/firebase/client';
-import { getDoc, doc } from 'firebase/firestore';
-import { mapDocToData } from '@/lib/utils';
-import { LocalizationString } from '@/lib/definitions';
 import { getDictionary } from '@/lib/get-dictionary';
-import { notFound } from 'next/navigation';
 
 const icons: { [key: string]: React.ElementType } = {
   Award,
@@ -19,114 +14,15 @@ const icons: { [key: string]: React.ElementType } = {
   Heart,
 };
 
-interface AboutPageContent {
-    hero: {
-        subtitle: string;
-        title: string;
-        imageUrl: string;
-    };
-    mission: {
-        title: string;
-        text: string;
-        imageUrl: string;
-    };
-    why_choose_us?: {
-        title: string;
-        points: {
-            icon: string;
-            title: string;
-            description: string;
-        }[];
-    };
-    founder?: {
-        title: string;
-        name: string;
-        text: string;
-        imageUrl: string;
-    };
-    cta: {
-        title: string;
-        subtitle: string;
-    }
-}
-
-function parseAboutContent(rawContent: string): AboutPageContent {
-    const content: any = {
-        hero: {},
-        mission: {},
-        why_choose_us: { points: [] },
-        founder: {},
-        cta: {},
-    };
-
-    const sections = rawContent.split('---').map(s => s.trim());
-
-    sections.forEach(section => {
-        const lines = section.split('\n');
-        lines.forEach(line => {
-            const separatorIndex = line.indexOf(':');
-            if (separatorIndex === -1) return;
-
-            const key = line.substring(0, separatorIndex).trim();
-            const value = line.substring(separatorIndex + 1).trim();
-
-            if (key.startsWith('hero.')) content.hero[key.replace('hero.', '')] = value;
-            else if (key.startsWith('mission.')) content.mission[key.replace('mission.', '')] = value;
-            else if (key.startsWith('why_choose_us.')) {
-                if (key.endsWith('.title')) {
-                    content.why_choose_us.title = value;
-                } else if (key.endsWith('.points')) {
-                    try {
-                        content.why_choose_us.points = JSON.parse(value);
-                    } catch (e) {
-                        console.error("Failed to parse why_choose_us.points JSON", e);
-                    }
-                }
-            }
-            else if (key.startsWith('founder.')) content.founder[key.replace('founder.', '')] = value;
-            else if (key.startsWith('cta.')) content.cta[key.replace('cta.', '')] = value;
-        });
-    });
-
-    return content as AboutPageContent;
-}
-
-
-async function getPageContent(lang: Locale): Promise<AboutPageContent | null> {
-    const docRef = doc(firestore, 'content', 'about-us-page');
-    try {
-        const docSnap = await getDoc(docRef);
-        if (!docSnap.exists()) {
-            console.error("About page content document ('about-us-page') not found.");
-            return null;
-        }
-
-        const data = mapDocToData<LocalizationString>(docSnap as any);
-        const rawContent = data.value?.[lang] || data.value?.['en'];
-        
-        if (!rawContent) {
-            console.error("About page content is empty for the current language and fallback.");
-            return null;
-        }
-        
-        return parseAboutContent(rawContent);
-
-    } catch (error) {
-        console.error("Error fetching or parsing 'about-us-page' content:", error);
-        return null;
-    }
-}
-
-
 export default async function AboutPage({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
-    const content = await getPageContent(lang);
+    const content = dictionary.about_page;
 
     if (!content) {
         return (
             <div className="container mx-auto py-12 px-4 text-center">
                 <h1 className="text-3xl font-bold">About Us</h1>
-                <p className="mt-4 text-muted-foreground">The content for this page has not been configured yet. Please visit the admin panel under 'Content' to create the 'about-us-page' entry.</p>
+                <p className="mt-4 text-muted-foreground">Content for this page is not available in the selected language.</p>
                  <Button asChild className="mt-8">
                     <Link href={`/${lang}`}>Back to Home</Link>
                 </Button>
