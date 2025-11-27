@@ -22,6 +22,9 @@ export default function ClientLayout({
 
   useEffect(() => {
     const fetchDictionary = async () => {
+      // Don't fetch if lang is not yet available.
+      if (!lang) return;
+
       setLoading(true);
       const dict = await getDictionary(lang);
       setDictionary(dict);
