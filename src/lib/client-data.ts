@@ -9,6 +9,7 @@ import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { migrateImageToServer } from './actions';
+import { getAuth } from 'firebase/auth';
 
 // Helper function to remove undefined values from an object
 function removeUndefinedValues(obj: any): any {
@@ -282,6 +283,12 @@ export async function saveGalleryImageClient(
     onStatusChange: (status: string) => void;
   }
 ): Promise<string> {
+    const auth = getAuth();
+    if (!auth.currentUser) {
+        callbacks.onStatusChange("Error: Authentication Error - Please sign in again.");
+        throw new Error("User is not authenticated.");
+    }
+
     if (!file) {
         throw new Error("A file is required to save a gallery image.");
     }
@@ -300,7 +307,11 @@ export async function saveGalleryImageClient(
             },
             (error) => {
                 console.error("Upload to storage failed:", error);
-                callbacks.onStatusChange("Error: Storage upload failed.");
+                let errorMessage = "Error: Storage upload failed.";
+                if (error.code === 'storage/unauthorized') {
+                    errorMessage = "Error: You do not have permission to upload files.";
+                }
+                callbacks.onStatusChange(errorMessage);
                 reject(error);
             },
             async () => {
