@@ -10,7 +10,7 @@
         "admin": "Admin"
     },
     "tour": {
-        "price_prefix": "Price",
+        "price_prefix": "Starting From",
         "get_quote": "Get Quote",
         "book_tour": "Book This Tour",
         "popular_tours": "Popular Tours",

@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { Image } from "lucide-react";
+import { Image, BookType } from "lucide-react";
 
 const tools = [
     {
@@ -11,6 +11,12 @@ const tools = [
         href: "/admin/tools/image-migration",
         icon: Image,
         description: "Migrate existing image URLs from external sources to Firebase Storage.",
+    },
+    {
+        name: "Dictionary Migration",
+        href: "/admin/tools/dictionary-migration",
+        icon: BookType,
+        description: "One-time migration of JSON dictionary files into the Firestore 'content' collection.",
     }
 ]
 
