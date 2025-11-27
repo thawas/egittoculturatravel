@@ -24,7 +24,10 @@ export async function generateStaticParams() {
     try {
         const config = await getLocalizationConfig();
         if (config && config.languages && config.languages.length > 0) {
-            const validLocales = config.languages.map(lang => lang.code).filter(code => i18n.locales.includes(code as any));
+            const validLocales = config.languages
+                .filter(lang => lang.published)
+                .map(lang => lang.code)
+                .filter(code => i18n.locales.includes(code as any));
             if (validLocales.length > 0) {
                 return validLocales.map((locale) => ({ lang: locale }));
             }

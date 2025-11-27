@@ -1,6 +1,6 @@
 
 'use client';
-import { SiteSettings, Currency, Language } from "@/lib/definitions";
+import { SiteSettings, Currency, Language, LocalizationConfig } from "@/lib/definitions";
 import { Globe, DollarSign, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { i18n, Locale } from "@/i18n-config";
 import { usePathname, useRouter } from "next/navigation";
@@ -31,21 +31,29 @@ export const Topbar = ({ lang }: { lang: Locale }) => {
     const router = useRouter();
     const { currency, setCurrency, currencies } = useCurrency();
     const [settings, setSettings] = useState<SiteSettings | null>(null);
+    const [localizationConfig, setLocalizationConfig] = useState<LocalizationConfig | null>(null);
     const [hasMounted, setHasMounted] = useState(false);
 
     useEffect(() => {
         setHasMounted(true);
-        const fetchSettings = async () => {
+        const fetchConfigs = async () => {
             try {
-                const settingsDoc = await getDoc(doc(firestore, "settings/site"));
-                if (settingsDoc.exists()) {
-                    setSettings(settingsDoc.data() as SiteSettings);
+                const settingsDoc = getDoc(doc(firestore, "settings/site"));
+                const localizationDoc = getDoc(doc(firestore, "localization/site"));
+                const [settingsSnap, localizationSnap] = await Promise.all([settingsDoc, localizationDoc]);
+                
+                if (settingsSnap.exists()) {
+                    setSettings(settingsSnap.data() as SiteSettings);
                 }
+                if (localizationSnap.exists()) {
+                    setLocalizationConfig(localizationSnap.data() as LocalizationConfig);
+                }
+
             } catch (error) {
-                console.error("Failed to fetch settings for topbar:", error);
+                console.error("Failed to fetch site/localization settings for topbar:", error);
             }
         };
-        fetchSettings();
+        fetchConfigs();
     }, []);
     
     const handleLanguageChange = (newLocale: Locale) => {
@@ -74,7 +82,10 @@ export const Topbar = ({ lang }: { lang: Locale }) => {
 
     const whatsAppLink = settings?.contactPhone ? `https://wa.me/${settings.contactPhone.replace(/\D/g, '')}` : null;
     
-    const currentCurrencySymbol = currencies.find(c => c.code === currency)?.symbol || '$';
+    const publishedLanguages = localizationConfig?.languages.filter(l => l.published) || [];
+    const publishedCurrencies = currencies.filter(c => c.published) || [];
+    const currentCurrencySymbol = publishedCurrencies.find(c => c.code === currency)?.symbol || '$';
+
 
     return (
         <div style={topbarStyle} className="text-sm">
@@ -95,45 +106,49 @@ export const Topbar = ({ lang }: { lang: Locale }) => {
                 </div>
                 {hasMounted && (
                     <div className="flex items-center gap-1 md:gap-2">
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
-                                <Globe className="h-4 w-4 mr-1" /> 
-                                <span>{lang?.toUpperCase()}</span>
-                            </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                            {i18n.locales.map((locale) => (
-                                <DropdownMenuItem
-                                key={locale}
-                                onSelect={() => handleLanguageChange(locale as Locale)}
-                                disabled={lang === locale}
-                                >
-                                {locale.toUpperCase()}
-                                </DropdownMenuItem>
-                            ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        {publishedLanguages.length > 1 && (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
+                                    <Globe className="h-4 w-4 mr-1" /> 
+                                    <span>{lang?.toUpperCase()}</span>
+                                </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                {publishedLanguages.map((l) => (
+                                    <DropdownMenuItem
+                                    key={l.code}
+                                    onSelect={() => handleLanguageChange(l.code as Locale)}
+                                    disabled={lang === l.code}
+                                    >
+                                    {l.name} ({l.code.toUpperCase()})
+                                    </DropdownMenuItem>
+                                ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        )}
 
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-8 px-2" style={linkStyle}>
-                                <span className="font-semibold">{currentCurrencySymbol}</span>
-                                <span className="ml-1 hidden sm:inline">{currency.toUpperCase()}</span>
-                            </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                            {currencies?.map((c: Currency) => (
-                                <DropdownMenuItem
-                                key={c.code}
-                                onSelect={() => setCurrency(c.code as any)}
-                                disabled={currency === c.code}
-                                >
-                                {c.symbol} {c.code.toUpperCase()}
-                                </DropdownMenuItem>
-                            ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        {publishedCurrencies.length > 1 && (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-8 px-2" style={linkStyle}>
+                                    <span className="font-semibold">{currentCurrencySymbol}</span>
+                                    <span className="ml-1 hidden sm:inline">{currency.toUpperCase()}</span>
+                                </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                {publishedCurrencies?.map((c: Currency) => (
+                                    <DropdownMenuItem
+                                    key={c.code}
+                                    onSelect={() => setCurrency(c.code as any)}
+                                    disabled={currency === c.code}
+                                    >
+                                    {c.symbol} {c.code.toUpperCase()}
+                                    </DropdownMenuItem>
+                                ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        )}
                     </div>
                 )}
             </div>

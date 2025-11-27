@@ -2,17 +2,37 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-import { i18n } from '../i18n-config'
+import { i18n } from '../i18n-config';
+import { getLocalizationConfig } from '@/lib/data'; // We'll fetch config here
 
 import { match as matchLocale } from '@formatjs/intl-localematcher'
 import Negotiator from 'negotiator'
 
-function getLocale(request: NextRequest): string {
+async function getPublishedLocales() {
+  try {
+    const config = await getLocalizationConfig();
+    if (config?.languages) {
+      const published = config.languages
+        .filter(l => l.published)
+        .map(l => l.code);
+      // Ensure default locale is always present
+      if (!published.includes(i18n.defaultLocale)) {
+        published.push(i18n.defaultLocale);
+      }
+      return published as string[];
+    }
+  } catch (error) {
+    console.error("Middleware couldn't fetch locales, falling back.", error);
+  }
+  return i18n.locales as string[];
+}
+
+async function getLocale(request: NextRequest): Promise<string> {
   // 1. Check for negotiator headers
   const negotiatorHeaders: Record<string, string> = {}
   request.headers.forEach((value, key) => (negotiatorHeaders[key] = value))
 
-  const locales: string[] = i18n.locales as any
+  const locales = await getPublishedLocales();
 
   let languages = new Negotiator({ headers: negotiatorHeaders }).languages(
     locales
@@ -29,6 +49,7 @@ function getLocale(request: NextRequest): string {
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const publishedLocales = await getPublishedLocales();
 
   // Prevent redirection for admin panel and API routes
   if (pathname.startsWith('/admin') || pathname.startsWith('/api')) {
@@ -36,27 +57,23 @@ export async function middleware(request: NextRequest) {
   }
 
   // `/_next/` and `/api/` are ignored by the watcher, but we need to ignore files in `public` manually.
-  // Make sure this list is up-to-date with your public folder.
   if (
     [
       '/manifest.json',
       '/favicon.ico',
-      // add other static files here
     ].includes(pathname)
   )
     return;
 
   // Check if there is any supported locale in the pathname
-  const pathnameIsMissingLocale = i18n.locales.every(
+  const pathnameIsMissingLocale = publishedLocales.every(
     (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
   );
 
   // Redirect if there is no locale
   if (pathnameIsMissingLocale) {
-    const locale = i18n.defaultLocale;
+    const locale = await getLocale(request);
 
-    // The new path will be /<locale>/<original-path>
-    // Handle the root path explicitly to avoid double slashes.
     const newPath = `/${locale}${pathname === '/' ? '' : pathname}`;
 
     return NextResponse.redirect(

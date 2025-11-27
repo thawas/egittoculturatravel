@@ -8,6 +8,7 @@ export type Currency = {
   code: string;
   symbol: string;
   rate: number;
+  published?: boolean;
 };
 
 export type Language = {
@@ -15,6 +16,7 @@ export type Language = {
   code: string;
   name: string;
   direction?: Direction;
+  published?: boolean;
 };
 
 export type LocalizationConfig = {

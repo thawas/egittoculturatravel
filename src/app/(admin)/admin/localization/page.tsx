@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { saveLocalizationConfigClient } from '@/lib/client-data';
 import { getLocalizationConfigClient } from '@/lib/client-data';
-import { Language, Direction } from '@/lib/definitions';
+import { Language, Currency } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -16,6 +16,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -23,11 +24,13 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 
 const languageSchema = z.object({
   code: z.string().min(2, 'Code is required').max(5),
   name: z.string().min(1, 'Name is required'),
   direction: z.enum(['ltr', 'rtl']).default('ltr'),
+  published: z.boolean().default(true),
 });
 
 const currencySchema = z.object({
@@ -37,6 +40,7 @@ const currencySchema = z.object({
     (val) => (val === '' || val === null || val === undefined) ? undefined : Number(val),
     z.number({ invalid_type_error: 'Rate must be a number' }).positive('Rate must be positive')
   ),
+  published: z.boolean().default(true),
 });
 
 
@@ -75,17 +79,21 @@ export default function AdminLocalizationPage() {
       try {
         const fetchedConfig = await getLocalizationConfigClient();
         if (fetchedConfig) {
-          const parsedLanguages = (fetchedConfig.languages || []).map((lang: any) => {
+          const parsedLanguages = (fetchedConfig.languages || []).map((lang: any): Language => {
               if (typeof lang === 'string') {
                 const [code, name] = lang.split(',');
-                return { code, name, direction: 'ltr' as Direction };
+                return { code, name, direction: 'ltr', published: true };
               }
-              return { ...lang, direction: lang.direction || 'ltr' };
+              return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
           }).filter(lang => lang && lang.code && lang.name);
+
+          const parsedCurrencies = (fetchedConfig.currencies || []).map((curr: any): Currency => {
+              return { ...curr, published: curr.published ?? true };
+          });
 
           form.reset({
             languages: parsedLanguages,
-            currencies: fetchedConfig.currencies || [],
+            currencies: parsedCurrencies,
           });
         }
       } catch (error) {
@@ -152,7 +160,7 @@ export default function AdminLocalizationPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {languageFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 md:grid-cols-7 items-end gap-4 p-4 border rounded-md">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-9 items-center gap-4 p-4 border rounded-md">
                   <FormField
                     control={form.control}
                     name={`languages.${index}.code`}
@@ -192,20 +200,35 @@ export default function AdminLocalizationPage() {
                                 </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                                <SelectItem value="ltr">LTR (Left-to-Right)</SelectItem>
-                                <SelectItem value="rtl">RTL (Right-to-Left)</SelectItem>
+                                <SelectItem value="ltr">LTR</SelectItem>
+                                <SelectItem value="rtl">RTL</SelectItem>
                             </SelectContent>
                         </Select>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <Button type="button" variant="destructive" size="icon" onClick={() => removeLanguage(index)} className="md:col-span-1">
+                  <FormField
+                      control={form.control}
+                      name={`languages.${index}.published`}
+                      render={({ field }) => (
+                          <FormItem className="md:col-span-2 flex flex-col items-start gap-2 pt-5">
+                            <FormLabel>Published</FormLabel>
+                            <FormControl>
+                                <Switch
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                          </FormItem>
+                      )}
+                  />
+                  <Button type="button" variant="destructive" size="icon" onClick={() => removeLanguage(index)} className="md:col-span-1 self-center mt-5">
                     <Trash2 />
                   </Button>
                 </div>
               ))}
-              <Button type="button" variant="outline" onClick={() => appendLanguage({ code: '', name: '', direction: 'ltr' })}>
+              <Button type="button" variant="outline" onClick={() => appendLanguage({ code: '', name: '', direction: 'ltr', published: true })}>
                 <PlusCircle className="mr-2" /> Add Language
               </Button>
             </CardContent>
@@ -220,7 +243,7 @@ export default function AdminLocalizationPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {currencyFields.map((field, index) => (
-                <div key={field.id} className="flex items-end gap-4 p-4 border rounded-md">
+                <div key={field.id} className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4 p-4 border rounded-md">
                   <FormField
                     control={form.control}
                     name={`currencies.${index}.code`}
@@ -260,12 +283,29 @@ export default function AdminLocalizationPage() {
                       </FormItem>
                     )}
                   />
-                  <Button type="button" variant="destructive" size="icon" onClick={() => removeCurrency(index)}>
-                    <Trash2 />
-                  </Button>
+                  <div className="flex items-center gap-4 self-center pt-5">
+                     <FormField
+                        control={form.control}
+                        name={`currencies.${index}.published`}
+                        render={({ field }) => (
+                            <FormItem className="flex flex-col items-start gap-2">
+                                <FormLabel>Published</FormLabel>
+                                <FormControl>
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+                    <Button type="button" variant="destructive" size="icon" onClick={() => removeCurrency(index)}>
+                      <Trash2 />
+                    </Button>
+                  </div>
                 </div>
               ))}
-              <Button type="button" variant="outline" onClick={() => appendCurrency({ code: '', symbol: '', rate: 0 })}>
+              <Button type="button" variant="outline" onClick={() => appendCurrency({ code: '', symbol: '', rate: 1, published: true })}>
                 <PlusCircle className="mr-2" /> Add Currency
               </Button>
             </CardContent>
@@ -279,5 +319,3 @@ export default function AdminLocalizationPage() {
     </div>
   );
 }
-
-    

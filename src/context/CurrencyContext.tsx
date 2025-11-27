@@ -19,7 +19,7 @@ const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined
 export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   const [currency, setCurrencyState] = useState<string>('usd');
   const [defaultCurrency, setDefaultCurrency] = useState('usd');
-  const [currencies, setCurrencies] = useState<Currency[]>([]);
+  const [allCurrencies, setAllCurrencies] = useState<Currency[]>([]);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
@@ -33,11 +33,13 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
             const fetchedCurrencies = (localizationSnap.exists() ? (localizationSnap.data() as LocalizationConfig).currencies : []) || [];
             const fetchedDefaultCurrency = (settingsSnap.exists() ? (settingsSnap.data() as SiteSettings).defaultCurrency : 'usd') || 'usd';
 
-            setCurrencies(fetchedCurrencies);
+            setAllCurrencies(fetchedCurrencies);
             setDefaultCurrency(fetchedDefaultCurrency);
             
             const storedCurrency = localStorage.getItem('currency');
-            if(storedCurrency && fetchedCurrencies.some(c => c.code === storedCurrency)) {
+            const publishedCurrencies = fetchedCurrencies.filter(c => c.published);
+
+            if(storedCurrency && publishedCurrencies.some(c => c.code === storedCurrency)) {
                  setCurrencyState(storedCurrency);
             } else {
                  setCurrencyState(fetchedDefaultCurrency);
@@ -67,7 +69,7 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     }
     
     const effectiveCurrency = !hasMounted ? defaultCurrency : currency;
-    const selectedCurrencyInfo = currencies.find(c => c.code.toLowerCase() === effectiveCurrency.toLowerCase());
+    const selectedCurrencyInfo = allCurrencies.find(c => c.code.toLowerCase() === effectiveCurrency.toLowerCase());
     
     let finalPrice = basePrice;
     if (selectedCurrencyInfo && effectiveCurrency.toLowerCase() !== defaultCurrency.toLowerCase()) {
@@ -82,12 +84,12 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
         }).format(finalPrice),
         hasPrice: true,
     };
-  }, [currency, currencies, defaultCurrency, hasMounted]);
+  }, [currency, allCurrencies, defaultCurrency, hasMounted]);
   
   const value = {
     currency: !hasMounted ? defaultCurrency : currency,
     setCurrency,
-    currencies,
+    currencies: allCurrencies,
     getFormattedPrice,
   };
 
