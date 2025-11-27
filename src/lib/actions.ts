@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -69,46 +70,6 @@ export async function migrateImageToServer(imageUrl: string): Promise<{ newUrl: 
         console.error(`[Server Action] Failed to migrate image ${imageUrl}:`, error);
         // Return original URL on failure so the process is not blocked
         return { newUrl: imageUrl, backupUrl: '' }; 
-    }
-}
-
-
-export async function uploadImageToServer(formData: FormData): Promise<{ downloadURL: string }> {
-    console.log('[uploadImageToServer] Started...');
-    const file = formData.get('file') as File;
-    if (!file) {
-        throw new Error('No file provided.');
-    }
-
-    try {
-        const { adminStorage } = await getAdminServices();
-        const bucket = adminStorage.bucket();
-        
-        const filename = `gallery-images/${Date.now()}-${file.name}`;
-        const fileRef = bucket.file(filename);
-
-        const fileBuffer = Buffer.from(await file.arrayBuffer());
-
-        console.log(`[uploadImageToServer] Uploading ${file.name} to gs://${bucket.name}/${filename}`);
-        await fileRef.save(fileBuffer, {
-            metadata: {
-                contentType: file.type,
-            },
-        });
-        
-        await fileRef.makePublic();
-        const downloadURL = fileRef.publicUrl();
-        console.log(`[uploadImageToServer] Upload complete. URL: ${downloadURL}`);
-
-        return { downloadURL };
-
-    } catch (error) {
-        console.error('[uploadImageToServer] Error:', error);
-        // Check if the error is the specific admin SDK initialization error
-        if ((error as Error).message.includes('Firebase Admin SDK failed to initialize')) {
-            throw new Error('Cannot upload image: The server is not configured for Firebase Admin access. Please check server logs and credentials.');
-        }
-        throw new Error('Failed to upload image due to a server error.');
     }
 }
 

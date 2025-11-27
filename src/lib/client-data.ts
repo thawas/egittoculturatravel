@@ -8,7 +8,7 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
-import { migrateImageToServer, uploadImageToServer } from './actions';
+import { migrateImageToServer } from './actions';
 import { getAuth } from 'firebase/auth';
 
 // Helper function to remove undefined values from an object
@@ -293,35 +293,46 @@ export async function saveGalleryImageClient(
         throw new Error("A file is required to save a gallery image.");
     }
 
-    callbacks.onStatusChange("Uploading to Server...");
-    callbacks.onProgress(50); // Simulate progress
+    callbacks.onStatusChange("Uploading to Storage...");
     
-    try {
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const { downloadURL } = await uploadImageToServer(formData);
+    const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
+    const uploadTask = uploadBytesResumable(storageRef, file);
 
-        callbacks.onStatusChange("Creating Database Record...");
-        callbacks.onProgress(100);
+    return new Promise((resolve, reject) => {
+        uploadTask.on('state_changed',
+            (snapshot) => {
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                callbacks.onProgress(progress);
+            },
+            (error) => {
+                console.error("Upload failed:", error);
+                callbacks.onStatusChange(`Error: ${error.code}`);
+                reject(error);
+            },
+            async () => {
+                try {
+                    callbacks.onStatusChange("Creating Database Record...");
+                    const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
 
-        const dataToSave: Partial<GalleryImage> = {
-            ...imageData,
-            originalUrl: downloadURL,
-            thumbnailUrl: downloadURL,
-            title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-            createdAt: id ? undefined : serverTimestamp(),
-        };
+                    const dataToSave: Partial<GalleryImage> = {
+                        ...imageData,
+                        originalUrl: downloadURL,
+                        thumbnailUrl: downloadURL, // For now, use the same URL
+                        title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+                        createdAt: id ? undefined : serverTimestamp(),
+                    };
 
-        const docId = await saveDocument('gallery-images', dataToSave, id);
-        callbacks.onStatusChange("Complete!");
-        return docId;
-
-    } catch (error) {
-        console.error("Failed to save gallery image:", error);
-        callbacks.onStatusChange("Error: Upload failed.");
-        throw error;
-    }
+                    const docId = await saveDocument('gallery-images', dataToSave, id);
+                    callbacks.onStatusChange("Complete!");
+                    resolve(docId);
+                } catch (dbError) {
+                    console.error("Failed to save image record to Firestore:", dbError);
+                    callbacks.onStatusChange("Error: Failed to save database record.");
+                    reject(dbError);
+                }
+            }
+        );
+    });
 }
 
 
