@@ -63,14 +63,16 @@ export default function UsersClientPage() {
   };
   
   const displayedRoles = [
-      ...staticRolesForInfo,
-      ...roles.map(r => ({
-          name: r.name,
-          description: '',
-          icon: Edit,
-          permissions: r.permissions
-      }))
-  ]
+    ...staticRolesForInfo,
+    ...roles
+        .filter(r => !staticRolesForInfo.some(sr => sr.name.toLowerCase() === r.name.toLowerCase()))
+        .map(r => ({
+            name: r.name,
+            description: '',
+            icon: Edit,
+            permissions: r.permissions
+    }))
+  ];
 
   return (
     <div className="container mx-auto py-8 w-full">
