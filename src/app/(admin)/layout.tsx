@@ -81,7 +81,7 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
                     />
                 </Link>
             </div>
-            <nav className="grid items-start gap-2 p-4 text-sm font-medium flex-grow">
+            <nav className="flex-grow overflow-y-auto grid items-start gap-2 p-4 text-sm font-medium">
                 <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
 
                 {['admin', 'editor'].includes(role || '') && (
@@ -234,7 +234,7 @@ export default function AdminLayout({
               <span className="sr-only">Toggle navigation menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="p-0">
+          <SheetContent side="left" className="p-0 flex flex-col">
              <AdminNav role={role} onLinkClick={() => setMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
