@@ -104,7 +104,11 @@ export async function uploadImageToServer(formData: FormData): Promise<{ downloa
 
     } catch (error) {
         console.error('[uploadImageToServer] Error:', error);
-        throw new Error('Failed to upload image.');
+        // Check if the error is the specific admin SDK initialization error
+        if ((error as Error).message.includes('Firebase Admin SDK failed to initialize')) {
+            throw new Error('Cannot upload image: The server is not configured for Firebase Admin access. Please check server logs and credentials.');
+        }
+        throw new Error('Failed to upload image due to a server error.');
     }
 }
 

@@ -8,49 +8,47 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 
-function initializeAdminApp() {
-    if (getApps().length > 0) {
-        return getApp();
-    }
+let adminApp: admin.app.App;
+let adminDb: admin.firestore.Firestore;
+let adminAuth: admin.auth.Auth;
+let adminStorage: admin.storage.Storage;
+let initError: Error | null = null;
 
-    try {
-        // First, try to get credentials from environment variable
+try {
+    if (getApps().length) {
+        adminApp = getApp();
+    } else {
         const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
         if (serviceAccountJson) {
-             const serviceAccount = JSON.parse(serviceAccountJson);
-             console.log("Initializing Firebase Admin SDK with service account from environment variable.");
-             const app = initializeApp({
+            const serviceAccount = JSON.parse(serviceAccountJson);
+            adminApp = initializeApp({
                 credential: admin.credential.cert(serviceAccount),
                 storageBucket: firebaseConfig.storageBucket,
-             });
-             return app;
+            });
+        } else {
+             adminApp = initializeApp({
+                credential: admin.credential.applicationDefault(),
+                storageBucket: firebaseConfig.storageBucket,
+            });
         }
-
-        // Fallback to application default credentials if env var is not set
-        console.log("Initializing Firebase Admin SDK with application default credentials.");
-        const app = initializeApp({
-            credential: admin.credential.applicationDefault(),
-            storageBucket: firebaseConfig.storageBucket,
-        });
-        return app;
-
-    } catch (e) {
-        console.error('Firebase admin initialization error', e);
-        // Provide a more helpful error message for the user.
-        if ((e as Error).message.includes('Could not refresh access token')) {
-            throw new Error('Failed to initialize Firebase Admin SDK: The server could not authenticate with Google services. This often happens during the build process. Ensure your FIREBASE_SERVICE_ACCOUNT_JSON environment variable is set correctly.');
-        }
-        throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details.');
     }
+    adminDb = getFirestore(adminApp);
+    adminAuth = getAuth(adminApp);
+    adminStorage = getStorage(adminApp);
+} catch (e: any) {
+    console.error('CRITICAL: Firebase admin initialization failed.', e);
+    initError = new Error(
+        'Firebase Admin SDK failed to initialize. ' +
+        'This is likely due to missing or invalid server credentials. ' +
+        'Ensure the FIREBASE_SERVICE_ACCOUNT_JSON environment variable is correctly set for your deployment environment. ' +
+        `Original error: ${e.message}`
+    );
 }
 
-const adminApp = initializeAdminApp();
-
-const adminDb = getFirestore(adminApp);
-const adminAuth = getAuth(adminApp);
-const adminStorage = getStorage(adminApp);
-
 export const getAdminServices = async () => {
+    if (initError) {
+        throw initError;
+    }
     return {
         adminDb,
         adminAuth,
