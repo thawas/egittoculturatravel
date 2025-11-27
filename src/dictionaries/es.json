@@ -53,12 +53,6 @@
             "description": "Descubra nuestros paquetes de viaje más vendidos, cuidadosamente elaborados para ofrecer una experiencia egipcia inolvidable.",
             "view_all_button": "Ver Todos los Tours"
         },
-        "ai_trip": {
-            "title": "Crea el viaje de tus sueños con IA",
-            "description": "Describe tu destino ideal, intereses y mezcla de actividades preferida. Nuestro asistente inteligente generará un itinerario personalizado.",
-            "placeholder": "Ej: Quiero un viaje familiar de 7 días centrado en la historia y la cultura, con un crucero por el Nilo.",
-            "cta_button": "Generar Itinerario"
-        },
         "activities": {
             "title": "Explorar Actividades",
             "description": "Mejore su aventura egipcia con una variedad de actividades emocionantes.",

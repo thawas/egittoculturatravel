@@ -53,12 +53,6 @@
             "description": "Scopri i nostri pacchetti di viaggio più venduti, realizzati con cura per offrire un'esperienza egiziana indimenticabile. Dalle grandi piramidi di Giza ai tesori nascosti di Luxor, parti per l'avventura di una vita.",
             "view_all_button": "Vedi tutti i tour"
         },
-        "ai_trip": {
-            "title": "Crea il tuo viaggio da sogno con l'IA",
-            "description": "Descrivi la tua destinazione ideale, i tuoi interessi e il mix di attività che preferisci. Il nostro assistente intelligente genererà un itinerario personalizzato che combina il meglio dei nostri tour per soddisfare i tuoi desideri.",
-            "placeholder": "Es: Voglio un viaggio in famiglia di 7 giorni incentrato su storia e cultura, con una crociera sul Nilo e due giorni di relax sul Mar Rosso.",
-            "cta_button": "Genera Itinerario"
-        },
         "activities": {
             "title": "Sfoglia le attività",
             "description": "Migliora la tua avventura egiziana con una serie di attività entusiasmanti. Scegli tra emozionanti safari nel deserto, serene crociere sul Nilo, coinvolgenti tour culturali e altro ancora.",

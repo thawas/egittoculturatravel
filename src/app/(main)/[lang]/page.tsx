@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
-import ReactMarkdown from 'react-markdown';
 
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/lib/get-dictionary';
@@ -14,11 +13,8 @@ import { Post, SiteSettings, Slider as SliderDef, Tour } from '@/lib/definitions
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { Slider } from '@/components/Slider';
-import { Bot } from 'lucide-react';
 import FeaturedTours from './_components/FeaturedTours';
-import { useToast } from '@/hooks/use-toast';
 import { DictionaryProvider, useDictionary } from '@/context/DictionaryContext';
 
 // --- Helper Components from previous ClientHomePage.tsx ---
@@ -40,73 +36,6 @@ function HomePageSkeleton() {
   );
 }
 
-const DreamTripAI = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
-    const router = useRouter();
-    const [prompt, setPrompt] = useState('');
-    const [isPending, startTransition] = useState(false);
-    const { toast } = useToast();
-
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (!prompt.trim()) {
-            toast({
-                variant: 'destructive',
-                title: 'Prompt is empty',
-                description: 'Please describe your dream trip.'
-            });
-            return;
-        }
-        startTransition(() => {
-            const params = new URLSearchParams({ q: prompt });
-            router.push(`/${lang}/trip-planner?${params.toString()}`);
-        });
-    };
-    
-    const aiTripTitle = settings?.aiTripTitle?.[lang] || settings?.aiTripTitle?.['en'] || dictionary.home.ai_trip.title;
-    const aiTripDescription = settings?.aiTripDescription?.[lang] || settings?.aiTripDescription?.['en'] || dictionary.home.ai_trip.description;
-
-    return (
-    <div className="bg-gray-50 py-16">
-        <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div>
-                    <h2 className="text-3xl font-bold mb-4 flex items-center gap-3">
-                        <Bot className="h-8 w-8 text-primary" />
-                        {aiTripTitle}
-                    </h2>
-                    <div className="w-16 h-1 bg-accent mb-6"></div>
-                    <p className="text-muted-foreground mb-8">{aiTripDescription}</p>
-                    <form className="space-y-4" onSubmit={handleSubmit}>
-                        <Textarea 
-                            placeholder={dictionary.home.ai_trip.placeholder} 
-                            rows={4} 
-                            value={prompt}
-                            onChange={(e) => setPrompt(e.target.value)}
-                        />
-                        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-                            {isPending ? 'Generating...' : dictionary.home.ai_trip.cta_button}
-                        </Button>
-                    </form>
-                </div>
-                 <div className="relative h-80 md:h-96">
-                    {settings?.aiTripImageUrl ? (
-                        <Image
-                            src={settings.aiTripImageUrl}
-                            alt="AI helping plan a trip"
-                            fill
-                            className="object-cover"
-                            data-ai-hint="robot planning travel"
-                        />
-                    ) : (
-                        <div className="flex items-center justify-center w-full h-full bg-muted rounded-lg">
-                           <Bot className="w-24 h-24 text-muted-foreground" />
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    </div>
-)};
 
 const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary: any, lang: Locale }) => {
     if (!posts || posts.length === 0) return null;
@@ -229,7 +158,6 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-      <DreamTripAI dictionary={dictionary} lang={lang} settings={settings} />
       <DiscoverEgypt
         posts={posts.slice(0, 3)}
         dictionary={dictionary}
@@ -238,3 +166,5 @@ export default function HomePage() {
     </DictionaryProvider>
   );
 }
+
+    

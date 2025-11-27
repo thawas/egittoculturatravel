@@ -53,12 +53,6 @@
             "description": "Discover our best-selling travel packages, carefully crafted to offer an unforgettable Egyptian experience. From the great pyramids of Giza to the hidden treasures of Luxor, embark on the adventure of a lifetime.",
             "view_all_button": "View All Tours"
         },
-        "ai_trip": {
-            "title": "Create your dream trip with AI",
-            "description": "Describe your ideal destination, interests, and preferred mix of activities. Our smart assistant will generate a custom itinerary that combines the best of our tours to match your desires.",
-            "placeholder": "e.g., I want a 7-day family trip focusing on history and culture, with a Nile cruise and two days relaxing by the Red Sea.",
-            "cta_button": "Generate Itinerary"
-        },
         "activities": {
             "title": "Browse Activities",
             "description": "Enhance your Egyptian adventure with a range of exciting activities. Choose from thrilling desert safaris, serene Nile cruises, immersive cultural tours, and more.",

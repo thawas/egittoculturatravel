@@ -53,12 +53,6 @@
             "description": "Découvrez nos forfaits de voyage les plus vendus, soigneusement conçus pour offrir une expérience égyptienne inoubliable. Des grandes pyramides de Gizeh aux trésors cachés de Louxor, lancez-vous dans l'aventure d'une vie.",
             "view_all_button": "Voir tous les tours"
         },
-        "ai_trip": {
-            "title": "Créez votre voyage de rêve avec l'IA",
-            "description": "Décrivez votre destination idéale, vos intérêts et votre mélange d'activités préféré. Notre assistant intelligent générera un itinéraire personnalisé qui combine le meilleur de nos circuits pour correspondre à vos désirs.",
-            "placeholder": "Ex : Je veux un voyage familial de 7 jours axé sur l'histoire et la culture, avec une croisière sur le Nil et deux jours de détente au bord de la mer Rouge.",
-            "cta_button": "Générer l'itinéraire"
-        },
         "activities": {
             "title": "Parcourir les activités",
             "description": "Améliorez votre aventure égyptienne avec une gamme d'activités passionnantes. Choisissez parmi des safaris exaltants dans le désert, des croisières sereines sur le Nil, des visites culturelles immersives, et plus encore.",

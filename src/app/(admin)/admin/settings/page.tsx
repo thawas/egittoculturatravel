@@ -67,9 +67,6 @@ const getFormSchema = (locales: string[]) => z.object({
     socialYoutube: z.string().url().or(z.literal('')).optional(),
     facebookPixelId: z.string().optional(),
     googleAnalyticsId: z.string().optional(),
-    aiTripTitle: createOptionalLocalizedStringSchema(locales).optional(),
-    aiTripDescription: createOptionalLocalizedStringSchema(locales).optional(),
-    aiTripImageUrl: z.string().url().or(z.literal('')).optional(),
 });
 
 
@@ -87,10 +84,7 @@ export default function AdminSettingsPage() {
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      aiTripTitle: emptyLocalized,
-      aiTripDescription: emptyLocalized,
-    },
+    defaultValues: {},
   });
 
   useEffect(() => {
@@ -117,8 +111,6 @@ export default function AdminSettingsPage() {
       if (fetchedSettings) {
         form.reset({
           ...fetchedSettings,
-          aiTripTitle: fetchedSettings.aiTripTitle || emptyLocalized,
-          aiTripDescription: fetchedSettings.aiTripDescription || emptyLocalized,
         });
       }
       setLoading(false);
@@ -377,46 +369,6 @@ export default function AdminSettingsPage() {
                 {renderField('topbarFontColor', fieldLabels.topbarFontColor, 'color')}
                 {renderField('footerBackgroundColor', fieldLabels.footerBackgroundColor, 'color')}
                 {renderField('footerFontColor', fieldLabels.footerFontColor, 'color')}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-                <CardTitle>AI Trip Planner Section</CardTitle>
-                <CardDescription>Customize the text and image for the AI trip planner on the homepage.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                 {languages.map(lang => (
-                   <div key={lang.code} className="space-y-2 p-2 border-b">
-                     <h3 className="font-semibold text-sm uppercase">{lang.name}</h3>
-                      <FormField
-                        control={form.control}
-                        name={`aiTripTitle.${lang.code}`}
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>AI Section Title ({lang.name})</FormLabel>
-                                <FormControl>
-                                    <Input {...field} value={field.value || ''} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField
-                        control={form.control}
-                        name={`aiTripDescription.${lang.code}`}
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>AI Section Description ({lang.name})</FormLabel>
-                                <FormControl>
-                                    <Textarea {...field} value={field.value || ''}/>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                   </div>
-                ))}
-                {renderField('aiTripImageUrl', "AI Section Image", 'image')}
             </CardContent>
           </Card>
            <Card>
