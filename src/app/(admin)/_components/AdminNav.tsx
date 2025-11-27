@@ -19,6 +19,7 @@ import {
   UserCog,
   FileText,
 } from 'lucide-react';
+import NextImage from 'next/image';
 
 import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -57,42 +58,57 @@ export function AdminNav() {
   const navItems = allNavItems.filter(item => item.roles.includes(role || 'customer'));
 
   return (
-    <nav className="grid items-start gap-2 p-4 text-sm font-medium">
-      <Link
-        href="/"
-        target="_blank"
-        className={cn(
-          buttonVariants({ variant: 'outline', size: 'sm' }),
-          'justify-start mb-4'
-        )}
-      >
-        <Globe className="mr-2 h-4 w-4" />
-        View Website
-      </Link>
-      {navItems.map((item) => (
+    <div className="flex h-full flex-col">
+      <div className="p-4 border-b">
+         <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="flex justify-center">
+            <NextImage
+                src="https://firebasestorage.googleapis.com/v0/b/studio-3170562365-9c0cd.firebasestorage.app/o/Hawas-websitec.png?alt=media&token=a3a92c34-bc86-4b20-a9ea-67dc96bde02e"
+                alt="Hawas Design Logo"
+                width={150}
+                height={50}
+                className="h-auto"
+            />
+         </Link>
+      </div>
+      <nav className="grid items-start gap-2 p-4 text-sm font-medium flex-grow">
         <Link
-          key={item.href}
-          href={item.href}
+          href="/"
+          target="_blank"
           className={cn(
-            buttonVariants({
-              variant:
-                (pathname.startsWith(item.href) && item.href !== '/admin') ||
-                pathname === item.href
-                  ? 'default'
-                  : 'ghost',
-              size: 'sm',
-            }),
-            'justify-start'
+            buttonVariants({ variant: 'outline', size: 'sm' }),
+            'justify-start mb-4'
           )}
         >
-          <item.icon className="mr-2 h-4 w-4" />
-          {item.name}
+          <Globe className="mr-2 h-4 w-4" />
+          View Website
         </Link>
-      ))}
-       <Button variant="ghost" size="sm" className="justify-start mt-4" onClick={handleSignOut}>
-            <LogOut className="mr-2 h-4 w-4" />
-            Sign Out
-        </Button>
-    </nav>
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              buttonVariants({
+                variant:
+                  (pathname.startsWith(item.href) && item.href !== '/admin') ||
+                  pathname === item.href
+                    ? 'default'
+                    : 'ghost',
+                size: 'sm',
+              }),
+              'justify-start'
+            )}
+          >
+            <item.icon className="mr-2 h-4 w-4" />
+            {item.name}
+          </Link>
+        ))}
+        </nav>
+         <div className="mt-auto p-4 border-t">
+            <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Sign Out
+            </Button>
+        </div>
+    </div>
   );
 }

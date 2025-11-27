@@ -13,6 +13,7 @@ import { AdminNav } from './_components/AdminNav';
 import { Loader } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 const restrictedEditorRoutes = ['/admin/users', '/admin/settings', '/admin/localization'];
 
@@ -104,10 +105,13 @@ export default function AdminLayout({
         <AdminNav />
       </ResizablePanel>
       <ResizableHandle withHandle />
-      <ResizablePanel defaultSize={80}>
-        <div className="h-screen overflow-y-auto">
+      <ResizablePanel defaultSize={80} className="flex flex-col">
+        <div className="flex-grow h-0 overflow-y-auto">
           {children}
         </div>
+         <footer className="border-t p-3 text-center text-xs text-muted-foreground">
+            Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+          </footer>
       </ResizablePanel>
     </ResizablePanelGroup>
   );
