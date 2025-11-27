@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from 'next/server';
-import { ai, googleAI } from '@/ai/genkit'; // Import from the new central file
+import { ai, googleAI } from '@/ai/genkit';
 import { z } from 'zod';
 import { ItineraryDay, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
@@ -40,7 +40,7 @@ async function generateItinerary(
   `;
 
   const llmResponse = await ai.generate({
-    model: googleAI.model('gemini-pro'), // Use explicit model reference
+    model: googleAI.model('gemini-pro'),
     prompt: prompt,
     output: {
       schema: ItinerarySuggestionSchema,

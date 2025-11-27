@@ -22,7 +22,7 @@ async function generateItineraryOnClient(
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ query, lang, tours }),
+      body: JSON.stringify({ query, lang, tours }), // Pass tours in the body
     });
 
     if (!response.ok) {
