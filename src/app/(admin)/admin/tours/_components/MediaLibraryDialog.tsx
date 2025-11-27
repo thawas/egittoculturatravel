@@ -10,7 +10,7 @@ import { GalleryImage } from '@/lib/definitions';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CheckCircle, ImageOff } from 'lucide-react';
-import MultiImageUploader from '../../../gallery/images/_components/MultiImageUploader';
+import MultiImageUploader from '../../gallery/images/_components/MultiImageUploader';
 
 interface MediaLibraryDialogProps {
   isOpen: boolean;
@@ -128,4 +128,3 @@ export default function MediaLibraryDialog({ isOpen, onClose, onSelect }: MediaL
         </Dialog>
     );
 }
-
