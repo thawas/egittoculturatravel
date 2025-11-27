@@ -1,15 +1,27 @@
 
-import { getDictionary } from "@/lib/get-dictionary";
-import { Locale } from "@/i18n-config";
-import ClientHomePage from "./_components/ClientHomePage";
+'use client';
 
-export default async function HomePage({
-  params: { lang },
-}: {
-  params: { lang: Locale };
-}) {
-  const dictionary = await getDictionary(lang);
+import { Suspense } from "react";
+import ClientHomePage from "./_components/ClientHomePage";
+import { useDictionary } from "@/context/DictionaryContext";
+
+function HomePageContent() {
+  const { dictionary } = useDictionary();
+  
+  if (!dictionary) {
+    return null; // Or a loading skeleton
+  }
+  
   return (
       <ClientHomePage dictionary={dictionary} />
+  );
+}
+
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <HomePageContent />
+    </Suspense>
   );
 }
