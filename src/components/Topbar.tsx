@@ -82,7 +82,8 @@ export const Topbar = ({ lang }: { lang: Locale }) => {
 
     const whatsAppLink = settings?.contactPhone ? `https://wa.me/${settings.contactPhone.replace(/\D/g, '')}` : null;
     
-    const publishedLanguages = localizationConfig?.languages.filter(l => l.published) || [];
+    const allLanguages = localizationConfig?.languages || [];
+    const publishedLanguages = allLanguages.filter(l => l.published);
     const publishedCurrencies = currencies.filter(c => c.published) || [];
     const currentCurrencySymbol = publishedCurrencies.find(c => c.code === currency)?.symbol || '$';
 
@@ -106,7 +107,7 @@ export const Topbar = ({ lang }: { lang: Locale }) => {
                 </div>
                 {hasMounted && (
                     <div className="flex items-center gap-1 md:gap-2">
-                        {publishedLanguages.length > 1 && (
+                        {allLanguages.length > 1 && (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" size="sm" className="h-8" style={linkStyle}>
