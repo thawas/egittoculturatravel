@@ -9,10 +9,6 @@ import { Locale } from '@/i18n-config';
 // Initialize Genkit on the server
 const ai = genkit({
   plugins: [googleAI()],
-  // These are not needed for serverless environments
-  // flowStateStore: 'local',
-  // traceStore: 'local',
-  // enableTracingAndMetrics: false,
 });
 
 
@@ -51,7 +47,7 @@ async function generateItinerary(
   `;
 
   const llmResponse = await ai.generate({
-    model: 'gemini-1.5-flash',
+    model: 'googleai/gemini-1.5-flash-latest',
     prompt: prompt,
     output: {
       schema: ItinerarySuggestionSchema,
