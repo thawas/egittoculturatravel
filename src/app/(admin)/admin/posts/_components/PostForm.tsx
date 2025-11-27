@@ -215,9 +215,9 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
              <FormItem>
                 <FormLabel>Featured Image URL</FormLabel>
                 <FormControl>
-                    <Input placeholder="https://example.com/image.jpg" {...field} />
+                    <Input placeholder="https://example.com/image.jpg" {...field} value={field.value || ''} />
                 </FormControl>
-                {watchedImageUrl && (
+                {watchedImageUrl && watchedImageUrl.trim() !== '' && (
                     <div className="mt-2 relative h-48 w-full max-w-sm">
                         <Image src={watchedImageUrl} alt="Featured image preview" fill className="object-contain rounded-md" />
                     </div>
