@@ -47,7 +47,7 @@ async function generateItinerary(
   `;
 
   const llmResponse = await ai.generate({
-    model: 'googleai/gemini-1.5-flash-latest',
+    model: 'gemini-1.5-flash-latest',
     prompt: prompt,
     output: {
       schema: ItinerarySuggestionSchema,
