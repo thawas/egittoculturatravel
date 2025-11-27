@@ -76,8 +76,10 @@ export default function ImageUploader({ initialImageUrl, onUploadComplete, label
   };
   
   const handleRemoveImage = () => {
+      // Set internal state to null to avoid rendering <Image> with empty src
       setImageUrl(null);
       setFilePreview(null);
+      // Propagate an empty string to the parent form
       onUploadComplete('');
        if (fileInputRef.current) {
         fileInputRef.current.value = '';
