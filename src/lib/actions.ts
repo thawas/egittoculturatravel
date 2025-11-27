@@ -109,8 +109,8 @@ export async function deleteSlider(id: string) {
     revalidatePath('/admin/sliders');
 }
 
-export async function deleteTestimonial(testimonialId: string) {
-    await deleteDataTestimonial(testimonialId);
+export async function deleteTestimonial(id: string) {
+    await deleteDataTestimonial(id);
     revalidatePath('/admin/testimonials');
 }
 
