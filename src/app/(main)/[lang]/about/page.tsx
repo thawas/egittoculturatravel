@@ -1,11 +1,16 @@
 
 import Image from 'next/image';
-import { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { Award, Target, Users, Heart } from 'lucide-react';
+import { firestore } from '@/firebase/client';
+import { getDoc, doc } from 'firebase/firestore';
+import { mapDocToData } from '@/lib/utils';
+import { LocalizationString } from '@/lib/definitions';
+import { getDictionary } from '@/lib/get-dictionary';
+import { notFound } from 'next/navigation';
 
 const icons: { [key: string]: React.ElementType } = {
   Award,
@@ -14,15 +19,131 @@ const icons: { [key: string]: React.ElementType } = {
   Heart,
 };
 
+interface AboutPageContent {
+    hero: {
+        subtitle: string;
+        title: string;
+        imageUrl: string;
+    };
+    mission: {
+        title: string;
+        text: string;
+        imageUrl: string;
+    };
+    why_choose_us?: {
+        title: string;
+        points: {
+            icon: string;
+            title: string;
+            description: string;
+        }[];
+    };
+    founder?: {
+        title: string;
+        name: string;
+        text: string;
+        imageUrl: string;
+    };
+    cta: {
+        title: string;
+        subtitle: string;
+    }
+}
+
+async function getPageContent(lang: Locale): Promise<AboutPageContent | null> {
+    const docRef = doc(firestore, 'content', 'about-us-page');
+    try {
+        const docSnap = await getDoc(docRef);
+        if (!docSnap.exists()) {
+            console.error("About page content document ('about-us-page') not found.");
+            return null;
+        }
+
+        const data = mapDocToData<LocalizationString>(docSnap as any);
+        const rawContent = data.value?.[lang] || data.value?.['en'];
+        
+        if (!rawContent) {
+            console.error("About page content is empty for the current language and fallback.");
+            return null;
+        }
+        
+        const sections = rawContent.split('---');
+        const content: any = {};
+        
+        sections.forEach(section => {
+            const lines = section.trim().split('\n');
+            const keyLine = lines[0];
+            if (!keyLine || !keyLine.includes(':')) return;
+
+            const [key, value] = keyLine.split(':').map(s => s.trim());
+            const restOfContent = lines.slice(1).join('\n').trim();
+
+            if (key.includes('.')) {
+                const [mainKey, subKey] = key.split('.');
+                if (!content[mainKey]) content[mainKey] = {};
+                if (subKey === 'points' || subKey === 'founder' || subKey === 'cta') {
+                     // For complex objects, we might need a more robust parser
+                     // For now, this handles simple key-value pairs
+                } else if (subKey) {
+                    content[mainKey][subKey] = value || restOfContent;
+                }
+            } else {
+                 if (restOfContent) {
+                    content[key] = restOfContent;
+                }
+            }
+        });
+
+        // A simplified parser based on the expected structure
+        // This is not a full-fledged YAML/JSON parser but works for the defined format
+        const heroTitle = sections.find(s => s.includes("hero.title:"))?.split(":")[1]?.trim() || '';
+        const heroSubtitle = sections.find(s => s.includes("hero.subtitle:"))?.split(":")[1]?.trim() || '';
+        const heroImageUrl = sections.find(s => s.includes("hero.imageUrl:"))?.split(":")[1]?.trim() || '';
+        
+        const missionTitle = sections.find(s => s.includes("mission.title:"))?.split(":")[1]?.trim() || '';
+        const missionImageUrl = sections.find(s => s.includes("mission.imageUrl:"))?.split(":")[1]?.trim() || '';
+        const missionText = sections.find(s => s.startsWith("mission.text:"))?.substring("mission.text:".length).trim() || '';
+
+        const whyChooseUsTitle = sections.find(s => s.includes("why_choose_us.title:"))?.split(":")[1]?.trim() || '';
+        const whyChooseUsPointsRaw = sections.find(s => s.startsWith("why_choose_us.points:"))?.substring("why_choose_us.points:".length).trim();
+        const whyChooseUsPoints = whyChooseUsPointsRaw ? JSON.parse(whyChooseUsPointsRaw) : [];
+        
+        const founderTitle = sections.find(s => s.includes("founder.title:"))?.split(":")[1]?.trim() || '';
+        const founderName = sections.find(s => s.includes("founder.name:"))?.split(":")[1]?.trim() || '';
+        const founderImageUrl = sections.find(s => s.includes("founder.imageUrl:"))?.split(":")[1]?.trim() || '';
+        const founderText = sections.find(s => s.startsWith("founder.text:"))?.substring("founder.text:".length).trim() || '';
+        
+        const ctaTitle = sections.find(s => s.includes("cta.title:"))?.split(":")[1]?.trim() || '';
+        const ctaSubtitle = sections.find(s => s.includes("cta.subtitle:"))?.split(":")[1]?.trim() || '';
+
+
+        return {
+            hero: { title: heroTitle, subtitle: heroSubtitle, imageUrl: heroImageUrl },
+            mission: { title: missionTitle, text: missionText, imageUrl: missionImageUrl },
+            why_choose_us: { title: whyChooseUsTitle, points: whyChooseUsPoints },
+            founder: { title: founderTitle, name: founderName, text: founderText, imageUrl: founderImageUrl },
+            cta: { title: ctaTitle, subtitle: ctaSubtitle }
+        };
+
+    } catch (error) {
+        console.error("Error fetching or parsing 'about-us-page' content:", error);
+        return null;
+    }
+}
+
+
 export default async function AboutPage({ params: { lang } }: { params: { lang: Locale } }) {
     const dictionary = await getDictionary(lang);
-    const content = dictionary.about_page;
+    const content = await getPageContent(lang);
 
     if (!content) {
         return (
             <div className="container mx-auto py-12 px-4 text-center">
-                <p>The about page content could not be loaded.</p>
-                <p>Please check your dictionary file for the 'about_page' section.</p>
+                <h1 className="text-3xl font-bold">About Us</h1>
+                <p className="mt-4 text-muted-foreground">The content for this page is not available yet. Please check back later or contact us for more information.</p>
+                 <Button asChild className="mt-8">
+                    <Link href={`/${lang}`}>Back to Home</Link>
+                </Button>
             </div>
         );
     }
@@ -144,4 +265,3 @@ export default async function AboutPage({ params: { lang } }: { params: { lang: 
         </div>
     );
 }
-

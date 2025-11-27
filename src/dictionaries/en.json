@@ -79,53 +79,6 @@
             "view_all_button": "View All Articles"
         }
     },
-    "about_page": {
-        "hero": {
-            "subtitle": "Our Journey",
-            "title": "Crafting Unforgettable Egyptian Adventures",
-            "imageUrl": "https://picsum.photos/seed/team-photo/1200/800"
-        },
-        "mission": {
-            "title": "Our Mission",
-            "text": "At Egitto Cultura Travel, our mission is to unveil the magic of Egypt by creating authentic, immersive, and personalized travel experiences. We believe that travel should be more than just visiting a place; it should be about connecting with its history, culture, and people. We are committed to sustainable tourism, supporting local communities, and ensuring that every journey with us leaves a lasting, positive impact.",
-            "imageUrl": "https://picsum.photos/seed/mission-image/1200/800"
-        },
-        "why_choose_us": {
-            "title": "Why Choose Egitto Cultura Travel?",
-            "points": [
-                {
-                    "icon": "Award",
-                    "title": "Local Expertise",
-                    "description": "Our team consists of passionate Egyptologists and travel experts who live and breathe Egyptian culture."
-                },
-                {
-                    "icon": "Users",
-                    "title": "Personalized Service",
-                    "description": "From the moment you inquire, we tailor every detail to your interests, budget, and travel style."
-                },
-                {
-                    "icon": "Heart",
-                    "title": "Authentic Experiences",
-                    "description": "We go beyond the typical tourist spots to offer you a genuine taste of Egypt's rich heritage and daily life."
-                },
-                {
-                    "icon": "Target",
-                    "title": "Commitment to Quality",
-                    "description": "We partner with the best hotels, guides, and transport services to ensure your safety and comfort."
-                }
-            ]
-        },
-        "founder": {
-            "title": "A Word From Our Founder",
-            "name": "Ismail Ahmed",
-            "text": "I founded Egitto Cultura Travel out of a deep love for my homeland and a desire to share its timeless wonders with the world. Having spent years guiding travelers through the bustling streets of Cairo and the serene temples of the Nile, I realized that the most memorable trips are those that create a real connection. My vision is to create more than just tours; we create stories, friendships, and memories that last a lifetime. We welcome you to join our family and discover the true soul of Egypt.",
-            "imageUrl": "https://picsum.photos/seed/founder-portrait/400/400"
-        },
-        "cta": {
-            "title": "Ready for Your Adventure?",
-            "subtitle": "Let's start planning your unforgettable journey through Egypt. Explore our tours or contact us for a custom itinerary."
-        }
-    },
     "footer": {
         "rights": "All rights reserved",
         "description": "Your expert travel agency for custom tours in the heart of Egypt.",

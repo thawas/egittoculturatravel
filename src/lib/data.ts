@@ -1,7 +1,7 @@
 
 'use server';
 
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { mapDocToData } from './utils';
@@ -241,14 +241,6 @@ export async function getSubscribers(): Promise<Subscriber[]> {
     }
 }
 
-export async function saveSubscriber(subscriberData: Partial<Subscriber>) {
-    const { adminDb } = await getAdminServices();
-    await adminDb.collection("subscribers").add({
-        ...subscriberData,
-        subscribedAt: FieldValue.serverTimestamp(),
-    });
-}
-
 // Orders
 export async function getOrders(): Promise<Order[]> {
     const { adminDb } = await getAdminServices();
@@ -302,11 +294,6 @@ export async function getUsers(): Promise<UserProfile[]> {
         console.error("Error getting users:", e);
         return [];
     }
-}
-
-export async function deleteContentAction(id: string) {
-    const { adminDb } = await getAdminServices();
-    await adminDb.doc(`content/${id}`).delete();
 }
 
 export async function saveSiteSettings(settings: Partial<SiteSettings>) {

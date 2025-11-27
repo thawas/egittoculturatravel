@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { LocalizationString, Language } from '@/lib/definitions';
-import { saveContentAction } from '@/lib/actions';
+import { saveContentClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
@@ -59,7 +59,7 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
   const processSubmit = (values: ContentFormValues) => {
     startTransition(async () => {
         try {
-            await saveContentAction(values, contentItem?.id);
+            await saveContentClient(values, contentItem?.id);
             toast({
                 title: "Success",
                 description: `Content string has been ${contentItem ? 'updated' : 'created'}.`,
@@ -86,7 +86,7 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
             <FormItem>
               <FormLabel>Key</FormLabel>
               <FormControl>
-                <Input placeholder='e.g., about-page-title' {...field} disabled={!!contentItem}/>
+                <Input placeholder='e.g., about-us-page' {...field} disabled={!!contentItem}/>
               </FormControl>
               <FormDescription>A unique identifier for this content string. Cannot be changed after creation.</FormDescription>
               <FormMessage />
@@ -110,7 +110,7 @@ export default function ContentForm({ contentItem, languages, onFormSubmit }: Co
                     <FormControl>
                       <Textarea placeholder={`Translated text in ${lang.name}`} {...field} value={field.value || ''} rows={15} />
                     </FormControl>
-                     <FormDescription>For pages like 'About Us', use this format: title: [Title text] --- imageUrl: [URL] --- [Main content text starts here...]</FormDescription>
+                     <FormDescription>Use Markdown for formatting. For pages, you can use a format like: `title: [Title text]\n---\nimageUrl: [URL]\n---\n[Main content text starts here...]`</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

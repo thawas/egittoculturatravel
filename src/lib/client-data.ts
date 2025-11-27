@@ -155,7 +155,7 @@ export async function saveContentClient(contentData: Partial<LocalizationString>
        if (!contentData.key) throw new Error("Key is required for new content.");
        id = contentData.key;
     }
-    const dataToSave = { value: contentData.value };
+    const dataToSave = { value: contentData.value, key: contentData.key };
     return saveDocument('content', dataToSave, id);
 }
 export async function deleteContentClient(id: string) {

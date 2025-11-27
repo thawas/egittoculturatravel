@@ -3,9 +3,22 @@
 
 import { revalidatePath } from 'next/cache';
 import { 
-    getTours,
+    getTours as getDataTours,
+    getPosts as getDataPosts,
+    deleteTour as deleteDataTour,
+    deletePost as deleteDataPost,
+    deleteCategory as deleteDataCategory,
+    deleteSlider as deleteDataSlider,
+    deleteTestimonial as deleteDataTestimonial,
+    deleteLocalization as deleteDataLocalization,
+    getOrders as getDataOrders,
+    getSiteSettings,
+    getSubscribers,
+    getUsers,
+    saveUser,
+    getLocalizationConfig,
 } from './data';
-import { Tour } from './definitions';
+import { Tour, Testimonial, Post, Category, Slider, SiteSettings, Subscriber, Order, LocalizationConfig, Language } from './definitions';
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { getAdminServices } from '@/firebase/admin';
@@ -20,7 +33,7 @@ const ai = genkit({
 
 export async function generateItinerary(prompt: string, tours: Tour[], lang: string): Promise<string> {
     console.log('[AI DEBUG] Generating itinerary for prompt:', prompt);
-    const modelName = 'gemini-2.5-flash';
+    const modelName = 'gemini-1.5-flash';
     console.log(`[AI DEBUG] Using model: ${modelName}`);
 
     const model = googleAI.model(modelName);
@@ -72,6 +85,44 @@ export async function generateItinerary(prompt: string, tours: Tour[], lang: str
     }
 }
 
+export async function getTours(includeAll: boolean = false): Promise<Tour[]> {
+    return getDataTours(includeAll);
+}
+
+export async function deleteTour(id: string) {
+    await deleteDataTour(id);
+    revalidatePath('/admin/tours');
+}
+
+export async function deletePost(id: string) {
+    await deleteDataPost(id);
+    revalidatePath('/admin/posts');
+}
+
+export async function deleteCategory(id: string) {
+    await deleteDataCategory(id);
+    revalidatePath('/admin/categories');
+}
+
+export async function deleteSlider(id: string) {
+    await deleteDataSlider(id);
+    revalidatePath('/admin/sliders');
+}
+
+export async function deleteTestimonial(testimonialId: string) {
+    await deleteDataTestimonial(testimonialId);
+    revalidatePath('/admin/testimonials');
+}
+
+export async function deleteLocalization(key: string) {
+    await deleteDataLocalization(key);
+    revalidatePath('/admin/localization');
+}
+
+export async function getOrders(): Promise<Order[]> {
+    return getDataOrders();
+}
+
 export async function incrementPageVisit() {
     try {
         const { adminDb } = await getAdminServices();
@@ -115,9 +166,17 @@ export async function saveSubscriber(email: string) {
 export async function deleteContentAction(id: string) {
     const { adminDb } = await getAdminServices();
     await adminDb.doc(`content/${id}`).delete();
+    revalidatePath('/admin/content');
 }
 
-export async function deleteTestimonial(testimonialId: string) {
+export async function saveContentAction(contentData: Partial<LocalizationString>, id?: string) {
     const { adminDb } = await getAdminServices();
-    await adminDb.doc(`testimonials/${testimonialId}`).delete();
+    if (!id) {
+       if (!contentData.key) throw new Error("Key is required for new content.");
+       id = contentData.key;
+    }
+    const dataToSave = { value: contentData.value };
+    await adminDb.collection('content').doc(id).set(dataToSave, { merge: true });
+    revalidatePath('/admin/content');
+    revalidatePath(`/about`); // Revalidate about page
 }
