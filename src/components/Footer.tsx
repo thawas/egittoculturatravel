@@ -52,7 +52,7 @@ export const Footer = ({ lang }: { lang: Locale }) => {
   }
 
   const siteName = settings?.siteName || "Egitto Cultura Travel";
-  const logoUrl = settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE-White-1024x357.png";
+  const logoUrl = settings?.footerLogoUrl || settings?.logoUrl || "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE-White-1024x357.png";
   
   const form = useForm<SubscriberFormValues>({
     resolver: zodResolver(formSchema),

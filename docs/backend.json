@@ -191,6 +191,8 @@
         "metaDescription": { "type": "string" },
         "displaySiteName": { "type": "boolean" },
         "logoUrl": { "type": "string", "format": "uri" },
+        "footerLogoUrl": { "type": "string", "format": "uri" },
+        "faviconUrl": { "type": "string", "format": "uri", "description": "URL of the site favicon." },
         "logoAltText": { "type": "string" },
         "contactEmail": { "type": "string", "format": "email" },
         "contactPhone": { "type": "string" },
@@ -233,7 +235,14 @@
         "languages": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "object",
+            "properties": {
+                "code": { "type": "string" },
+                "name": { "type": "string" },
+                "direction": { "type": "string" },
+                "published": { "type": "boolean" }
+            },
+            "required": ["code", "name"]
           }
         },
         "currencies": {
@@ -243,7 +252,8 @@
             "properties": {
               "code": { "type": "string" },
               "symbol": { "type": "string" },
-              "rate": { "type": "number" }
+              "rate": { "type": "number" },
+              "published": { "type": "boolean" }
             },
             "required": ["code", "symbol", "rate"]
           }
@@ -383,5 +393,3 @@
     "/visits/{visitId}": { "schema": { "$ref": "#/entities/Visit" }, "description": "Stores daily page visit counts." }
   }
 }
-
-    

@@ -57,7 +57,7 @@ export default function LoginPage() {
 
   // Only render FirebaseUI if auth is available and user is not logged in
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen flex flex-col items-center justify-center">
        <div 
             className="absolute inset-0 bg-cover bg-center" 
             style={{ 
@@ -66,7 +66,7 @@ export default function LoginPage() {
             }}
             data-ai-hint="abstract geometric"
         ></div>
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center p-4">
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center justify-center p-4">
         <div className="mb-8 flex justify-center">
           {settingsLoading ? (
             <div className="h-32 w-[360px] bg-muted rounded-md animate-pulse"></div>
@@ -82,7 +82,7 @@ export default function LoginPage() {
             )
           )}
         </div>
-        <Card className="w-full max-w-md bg-background/80 backdrop-blur-sm border-white/20">
+        <Card className="w-full bg-background/80 backdrop-blur-sm border-white/20">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Admin Sign In</CardTitle>
             <CardDescription>
@@ -94,9 +94,10 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </div>
-       <div className="absolute bottom-4 right-4 z-10 text-xs text-center text-gray-500">
+       <div className="relative z-10 mt-8 text-xs text-center text-gray-500">
             Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
         </div>
     </div>
   );
 }
+

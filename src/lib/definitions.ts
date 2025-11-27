@@ -90,6 +90,7 @@ export interface SiteSettings {
     metaDescription?: string;
     displaySiteName?: boolean;
     logoUrl?: string;
+    footerLogoUrl?: string;
     faviconUrl?: string;
     logoAltText?: string;
     contactEmail?: string;
