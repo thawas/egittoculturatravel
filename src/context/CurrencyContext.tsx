@@ -32,12 +32,12 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
 
             const fetchedCurrencies = (localizationSnap.exists() ? (localizationSnap.data() as LocalizationConfig).currencies : []) || [];
             const fetchedDefaultCurrency = (settingsSnap.exists() ? (settingsSnap.data() as SiteSettings).defaultCurrency : 'usd') || 'usd';
-
-            setAllCurrencies(fetchedCurrencies);
+            
+            const publishedCurrencies = fetchedCurrencies.filter(c => c.published);
+            setAllCurrencies(publishedCurrencies);
             setDefaultCurrency(fetchedDefaultCurrency);
             
             const storedCurrency = localStorage.getItem('currency');
-            const publishedCurrencies = fetchedCurrencies.filter(c => c.published);
 
             if(storedCurrency && publishedCurrencies.some(c => c.code === storedCurrency)) {
                  setCurrencyState(storedCurrency);
