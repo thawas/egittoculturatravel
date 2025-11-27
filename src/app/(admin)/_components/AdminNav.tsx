@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -25,13 +24,11 @@ import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useAuthorizedUser } from '@/hooks/useAdminUser';
 
-export function AdminNav() {
+export function AdminNav({ role }: { role: string | null }) {
   const pathname = usePathname();
   const { auth } = useFirebase();
   const router = useRouter();
-  const { role } = useAuthorizedUser();
 
   const handleSignOut = async () => {
     if (auth) {

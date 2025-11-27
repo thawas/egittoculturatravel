@@ -116,7 +116,7 @@ export default function AdminLayout({
           </SheetTrigger>
           <SheetContent side="left" className="p-0">
              <div onClick={() => setMobileMenuOpen(false)}>
-                <AdminNav />
+                <AdminNav role={role} />
             </div>
           </SheetContent>
         </Sheet>
@@ -131,7 +131,7 @@ export default function AdminLayout({
           className="min-h-screen w-full rounded-lg border"
         >
           <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-            <AdminNav />
+            <AdminNav role={role} />
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize={80} className="flex flex-col">
