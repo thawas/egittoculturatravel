@@ -19,8 +19,22 @@ interface LogEntry {
 type ContentType = 'tours' | 'posts' | 'categories';
 
 function slugify(text: string): string {
-    if (!text) return '';
+  if (!text) return '';
 
+  const isArabic = /[\u0600-\u06FF]/.test(text);
+
+  if (isArabic) {
+    return text
+      .toString()
+      .trim()
+      .replace(/\s+/g, '-') // Replace spaces with -
+      .replace(/[^\w\u0600-\u06FF\-]/g, '') // Remove all non-word chars except Arabic and hyphen
+      .replace(/\-\-+/g, '-') // Replace multiple - with single -
+      .replace(/^-+/, '') // Trim - from start
+      .replace(/-+$/, '') // Trim - from end
+      .substring(0, 75);
+  } else {
+    // Latin character slugification
     const a = 'àáâäæãåāăąçćčđďèéêëēėęěğǵḧîïíīįìłḿñńǹňôöòóœøōõőṕŕřßśšşșťțûüùúūǘůűųẃẍÿýžźż·/_,:;'
     const b = 'aaaaaaaaaacccddeeeeeeeegghiiiiiilmnnnnoooooooooprrsssssttuuuuuuuuuwxyyzzz------'
     const p = new RegExp(a.split('').join('|'), 'g')
@@ -34,6 +48,7 @@ function slugify(text: string): string {
         .replace(/^-+/, '') // Trim - from start of text
         .replace(/-+$/, '') // Trim - from end of text
         .substring(0, 75);
+  }
 }
 
 export default function SlugGeneratorPage() {
@@ -137,7 +152,7 @@ export default function SlugGeneratorPage() {
         <Info className="h-4 w-4" />
         <AlertTitle>How this works</AlertTitle>
         <AlertDescription>
-          This tool will scan your Tours, Posts, or Categories. If a document has a title in a specific language but is missing the corresponding slug, it will generate one. It automatically checks for duplicates and adds a number (e.g., `-2`) to ensure every slug is unique.
+          This tool will scan your Tours, Posts, or Categories. If a document has a title in a specific language but is missing the corresponding slug, it will generate one. It automatically checks for duplicates and adds a number (e.g., `-2`) to ensure every slug is unique. Arabic slugs will be generated in Arabic characters.
         </AlertDescription>
       </Alert>
       
@@ -152,7 +167,7 @@ export default function SlugGeneratorPage() {
                 <Button onClick={() => handleMigration(type)} disabled={isPending}>
                     {isPending && activeMigration === type ? (
                         <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Working...</>
-                    ) : `Generate for ${type}`}
+                    ) : `Generate Slugs for ${type}`}
                 </Button>
                 </CardContent>
             </Card>
@@ -161,7 +176,10 @@ export default function SlugGeneratorPage() {
       
       {logs.length > 0 && (
          <Card className="mt-8">
-            <CardHeader><CardTitle>Log</CardTitle></CardHeader>
+            <CardHeader>
+                <CardTitle>Migration Report</CardTitle>
+                <CardDescription>A log of the slug generation process.</CardDescription>
+            </CardHeader>
             <CardContent>
                 <ScrollArea className="h-72 w-full rounded-md border bg-muted/50 p-4 font-mono text-xs">
                     {logs.map((log, index) => (
