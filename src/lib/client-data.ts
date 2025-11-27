@@ -8,8 +8,6 @@ import { mapDocToData } from './utils';
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
-import { uploadImageToServer } from './actions';
-
 
 // Helper function to remove undefined values from an object
 function removeUndefinedValues(obj: any): any {
@@ -55,40 +53,14 @@ async function deleteDocument(collectionName: string, id: string): Promise<void>
 }
 
 
-// --- Smart Image Migration Logic ---
-async function migrateExternalImage(imageUrl: string, docId: string, fieldName: string): Promise<{ newUrl: string, backupUrl: string }> {
-    if (!imageUrl || !imageUrl.startsWith('http') || imageUrl.includes('firebasestorage.googleapis.com')) {
-        return { newUrl: imageUrl, backupUrl: '' }; // Not an external URL that needs migration
-    }
-
-    console.warn(`Image migration on the client is not supported. Skipping migration for ${imageUrl}. Please upload the image manually.`);
-    return { newUrl: imageUrl, backupUrl: '' }; 
-}
-
-
 // Tour Client Actions
 export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
-    const docId = id || `new-tour-${Date.now()}`;
     const dataToSave: any = { ...tourData };
     
-    // --- Smart Image Migration ---
-    if (dataToSave.imageUrl && dataToSave.imageUrl.startsWith('http')) {
-        const { newUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'tour-imageUrl');
-        dataToSave.imageUrl = newUrl;
-    }
     if (dataToSave.gallery && typeof dataToSave.gallery === 'string') {
         dataToSave.gallery = dataToSave.gallery.split('\n').filter(s => s.trim());
     }
-    if (dataToSave.gallery && Array.isArray(dataToSave.gallery)) {
-        const migratedGallery = await Promise.all(
-            dataToSave.gallery.map((url: string, index: number) => 
-                migrateExternalImage(url, docId, `tour-gallery-${index}`).then(res => res.newUrl)
-            )
-        );
-        dataToSave.gallery = migratedGallery;
-    }
-    // --- End Smart Image Migration ---
-
+    
     if (dataToSave.itinerary && typeof dataToSave.itinerary !== 'string') {
         dataToSave.itinerary = JSON.stringify(dataToSave.itinerary);
     }
@@ -119,14 +91,7 @@ export async function deleteTourClient(id: string) {
 
 // Post Client Actions
 export async function savePostClient(postData: Partial<Post>, id?: string) {
-    const docId = id || `new-post-${Date.now()}`;
     const dataToSave: any = { ...postData };
-     // --- Smart Image Migration ---
-    if (dataToSave.imageUrl && dataToSave.imageUrl.startsWith('http')) {
-        const { newUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'post-imageUrl');
-        dataToSave.imageUrl = newUrl;
-    }
-    // --- End Smart Image Migration ---
 
     if (!id) {
       dataToSave.createdAt = serverTimestamp();
@@ -150,18 +115,11 @@ export async function deleteCategoryClient(id: string) {
 
 // Slider Client Actions
 export async function saveSliderClient(sliderData: Partial<Slider>, id?: string) {
-     const docId = id || `new-slider-${Date.now()}`;
      const dataToSave: any = {
         ...sliderData,
         order: Number(sliderData.order) || 0,
         overlayOpacity: Number(sliderData.overlayOpacity) || 0,
     };
-     // --- Smart Image Migration ---
-    if (dataToSave.imageUrl && dataToSave.imageUrl.startsWith('http')) {
-        const { newUrl } = await migrateExternalImage(dataToSave.imageUrl, docId, 'slider-imageUrl');
-        dataToSave.imageUrl = newUrl;
-    }
-    // --- End Smart Image Migration ---
     return saveDocument('sliders', dataToSave, id);
 }
 export async function deleteSliderClient(id: string) {
@@ -179,14 +137,6 @@ export async function deleteTestimonialClient(id: string) {
 // Settings Client Actions
 export async function saveSiteSettingsClient(settingsData: Partial<SiteSettings>) {
     const dataToSave: any = { ...settingsData };
-     // --- Smart Image Migration for settings ---
-    const imageFields: (keyof SiteSettings)[] = ['logoUrl', 'footerLogoUrl', 'faviconUrl', 'aiTripImageUrl'];
-    for (const field of imageFields) {
-        if (dataToSave[field] && typeof dataToSave[field] === 'string' && dataToSave[field].startsWith('http')) {
-            const { newUrl } = await migrateExternalImage(dataToSave[field] as string, 'site-settings', field);
-            dataToSave[field] = newUrl;
-        }
-    }
     return saveDocument('settings', dataToSave, 'site');
 }
 
@@ -271,35 +221,52 @@ export async function saveGalleryImageClient(
     return { error: true };
   }
 
-  callbacks.onProgress(5); // Progress for auth check
-  callbacks.onStatusChange('Uploading to Server...');
+  callbacks.onProgress(5);
+  callbacks.onStatusChange('Uploading to Storage...');
   
-  const formData = new FormData();
-  formData.append('file', file);
+  const storageRef = ref(storage, `gallery-images/${Date.now()}-${file.name}`);
+  const uploadTask = uploadBytesResumable(storageRef, file);
 
-  try {
-    const { downloadURL } = await uploadImageToServer(formData);
-    callbacks.onProgress(90); // Progress after server upload
-    callbacks.onStatusChange('Creating database record...');
-    
-    const dataToSave: Partial<GalleryImage> = {
-      ...imageData,
-      originalUrl: downloadURL,
-      thumbnailUrl: downloadURL, // Assuming same for now
-      title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
-      createdAt: id ? undefined : serverTimestamp(),
-    };
-    
-    const docId = await saveDocument('gallery-images', dataToSave, id);
-    callbacks.onProgress(100);
-    callbacks.onStatusChange('Complete!');
-    return { docId };
-
-  } catch (serverError) {
-    console.error("Server action upload failed:", serverError);
-    callbacks.onStatusChange(`Error: ${(serverError as Error).message}`);
-    return { error: true };
-  }
+  return new Promise((resolve) => {
+    uploadTask.on('state_changed', 
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 90; // Upload is 90% of the work
+        callbacks.onProgress(5 + progress);
+      }, 
+      (error) => {
+        console.error("Upload failed:", error);
+        let errorMessage = "Upload failed. Check console for details.";
+        if (error.code === 'storage/unauthorized') {
+            errorMessage = "Permission denied. Check your Storage security rules.";
+        }
+        callbacks.onStatusChange(`Error: ${errorMessage}`);
+        resolve({ error: true });
+      }, 
+      async () => {
+        try {
+            callbacks.onStatusChange('Creating database record...');
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            
+            const dataToSave: Partial<GalleryImage> = {
+              ...imageData,
+              originalUrl: downloadURL,
+              thumbnailUrl: downloadURL,
+              title: imageData.title?.en ? imageData.title : { en: file.name.split('.').slice(0, -1).join('.') },
+              createdAt: id ? undefined : serverTimestamp(),
+            };
+            
+            const docId = await saveDocument('gallery-images', dataToSave, id);
+            callbacks.onProgress(100);
+            callbacks.onStatusChange('Complete!');
+            resolve({ docId });
+        } catch (dbError) {
+            console.error("Firestore save failed:", dbError);
+            callbacks.onStatusChange(`Error: Failed to save image record to database.`);
+            resolve({ error: true });
+        }
+      }
+    );
+  });
 }
 
 
