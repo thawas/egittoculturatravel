@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -8,7 +9,10 @@ import { UploadCloud, X, CheckCircle, AlertCircle, Loader2 } from 'lucide-react'
 import Image from 'next/image';
 import { Input } from '@/components/ui/input';
 import { DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { uploadImageAction } from '@/lib/upload-action';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import { app } from '@/firebase/client';
+import { saveDocument } from '@/lib/client-data';
+import { GalleryImage } from '@/lib/definitions';
 
 interface FileUpload {
   file: File;
@@ -30,6 +34,8 @@ const statusText: Record<FileUpload['status'], string> = {
     error: 'Error'
 }
 
+const storage = getStorage(app);
+
 export default function MultiImageUploader({ onUploadComplete, onClose }: MultiImageUploaderProps) {
   const [files, setFiles] = useState<FileUpload[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -50,42 +56,63 @@ export default function MultiImageUploader({ onUploadComplete, onClose }: MultiI
   const handleRemoveFile = (fileName: string) => {
     setFiles(prev => prev.filter(f => f.file.name !== fileName));
   };
+  
+  const uploadFile = (fileUpload: FileUpload): Promise<{ success: boolean; error?: string }> => {
+      return new Promise((resolve) => {
+        const file = fileUpload.file;
+        const filePath = `gallery-images/${Date.now()}-${file.name}`;
+        const storageRef = ref(storage, filePath);
+        const uploadTask = uploadBytesResumable(storageRef, file);
+
+        uploadTask.on('state_changed', 
+          (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            setFiles(prev => prev.map(f => f.file.name === file.name ? { ...f, status: 'uploading', progress: progress } : f));
+          }, 
+          (error) => {
+            console.error("Upload failed:", error);
+            setFiles(prev => prev.map(f => f.file.name === file.name ? { ...f, status: 'error', error: error.message } : f));
+            resolve({ success: false, error: error.message });
+          }, 
+          async () => {
+            try {
+              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+              const imageDoc: Partial<GalleryImage> = {
+                originalUrl: downloadURL,
+                thumbnailUrl: downloadURL,
+                title: { en: file.name.split('.').slice(0, -1).join('.') },
+                createdAt: new Date().toISOString(),
+              };
+              await saveDocument('gallery-images', imageDoc);
+              setFiles(prev => prev.map(f => f.file.name === file.name ? { ...f, status: 'complete', progress: 100 } : f));
+              resolve({ success: true });
+            } catch (saveError) {
+               console.error("Firestore save failed:", saveError);
+               const errorMessage = (saveError as Error).message;
+               setFiles(prev => prev.map(f => f.file.name === file.name ? { ...f, status: 'error', error: errorMessage } : f));
+               resolve({ success: false, error: errorMessage });
+            }
+          }
+        );
+      });
+  }
 
   const handleUpload = async () => {
-    const filesToUpload = files.filter(f => f.status !== 'complete');
+    const filesToUpload = files.filter(f => f.status === 'waiting' || f.status === 'error');
     if (filesToUpload.length === 0) {
-      toast({ variant: 'destructive', title: 'No new files selected' });
+      toast({ variant: 'destructive', title: 'No new files to upload' });
       return;
     }
 
     setIsUploading(true);
 
-    const uploadPromises = filesToUpload.map(async (fileUpload) => {
-        setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'uploading', progress: 50 } : f));
-        
-        const formData = new FormData();
-        formData.append('file', fileUpload.file);
-        
-        try {
-            const result = await uploadImageAction(formData);
-            if (result.error) {
-                throw new Error(result.error);
-            }
-            setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'complete', progress: 100 } : f));
-            return { fileName: fileUpload.file.name, error: false };
-        } catch (error) {
-            console.error("Upload process failed for", fileUpload.file.name, error);
-            setFiles(prev => prev.map(f => f.file.name === fileUpload.file.name ? { ...f, status: 'error', error: (error as Error).message || 'Upload failed' } : f));
-            return { fileName: fileUpload.file.name, error: true };
-        }
-    });
-
+    const uploadPromises = filesToUpload.map(uploadFile);
     const results = await Promise.all(uploadPromises);
     
     setIsUploading(false);
     
-    const successfulUploads = results.filter(r => r && !r.error);
-    const failedUploads = results.filter(r => r && r.error);
+    const successfulUploads = results.filter(r => r.success);
+    const failedUploads = results.filter(r => !r.success);
 
     if (successfulUploads.length > 0) {
         toast({

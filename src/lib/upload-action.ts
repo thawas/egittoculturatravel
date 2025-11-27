@@ -1,48 +1,12 @@
 
 'use server';
 
-import { getAdminServices } from '@/firebase/admin';
-import { saveDocument } from '@/lib/data';
-import { GalleryImage } from './definitions';
+// This file is deprecated. The upload logic has been moved to the client-side
+// MultiImageUploader component to handle authentication more reliably in the
+// development environment.
 
 export async function uploadImageAction(formData: FormData): Promise<{ url?: string; error?: string }> {
-    try {
-        const file = formData.get('file') as File;
-        if (!file) {
-            throw new Error('No file provided.');
-        }
-
-        const { adminStorage } = await getAdminServices();
-        const bucket = adminStorage.bucket();
-        const filePath = `gallery-images/${Date.now()}-${file.name}`;
-        const fileUpload = bucket.file(filePath);
-
-        const fileBuffer = Buffer.from(await file.arrayBuffer());
-
-        await fileUpload.save(fileBuffer, {
-            metadata: {
-                contentType: file.type,
-            },
-        });
-
-        await fileUpload.makePublic();
-        const publicUrl = fileUpload.publicUrl();
-        
-        const imageDoc: Partial<GalleryImage> = {
-            originalUrl: publicUrl,
-            thumbnailUrl: publicUrl,
-            title: { en: file.name.split('.').slice(0, -1).join('.') },
-            createdAt: new Date().toISOString(),
-        };
-
-        await saveDocument('gallery-images', imageDoc);
-
-        return { url: publicUrl };
-
-    } catch (error: any) {
-        console.error('Upload Action Error:', error);
-        return { error: error.message || 'Failed to upload image.' };
-    }
+    return { error: "This server action is deprecated. Use the client-side uploader." };
 }
 
 export async function fetchImageAction(imageUrl: string): Promise<{
