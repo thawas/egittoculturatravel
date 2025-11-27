@@ -24,6 +24,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SiteSettings } from '@/lib/definitions';
 import { getSiteSettingsClient } from '@/lib/client-data';
+import { Separator } from '@/components/ui/separator';
 
 
 const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: () => void; }) => {
@@ -59,7 +60,7 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
     );
 
     const NavGroupHeading = ({ children }: { children: React.ReactNode }) => (
-        <h4 className="px-4 pt-4 pb-2 text-sm font-semibold text-muted-foreground">{children}</h4>
+        <h4 className="px-4 py-2 text-sm font-semibold rounded-md bg-muted text-muted-foreground">{children}</h4>
     );
 
     const NavLinkBlank = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -97,36 +98,31 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
                     <>
                         <NavLink href="/admin" exact={true}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</NavLink>
                         <NavLink href="/admin/tours"><ShipWheel className="mr-2 h-4 w-4" />Tours</NavLink>
+                        <NavLink href="/admin/categories"><Palette className="mr-2 h-4 w-4" />Categories</NavLink>
                         <NavLink href="/admin/gallery/images"><FolderKanban className="mr-2 h-4 w-4" />Gallery</NavLink>
                         <NavLink href="/admin/posts"><Newspaper className="mr-2 h-4 w-4" />Posts</NavLink>
+                        <Separator className="my-2" />
                     </>
                 )}
 
                 {['admin', 'editor'].includes(role || '') && (
                     <div>
-                        <NavGroupHeading>CMS</NavGroupHeading>
-                        <div className="grid items-start gap-1">
+                        <NavGroupHeading>Site CMS</NavGroupHeading>
+                        <div className="grid items-start gap-1 mt-1">
                             <NavLink href="/admin/content/about"><Info className="mr-2 h-4 w-4" />About Page</NavLink>
                             <NavLink href="/admin/content" exact={true}><BookType className="mr-2 h-4 w-4" />Content Strings</NavLink>
-                        </div>
-                    </div>
-                )}
-                
-                {['admin', 'editor'].includes(role || '') && (
-                     <div>
-                        <NavGroupHeading>Site Content</NavGroupHeading>
-                        <div className="grid items-start gap-1">
-                            <NavLink href="/admin/categories"><Palette className="mr-2 h-4 w-4" />Categories</NavLink>
-                            <NavLink href="/admin/sliders"><FileImage className="mr-2 h-4 w-4" />Sliders</NavLink>
+                             <NavLink href="/admin/sliders"><FileImage className="mr-2 h-4 w-4" />Sliders</NavLink>
                             <NavLink href="/admin/testimonials"><Star className="mr-2 h-4 w-4" />Testimonials</NavLink>
                         </div>
                     </div>
                 )}
+                
+                <Separator className="my-2" />
 
                 {['admin', 'editor'].includes(role || '') && (
                      <div>
                         <NavGroupHeading>Audience</NavGroupHeading>
-                        <div className="grid items-start gap-1">
+                        <div className="grid items-start gap-1 mt-1">
                             <NavLink href="/admin/subscribers"><Users className="mr-2 h-4 w-4" />Subscribers</NavLink>
                             <NavLink href="/admin/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</NavLink>
                         </div>
@@ -135,15 +131,18 @@ const AdminNav = ({ role, onLinkClick }: { role: string | null; onLinkClick?: ()
 
 
                 {role === 'admin' && (
-                     <div>
-                        <NavGroupHeading>Administration</NavGroupHeading>
-                        <div className="grid items-start gap-1">
-                            <NavLink href="/admin/users"><UserCog className="mr-2 h-4 w-4" />Users</NavLink>
-                            <NavLink href="/admin/localization"><Languages className="mr-2 h-4 w-4" />Localization</NavLink>
-                            <NavLink href="/admin/tools"><Wrench className="mr-2 h-4 w-4" />Tools</NavLink>
-                            <NavLink href="/admin/settings"><Settings className="mr-2 h-4 w-4" />Settings</NavLink>
+                     <>
+                        <Separator className="my-2" />
+                        <div>
+                            <NavGroupHeading>Administration</NavGroupHeading>
+                            <div className="grid items-start gap-1 mt-1">
+                                <NavLink href="/admin/users"><UserCog className="mr-2 h-4 w-4" />Users</NavLink>
+                                <NavLink href="/admin/localization"><Languages className="mr-2 h-4 w-4" />Localization</NavLink>
+                                <NavLink href="/admin/tools"><Wrench className="mr-2 h-4 w-4" />Tools</NavLink>
+                                <NavLink href="/admin/settings"><Settings className="mr-2 h-4 w-4" />Settings</NavLink>
+                            </div>
                         </div>
-                    </div>
+                    </>
                 )}
             </nav>
             <div className="mt-auto p-4 border-t">
@@ -303,3 +302,5 @@ export default function AdminLayout({
     </>
   );
 }
+
+    
