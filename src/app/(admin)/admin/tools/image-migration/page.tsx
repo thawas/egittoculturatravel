@@ -1,36 +1,137 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, Image as ImageIcon, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
-import { migrateTourImagesAction } from './_actions';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { getToursClient, saveTourClient } from '@/lib/client-data';
+import { Tour } from '@/lib/definitions';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { app } from '@/firebase/client';
 
 interface LogEntry {
   type: 'info' | 'success' | 'error';
   message: string;
 }
 
+const storage = getStorage(app);
+
+async function migrateImageClient(url: string, tourId: string, fieldName: string, addLog: (log: LogEntry) => void): Promise<string | null> {
+    if (!url || typeof url !== 'string' || url.includes('firebasestorage.googleapis.com') || url.includes('storage.googleapis.com')) {
+        addLog({ type: 'info', message: `Skipping (already in storage or empty): ${url.substring(0, 50)}...` });
+        return null;
+    }
+
+    try {
+        addLog({ type: 'info', message: `Downloading: ${url.substring(0, 50)}...` });
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Failed to download image. Status: ${response.status}`);
+        }
+        const imageBlob = await response.blob();
+        
+        const fileExtension = imageBlob.type.split('/')[1] || 'jpg';
+        const fileName = `${tourId}-${fieldName}-${Date.now()}.${fileExtension}`;
+        const filePath = `migrated-images/${fileName}`;
+        const storageRef = ref(storage, filePath);
+
+        addLog({ type: 'info', message: `Uploading to: ${filePath}` });
+        const snapshot = await uploadBytes(storageRef, imageBlob);
+        
+        const newUrl = await getDownloadURL(snapshot.ref);
+        addLog({ type: 'success', message: `Success! New URL: ${newUrl.substring(0,50)}...` });
+        return newUrl;
+
+    } catch (error) {
+        addLog({ type: 'error', message: `Failed to migrate ${url.substring(0,50)}... Error: ${(error as Error).message}` });
+        return null;
+    }
+}
+
 export default function ImageMigrationPage() {
   const [isPending, startTransition] = useTransition();
   const [logs, setLogs] = useState<LogEntry[]>([]);
+  const logsContainerRef = useRef<HTMLDivElement>(null);
   const [isFinished, setIsFinished] = useState(false);
 
+  const addLog = (log: LogEntry) => {
+    setLogs(prev => [...prev, log]);
+  };
+  
+  // Auto-scroll logs
+  React.useEffect(() => {
+    if (logsContainerRef.current) {
+        logsContainerRef.current.scrollTop = logsContainerRef.current.scrollHeight;
+    }
+  }, [logs])
+
   const handleMigration = () => {
-    setLogs([]);
-    setIsFinished(false);
     startTransition(async () => {
-      try {
-        const resultLogs = await migrateTourImagesAction();
-        setLogs(resultLogs);
-      } catch (error) {
-        setLogs(prev => [...prev, { type: 'error', message: `Migration failed: ${(error as Error).message}` }]);
-      } finally {
-        setIsFinished(true);
+      setLogs([]);
+      setIsFinished(false);
+
+      addLog({ type: 'info', message: 'Starting tour image migration...' });
+      const tours = await getToursClient(true);
+      
+      if (!tours || tours.length === 0) {
+          addLog({ type: 'info', message: 'No tours found to migrate.' });
+          setIsFinished(true);
+          return;
       }
+
+      addLog({ type: 'info', message: `Found ${tours.length} tours to process.` });
+
+      for (const tour of tours) {
+          addLog({ type: 'info', message: `\n--- Processing Tour: ${tour.title?.en || tour.id} ---` });
+
+          let needsUpdate = false;
+          const updates: Partial<Tour> = {};
+
+          // Migrate imageUrl
+          const newImageUrl = await migrateImageClient(tour.imageUrl || '', tour.id, 'featured', addLog);
+          if (newImageUrl) {
+              updates.imageUrl = newImageUrl;
+              needsUpdate = true;
+          }
+
+          // Migrate gallery
+          if (tour.gallery && Array.isArray(tour.gallery)) {
+              const newGallery: string[] = [];
+              let galleryUpdated = false;
+              for (let i = 0; i < tour.gallery.length; i++) {
+                  const galleryUrl = tour.gallery[i];
+                  const newGalleryUrl = await migrateImageClient(galleryUrl, tour.id, `gallery-${i}`, addLog);
+                  if (newGalleryUrl) {
+                      newGallery.push(newGalleryUrl);
+                      galleryUpdated = true;
+                  } else {
+                      newGallery.push(galleryUrl);
+                  }
+              }
+              if (galleryUpdated) {
+                  updates.gallery = newGallery;
+                  needsUpdate = true;
+              }
+          }
+          
+          if (needsUpdate) {
+              addLog({ type: 'info', message: `Updating Firestore document for tour: ${tour.id}` });
+              try {
+                await saveTourClient(updates, tour.id);
+                addLog({ type: 'success', message: `Successfully updated tour: ${tour.id}` });
+              } catch (e) {
+                addLog({ type: 'error', message: `Failed to update Firestore for tour ${tour.id}: ${(e as Error).message}` });
+              }
+          } else {
+              addLog({ type: 'info', message: 'No image updates needed for this tour.' });
+          }
+      }
+      
+      addLog({ type: 'success', message: '🎉 Migration process completed! 🎉' });
+      setIsFinished(true);
     });
   };
   
@@ -53,7 +154,7 @@ export default function ImageMigrationPage() {
             <CardHeader>
                 <CardTitle>Start Migration</CardTitle>
                 <CardDescription>
-                    Click the button below to start the process. This will scan all tours and migrate images.
+                    Click the button below to start the process. This will scan all tours and migrate images using your browser.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -63,7 +164,7 @@ export default function ImageMigrationPage() {
                     <AlertDescription>
                         <ul className="list-disc pl-5 space-y-1">
                             <li>This process can take a long time depending on the number of images.</li>
-                            <li>Do not close this window while the migration is in progress.</li>
+                            <li>Do not close this browser tab while the migration is in progress.</li>
                             <li>This process is idempotent. You can safely run it multiple times.</li>
                         </ul>
                     </AlertDescription>
@@ -85,7 +186,7 @@ export default function ImageMigrationPage() {
                     <CardTitle>Migration Log</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <ScrollArea className="h-72 w-full rounded-md border p-4 font-mono text-sm">
+                    <ScrollArea className="h-72 w-full rounded-md border p-4 font-mono text-sm" ref={logsContainerRef}>
                          {logs.map((log, index) => (
                             <div key={index} className="flex items-start gap-3 mb-2">
                                 <span className="shrink-0 mt-0.5">{getIcon(log.type)}</span>
@@ -102,7 +203,6 @@ export default function ImageMigrationPage() {
                 </CardContent>
             </Card>
         )}
-
     </div>
   );
 }
