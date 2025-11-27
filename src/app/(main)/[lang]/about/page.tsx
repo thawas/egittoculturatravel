@@ -1,12 +1,12 @@
 
+'use client';
 import Image from 'next/image';
 import { Locale } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { Award, Target, Users, Heart } from 'lucide-react';
-import { getDictionary } from '@/lib/get-dictionary';
-import { getLocalizations } from '@/lib/data';
+import { useDictionary } from '@/context/DictionaryContext';
 
 const icons: { [key: string]: React.ElementType } = {
   Award,
@@ -15,30 +15,13 @@ const icons: { [key: string]: React.ElementType } = {
   Heart,
 };
 
-function parseStructuredContent(rawContent: string) {
-    if (!rawContent) return {};
-    const lines = rawContent.split('---').map(line => line.trim());
-    const contentObject: { [key: string]: any } = {};
-    lines.forEach(line => {
-        const [fullKey, ...valueParts] = line.split(':');
-        const value = valueParts.join(':').trim();
-        if (!fullKey) return;
-        const keys = fullKey.split('.');
-        let current = contentObject;
-        keys.forEach((key, index) => {
-            if (index === keys.length - 1) {
-                current[key] = value;
-            } else {
-                current[key] = current[key] || {};
-                current = current[key];
-            }
-        });
-    });
-    return contentObject;
-}
+export default function AboutPage() {
+    const { dictionary } = useDictionary();
+    const lang = dictionary?.navigation.home === 'Home' ? 'en' : 'it'; // A bit of a hack to get lang
 
-export default async function AboutPage({ params: { lang } }: { params: { lang: Locale } }) {
-    const dictionary = await getDictionary(lang);
+    if (!dictionary) {
+        return <div className="container mx-auto py-12 px-4 text-center">Loading...</div>;
+    }
     const content = dictionary.about_page;
 
     if (!content) {

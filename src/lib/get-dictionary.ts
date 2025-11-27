@@ -1,16 +1,17 @@
 
-import 'server-only';
 import { Locale } from '@/i18n-config';
-import { getLocalizations } from './data';
+import { getLocalizationsClient } from './client-data';
 import { Content } from './definitions';
 
-// This function now fetches from Firestore
+// This function is now isomorphic and can run on client or server.
+// It uses client-side data fetching.
 export const getDictionary = async (locale: Locale) => {
     let firestoreContent: Content[] = [];
     try {
-        firestoreContent = await getLocalizations();
+        // Use the client-side data fetching function
+        firestoreContent = await getLocalizationsClient();
     } catch (error) {
-        console.error("Could not fetch dynamic localizations from Firestore, will use fallback JSON files.", error);
+        console.error("Could not fetch dynamic localizations, will use fallback JSON files.", error);
     }
     
     // Dynamically import the fallback JSON dictionary
