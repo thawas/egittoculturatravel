@@ -3,17 +3,103 @@
     "navigation": {
         "home": "Inicio",
         "tours": "Tours",
+        "blog": "Blog",
         "about": "Sobre Nosotros",
         "testimonials": "Testimonios",
-        "contact": "Contacto"
+        "contact": "Contacto",
+        "admin": "Admin"
     },
     "tour": {
         "price_prefix": "Precio",
         "get_quote": "Obtener Cotización",
-        "book_tour": "Reservar este Tour"
+        "book_tour": "Reservar este Tour",
+        "popular_tours": "Tours Populares",
+        "view_details": "Ver Detalles",
+        "days": "Días",
+        "nights": "Noches",
+        "daily_itinerary": "Itinerario Diario",
+        "book_tour_title": "Reserve su Tour",
+        "get_quote_title": "Solicitar un Presupuesto",
+        "form": {
+            "full_name": "Nombre Completo",
+            "email": "Correo Electrónico",
+            "phone": "Número de Teléfono",
+            "adults": "Adultos",
+            "children": "Niños",
+            "departure_city": "Ciudad de Salida (Opcional)",
+            "departure_city_placeholder": "p.ej., Madrid, Barcelona",
+            "travel_date": "Fecha de Viaje Aproximada",
+            "pick_a_date": "Elija una fecha",
+            "message": "Mensaje (Opcional)",
+            "message_placeholder": "¿Alguna solicitud especial o pregunta?",
+            "send_booking": "Enviar Solicitud de Reserva",
+            "send_quote": "Enviar Solicitud de Presupuesto",
+            "sending": "Enviando...",
+            "success_title": "¡Solicitud Enviada!",
+            "success_description": "Gracias por su interés. Nos pondremos en contacto con usted en breve.",
+            "error_title": "Error",
+            "error_description": "No se pudo enviar la solicitud. Por favor, inténtelo de nuevo."
+        }
+    },
+    "home": {
+        "hero": {
+            "subtitle": "Explore las maravillas del antiguo Egipto",
+            "title": "Viaja, diviértete y vive una experiencia nueva y completa",
+            "search_placeholder": "Buscar un tour...",
+            "search_button": "Buscar"
+        },
+        "featured_tours": {
+            "title": "Tours Destacados",
+            "description": "Descubra nuestros paquetes de viaje más vendidos, cuidadosamente elaborados para ofrecer una experiencia egipcia inolvidable.",
+            "view_all_button": "Ver Todos los Tours"
+        },
+        "ai_trip": {
+            "title": "Crea el viaje de tus sueños con IA",
+            "description": "Describe tu destino ideal, intereses y mezcla de actividades preferida. Nuestro asistente inteligente generará un itinerario personalizado.",
+            "placeholder": "Ej: Quiero un viaje familiar de 7 días centrado en la historia y la cultura, con un crucero por el Nilo.",
+            "cta_button": "Generar Itinerario"
+        },
+        "activities": {
+            "title": "Explorar Actividades",
+            "description": "Mejore su aventura egipcia con una variedad de actividades emocionantes.",
+            "desert_safari": "Safari por el Desierto",
+            "nile_cruise": "Crucero por el Nilo",
+            "historical_tours": "Tours Históricos",
+            "culinary_experiences": "Experiencias Culinarias"
+        },
+        "prepare": {
+            "title": "Prepárate",
+            "description": "Comience a explorar nuestros paquetes y planifique el viaje de sus sueños a Egipto.",
+            "cta_button": "Ver Paquetes"
+        },
+        "discover": {
+            "title": "Descubre Egipto",
+            "description": "Lea nuestros últimos artículos y consejos de viaje de nuestros expertos para ayudarle a planificar su próximo viaje.",
+            "read_more": "Leer Más",
+            "view_all_button": "Ver Todos los Artículos"
+        }
     },
     "footer": {
-        "rights": "Todos los derechos reservados"
+        "rights": "Todos los derechos reservados",
+        "description": "Su agencia de viajes experta para tours personalizados en el corazón de Egipto.",
+        "links": {
+            "title": "Enlaces Rápidos"
+        },
+        "activities": {
+            "title": "Actividades"
+        },
+        "contact": {
+            "title": "Contáctenos"
+        },
+        "newsletter": {
+            "title": "Suscríbase a nuestro boletín",
+            "description": "Reciba las últimas actualizaciones y ofertas exclusivas directamente en su bandeja de entrada.",
+            "placeholder": "Ingrese su correo electrónico",
+            "success_title": "¡Suscrito!",
+            "success_description": "Gracias por suscribirse a nuestro boletín.",
+            "error_title": "Error",
+            "error_description": "Algo salió mal. Por favor, inténtelo de nuevo."
+        }
     },
     "slider": {
         "default_cta": "Explorar"
