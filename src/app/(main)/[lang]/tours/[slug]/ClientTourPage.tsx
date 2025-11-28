@@ -1,5 +1,3 @@
-
-
 'use client';
 import Image from "next/image";
 import {
@@ -65,6 +63,10 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState('');
+
+  const scrollToOrderForm = () => {
+    document.getElementById('order-form')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const fetchTourData = async () => {
@@ -216,6 +218,10 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
           >
             <ReactMarkdown>{tourDescription}</ReactMarkdown>
           </div>
+          
+          <Button size="lg" onClick={scrollToOrderForm}>
+              {dictionary.tour.book_tour_title}
+          </Button>
 
         </div>
       </div>
@@ -288,7 +294,7 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
           </div>
       )}
 
-      <Card className="mt-12">
+      <Card id="order-form" className="mt-12">
           <CardContent className="p-6">
                 <h2 className="text-2xl font-bold mb-4">{priceInfo.hasPrice ? dictionary.tour.book_tour_title : dictionary.tour.get_quote_title}</h2>
                 <OrderForm 
@@ -303,5 +309,3 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
     </div>
   );
 }
-
-    
