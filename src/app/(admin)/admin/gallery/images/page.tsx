@@ -171,7 +171,7 @@ export default function AdminGalleryImagesPage() {
       </div>
       
       <DataTable
-        columns={columns({ onEdit: (img) => router.push(`/admin/gallery/images?edit=${img.id}`), refetch: fetchData })}
+        columns={columns({ onEdit: (img) => router.push(`/admin/gallery/images?edit=${img.id}`), refetch: fetchData, albums: albums })}
         data={filteredItems}
         filterColumn="title.en"
         filterPlaceholder="Filter by English title..."
