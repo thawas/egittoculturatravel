@@ -29,7 +29,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Label } from '@/components/ui/label';
 
 const languageSchema = z.object({
@@ -77,9 +76,6 @@ const ExchangeRateDisplay = ({ code, provider }: { code: string, provider: FxPro
       try {
         let response;
         if (provider === 'exchangerate-api') {
-            // Note: This API requires a key. For now, it will fail unless you add one.
-            // You can get a free key from https://www.exchangerate-api.com/
-            // and set it as NEXT_PUBLIC_EXCHANGERATE_API_KEY in your .env file
             const apiKey = process.env.NEXT_PUBLIC_EXCHANGERATE_API_KEY || 'YOUR_API_KEY';
              if (apiKey === 'YOUR_API_KEY') {
                 throw new Error("exchangerate-api.com API key not configured.");
