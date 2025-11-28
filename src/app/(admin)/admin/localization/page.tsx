@@ -20,11 +20,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { PlusCircle, Trash2, TrendingUp, Loader2 } from 'lucide-react';
+import { PlusCircle, Trash2, TrendingUp, Loader2, ChevronsUpDown, Check } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { cn } from '@/lib/utils';
 
 const languageSchema = z.object({
   code: z.string().min(2, 'Code is required').max(5),
@@ -97,6 +100,8 @@ const ExchangeRateDisplay = ({ code }: { code: string }) => {
 export default function AdminLocalizationPage() {
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
+  const [allApiCurrencies, setAllApiCurrencies] = useState<{label: string, value: string}[]>([]);
+
 
   const form = useForm<LocalizationFormValues>({
     resolver: zodResolver(formSchema),
@@ -120,19 +125,32 @@ export default function AdminLocalizationPage() {
     async function fetchData() {
       setLoading(true);
       try {
-        const fetchedConfig = await getLocalizationConfigClient();
+        const [fetchedConfig, apiCurrenciesResponse] = await Promise.all([
+          getLocalizationConfigClient(),
+          fetch('https://api.frankfurter.app/currencies')
+        ]);
+        
+        if (apiCurrenciesResponse.ok) {
+            const data = await apiCurrenciesResponse.json();
+            const currencyList = Object.entries(data).map(([code, name]) => ({
+                value: code,
+                label: `${name} (${code})`
+            }));
+            setAllApiCurrencies(currencyList);
+        } else {
+            toast({ variant: "destructive", title: "Error", description: "Could not load currency list from API." });
+        }
+        
         if (fetchedConfig) {
           const parsedLanguages = (fetchedConfig.languages || []).map((lang: any): Language => {
               if (typeof lang === 'string') {
                 const [code, name] = lang.split(',');
                 return { code, name, direction: 'ltr', published: true };
               }
-              // Ensure defaults for older data that might be missing these fields
               return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
           }).filter(lang => lang && lang.code && lang.name);
 
           const parsedCurrencies = (fetchedConfig.currencies || []).map((curr: any): Currency => {
-              // Ensure default for older data
               return { ...curr, published: curr.published ?? true };
           });
 
@@ -160,7 +178,6 @@ export default function AdminLocalizationPage() {
   const processSubmit = async (values: LocalizationFormValues) => {
     startTransition(async () => {
         try {
-          // Set base currency (EUR) rate to 1
           const currenciesWithBase = values.currencies.map(c => 
             c.code.toUpperCase() === 'EUR' ? { ...c, rate: 1 } : c
           );
@@ -296,18 +313,63 @@ export default function AdminLocalizationPage() {
               {currencyFields.map((field, index) => (
                 <div key={field.id} className="grid grid-cols-1 md:grid-cols-4 items-end gap-4 p-4 border rounded-md">
                    <FormField
-                    control={form.control}
-                    name={`currencies.${index}.code`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Code</FormLabel>
-                        <FormControl>
-                          <Input placeholder="USD" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                        control={form.control}
+                        name={`currencies.${index}.code`}
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Code</FormLabel>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    className={cn(
+                                        "w-full justify-between",
+                                        !field.value && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value
+                                        ? allApiCurrencies.find(
+                                            (currency) => currency.value === field.value
+                                        )?.label
+                                        : "Select currency"}
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[200px] p-0">
+                                <Command>
+                                    <CommandInput placeholder="Search currency..." />
+                                    <CommandEmpty>No currency found.</CommandEmpty>
+                                    <CommandGroup>
+                                    {allApiCurrencies.map((currency) => (
+                                        <CommandItem
+                                        value={currency.label}
+                                        key={currency.value}
+                                        onSelect={() => {
+                                            form.setValue(`currencies.${index}.code`, currency.value)
+                                        }}
+                                        >
+                                        <Check
+                                            className={cn(
+                                            "mr-2 h-4 w-4",
+                                            currency.value === field.value
+                                                ? "opacity-100"
+                                                : "opacity-0"
+                                            )}
+                                        />
+                                        {currency.label}
+                                        </CommandItem>
+                                    ))}
+                                    </CommandGroup>
+                                </Command>
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
                   <FormField
                     control={form.control}
                     name={`currencies.${index}.symbol`}
@@ -379,3 +441,4 @@ export default function AdminLocalizationPage() {
     </div>
   );
 }
+
