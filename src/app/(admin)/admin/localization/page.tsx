@@ -57,14 +57,14 @@ const ExchangeRateDisplay = ({ code }: { code: string }) => {
 
   useEffect(() => {
     const fetchRate = async () => {
-      if (!code || code.toUpperCase() === 'EUR') {
+      if (!code || code.length < 3 || code.toUpperCase() === 'EUR') {
           setRate(1);
           setLoading(false);
           return;
       }
       setLoading(true);
       try {
-        const response = await fetch(`https://api.frankfurter.app/latest?from=EUR&to=${code}`);
+        const response = await fetch(`https://api.frankfurter.app/latest?from=EUR&to=${code.toUpperCase()}`);
         if (!response.ok) throw new Error('Failed to fetch rates');
         const data = await response.json();
         setRate(data.rates[code.toUpperCase()]);
@@ -358,7 +358,7 @@ export default function AdminLocalizationPage() {
             </CardContent>
             <CardFooter>
               <p className="text-xs text-muted-foreground">
-                Live exchange rates are for informational purposes only and are provided by <a href="https://www.frankfurter.app" target="_blank" rel="noopener noreferrer" className="underline">frankfurter.dev</a>.
+                Live exchange rates are for informational purposes only and are provided by <a href="https://www.frankfurter.app" target="_blank" rel="noopener noreferrer" className="underline">frankfurter.app</a>.
               </p>
             </CardFooter>
           </Card>
