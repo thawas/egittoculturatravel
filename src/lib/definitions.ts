@@ -117,6 +117,9 @@ export interface SiteSettings {
     socialYoutube?: string;
     facebookPixelId?: string;
     googleAnalyticsId?: string;
+    aiTripTitle?: LocalizedString;
+    aiTripDescription?: LocalizedString;
+    aiTripImageUrl?: string;
 }
 
 export interface LocalizationString {

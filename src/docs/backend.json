@@ -372,6 +372,7 @@
             "customerPhone": { "type": "string" },
             "numAdults": { "type": "number" },
             "numChildren": { "type": "number" },
+            "departureCity": { "type": "string" },
             "travelDate": { "type": "string", "format": "date" },
             "message": { "type": "string" },
             "status": { "type": "string", "enum": ["inquiry", "pending", "confirmed", "cancelled"] },
