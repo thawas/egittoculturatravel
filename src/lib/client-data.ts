@@ -3,7 +3,7 @@
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment, arrayUnion } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, GalleryAlbum, Role, OrderLogEntry } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, GalleryAlbum, Role, OrderLogEntry, OrderStatus } from "./definitions";
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
@@ -225,15 +225,20 @@ export async function saveSubscriberClient(email: string) {
 export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'createdAt'>>, id?: string) {
     const dataToSave: any = { ...orderData };
     if (!id) {
-        dataToSave.status = 'inquiry';
+        // Correctly set status based on what kind of order it is
+        if (orderData.tourId === 'contact-form') {
+            dataToSave.status = 'inquiry';
+        } else {
+            dataToSave.status = orderData.status || 'pending';
+        }
+        
         dataToSave.createdAt = serverTimestamp();
         
-        // Create initial log entry for a new order
         const initialLog: Partial<OrderLogEntry> = {
-            action: 'Order created as Inquiry',
-            timestamp: new Date().toISOString(), // Use client time for immediate log
+            action: `Order created with status: ${dataToSave.status}`,
+            timestamp: new Date().toISOString(),
             userEmail: orderData.customerEmail || 'Customer',
-            userId: orderData.customerEmail || 'customer-unauthed', // Placeholder for unauthenticated users
+            userId: orderData.customerEmail || 'customer-unauthed',
         };
         dataToSave.history = [initialLog];
 
@@ -241,9 +246,8 @@ export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'cre
     } else {
         const docRef = doc(firestore, 'orders', id);
         if (dataToSave.history) {
-            // Use arrayUnion to add new history entries without overwriting existing ones.
             const newHistoryEntry = dataToSave.history[dataToSave.history.length - 1];
-            delete dataToSave.history; // Remove history from main object
+            delete dataToSave.history; 
             return setDoc(docRef, { ...dataToSave, history: arrayUnion(newHistoryEntry) }, { merge: true });
         }
         return setDoc(docRef, dataToSave, { merge: true });
