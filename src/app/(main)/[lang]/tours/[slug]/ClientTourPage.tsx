@@ -1,3 +1,4 @@
+
 'use client';
 import Image from "next/image";
 import {
@@ -172,9 +173,9 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
                 src={selectedImage}
                 alt={tourTitle || 'Tour Image'}
                 fill
-                className="object-cover"
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
               />
             )}
           </div>
