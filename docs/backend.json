@@ -38,7 +38,11 @@
         },
         "price": {
           "type": "number",
-          "description": "The price of the tour in the default currency."
+          "description": "The price of the tour in the specified currency."
+        },
+        "priceCurrency": {
+            "type": "string",
+            "description": "The currency code (e.g., USD, EUR) for the price."
         },
         "duration_days": {
             "type": "number",
@@ -188,6 +192,21 @@
           "description": "The multilingual slug for the category's URL.",
           "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
         },
+        "description": {
+          "type": "object",
+          "description": "A multilingual description for the category.",
+          "properties": {
+            "en": { "type": "string" },
+            "it": { "type": "string" },
+            "ar": { "type": "string" },
+            "fr": { "type": "string" }
+          }
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the category's image."
+        },
         "parentId": { "type": "string", "description": "The ID of the parent category, if any." }
       },
       "required": ["name", "slug"]
@@ -298,9 +317,24 @@
         "email": { "type": "string", "format": "email" },
         "displayName": { "type": "string" },
         "photoURL": { "type": "string", "format": "uri" },
-        "role": { "type": "string", "enum": ["admin", "editor", "customer"] }
+        "roleId": { "type": "string", "description": "ID of the role assigned to the user." }
       },
       "required": ["uid", "email"]
+    },
+    "Role": {
+      "title": "Role",
+      "description": "Defines a custom user role with specific permissions.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The display name of the role." },
+        "permissions": {
+          "type": "array",
+          "description": "A list of admin sections this role can access.",
+          "items": { "type": "string" }
+        },
+        "isActive": { "type": "boolean", "description": "Whether the role is currently active." }
+      },
+      "required": ["name", "permissions", "isActive"]
     },
     "Slider": {
         "title": "Slider",
@@ -338,12 +372,33 @@
             "customerPhone": { "type": "string" },
             "numAdults": { "type": "number" },
             "numChildren": { "type": "number" },
+            "departureCity": { "type": "string" },
             "travelDate": { "type": "string", "format": "date" },
             "message": { "type": "string" },
-            "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
-            "createdAt": { "type": "string", "format": "date-time" }
+            "status": { "type": "string", "enum": ["inquiry", "pending", "confirmed", "cancelled"] },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "history": {
+                "type": "array",
+                "description": "An audit log of changes to the order.",
+                "items": {
+                    "$ref": "#/entities/OrderLogEntry"
+                }
+            }
         },
         "required": ["tourId", "customerName", "customerEmail", "travelDate", "status", "createdAt"]
+    },
+    "OrderLogEntry": {
+        "title": "Order Log Entry",
+        "description": "A single entry in an order's audit log.",
+        "type": "object",
+        "properties": {
+            "timestamp": { "type": "string", "format": "date-time" },
+            "userId": { "type": "string" },
+            "userEmail": { "type": "string" },
+            "action": { "type": "string" },
+            "comment": { "type": "string" }
+        },
+        "required": ["timestamp", "userId", "userEmail", "action"]
     },
     "LocalizationString": {
       "title": "Localization String",
@@ -399,6 +454,18 @@
                 "description": "The multilingual description of the album.",
                 "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
             },
+            "imageUrl": {
+                "type": "string",
+                "format": "uri",
+                "description": "The URL for the album's cover image."
+            },
+            "categoryIds": {
+                "type": "array",
+                "description": "An array of category IDs this album belongs to.",
+                "items": {
+                    "type": "string"
+                }
+            },
             "createdAt": { "type": "string", "format": "date-time" }
         },
         "required": ["title"]
@@ -427,7 +494,10 @@
             "albumId": { "type": "string" },
             "categoryIds": { "type": "array", "items": { "type": "string" } },
             "tags": { "type": "array", "items": { "type": "string" } },
-            "createdAt": { "type": "string", "format": "date-time" }
+            "createdAt": { "type": "string", "format": "date-time" },
+            "width": { "type": "number" },
+            "height": { "type": "number" },
+            "fileSize": { "type": "number", "description": "File size in bytes." }
         },
         "required": ["originalUrl"]
     },
@@ -448,6 +518,7 @@
                 "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
             },
             "albumId": { "type": "string" },
+            "categoryIds": { "type": "array", "items": { "type": "string" } },
             "createdAt": { "type": "string", "format": "date-time" }
         },
         "required": ["title"]
@@ -463,7 +534,8 @@
     "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Stores customer testimonials." },
     "/settings/site": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Stores all site-wide settings in a single document." },
     "/localization/site": { "schema": { "$ref": "#/entities/LocalizationConfig" }, "description": "Stores the configuration for languages and currencies." },
-    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores user data, but roles are managed in Auth claims." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Stores user data, linking to a role." },
+    "/roles/{roleId}": { "schema": { "$ref": "#/entities/Role" }, "description": "Stores custom user roles and their permissions." },
     "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/Slider" }, "description": "Stores slides for the homepage carousel." },
     "/subscribers/{documentId}": { "schema": { "$ref": "#/entities/Subscriber" }, "description": "Stores newsletter subscribers." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores tour booking orders." },
@@ -474,5 +546,3 @@
     "/gallery-videos/{videoId}": { "schema": { "$ref": "#/entities/GalleryVideo" }, "description": "Stores gallery video documents." }
   }
 }
-
-    
