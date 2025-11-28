@@ -57,7 +57,11 @@ const ExchangeRateDisplay = ({ code }: { code: string }) => {
 
   useEffect(() => {
     const fetchRate = async () => {
-      if (!code || code.length < 3 || code.toUpperCase() === 'EUR') {
+      if (!code || code.length < 3) {
+          setLoading(false);
+          return;
+      }
+      if (code.toUpperCase() === 'EUR') {
           setRate(1);
           setLoading(false);
           return;
@@ -79,6 +83,10 @@ const ExchangeRateDisplay = ({ code }: { code: string }) => {
   }, [code]);
 
   if (loading) return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
+
+  if (code.toUpperCase() === 'EUR') {
+      return <span className="text-xs font-semibold text-muted-foreground">(Base Currency)</span>;
+  }
   
   if (rate === null) return <span className="text-destructive text-xs">N/A</span>;
   
@@ -320,7 +328,7 @@ export default function AdminLocalizationPage() {
                         <FormItem>
                            <div className="flex justify-between items-center mb-1">
                              <FormLabel>Rate (vs EUR)</FormLabel>
-                             {field.value && <ExchangeRateDisplay code={form.getValues(`currencies.${index}.code`)} />}
+                             <ExchangeRateDisplay code={form.watch(`currencies.${index}.code`)} />
                            </div>
                             <FormControl>
                                 <Input type="number" step="any" placeholder="1.0" {...field} />
