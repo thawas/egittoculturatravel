@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
-import { ai, googleAI } from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { ItineraryDay, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
@@ -63,7 +64,7 @@ async function generateItinerary(
           slug: tour.slug
         };
       })
-      .filter((t): t is { title: string; slug: string } => t !== null);
+      .filter((t): t is { title: string; slug: any } => t !== null);
       
     return {
       day: day.day,
