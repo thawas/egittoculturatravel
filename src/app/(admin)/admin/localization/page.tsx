@@ -79,7 +79,10 @@ const ExchangeRateDisplay = ({ code, provider }: { code: string, provider: FxPro
         if (provider === 'exchangerate-api') {
             const apiKey = process.env.NEXT_PUBLIC_EXCHANGERATE_API_KEY || 'YOUR_API_KEY';
              if (apiKey === 'YOUR_API_KEY') {
-                throw new Error("exchangerate-api.com API key not configured.");
+                console.warn("exchangerate-api.com API key not configured.");
+                setRate(null);
+                setLoading(false);
+                return;
             }
             response = await fetch(`https://v6.exchangerate-api.com/v6/${apiKey}/latest/EUR`);
             if (!response.ok) throw new Error('Failed to fetch from exchangerate-api.com');
