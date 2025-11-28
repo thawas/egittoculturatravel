@@ -1,3 +1,4 @@
+
 'use client'
 
 import { SiteSettings, Category } from "@/lib/definitions";
@@ -37,12 +38,12 @@ export const Footer = ({ lang }: { lang: Locale }) => {
         try {
             const settingsDoc = getDoc(doc(firestore, "settings/site"));
             const categoriesData = getCategoriesClient();
-            const [settingsSnap, allCategories] = await Promise.all([settingsDoc, categoriesData]);
+            const [settingsSnap, allCategoriesData] = await Promise.all([settingsDoc, categoriesData]);
 
             if (settingsSnap.exists()) {
                 setSettings(settingsSnap.data() as SiteSettings);
             }
-            setCategories(allCategories);
+            setCategories(allCategoriesData);
         } catch (error) {
             console.error("Failed to fetch settings/categories for footer:", error);
         }
@@ -52,12 +53,12 @@ export const Footer = ({ lang }: { lang: Locale }) => {
 
   const { parentCategories } = useMemo(() => {
     const parents: Category[] = [];
-    allCategories.forEach(cat => {
+    categories.forEach(cat => {
         if (!cat.parentId) {
             parents.push(cat);
         }
     });
-    parents.sort((a,b) => (a.name?.['en'] || a.slug['en']).localeCompare(b.name?.['en'] || b.slug['en']));
+    parents.sort((a,b) => (a.name?.['en'] || a.slug?.['en'] || '').localeCompare(b.name?.['en'] || b.slug?.['en'] || ''));
     return { parentCategories: parents };
   }, [categories]);
 
