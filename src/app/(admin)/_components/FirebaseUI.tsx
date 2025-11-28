@@ -1,8 +1,10 @@
 
 'use client';
 import { useEffect, useRef } from 'react';
-import { Auth, GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
+import { Auth, GoogleAuthProvider, EmailAuthProvider, type UserCredential } from 'firebase/auth';
 import 'firebaseui/dist/firebaseui.css'; // Import the CSS
+import { saveUserClient } from '@/lib/client-data';
+import { UserProfile } from '@/lib/definitions';
 
 interface FirebaseUIProps {
     auth: Auth;
@@ -29,13 +31,31 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
               GoogleAuthProvider.PROVIDER_ID,
               {
                 provider: EmailAuthProvider.PROVIDER_ID,
-                // Do not allow new users to register.
                 requireDisplayName: true,
-                disableSignUp: {
-                  status: true
-                }
               }
           ],
+          callbacks: {
+            signInSuccessWithAuthResult: function(authResult: UserCredential, redirectUrl?: string) {
+                // If it's a new user, create their profile in Firestore
+                if (authResult.additionalUserInfo?.isNewUser) {
+                    const user = authResult.user;
+                    console.log(`New user signed up: ${user.email}. Creating profile...`);
+                    const newUserProfile: UserProfile = {
+                        uid: user.uid,
+                        email: user.email!,
+                        displayName: user.displayName || user.email!,
+                        photoURL: user.photoURL || '',
+                        roleId: 'customer', // Assign default role
+                    };
+                    // We save the user but don't wait for it to finish before redirecting
+                    saveUserClient(newUserProfile)
+                        .then(() => console.log(`Profile created for ${user.email}`))
+                        .catch(err => console.error("Failed to create user profile on signup:", err));
+                }
+                // Return true to redirect to signInSuccessUrl
+                return true;
+            },
+          },
           signInSuccessUrl: '/admin', // Redirect to admin dashboard on success
       };
       
