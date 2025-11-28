@@ -19,7 +19,7 @@ import {
   FormDescription,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { PlusCircle, Trash2, TrendingUp, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -356,6 +356,11 @@ export default function AdminLocalizationPage() {
                 <PlusCircle className="mr-2" /> Add Currency
               </Button>
             </CardContent>
+            <CardFooter>
+              <p className="text-xs text-muted-foreground">
+                Live exchange rates are for informational purposes only and are provided by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">ExchangeRate-API</a>.
+              </p>
+            </CardFooter>
           </Card>
           
           <Button type="submit" disabled={isPending}>
