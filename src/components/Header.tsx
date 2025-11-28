@@ -1,4 +1,3 @@
-
 'use client';
 import Link from "next/link";
 import Image from "next/image";
@@ -145,12 +144,12 @@ export const Header = ({ lang }: { lang: Locale }) => {
             </Link>
           </div>
           <div className="flex items-center">
-            <nav className="hidden md:flex md:items-center md:space-x-6">
+            <nav className="hidden md:flex md:items-center md:space-x-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={getLinkPath(link.href)}
-                  className="hover:text-accent transition-colors"
+                  className="px-3 py-2 rounded-md text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-colors"
                    style={headerStyle}
                 >
                   {dictionary.navigation[link.label] || link.label}

@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -155,37 +153,32 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const formSchema = getFormSchema(locales);
   type TourFormValues = z.infer<typeof formSchema>;
   
-   const { parentCategories, childCategoriesByParentId, rootCategories } = useMemo(() => {
-    const parentCategories: Category[] = [];
-    const childCategoriesByParentId: Record<string, Category[]> = {};
-    const rootCategories: Category[] = [];
+   const { parentCategories, childCategoriesByParentId } = useMemo(() => {
+    const parents: Category[] = [];
+    const childrenByParent: Record<string, Category[]> = {};
 
     allCategories.forEach(cat => {
       if (cat.parentId) {
-        if (!childCategoriesByParentId[cat.parentId]) {
-          childCategoriesByParentId[cat.parentId] = [];
+        if (!childrenByParent[cat.parentId]) {
+          childrenByParent[cat.parentId] = [];
         }
-        childCategoriesByParentId[cat.parentId].push(cat);
-      } else {
-        rootCategories.push(cat);
+        childrenByParent[cat.parentId].push(cat);
       }
     });
 
-    rootCategories.forEach(cat => {
-      if (childCategoriesByParentId[cat.id]) {
-        parentCategories.push(cat);
-      }
+    allCategories.forEach(cat => {
+        if (!cat.parentId) {
+            parents.push(cat);
+        }
     });
     
-    // Sort parent categories alphabetically
-    parentCategories.sort((a,b) => (a.name?.['en'] || a.slug).localeCompare(b.name?.['en'] || b.slug));
+    parents.sort((a,b) => (a.name?.['en'] || a.slug['en']).localeCompare(b.name?.['en'] || b.slug['en']));
     
-    // Sort child categories alphabetically
-    for (const parentId in childCategoriesByParentId) {
-        childCategoriesByParentId[parentId].sort((a,b) => (a.name?.['en'] || a.slug).localeCompare(b.name?.['en'] || b.slug));
+    for (const parentId in childrenByParent) {
+        childrenByParent[parentId].sort((a,b) => (a.name?.['en'] || a.slug['en']).localeCompare(b.name?.['en'] || b.slug['en']));
     }
 
-    return { parentCategories, childCategoriesByParentId, rootCategories };
+    return { parentCategories: parents, childCategoriesByParentId: childrenByParent };
   }, [allCategories]);
 
 
@@ -645,42 +638,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                     </div>
                                 </div>
                             ))}
-                             {(parentCategories.length > 0 && rootCategories.filter(c => !childCategoriesByParentId[c.id]).length > 0) && <hr className="my-4" />}
-                             <div>
-                                <h3 className="font-semibold mb-2">Other Categories</h3>
-                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
-                                     {rootCategories.filter(c => !childCategoriesByParentId[c.id]).map(cat => (
-                                         <FormField
-                                            key={cat.id}
-                                            control={form.control}
-                                            name="categoryIds"
-                                            render={({ field }) => (
-                                                <FormItem
-                                                    className="flex flex-row items-start space-x-3 space-y-0"
-                                                >
-                                                    <FormControl>
-                                                        <Checkbox
-                                                            checked={field.value?.includes(cat.id)}
-                                                            onCheckedChange={(checked) => {
-                                                                return checked
-                                                                    ? field.onChange([...(field.value || []), cat.id])
-                                                                    : field.onChange(
-                                                                        field.value?.filter(
-                                                                            (value) => value !== cat.id
-                                                                        )
-                                                                    );
-                                                            }}
-                                                        />
-                                                    </FormControl>
-                                                    <FormLabel className="font-normal">
-                                                        {cat.name?.['en'] || cat.slug?.['en']}
-                                                    </FormLabel>
-                                                </FormItem>
-                                            )}
-                                        />
-                                     ))}
-                                 </div>
-                             </div>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -766,6 +723,3 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     </Form>
   );
 }
-    
-
-    

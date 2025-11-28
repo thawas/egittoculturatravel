@@ -1,7 +1,6 @@
-
 'use client'
 
-import { SiteSettings } from "@/lib/definitions";
+import { SiteSettings, Category } from "@/lib/definitions";
 import { Facebook, Instagram, Twitter, Youtube, Mail, Phone, MapPin, Send } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,9 +10,9 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
-import { saveSubscriberClient } from "@/lib/client-data";
+import { saveSubscriberClient, getCategoriesClient } from "@/lib/client-data";
 import { useToast } from "@/hooks/use-toast";
-import { useTransition, useState, useEffect } from "react";
+import { useTransition, useState, useEffect, useMemo } from "react";
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
 import { Locale, i18n } from "@/i18n-config";
@@ -30,21 +29,37 @@ export const Footer = ({ lang }: { lang: Locale }) => {
   const { dictionary } = useDictionary();
   const [isPending, startTransition] = useTransition();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetchSettings = async () => {
+    const fetchFooterData = async () => {
         try {
-            const settingsDoc = await getDoc(doc(firestore, "settings/site"));
-            if (settingsDoc.exists()) {
-                setSettings(settingsDoc.data() as SiteSettings);
+            const settingsDoc = getDoc(doc(firestore, "settings/site"));
+            const categoriesData = getCategoriesClient();
+            const [settingsSnap, allCategories] = await Promise.all([settingsDoc, categoriesData]);
+
+            if (settingsSnap.exists()) {
+                setSettings(settingsSnap.data() as SiteSettings);
             }
+            setCategories(allCategories);
         } catch (error) {
-            console.error("Failed to fetch settings for footer:", error);
+            console.error("Failed to fetch settings/categories for footer:", error);
         }
     };
-    fetchSettings();
+    fetchFooterData();
   }, []);
+
+  const { parentCategories } = useMemo(() => {
+    const parents: Category[] = [];
+    allCategories.forEach(cat => {
+        if (!cat.parentId) {
+            parents.push(cat);
+        }
+    });
+    parents.sort((a,b) => (a.name?.['en'] || a.slug['en']).localeCompare(b.name?.['en'] || b.slug['en']));
+    return { parentCategories: parents };
+  }, [categories]);
 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
@@ -99,7 +114,7 @@ export const Footer = ({ lang }: { lang: Locale }) => {
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Column 1: Logo & Info */}
-            <div className="space-y-4 lg:col-span-1">
+            <div className="space-y-4">
                 <Link href={getLinkPath('/')} className="inline-block">
                      <Image src={logoUrl} alt={`${siteName} Logo`} width={180} height={63} />
                 </Link>
@@ -126,18 +141,28 @@ export const Footer = ({ lang }: { lang: Locale }) => {
                 </ul>
             </div>
 
-             {/* Column 3: Contact */}
+             {/* Column 3: Tour Types */}
+            <div>
+                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.activities.title || 'Tour Types'}</h3>
+                 <ul className="space-y-2">
+                     {parentCategories.map(cat => (
+                         <li key={cat.id}>
+                             <Link href={`/${lang}/tours?category=${cat.slug?.[lang] || cat.slug?.['en']}`} className="hover:text-white transition-colors">
+                                {cat.name?.[lang] || cat.name?.['en']}
+                             </Link>
+                         </li>
+                     ))}
+                 </ul>
+            </div>
+
+            {/* Column 4: Contact & Newsletter */}
             <div>
                  <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.contact.title}</h3>
-                 <ul className="space-y-3">
+                 <ul className="space-y-3 mb-6">
                      {settings?.address && <li className="flex items-start gap-3"><MapPin className="h-4 w-4 mt-1 text-primary shrink-0" /><span>{settings.address}</span></li>}
                      {settings?.contactEmail && <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-primary shrink-0" /><a href={`mailto:${settings.contactEmail}`} className="hover:text-white">{settings.contactEmail}</a></li>}
                      {settings?.contactPhone && <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-primary shrink-0" /><a href={`tel:${settings.contactPhone}`} className="hover:text-white">{settings.contactPhone}</a></li>}
                  </ul>
-            </div>
-
-            {/* Column 4: Newsletter */}
-            <div>
                  <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.newsletter.title}</h3>
                  <p className="mb-4">{dictionary.footer.newsletter.description}</p>
                  <Form {...form}>
