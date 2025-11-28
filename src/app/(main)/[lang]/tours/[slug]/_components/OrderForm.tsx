@@ -29,14 +29,8 @@ const formSchema = z.object({
   customerName: z.string().min(2, 'Name is required'),
   customerEmail: z.string().email('Invalid email address'),
   customerPhone: z.string().min(5, 'Phone number is required'),
-  numAdults: z.preprocess(
-    (a) => parseInt(z.string().parse(a), 10),
-    z.number().min(1, 'At least one adult is required')
-  ),
-  numChildren: z.preprocess(
-    (a) => parseInt(z.string().parse(a), 10),
-    z.number().min(0).default(0)
-  ),
+  numAdults: z.coerce.number().min(1, 'At least one adult is required'),
+  numChildren: z.coerce.number().min(0).default(0),
   departureCity: z.string().optional(),
   travelDate: z.date({
     required_error: "A date of travel is required.",
