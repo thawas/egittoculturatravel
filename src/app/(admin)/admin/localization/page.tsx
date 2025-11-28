@@ -26,7 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 
 const languageSchema = z.object({
@@ -133,7 +133,7 @@ export default function AdminLocalizationPage() {
         if (apiCurrenciesResponse.ok) {
             const data = await apiCurrenciesResponse.json();
             const currencyList = Object.entries(data).map(([code, name]) => ({
-                value: code,
+                value: code as string,
                 label: `${name} (${code})`
             }));
             setAllApiCurrencies(currencyList);
@@ -341,28 +341,30 @@ export default function AdminLocalizationPage() {
                                 <PopoverContent className="w-[200px] p-0">
                                 <Command>
                                     <CommandInput placeholder="Search currency..." />
-                                    <CommandEmpty>No currency found.</CommandEmpty>
-                                    <CommandGroup>
-                                    {allApiCurrencies.map((currency) => (
-                                        <CommandItem
-                                        value={currency.label}
-                                        key={currency.value}
-                                        onSelect={() => {
-                                            form.setValue(`currencies.${index}.code`, currency.value)
-                                        }}
-                                        >
-                                        <Check
-                                            className={cn(
-                                            "mr-2 h-4 w-4",
-                                            currency.value === field.value
-                                                ? "opacity-100"
-                                                : "opacity-0"
-                                            )}
-                                        />
-                                        {currency.label}
-                                        </CommandItem>
-                                    ))}
-                                    </CommandGroup>
+                                    <CommandList>
+                                        <CommandEmpty>No currency found.</CommandEmpty>
+                                        <CommandGroup>
+                                        {allApiCurrencies.map((currency) => (
+                                            <CommandItem
+                                            value={currency.label}
+                                            key={currency.value}
+                                            onSelect={() => {
+                                                form.setValue(`currencies.${index}.code`, currency.value)
+                                            }}
+                                            >
+                                            <Check
+                                                className={cn(
+                                                "mr-2 h-4 w-4",
+                                                currency.value === field.value
+                                                    ? "opacity-100"
+                                                    : "opacity-0"
+                                                )}
+                                            />
+                                            {currency.label}
+                                            </CommandItem>
+                                        ))}
+                                        </CommandGroup>
+                                    </CommandList>
                                 </Command>
                                 </PopoverContent>
                             </Popover>
@@ -441,4 +443,3 @@ export default function AdminLocalizationPage() {
     </div>
   );
 }
-
