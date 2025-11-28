@@ -9,7 +9,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -90,7 +90,7 @@ const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: st
 }
 
 
-const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; permissions: string[]; onLinkClick?: () => void; }) => {
+const AdminNav = ({ role, permissions, onLinkClick, userName }: { role: string | null; permissions: string[]; onLinkClick?: () => void; userName: string | null }) => {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -189,7 +189,13 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
                 ))}
 
             </nav>
-            <div className="mt-auto p-4 border-t">
+            <div className="mt-auto p-4 border-t space-y-2">
+                {userName && (
+                    <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-muted-foreground">
+                        <UserCircle className="h-5 w-5" />
+                        <span className="text-sm font-medium truncate">Welcome, {userName}</span>
+                    </div>
+                )}
                 <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
                     <LogOut className="mr-2 h-4 w-4" />
                     Sign Out
@@ -306,7 +312,7 @@ export default function AdminLayout({
               <SheetHeader>
                   <SheetTitle className="sr-only">Admin Menu</SheetTitle>
               </SheetHeader>
-              <AdminNav role={role} permissions={permissions} onLinkClick={() => setMobileMenuOpen(false)} />
+              <AdminNav role={role} permissions={permissions} onLinkClick={() => setMobileMenuOpen(false)} userName={user?.displayName || null} />
             </SheetContent>
           </Sheet>
           <span className="font-bold text-lg">{mobileTitle}</span>
@@ -319,7 +325,7 @@ export default function AdminLayout({
             className="min-h-screen w-full rounded-lg border"
           >
             <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-              <AdminNav role={role} permissions={permissions} />
+              <AdminNav role={role} permissions={permissions} userName={user?.displayName || null} />
             </ResizablePanel>
             <ResizableHandle withHandle />
             <ResizablePanel defaultSize={80} className="flex flex-col">

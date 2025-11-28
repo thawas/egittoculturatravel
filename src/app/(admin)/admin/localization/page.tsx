@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, TrendingUp, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -50,6 +50,41 @@ const formSchema = z.object({
 });
 
 type LocalizationFormValues = z.infer<typeof formSchema>;
+
+const ExchangeRateDisplay = ({ code }: { code: string }) => {
+  const [rate, setRate] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRate = async () => {
+      if (!code || code.toUpperCase() === 'EUR') {
+          setRate(1);
+          setLoading(false);
+          return;
+      }
+      setLoading(true);
+      try {
+        const response = await fetch(`https://api.exchangerate-api.com/v4/latest/EUR`);
+        if (!response.ok) throw new Error('Failed to fetch rates');
+        const data = await response.json();
+        setRate(data.rates[code.toUpperCase()]);
+      } catch (error) {
+        console.error(`Failed to fetch rate for ${code}:`, error);
+        setRate(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRate();
+  }, [code]);
+
+  if (loading) return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
+  
+  if (rate === null) return <span className="text-destructive text-xs">N/A</span>;
+  
+  return <span className="text-xs font-mono text-muted-foreground">(1 EUR ≈ {rate.toFixed(4)} {code.toUpperCase()})</span>;
+};
+
 
 export default function AdminLocalizationPage() {
   const [loading, setLoading] = useState(true);
@@ -117,7 +152,13 @@ export default function AdminLocalizationPage() {
   const processSubmit = async (values: LocalizationFormValues) => {
     startTransition(async () => {
         try {
-          await saveLocalizationConfigClient(values);
+          // Set base currency (EUR) rate to 1
+          const currenciesWithBase = values.currencies.map(c => 
+            c.code.toUpperCase() === 'EUR' ? { ...c, rate: 1 } : c
+          );
+
+          await saveLocalizationConfigClient({ ...values, currencies: currenciesWithBase });
+          
           toast({
             title: 'Success!',
             description: 'Localization settings have been updated.',
@@ -240,13 +281,13 @@ export default function AdminLocalizationPage() {
             <CardHeader>
               <CardTitle>Currencies</CardTitle>
               <CardDescription>
-                Define the currencies available. The first currency's rate should be 1 (the base currency).
+                Define the currencies available. The base currency should have a rate of 1. All other rates are relative to the base.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {currencyFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4 p-4 border rounded-md">
-                  <FormField
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-4 items-end gap-4 p-4 border rounded-md">
+                   <FormField
                     control={form.control}
                     name={`currencies.${index}.code`}
                     render={({ field }) => (
@@ -272,20 +313,24 @@ export default function AdminLocalizationPage() {
                       </FormItem>
                     )}
                   />
-                  <FormField
+                   <FormField
                     control={form.control}
                     name={`currencies.${index}.rate`}
                     render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel>Rate</FormLabel>
-                        <FormControl>
-                          <Input type="number" step="any" placeholder="1" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
+                        <FormItem>
+                           <div className="flex justify-between items-center mb-1">
+                             <FormLabel>Rate (vs EUR)</FormLabel>
+                             {field.value && <ExchangeRateDisplay code={form.getValues(`currencies.${index}.code`)} />}
+                           </div>
+                            <FormControl>
+                                <Input type="number" step="any" placeholder="1.0" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
                     )}
-                  />
-                  <div className="flex items-center gap-4 self-center pt-5">
+                />
+
+                  <div className="flex items-center gap-4 self-center pb-1">
                      <FormField
                         control={form.control}
                         name={`currencies.${index}.published`}
