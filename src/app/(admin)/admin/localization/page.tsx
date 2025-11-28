@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { PlusCircle, Trash2, TrendingUp, Loader2, ChevronsUpDown, Check } from 'lucide-react';
+import { PlusCircle, Trash2, TrendingUp, Loader2, ChevronsUpDown, Check, Info } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -28,6 +28,8 @@ import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const languageSchema = z.object({
   code: z.string().min(2, 'Code is required').max(5),
@@ -53,8 +55,9 @@ const formSchema = z.object({
 });
 
 type LocalizationFormValues = z.infer<typeof formSchema>;
+type FxProvider = 'exchangerate-api' | 'frankfurter';
 
-const ExchangeRateDisplay = ({ code }: { code: string }) => {
+const ExchangeRateDisplay = ({ code, provider }: { code: string, provider: FxProvider }) => {
   const [rate, setRate] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -71,19 +74,36 @@ const ExchangeRateDisplay = ({ code }: { code: string }) => {
       }
       setLoading(true);
       try {
-        const response = await fetch(`https://api.frankfurter.app/latest?from=EUR&to=${code.toUpperCase()}`);
-        if (!response.ok) throw new Error('Failed to fetch rates');
-        const data = await response.json();
-        setRate(data.rates[code.toUpperCase()]);
+        let response;
+        if (provider === 'exchangerate-api') {
+            // Note: This API requires a key. For now, it will fail unless you add one.
+            // You can get a free key from https://www.exchangerate-api.com/
+            // and set it as NEXT_PUBLIC_EXCHANGERATE_API_KEY in your .env file
+            const apiKey = process.env.NEXT_PUBLIC_EXCHANGERATE_API_KEY || 'YOUR_API_KEY';
+             if (apiKey === 'YOUR_API_KEY') {
+                throw new Error("exchangerate-api.com API key not configured.");
+            }
+            response = await fetch(`https://v6.exchangerate-api.com/v6/${apiKey}/latest/EUR`);
+            if (!response.ok) throw new Error('Failed to fetch from exchangerate-api.com');
+            const data = await response.json();
+            setRate(data.conversion_rates[code.toUpperCase()]);
+
+        } else { // frankfurter
+            response = await fetch(`https://api.frankfurter.app/latest?from=EUR&to=${code.toUpperCase()}`);
+            if (!response.ok) throw new Error('Failed to fetch from frankfurter.app');
+            const data = await response.json();
+            setRate(data.rates[code.toUpperCase()]);
+        }
+        
       } catch (error) {
-        console.error(`Failed to fetch rate for ${code}:`, error);
+        console.error(`Failed to fetch rate for ${code} from ${provider}:`, error);
         setRate(null);
       } finally {
         setLoading(false);
       }
     };
     fetchRate();
-  }, [code]);
+  }, [code, provider]);
 
   if (loading) return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
 
@@ -101,6 +121,7 @@ export default function AdminLocalizationPage() {
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
   const [allApiCurrencies, setAllApiCurrencies] = useState<{label: string, value: string}[]>([]);
+  const [fxProvider, setFxProvider] = useState<FxProvider>('exchangerate-api');
 
 
   const form = useForm<LocalizationFormValues>({
@@ -310,8 +331,30 @@ export default function AdminLocalizationPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <RadioGroup defaultValue={fxProvider} onValueChange={(value) => setFxProvider(value as FxProvider)} className="flex items-center gap-4 mb-4">
+                <FormLabel>FX Rate Provider:</FormLabel>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="exchangerate-api" id="exchangerate-api" />
+                  <Label htmlFor="exchangerate-api">exchangerate-api.com (Default)</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="frankfurter" id="frankfurter" />
+                  <Label htmlFor="frankfurter">frankfurter.app</Label>
+                </div>
+              </RadioGroup>
+              
+              {fxProvider === 'exchangerate-api' && (
+                  <Alert>
+                      <Info className="h-4 w-4" />
+                      <AlertTitle>API Key Required</AlertTitle>
+                      <AlertDescription>
+                          This provider requires a free API key. Please add it as `NEXT_PUBLIC_EXCHANGERATE_API_KEY` to a `.env.local` file.
+                      </AlertDescription>
+                  </Alert>
+              )}
+
               {currencyFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 md:grid-cols-4 items-end gap-4 p-4 border rounded-md">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_auto] items-end gap-4 p-4 border rounded-md">
                    <FormField
                         control={form.control}
                         name={`currencies.${index}.code`}
@@ -338,7 +381,7 @@ export default function AdminLocalizationPage() {
                                     </Button>
                                 </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-[200px] p-0">
+                                <PopoverContent className="w-[300px] p-0">
                                 <Command>
                                     <CommandInput placeholder="Search currency..." />
                                     <CommandList>
@@ -379,7 +422,7 @@ export default function AdminLocalizationPage() {
                       <FormItem>
                         <FormLabel>Symbol</FormLabel>
                         <FormControl>
-                          <Input placeholder="$" {...field} />
+                          <Input placeholder="$" {...field} className="w-20" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -392,7 +435,7 @@ export default function AdminLocalizationPage() {
                         <FormItem>
                            <div className="flex justify-between items-center mb-1">
                              <FormLabel>Rate (vs EUR)</FormLabel>
-                             <ExchangeRateDisplay code={form.watch(`currencies.${index}.code`)} />
+                             <ExchangeRateDisplay code={form.watch(`currencies.${index}.code`)} provider={fxProvider} />
                            </div>
                             <FormControl>
                                 <Input type="number" step="any" placeholder="1.0" {...field} />
@@ -430,7 +473,7 @@ export default function AdminLocalizationPage() {
             </CardContent>
             <CardFooter>
               <p className="text-xs text-muted-foreground">
-                Live exchange rates are for informational purposes only and are provided by <a href="https://www.frankfurter.app" target="_blank" rel="noopener noreferrer" className="underline">frankfurter.app</a>.
+                Live exchange rates are for informational purposes only and are provided by <a href={fxProvider === 'frankfurter' ? "https://www.frankfurter.app" : "https://www.exchangerate-api.com"} target="_blank" rel="noopener noreferrer" className="underline">{fxProvider === 'frankfurter' ? 'frankfurter.app' : 'exchangerate-api.com'}</a>.
               </p>
             </CardFooter>
           </Card>
