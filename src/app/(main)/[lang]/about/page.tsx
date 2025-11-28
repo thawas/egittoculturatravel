@@ -17,7 +17,8 @@ const icons: { [key: string]: React.ElementType } = {
 
 export default function AboutPage() {
     const { dictionary } = useDictionary();
-    const lang = dictionary?.navigation.home === 'Home' ? 'en' : 'it'; // A bit of a hack to get lang
+    const lang = dictionary?.navigation.home === 'Home' ? 'en' : dictionary?.navigation.home === 'Accueil' ? 'fr' : dictionary?.navigation.home === 'Inicio' ? 'es' : dictionary?.navigation.home === 'الرئيسية' ? 'ar' : 'it';
+
 
     if (!dictionary) {
         return <div className="container mx-auto py-12 px-4 text-center">Loading...</div>;

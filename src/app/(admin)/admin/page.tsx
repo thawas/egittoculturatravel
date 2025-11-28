@@ -29,7 +29,7 @@ const allAdminSections = [
     { name: "Site Settings", href: "/admin/settings", icon: Settings, description: "Configure global site settings.", roles: ['admin'] },
 ];
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658'];
+const COLORS = ['#c38846', '#d4a068', '#e5b88a', '#f6d0ac', '#9a6b38', '#714e29', '#48311b'];
 
 function ToursByParentCategoryChart({ tours, categories }: { tours: Tour[], categories: Category[] }) {
     const data = useMemo(() => {
@@ -180,7 +180,7 @@ function RecentVisitsChart({ visits }: { visits: Visit[] }) {
                         <XAxis dataKey="date" fontSize={12} tickLine={false} axisLine={false} />
                         <YAxis allowDecimals={false} fontSize={12} tickLine={false} axisLine={false} />
                         <Tooltip wrapperClassName="text-sm" />
-                        <Bar dataKey="count" fill="#00C49F" name="Visits" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="count" fill={COLORS[0]} name="Visits" radius={[4, 4, 0, 0]} />
                     </RechartsBarChart>
                 </ResponsiveContainer>
             </CardContent>
