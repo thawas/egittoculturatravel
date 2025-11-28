@@ -39,7 +39,7 @@ const allAdminSections = [
     { name: "Posts", href: "/admin/posts", icon: Newspaper },
     // CMS Group
     { name: "About Us Page", href: "/admin/content/about", icon: Info, group: "CMS" },
-    { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS" },
+    { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS", exact: true },
     { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
     { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },
     // Audience Group
@@ -54,8 +54,8 @@ const allAdminSections = [
 ];
 
 const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: string, sections: typeof allAdminSections, isInitiallyOpen: boolean, onLinkClick?: () => void; }) => {
+    const pathname = usePathname();
     const isLinkActive = (href: string, exact: boolean = false) => {
-        const pathname = usePathname();
         if (exact) {
             return pathname === href;
         }
@@ -70,7 +70,7 @@ const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: st
                     <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
                 </Button>
             </CollapsibleTrigger>
-            <CollapsibleContent className="py-1 space-y-1">
+            <CollapsibleContent className="py-1 flex flex-col space-y-1">
                 {sections.map(section => (
                      <Link
                         key={section.href}

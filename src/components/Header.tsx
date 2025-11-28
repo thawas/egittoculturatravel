@@ -83,7 +83,7 @@ export const Header = ({ lang }: { lang: Locale }) => {
   return (
     <header 
       className={cn(
-        "transition-all duration-300 sticky top-0 z-40",
+        "transition-all duration-300 sticky top-[48px] md:top-0 z-40",
         isScrolled ? 'bg-white/50 shadow-md backdrop-blur-md' : 'bg-transparent'
       )}
     >
@@ -134,7 +134,7 @@ export const Header = ({ lang }: { lang: Locale }) => {
                       <Link
                         key={link.href}
                         href={getLinkPath(link.href)}
-                        className="hover:text-accent transition-colors"
+                        className="hover:text-accent transition-colors text-lg"
                         style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >

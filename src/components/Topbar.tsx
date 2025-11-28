@@ -93,7 +93,7 @@ export const Topbar = ({ lang }: { lang: Locale }) => {
 
 
     return (
-        <div style={topbarStyle} className="text-sm">
+        <div style={topbarStyle} className="text-sm hidden md:block">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-12">
                  <div className="flex items-center gap-2">
                     {socialLinks.map(({ href, Icon, name }) => (
