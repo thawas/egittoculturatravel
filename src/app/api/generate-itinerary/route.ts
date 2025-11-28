@@ -24,7 +24,7 @@ async function generateItinerary(
   tours: Tour[]
 ) {
   const tourList = tours
-    .map(tour => `- Slug: "${tour.slug}", Title: "${tour.title[lang] || tour.title['en']}", Description: "${(tour.description[lang] || tour.description['en'])?.substring(0, 150)}..."`)
+    .map(tour => `- Slug: "${tour.slug?.[lang] || tour.slug?.['en']}", Title: "${tour.title?.[lang] || tour.title?.['en']}", Description: "${(tour.description?.[lang] || tour.description?.['en'])?.substring(0, 150)}..."`)
     .join('\n');
 
   const prompt = `
@@ -57,14 +57,14 @@ async function generateItinerary(
   const transformedDays: ItineraryDay[] = output.days.map(day => {
     const tourSuggestions = day.tourSlugs
       .map(slug => {
-        const tour = tours.find(t => t.slug === slug);
+        const tour = tours.find(t => (t.slug?.[lang] || t.slug?.['en']) === slug);
         if (!tour) return null;
         return {
-          title: tour.title[lang] || tour.title['en'] || '',
-          slug: tour.slug
+          title: tour.title?.[lang] || tour.title?.['en'] || '',
+          slug: tour.slug?.[lang] || tour.slug?.['en'] || ''
         };
       })
-      .filter((t): t is { title: string; slug: any } => t !== null);
+      .filter((t): t is { title: string; slug: string } => t !== null);
       
     return {
       day: day.day,
