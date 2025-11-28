@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -37,7 +38,7 @@ const allAdminSections = [
     { name: "Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
     { name: "Posts", href: "/admin/posts", icon: Newspaper },
     // CMS Group
-    { name: "About Page", href: "/admin/content/about", icon: Info, group: "CMS" },
+    { name: "About Us Page", href: "/admin/content/about", icon: Info, group: "CMS" },
     { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS" },
     { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
     { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },

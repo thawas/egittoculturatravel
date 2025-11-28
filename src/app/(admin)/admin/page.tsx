@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 const allAdminSections = [
     { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages.", roles: ['admin', 'editor'] },
     { name: "Manage Posts", href: "/admin/posts", icon: Newspaper, description: "Write and manage blog posts.", roles: ['admin', 'editor'] },
-    { name: "About Page Content", href: "/admin/content/about", icon: Info, description: "Edit the content of the 'About Us' page.", roles: ['admin', 'editor'] },
+    { name: "About Us Page", href: "/admin/content/about", icon: Info, description: "Edit the content of the 'About Us' page.", roles: ['admin', 'editor'] },
     { name: "Content Strings", href: "/admin/content", icon: FileText, description: "Manage site-wide text and translations.", roles: ['admin', 'editor'] },
     { name: "Manage Categories", href: "/admin/categories", icon: Palette, description: "Organize your tours and posts.", roles: ['admin', 'editor'] },
     { name: "Manage Sliders", href: "/admin/sliders", icon: Image, description: "Control the homepage hero slider.", roles: ['admin', 'editor'] },
