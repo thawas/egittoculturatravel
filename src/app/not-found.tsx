@@ -13,11 +13,11 @@ export default function NotFound() {
     router.replace(`/${i18n.defaultLocale}`);
   }, [router]);
 
-  // Render a loading state while the redirect is happening
+  // Render a friendly loading state while the redirect is happening
   return (
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4">
         <Loader className="h-8 w-8 animate-spin" />
-        <p>Page not found. Redirecting...</p>
+        <p className="text-lg text-muted-foreground">Welcome! Loading your experience...</p>
       </div>
   );
 }
