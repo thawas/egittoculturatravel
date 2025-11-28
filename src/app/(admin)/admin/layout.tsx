@@ -287,55 +287,61 @@ export default function AdminLayout({
   
   return (
     <>
-      <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
-        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-          <SheetTrigger asChild>
-            <Button variant="outline" size="icon">
-              <Menu className="h-6 w-6" />
-              <span className="sr-only">Toggle navigation menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="p-0 flex flex-col">
-            <SheetHeader>
-                <SheetTitle className="sr-only">Admin Menu</SheetTitle>
-            </SheetHeader>
-            <AdminNav role={role} permissions={permissions} onLinkClick={() => setMobileMenuOpen(false)} />
-          </SheetContent>
-        </Sheet>
-        <span className="font-bold text-lg">{mobileTitle}</span>
-        <div>{/* Placeholder for potential actions */}</div>
-      </header>
+      <style>{`
+        .admin-panel-accent {
+          --accent: 28 62% 53%; /* Hard-coded #c38846 */
+          --accent-foreground: 210 40% 98%;
+        }
+      `}</style>
+      <div className="admin-panel-accent">
+        <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Toggle navigation menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="p-0 flex flex-col">
+              <SheetHeader>
+                  <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+              </SheetHeader>
+              <AdminNav role={role} permissions={permissions} onLinkClick={() => setMobileMenuOpen(false)} />
+            </SheetContent>
+          </Sheet>
+          <span className="font-bold text-lg">{mobileTitle}</span>
+          <div>{/* Placeholder for potential actions */}</div>
+        </header>
 
-      <div className="hidden md:block">
-        <ResizablePanelGroup
-          direction="horizontal"
-          className="min-h-screen w-full rounded-lg border"
-        >
-          <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-            <AdminNav role={role} permissions={permissions} />
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={80} className="flex flex-col">
-            <div className="flex-grow h-0 overflow-y-auto">
-              {children}
-            </div>
-            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-            </footer>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      </div>
-
-        <main className="md:hidden flex flex-col flex-grow">
-            <div className="flex-grow p-4 sm:p-6 lg:p-8">
+        <div className="hidden md:block">
+          <ResizablePanelGroup
+            direction="horizontal"
+            className="min-h-screen w-full rounded-lg border"
+          >
+            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+              <AdminNav role={role} permissions={permissions} />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={80} className="flex flex-col">
+              <div className="flex-grow h-0 overflow-y-auto">
                 {children}
-            </div>
-             <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-            </footer>
-        </main>
+              </div>
+              <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                  Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+              </footer>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+
+          <main className="md:hidden flex flex-col flex-grow">
+              <div className="flex-grow p-4 sm:p-6 lg:p-8">
+                  {children}
+              </div>
+              <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                  Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+              </footer>
+          </main>
+        </div>
     </>
   );
 }
-
-    

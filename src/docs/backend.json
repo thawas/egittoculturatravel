@@ -453,6 +453,11 @@
                 "description": "The multilingual description of the album.",
                 "properties": { "en": { "type": "string" }, "it": { "type": "string" }, "ar": { "type": "string" }, "fr": { "type": "string" } }
             },
+            "imageUrl": {
+                "type": "string",
+                "format": "uri",
+                "description": "The URL for the album's cover image."
+            },
             "createdAt": { "type": "string", "format": "date-time" }
         },
         "required": ["title"]

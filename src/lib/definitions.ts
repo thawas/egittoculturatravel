@@ -208,6 +208,15 @@ export interface Visit {
     count: number;
 }
 
+export interface GalleryAlbum {
+    id: string;
+    title: LocalizedString;
+    description?: LocalizedString;
+    createdAt?: string; // ISO string
+    imageUrl?: string;
+    imageCount?: number;
+}
+
 export interface GalleryImage {
     id: string;
     originalUrl: string;

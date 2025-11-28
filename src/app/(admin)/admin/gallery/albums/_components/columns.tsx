@@ -27,6 +27,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 
 type ColumnsProps = {
   onEdit: (item: GalleryAlbum) => void;
@@ -63,6 +65,25 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryAlb
 
   return [
     {
+        accessorKey: 'imageUrl',
+        header: 'Cover',
+        cell: ({ row }) => {
+            const imageUrl = row.original.imageUrl;
+            return (
+                <div className="w-16 h-10 relative rounded-md bg-muted flex items-center justify-center">
+                    {imageUrl && (
+                        <Image 
+                            src={imageUrl}
+                            alt={row.original.title?.en || 'Album cover'}
+                            fill
+                            className="object-cover rounded-md"
+                        />
+                    )}
+                </div>
+            )
+        }
+    },
+    {
       accessorKey: 'title.en',
       id: 'title.en',
       header: 'Title (EN)',
@@ -71,6 +92,11 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryAlb
             {row.original.title?.en || 'Untitled'}
           </Link>
       )
+    },
+     {
+      accessorKey: 'imageCount',
+      header: 'Images',
+      cell: ({ row }) => <Badge variant="secondary">{row.original.imageCount || 0}</Badge>
     },
     {
       accessorKey: 'createdAt',

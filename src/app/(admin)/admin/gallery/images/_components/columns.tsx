@@ -2,7 +2,7 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { GalleryImage } from '@/lib/definitions';
+import { GalleryImage, GalleryAlbum } from '@/lib/definitions';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Copy, ImageOff } from 'lucide-react';
@@ -27,11 +27,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { deleteGalleryImageClient } from '@/lib/client-data';
+import Link from 'next/link';
 
 
 type ColumnsProps = {
   onEdit: (image: GalleryImage) => void;
   refetch: () => void;
+  albums: GalleryAlbum[];
 };
 
 const copyToClipboard = (text: string, title: string) => {
@@ -47,7 +49,7 @@ const copyToClipboard = (text: string, title: string) => {
     })
 }
 
-export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryImage>[] => [
+export const columns = ({ onEdit, refetch, albums }: ColumnsProps): ColumnDef<GalleryImage>[] => [
   {
     accessorKey: 'thumbnailUrl',
     header: 'Image',
@@ -82,6 +84,24 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryIma
     id: 'title.en',
     header: 'Title',
     cell: ({ row }) => <span className="font-medium">{row.original.title?.en || 'Untitled'}</span>
+  },
+  {
+      accessorKey: 'albumId',
+      header: 'Album',
+      cell: ({ row }) => {
+          const albumId = row.original.albumId;
+          if (!albumId) return <span className="text-muted-foreground">Unassigned</span>;
+          const album = albums.find(a => a.id === albumId);
+          if (!album) return <span className="text-muted-foreground italic">Album not found</span>
+          return (
+            <Link href={`/admin/gallery/albums/${albumId}`} className="hover:underline">
+                {album.title?.en || 'Untitled Album'}
+            </Link>
+          );
+      },
+      filterFn: (row, id, value) => {
+        return value.includes(row.getValue(id));
+      },
   },
    {
     accessorKey: 'originalUrl',

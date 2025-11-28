@@ -3,10 +3,10 @@
 
 import { useState, useEffect, useTransition, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getDocuments, getDocument } from '@/lib/client-data';
+import { getDocuments, getDocument, saveDocument } from '@/lib/client-data';
 import { GalleryImage, GalleryAlbum } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, ImageOff, PlusCircle, UploadCloud } from 'lucide-react';
+import { ArrowLeft, ImageOff, UploadCloud, CheckCircle, Star } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import MultiImageUploader from '../../images/_components/MultiImageUploader';
 import Image from 'next/image';
-import { CheckCircle } from 'lucide-react';
 
 export default function AlbumDetailPage() {
   const params = useParams();
@@ -31,7 +30,6 @@ export default function AlbumDetailPage() {
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
   const [isUploaderOpen, setIsUploaderOpen] = useState(false);
-  const [selectedImages, setSelectedImages] = useState<string[]>([]);
 
 
   const fetchData = useCallback(() => {
@@ -64,11 +62,18 @@ export default function AlbumDetailPage() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-  
-  const toggleSelection = (id: string) => {
-    setSelectedImages(prev => 
-        prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-    );
+
+  const handleSetFeatureImage = async (imageUrl: string) => {
+    if (!album) return;
+    startTransition(async () => {
+        try {
+            await saveDocument('gallery-albums', { imageUrl }, album.id);
+            setAlbum(prev => prev ? { ...prev, imageUrl } : null);
+            toast({ title: 'Success', description: 'Album feature image updated.'});
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update feature image." });
+        }
+    });
   };
 
   if (loading || isPending) {
@@ -128,18 +133,35 @@ export default function AlbumDetailPage() {
       {images.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
           {images.map(image => (
-            <button key={image.id} className="relative group aspect-square block w-full rounded-lg overflow-hidden border focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2" onClick={() => router.push(`/admin/gallery/images?edit=${image.id}`)}>
-              <Image
-                src={image.thumbnailUrl || image.originalUrl}
-                alt={image.altText?.en || image.title?.en || ''}
-                fill
-                sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2 text-white text-center text-sm font-semibold">
-                {image.title?.en || 'Untitled'}
-              </div>
-            </button>
+            <div key={image.id} className="relative group aspect-square">
+                 <button className="absolute inset-0 w-full h-full block rounded-lg overflow-hidden border focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2" onClick={() => router.push(`/admin/gallery/images?edit=${image.id}`)}>
+                    <Image
+                        src={image.thumbnailUrl || image.originalUrl}
+                        alt={image.altText?.en || image.title?.en || ''}
+                        fill
+                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                        className="object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2 text-white text-center text-sm font-semibold">
+                        {image.title?.en || 'Untitled'}
+                    </div>
+                </button>
+                {album.imageUrl === image.originalUrl && (
+                    <div className="absolute top-1 right-1 bg-amber-400 p-1 rounded-full text-black">
+                        <Star className="h-4 w-4" />
+                    </div>
+                )}
+                <Button
+                    size="sm"
+                    variant="secondary"
+                    className="absolute bottom-1 left-1 h-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => handleSetFeatureImage(image.originalUrl)}
+                    disabled={isPending}
+                >
+                    <Star className="h-4 w-4 mr-1" />
+                    Set as Cover
+                </Button>
+            </div>
           ))}
         </div>
       ) : (

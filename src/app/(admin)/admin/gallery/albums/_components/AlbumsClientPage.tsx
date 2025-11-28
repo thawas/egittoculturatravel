@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useState, useTransition, useEffect, useCallback } from 'react';
 import { getLocalizationConfigClient, getDocuments } from '@/lib/client-data';
-import { GalleryAlbum, Language } from '@/lib/definitions';
+import { GalleryAlbum, GalleryImage, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
 import { columns } from './columns';
 import { Button } from '@/components/ui/button';
@@ -25,11 +26,25 @@ export default function AdminAlbumsClientPage() {
     startTransition(async () => {
       setLoading(true);
       try {
-        const [albums, localizationConfig] = await Promise.all([
+        const [albums, allImages, localizationConfig] = await Promise.all([
           getDocuments<GalleryAlbum>('gallery-albums'),
+          getDocuments<GalleryImage>('gallery-images'),
           getLocalizationConfigClient()
         ]);
-        setItems(albums.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')));
+        
+        const imageCounts = allImages.reduce((acc, image) => {
+            if (image.albumId) {
+                acc[image.albumId] = (acc[image.albumId] || 0) + 1;
+            }
+            return acc;
+        }, {} as Record<string, number>);
+
+        const albumsWithCounts = albums.map(album => ({
+            ...album,
+            imageCount: imageCounts[album.id] || 0,
+        }));
+
+        setItems(albumsWithCounts.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')));
         setLanguages(localizationConfig?.languages || []);
       } catch (error) {
         toast({ variant: "destructive", title: "Error", description: "Failed to fetch albums."});

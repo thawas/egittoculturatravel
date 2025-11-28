@@ -346,9 +346,11 @@ export default function AdminSettingsPage() {
                 {renderField('siteName', fieldLabels.siteName)}
                 {renderField('metaDescription', fieldLabels.metaDescription, 'textarea')}
                 {renderField('displaySiteName', fieldLabels.displaySiteName, 'switch')}
-                {renderField('logoUrl', fieldLabels.logoUrl, 'image')}
-                {renderField('footerLogoUrl', fieldLabels.footerLogoUrl, 'image')}
-                {renderField('faviconUrl', fieldLabels.faviconUrl, 'image')}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <FormField control={form.control} name="logoUrl" render={({ field }) => ( <SingleImageSelector label="Header Logo" value={field.value as string} onChange={field.onChange} /> )} />
+                    <FormField control={form.control} name="footerLogoUrl" render={({ field }) => ( <SingleImageSelector label="Footer Logo" value={field.value as string} onChange={field.onChange} /> )} />
+                    <FormField control={form.control} name="faviconUrl" render={({ field }) => ( <SingleImageSelector label="Favicon" value={field.value as string} onChange={field.onChange} /> )} />
+                </div>
                 {renderField('logoAltText', fieldLabels.logoAltText)}
                 {renderField('defaultLanguage', fieldLabels.defaultLanguage)}
                 {renderField('defaultCurrency', fieldLabels.defaultCurrency)}
@@ -451,4 +453,3 @@ export default function AdminSettingsPage() {
   );
 }
 
-    
