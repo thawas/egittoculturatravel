@@ -147,20 +147,24 @@ export default function AdminLocalizationPage() {
     async function fetchData() {
       setLoading(true);
       try {
-        const [fetchedConfig, apiCurrenciesResponse] = await Promise.all([
-          getLocalizationConfigClient(),
-          fetch('https://api.frankfurter.app/currencies')
-        ]);
-        
-        if (apiCurrenciesResponse.ok) {
-            const data = await apiCurrenciesResponse.json();
-            const currencyList = Object.entries(data).map(([code, name]) => ({
-                value: code as string,
-                label: `${name} (${code})`
-            }));
-            setAllApiCurrencies(currencyList);
+        const fetchedConfig = await getLocalizationConfigClient();
+
+        // Fetch currency list from exchangerate-api
+        const apiKey = process.env.NEXT_PUBLIC_EXCHANGERATE_API_KEY || 'YOUR_API_KEY';
+        if (apiKey !== 'YOUR_API_KEY') {
+            const response = await fetch(`https://v6.exchangerate-api.com/v6/${apiKey}/codes`);
+            if (response.ok) {
+                const data = await response.json();
+                const currencyList = data.supported_codes.map(([code, name]: [string, string]) => ({
+                    value: code,
+                    label: `${name} (${code})`
+                }));
+                setAllApiCurrencies(currencyList);
+            } else {
+                 toast({ variant: "destructive", title: "Error", description: "Could not load currency list from ExchangeRate-API." });
+            }
         } else {
-            toast({ variant: "destructive", title: "Error", description: "Could not load currency list from API." });
+             toast({ variant: "destructive", title: "API Key Missing", description: "Could not load currency list. Please add ExchangeRate-API key." });
         }
         
         if (fetchedConfig) {
