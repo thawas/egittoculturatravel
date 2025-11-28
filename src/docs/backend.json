@@ -459,6 +459,13 @@
                 "format": "uri",
                 "description": "The URL for the album's cover image."
             },
+            "categoryIds": {
+                "type": "array",
+                "description": "An array of category IDs this album belongs to.",
+                "items": {
+                    "type": "string"
+                }
+            },
             "createdAt": { "type": "string", "format": "date-time" }
         },
         "required": ["title"]

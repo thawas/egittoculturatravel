@@ -17,13 +17,16 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { GalleryImage, Language, GalleryAlbum } from '@/lib/definitions';
-import { saveDocument, getDocuments } from '@/lib/client-data';
+import { GalleryImage, Language, GalleryAlbum, Category } from '@/lib/definitions';
+import { saveDocument, getDocuments, getCategoriesClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Image from 'next/image';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -34,6 +37,7 @@ const getFormSchema = (locales: string[]) => z.object({
   altText: createOptionalLocalizedStringSchema(locales),
   description: createOptionalLocalizedStringSchema(locales),
   albumId: z.string().optional().nullable(),
+  categoryIds: z.array(z.string()).optional(),
 });
 
 type ImageFormProps = {
@@ -47,6 +51,7 @@ const NONE_VALUE = "__none__";
 export default function ImageForm({ image, languages, onFormSubmit }: ImageFormProps) {
   const [isPending, startTransition] = useTransition();
   const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
+  const [allCategories, setAllCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
   const locales = languages.map(l => l.code);
@@ -62,22 +67,28 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
       altText: image.altText || emptyLocalized,
       description: image.description || emptyLocalized,
       albumId: image.albumId || '',
+      categoryIds: image.categoryIds || [],
     } : {
       title: emptyLocalized,
       altText: emptyLocalized,
       description: emptyLocalized,
       albumId: '',
+      categoryIds: [],
     },
   });
 
   useEffect(() => {
-      const fetchAlbums = async () => {
+      const fetchData = async () => {
           setLoading(true);
-          const albumData = await getDocuments<GalleryAlbum>('gallery-albums');
+          const [albumData, categoryData] = await Promise.all([
+             getDocuments<GalleryAlbum>('gallery-albums'),
+             getCategoriesClient()
+          ]);
           setAlbums(albumData);
+          setAllCategories(categoryData);
           setLoading(false);
       };
-      fetchAlbums();
+      fetchData();
   }, []);
 
   const processSubmit = (values: ImageFormValues) => {
@@ -112,6 +123,30 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
+  
+  const { parentCategories, childCategoriesByParentId, rootCategories } = useMemo(() => {
+    const parentCategories: Category[] = [];
+    const childCategoriesByParentId: Record<string, Category[]> = {};
+    const rootCategories: Category[] = [];
+
+    allCategories.forEach(cat => {
+      if (cat.parentId) {
+        if (!childCategoriesByParentId[cat.parentId]) {
+          childCategoriesByParentId[cat.parentId] = [];
+        }
+        childCategoriesByParentId[cat.parentId].push(cat);
+      } else {
+        rootCategories.push(cat);
+      }
+    });
+    rootCategories.forEach(cat => {
+      if (childCategoriesByParentId[cat.id]) {
+        parentCategories.push(cat);
+      }
+    });
+    return { parentCategories, childCategoriesByParentId, rootCategories };
+  }, [allCategories]);
+
 
   if (!image) return null;
 
@@ -218,6 +253,65 @@ export default function ImageForm({ image, languages, onFormSubmit }: ImageFormP
                         </FormItem>
                     )}
                 />
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Categories</CardTitle>
+                    <FormDescription>Assign this image to relevant categories.</FormDescription>
+                  </CardHeader>
+                  <CardContent>
+                      {loading ? <Skeleton className="h-24 w-full" /> : (
+                         <FormField
+                              control={form.control}
+                              name="categoryIds"
+                              render={() => (
+                                  <FormItem className="space-y-4">
+                                      {parentCategories.map((parentCat) => (
+                                          <div key={parentCat.id}>
+                                              <h3 className="font-semibold mb-2">{parentCat.name?.['en'] || parentCat.slug?.['en']}</h3>
+                                              <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 pl-4">
+                                                  {(childCategoriesByParentId[parentCat.id] || []).map(childCat => (
+                                                      <FormField key={childCat.id} control={form.control} name="categoryIds"
+                                                          render={({ field }) => (
+                                                              <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                                  <FormControl>
+                                                                      <Checkbox checked={field.value?.includes(childCat.id)} onCheckedChange={(checked) => field.onChange(
+                                                                            checked ? [...(field.value || []), childCat.id] : field.value?.filter(v => v !== childCat.id)
+                                                                      )}/>
+                                                                  </FormControl>
+                                                                  <FormLabel className="font-normal">{childCat.name?.['en'] || childCat.slug?.['en']}</FormLabel>
+                                                              </FormItem>
+                                                          )}
+                                                      />
+                                                  ))}
+                                              </div>
+                                          </div>
+                                      ))}
+                                      {(parentCategories.length > 0 && rootCategories.filter(c => !childCategoriesByParentId[c.id]).length > 0) && <hr className="my-4" />}
+                                      <div>
+                                          <h3 className="font-semibold mb-2">Other Categories</h3>
+                                          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                                              {rootCategories.filter(c => !childCategoriesByParentId[c.id]).map(cat => (
+                                                  <FormField key={cat.id} control={form.control} name="categoryIds" render={({ field }) => (
+                                                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                          <FormControl>
+                                                              <Checkbox checked={field.value?.includes(cat.id)} onCheckedChange={(checked) => field.onChange(
+                                                                  checked ? [...(field.value || []), cat.id] : field.value?.filter(v => v !== cat.id)
+                                                              )}/>
+                                                          </FormControl>
+                                                          <FormLabel className="font-normal">{cat.name?.['en'] || cat.slug?.['en']}</FormLabel>
+                                                      </FormItem>
+                                                  )} />
+                                              ))}
+                                          </div>
+                                      </div>
+                                      <FormMessage />
+                                  </FormItem>
+                              )}
+                          />
+                      )}
+                  </CardContent>
+              </Card>
 
                 <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Metadata'}</Button>
             </form>
