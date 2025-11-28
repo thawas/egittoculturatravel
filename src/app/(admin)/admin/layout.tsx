@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -165,7 +164,7 @@ const AdminNav = ({ role, permissions, onLinkClick }: { role: string | null; per
                     />
                 </Link>
             </div>
-            <nav className="flex-grow overflow-y-auto grid items-start gap-1 p-2 text-sm font-medium">
+            <nav className="flex-grow overflow-y-auto flex flex-col gap-1 p-2 text-sm font-medium">
                 <div className="p-2">
                     <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
                 </div>

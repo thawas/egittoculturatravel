@@ -29,6 +29,7 @@ import {
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 type ColumnsProps = {
   onEdit: (item: GalleryAlbum) => void;
@@ -36,6 +37,8 @@ type ColumnsProps = {
 };
 
 export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryAlbum>[] => {
+  const router = useRouter();
+
   const handleDelete = async (itemId: string) => {
     try {
         await deleteDocument('gallery-albums', itemId);
@@ -120,6 +123,9 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<GalleryAlb
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => router.push(`/admin/gallery/albums/${item.id}`)}>
+                    View
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => onEdit(item)}>
                     Edit
                   </DropdownMenuItem>
