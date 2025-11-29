@@ -22,6 +22,7 @@ import { saveRoleClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuthorizedUser } from '@/hooks/useAdminUser';
 
 export const allAdminSections = [
     { id: "/admin/tours", label: "Tours" },
@@ -57,7 +58,8 @@ type RoleFormProps = {
 
 export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
   const [isPending, startTransition] = useTransition();
-
+  const { permissions: userPermissions, isSuperAdmin } = useAuthorizedUser();
+  
   const form = useForm<RoleFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: role
@@ -97,6 +99,9 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
       }
     });
   };
+
+  // An admin can only see and assign permissions they themselves have. Super admin sees all.
+  const visibleAdminSections = isSuperAdmin ? allAdminSections : allAdminSections.filter(section => userPermissions.some(p => section.id.startsWith(p)));
 
   return (
     <Form {...form}>
@@ -150,7 +155,7 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
                 render={() => (
                     <FormItem className="space-y-3">
                          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            {allAdminSections.map((item) => (
+                            {visibleAdminSections.map((item) => (
                                 <FormField
                                 key={item.id}
                                 control={form.control}

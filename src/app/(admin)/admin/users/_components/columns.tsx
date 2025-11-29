@@ -6,7 +6,7 @@ import { UserProfile, Role } from '@/lib/definitions';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import RoleSelector from './RoleSelector';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useFirebase } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,8 +29,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { deleteUserClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
+import UserEditForm from './UserEditForm';
 
 type ColumnsProps = {
   refetch: () => void;
@@ -68,14 +70,13 @@ export const columns = ({ refetch, roles }: ColumnsProps): ColumnDef<UserProfile
     const UserActions = ({ user }: { user: UserProfile }) => {
         const { user: currentUser } = useFirebase();
         const isSuperAdmin = currentUser?.email === 'thawas@gmail.com';
-
-        if (!isSuperAdmin) {
-            return <RoleSelector user={user} roles={roles} onRoleChange={refetch} />;
-        }
+        const isSelf = currentUser?.uid === user.uid;
+        const [isEditOpen, setIsEditOpen] = useState(false);
 
         return (
              <div className="text-right">
                 <AlertDialog>
+                 <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
@@ -85,6 +86,9 @@ export const columns = ({ refetch, roles }: ColumnsProps): ColumnDef<UserProfile
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DialogTrigger asChild>
+                        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Edit User</DropdownMenuItem>
+                      </DialogTrigger>
                       <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="p-0">
                          <div className="w-full p-2">
                            <RoleSelector user={user} roles={roles} onRoleChange={refetch} />
@@ -92,12 +96,19 @@ export const columns = ({ refetch, roles }: ColumnsProps): ColumnDef<UserProfile
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <AlertDialogTrigger asChild>
-                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
+                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} disabled={isSelf} className="text-destructive focus:text-destructive">
                           Delete User
                         </DropdownMenuItem>
                       </AlertDialogTrigger>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Edit User: {user.displayName}</DialogTitle>
+                            <DialogDescription>Update the user's details below.</DialogDescription>
+                        </DialogHeader>
+                        <UserEditForm user={user} onFormSubmit={() => { setIsEditOpen(false); refetch(); }} />
+                  </DialogContent>
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -112,6 +123,7 @@ export const columns = ({ refetch, roles }: ColumnsProps): ColumnDef<UserProfile
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
+                  </Dialog>
                 </AlertDialog>
             </div>
         );
@@ -137,6 +149,11 @@ export const columns = ({ refetch, roles }: ColumnsProps): ColumnDef<UserProfile
         );
         },
     },
+     {
+        accessorKey: 'contactPhone',
+        header: 'Phone',
+        cell: ({ row }) => row.original.contactPhone || <span className="text-muted-foreground italic">Not set</span>,
+    },
     {
         accessorKey: 'roleId',
         header: 'Role',
@@ -157,7 +174,7 @@ export const columns = ({ refetch, roles }: ColumnsProps): ColumnDef<UserProfile
     },
     {
         id: 'actions',
-        header: 'Actions',
+        header: () => <div className="text-right">Actions</div>,
         cell: ({ row }) => <UserActions user={row.original} />,
     }
     ];

@@ -90,6 +90,10 @@ export interface Testimonial {
 export interface AdminThemeSettings {
     accentColor?: string;
     accentForegroundColor?: string;
+    backgroundColor?: string;
+    foregroundColor?: string;
+    buttonColor?: string;
+    buttonTextColor?: string;
 }
 
 export interface SiteSettings {
@@ -198,6 +202,7 @@ export interface UserProfile {
     email: string;
     displayName: string;
     photoURL?: string;
+    contactPhone?: string;
     roleId?: string; // e.g., 'admin', 'editor', or a custom role ID
 }
 
