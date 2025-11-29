@@ -221,7 +221,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }, [tour]);
 
 
-  const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
+  const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary, replace: replaceItinerary } = useFieldArray({
     control: form.control,
     name: "itinerary",
   });
@@ -306,32 +306,34 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     appendItinerary(newDay as any);
   };
   
-    const callAI = async (action: 'translate' | 'generate-description' | 'generate-meta-tags', payload: any) => {
+  const callAI = async (endpoint: string, action: string, payload: any) => {
     try {
-        const response = await fetch('/api/ai-content', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action, ...payload }),
-        });
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
-        }
-        const responseText = await response.text();
-        try {
-            return JSON.parse(responseText);
-        } catch(e) {
-            throw new Error(`AI service returned an invalid response. Please try again. Raw response: ${responseText.substring(0, 100)}...`);
-        }
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...payload }),
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`AI service failed: ${errorText}`);
+      }
+      const responseText = await response.text();
+      try {
+        return JSON.parse(responseText);
+      } catch (e) {
+        throw new Error(
+          `AI service returned an invalid response. Raw: ${responseText.substring(0, 100)}...`
+        );
+      }
     } catch (e) {
-        toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
-        return null;
+      toast({ variant: 'destructive', title: 'AI Error', description: (e as Error).message });
+      return null;
     }
-  }
+  };
 
-  const handleTranslate = async (fieldName: 'title' | 'description' | 'slug' | 'metaTitle' | 'metaDescription' | 'keywords' | `itinerary.${number}.${'title'|'description'}`, sourceLang: string, dayIndex?: number) => {
+  const handleTranslate = async (fieldName: 'title' | 'description' | 'metaTitle' | 'metaDescription' | 'keywords' | `itinerary.${number}.${'title'|'description'}`, sourceLang: string, dayIndex?: number) => {
       startTransition(async () => {
-          let text;
+          let text: string | undefined;
           if(fieldName.startsWith('itinerary')) {
               text = form.getValues(fieldName as any);
           } else {
@@ -344,12 +346,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
           }
 
           const targetLanguages = locales.filter(l => l !== sourceLang);
-          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
+          const result = await callAI('/api/ai-content', 'translate', { text, sourceLanguage: sourceLang, targetLanguages });
 
           if (result && result.translations) {
               for (const [lang, translatedText] of Object.entries(result.translations)) {
-                  if(fieldName.startsWith('itinerary')) {
-                      form.setValue(`itinerary.${dayIndex}.title.${lang}` as any, translatedText as string);
+                  if(fieldName.startsWith('itinerary') && dayIndex !== undefined) {
+                      const field = fieldName.split('.').pop() as 'title' | 'description';
+                      form.setValue(`itinerary.${dayIndex}.${field}.${lang}`, translatedText as string);
                   } else {
                       form.setValue(`${fieldName}.${lang}`, translatedText as string);
                   }
@@ -359,37 +362,145 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
       });
   }
 
-    const handleGenerateDescription = async (lang: string) => {
-        startTransition(async () => {
-            const title = form.getValues(`title.${lang}`);
-            const keywords = form.getValues(`keywords.${lang}`);
-            if (!title) {
-                toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating a description.` });
-                return;
-            }
-            const result = await callAI('generate-description', { context: { title, keywords } });
-            if (result && result.description) {
-                form.setValue(`description.${lang}`, result.description);
-                toast({ title: 'Success', description: `Description for ${lang.toUpperCase()} generated.` });
-            }
-        });
-    }
-    
-    const handleGenerateMetaTags = async (lang: string) => {
+  const handleGenerateDescription = async (lang: string) => {
     startTransition(async () => {
-        const content = form.getValues(`description.${lang}`);
-        if (!content) {
-            toast({ variant: 'destructive', title: 'Content is Missing', description: `Please write a description for ${lang.toUpperCase()} before generating meta tags.`});
+      const title = form.getValues(`title.${lang}`);
+      const keywords = form.getValues(`keywords.${lang}`);
+      if (!title) {
+        toast({
+          variant: 'destructive',
+          title: 'Title is Missing',
+          description: `Please provide a title for ${lang.toUpperCase()} before generating a description.`,
+        });
+        return;
+      }
+      const result = await callAI('/api/ai-content', 'generate-description', {
+        context: { title, keywords },
+      });
+      if (result && result.description) {
+        form.setValue(`description.${lang}`, result.description);
+        toast({ title: 'Success', description: `Description for ${lang.toUpperCase()} generated.` });
+      }
+    });
+  };
+
+  const handleGenerateAllSEO = async () => {
+    startTransition(async () => {
+        const content = form.getValues('description.en');
+        const title = form.getValues('title.en');
+        if (!content || !title) {
+            toast({ variant: 'destructive', title: 'Content is Missing', description: `Please write an English title and description before generating SEO tags.`});
             return;
         }
-        const result = await callAI('generate-meta-tags', { content });
-        if (result && result.metaTags) {
-            form.setValue(`metaTitle.${lang}`, result.metaTags.metaTitle);
-            form.setValue(`metaDescription.${lang}`, result.metaTags.metaDescription);
-            toast({ title: 'Success', description: `Meta tags for ${lang.toUpperCase()} generated.` });
+        
+        toast({ title: 'Generating SEO...', description: 'This may take a moment.'});
+        
+        // Step 1: Generate for English
+        const enResult = await callAI('/api/ai-content', 'generate-meta-tags', { content, title });
+        if (!enResult || !enResult.metaTags) {
+            toast({ variant: 'destructive', title: 'AI Error', description: 'Failed to generate SEO for English.'});
+            return;
+        }
+        
+        form.setValue(`metaTitle.en`, enResult.metaTags.metaTitle);
+        form.setValue(`metaDescription.en`, enResult.metaTags.metaDescription);
+        form.setValue(`keywords.en`, enResult.metaTags.keywords);
+
+        // Step 2: Translate to other languages
+        const targetLanguages = locales.filter(l => l !== 'en');
+        const fieldsToTranslate: ('metaTitle'|'metaDescription'|'keywords')[] = ['metaTitle', 'metaDescription', 'keywords'];
+
+        for (const field of fieldsToTranslate) {
+            const text = enResult.metaTags[field];
+            if (text) {
+                const transResult = await callAI('/api/ai-content', 'translate', { text, sourceLanguage: 'en', targetLanguages });
+                if (transResult && transResult.translations) {
+                    for (const [lang, translatedText] of Object.entries(transResult.translations)) {
+                        form.setValue(`${field}.${lang}`, translatedText as string);
+                    }
+                }
+            }
+        }
+        toast({ title: 'Success', description: `All SEO fields have been generated and translated.` });
+    });
+  }
+
+  const handleGenerateItinerary = async () => {
+      const tourTitle = form.getValues('title.en');
+      const tourDuration = form.getValues('duration_days');
+
+      if (!tourTitle || !tourDuration) {
+          toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide an English title and a duration in days before generating an itinerary.'});
+          return;
+      }
+      
+      startTransition(async () => {
+          toast({ title: 'Generating Itinerary...', description: 'AI is crafting the day-by-day plan. Please wait.'});
+          const result = await callAI('/api/ai-itinerary', 'generate-itinerary', { tourTitle, tourDuration, lang: 'en' });
+          if (result && result.itinerary) {
+              const newItinerary = result.itinerary.map((day: any) => ({
+                  day: day.day,
+                  title: { en: day.title },
+                  description: { en: day.description },
+              }));
+              replaceItinerary(newItinerary);
+              toast({ title: 'Success!', description: 'Itinerary has been generated for English.'});
+          }
+      });
+  }
+
+  const handleTranslateItinerary = async () => {
+    const sourceLang = 'en';
+    const targetLanguages = locales.filter(l => l !== sourceLang);
+    if(targetLanguages.length === 0) {
+        toast({ variant: 'destructive', title: 'No other languages', description: 'English is the only language configured.' });
+        return;
+    }
+
+    startTransition(async () => {
+        toast({ title: 'Translating Itinerary...', description: 'This may take a moment.'});
+        const itinerary = form.getValues('itinerary');
+        if (!itinerary || itinerary.length === 0) {
+            toast({ variant: 'destructive', title: 'Empty Itinerary', description: 'Please generate or add itinerary days first.'});
+            return;
+        }
+
+        const updatedItinerary = [...itinerary];
+        let hasFailures = false;
+
+        for (let i = 0; i < updatedItinerary.length; i++) {
+            const day = updatedItinerary[i];
+            const titleToTranslate = day.title?.[sourceLang];
+            const descToTranslate = day.description?.[sourceLang];
+
+            const [titleTranslations, descTranslations] = await Promise.all([
+                titleToTranslate ? callAI('/api/ai-content', 'translate', { text: titleToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null),
+                descToTranslate ? callAI('/api/ai-content', 'translate', { text: descToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null)
+            ]);
+
+            if (titleTranslations?.translations) {
+                for (const [lang, text] of Object.entries(titleTranslations.translations)) {
+                    updatedItinerary[i].title[lang] = text as string;
+                }
+            } else if(titleToTranslate) { hasFailures = true; }
+            
+            if (descTranslations?.translations) {
+                for (const [lang, text] of Object.entries(descTranslations.translations)) {
+                    updatedItinerary[i].description[lang] = text as string;
+                }
+            } else if(descToTranslate) { hasFailures = true; }
+        }
+        
+        replaceItinerary(updatedItinerary as any);
+
+        if (hasFailures) {
+             toast({ variant: 'destructive', title: 'Partial Success', description: 'Some itinerary fields could not be translated. Please try again.'});
+        } else {
+             toast({ title: 'Success!', description: 'Itinerary has been translated to all languages.'});
         }
     });
   }
+
 
   const requiredMarker = <span className="text-destructive">*</span>;
 
@@ -647,7 +758,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         <Card>
             <CardHeader>
                 <CardTitle>Itinerary</CardTitle>
-                <FormDescription>Add day-by-day details for the tour. Markdown supported.</FormDescription>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <FormDescription className="flex-grow">Add day-by-day details for the tour. Markdown supported.</FormDescription>
+                    <div className="flex gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={handleGenerateItinerary} disabled={isPending}>
+                            <Sparkles className="h-4 w-4 mr-2" /> Generate Itinerary (EN)
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" onClick={handleTranslateItinerary} disabled={isPending}>
+                            <Languages className="h-4 w-4 mr-2" /> Translate Itinerary
+                        </Button>
+                    </div>
+                </div>
             </CardHeader>
             <CardContent className="space-y-6">
                 {itineraryFields.map((field, index) => (
@@ -793,7 +914,12 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         <Card>
             <CardHeader>
                 <CardTitle>SEO Details</CardTitle>
-                <FormDescription>Fill in the SEO details for better search engine visibility.</FormDescription>
+                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <FormDescription className="flex-grow">Fill in the SEO details for better search engine visibility.</FormDescription>
+                    <Button type="button" variant="outline" size="sm" onClick={handleGenerateAllSEO} disabled={isPending}>
+                        <Wand className="h-4 w-4 mr-2" /> Generate All SEO Fields
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent className='space-y-4'>
                  <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
@@ -804,16 +930,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     </TabsList>
                     {languages.map(lang => (
                         <TabsContent key={lang.code} value={lang.code} className="pt-4">
-                            <div className="flex justify-end mb-2">
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button type="button" variant="outline" size="sm" onClick={() => handleGenerateMetaTags(lang.code)} disabled={isPending}>
-                                            <Wand className="h-4 w-4 mr-2" /> Generate for {lang.code.toUpperCase()}
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Generate Meta Title & Description from description</p></TooltipContent>
-                                </Tooltip>
-                            </div>
                              <div className="space-y-4">
                                 <FormField
                                     control={form.control}
