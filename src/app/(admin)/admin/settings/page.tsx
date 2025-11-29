@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -393,8 +392,8 @@ export default function AdminSettingsPage() {
           </Card>
            <Card>
               <CardHeader>
-                  <CardTitle>AI Trip Planner</CardTitle>
-                  <CardDescription>Customize the AI trip planner section on the homepage.</CardDescription>
+                  <CardTitle>Trip Planner Agent</CardTitle>
+                  <CardDescription>Customize the trip planner section on the homepage.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                   <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
@@ -410,7 +409,7 @@ export default function AdminSettingsPage() {
                                   name={`aiTripTitle.${lang.code}`}
                                   render={({ field }) => (
                                       <FormItem>
-                                          <FormLabel>AI Planner Title ({lang.name})</FormLabel>
+                                          <FormLabel>Planner Title ({lang.name})</FormLabel>
                                           <FormControl><Input placeholder={`Title in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
                                           <FormMessage />
                                       </FormItem>
@@ -421,7 +420,7 @@ export default function AdminSettingsPage() {
                                   name={`aiTripDescription.${lang.code}`}
                                   render={({ field }) => (
                                       <FormItem>
-                                          <FormLabel>AI Planner Description ({lang.name})</FormLabel>
+                                          <FormLabel>Planner Description ({lang.name})</FormLabel>
                                           <FormControl><Textarea placeholder={`Description in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
                                           <FormMessage />
                                       </FormItem>
@@ -435,7 +434,7 @@ export default function AdminSettingsPage() {
                       name="aiTripImageUrl"
                       render={({ field }) => (
                           <SingleImageSelector 
-                              label="AI Planner Background Image"
+                              label="Planner Background Image"
                               value={field.value as string}
                               onChange={(url) => form.setValue("aiTripImageUrl", url, { shouldValidate: true })}
                           />
@@ -452,3 +451,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    

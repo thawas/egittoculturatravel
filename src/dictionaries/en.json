@@ -73,8 +73,8 @@
             "view_all_button": "View All Articles"
         },
         "ai_planner": {
-            "title": "Design Your Perfect Trip with AI",
-            "description": "Don't see a package that fits? Describe your ideal Egyptian adventure, and our AI will craft a personalized itinerary just for you.",
+            "title": "Design Your Perfect Trip with our Agent",
+            "description": "Don't see a package that fits? Describe your ideal Egyptian adventure, and our planning agent will craft a personalized itinerary just for you.",
             "placeholder": "e.g., a 5-day family trip to Cairo and Luxor with a Nile cruise...",
             "button_text": "Plan My Trip"
         }
@@ -118,3 +118,5 @@
         "error_description": "Failed to send your message. Please try again later."
     }
 }
+
+    

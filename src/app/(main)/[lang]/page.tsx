@@ -92,7 +92,6 @@ const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any,
     const handlePlanTrip = (e: React.FormEvent) => {
         e.preventDefault();
         if (query.trim()) {
-            // Redirect to the trip-planner page with the query
             router.push(`/${lang}/trip-planner?q=${encodeURIComponent(query)}`);
         }
     };
@@ -105,7 +104,7 @@ const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any,
         <div className="relative py-20 bg-muted">
              <Image 
                 src={imageUrl}
-                alt="AI Trip Planner Background"
+                alt="Trip Planner Background"
                 fill
                 className="object-cover opacity-20"
                 data-ai-hint="egyptian landscape"
@@ -218,3 +217,5 @@ export default function HomePage() {
     </DictionaryProvider>
   );
 }
+
+    

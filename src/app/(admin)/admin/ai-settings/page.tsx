@@ -50,7 +50,7 @@ Output Schema (JSON Only):
   "pace": "Relaxed" | "Moderate" | "Packed" | null
 }`;
 
-const defaultArchitectPrompt = `You are an expert Travel Architect and Local Guide for the Egitto Cultura Travel agency. Your role is to design a detailed, practical, and exciting itinerary for travelers visiting Egypt, based on their verified constraints and preferences.
+const defaultArchitectPrompt = `You are an expert Travel Architect and Local Guide for the Egitto Cultura Travel agency. Your role is to design a detailed, practical, and exciting itinerary for travelers visiting Egypt, based on their verified constraints and preferences. The user's preferred language is {{lang}}. You MUST generate your entire response (titles, descriptions, summaries, etc.) in this language.
 
 Tone: Professional, enthusiastic, and highly practical.
 
@@ -146,13 +146,13 @@ export default function AISettingsPage() {
         await saveDocument('settings', values, 'aiPrompts');
         toast({
           title: 'Success',
-          description: 'AI settings have been updated.',
+          description: 'Agent settings have been updated.',
         });
       } catch (error) {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: `Failed to save AI settings: ${(error as Error).message}`,
+          description: `Failed to save Agent settings: ${(error as Error).message}`,
         });
       }
     });
@@ -173,9 +173,9 @@ export default function AISettingsPage() {
       <div className="flex items-center gap-4 mb-8">
         <BrainCircuit className="h-10 w-10 text-primary" />
         <div>
-            <h1 className="text-3xl font-bold">AI Trip Planner Settings</h1>
+            <h1 className="text-3xl font-bold">Trip Planner Agent Settings</h1>
             <p className="text-muted-foreground mt-2">
-                Configure the models and prompts for the AI-powered trip planning feature.
+                Configure the models and prompts for the trip planning feature.
             </p>
         </div>
       </div>
@@ -187,9 +187,9 @@ export default function AISettingsPage() {
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormLabel className="text-base">Enable AI Trip Planner</FormLabel>
+                    <FormLabel className="text-base">Enable Trip Planner Agent</FormLabel>
                     <FormDescription>
-                        Turn the entire AI trip planning feature on or off for all users.
+                        Turn the entire trip planning feature on or off for all users.
                     </FormDescription>
                   </div>
                   <FormControl>
@@ -303,10 +303,12 @@ export default function AISettingsPage() {
 
 
             <Button type="submit" disabled={isPending}>
-                {isPending ? 'Saving...' : 'Save AI Settings'}
+                {isPending ? 'Saving...' : 'Save Agent Settings'}
             </Button>
         </form>
       </Form>
     </div>
   );
 }
+
+    

@@ -132,7 +132,7 @@ export const architectTripFlow = ai.defineFlow(
       available_tours_for_reference: tourList
     }, null, 2);
     
-    const defaultArchitectPrompt = `You are an expert Travel Architect and Local Guide for the Egitto Cultura Travel agency. Your role is to design a detailed, practical, and exciting itinerary for travelers visiting Egypt, based on their verified constraints and preferences.
+    const defaultArchitectPrompt = `You are an expert Travel Architect and Local Guide for the Egitto Cultura Travel agency. Your role is to design a detailed, practical, and exciting itinerary for travelers visiting Egypt, based on their verified constraints and preferences. The user's preferred language is {{lang}}. You MUST generate your entire response (titles, descriptions, summaries, etc.) in this language.
 
 Tone: Professional, enthusiastic, and highly practical.
 
@@ -173,7 +173,9 @@ User's Verified Preferences (Your Input):
     }
   ]
 }`;
-    const finalPrompt = (aiSettings.architectPrompt || defaultArchitectPrompt).replace('{{JSON_FROM_USER_FORM}}', finalJsonFromUserForm);
+    let finalPrompt = (aiSettings.architectPrompt || defaultArchitectPrompt).replace('{{JSON_FROM_USER_FORM}}', finalJsonFromUserForm);
+    finalPrompt = finalPrompt.replace('{{lang}}', lang);
+
 
     const llmResponse = await ai.generate({
       model: googleAI.model(aiSettings.architectModel || 'gemini-2.5-pro'),
@@ -190,3 +192,5 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
+
+    
