@@ -24,9 +24,8 @@ import { useFirebase } from '@/firebase';
 const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
 
 const staticRolesForInfo = [
-    { name: 'Admin', description: 'Full access to all sections, including site settings, user management, and localization.', icon: ShieldCheck, permissions: ['all'] },
     { name: 'Customer', description: 'No access to the admin panel. This is the default role for any new user.', icon: User, permissions: [] },
-]
+];
 
 export default function UsersClientPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -74,18 +73,21 @@ export default function UsersClientPage() {
     const section = allAdminSections.find(s => s.id === permissionId);
     return section?.label || permissionId;
   };
+
+  const adminRole = roles.find(r => r.id === 'admin') || { name: 'Admin', permissions: [] };
   
   const displayedRoles = [
-    ...staticRolesForInfo,
+    { name: 'Admin', description: 'Core administrator role. Permissions can be configured in the Roles page.', icon: ShieldCheck, permissions: adminRole.permissions },
     ...roles
-        .filter(r => !staticRolesForInfo.some(sr => sr.name.toLowerCase() === r.name.toLowerCase()))
+        .filter(r => r.id !== 'admin' && !staticRolesForInfo.some(sr => sr.name.toLowerCase() === r.name.toLowerCase()))
         .map(r => ({
             name: r.name,
             description: '',
             icon: Edit,
             permissions: r.permissions
-    }))
-  ];
+    })),
+    ...staticRolesForInfo
+  ].sort((a,b) => a.name.localeCompare(b.name));
 
   return (
     <div className="container mx-auto py-8 w-full">
@@ -129,8 +131,8 @@ export default function UsersClientPage() {
                                 {role.name}
                             </TableCell>
                             <TableCell>
-                                {role.permissions.includes('all') ? (
-                                    <span className="font-medium text-primary">Full access to all sections</span>
+                                {role.name === 'Admin' && role.permissions.length === 0 ? (
+                                    <span className="font-medium text-primary">Full access to all sections (Default)</span>
                                 ) : role.permissions.length > 0 ? (
                                     <div className="flex flex-wrap gap-1">
                                         {role.permissions.map(p => (

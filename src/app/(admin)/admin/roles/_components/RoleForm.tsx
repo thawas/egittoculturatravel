@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useTransition } from 'react';
@@ -43,7 +44,7 @@ export const allAdminSections = [
 
 const formSchema = z.object({
   name: z.string().min(2, 'Role name must be at least 2 characters.'),
-  permissions: z.array(z.string()).min(1, 'At least one permission must be selected.'),
+  permissions: z.array(z.string()),
   isActive: z.boolean().default(true),
 });
 
@@ -75,7 +76,13 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
   const processSubmit = (values: RoleFormValues) => {
     startTransition(async () => {
       try {
-        await saveRoleClient(values, role?.id);
+        const id = role?.id;
+        if (id === 'admin' && values.name !== 'Admin') {
+            toast({ variant: 'destructive', title: 'Error', description: 'Cannot rename the main Admin role.' });
+            return;
+        }
+
+        await saveRoleClient(values, id);
         toast({
           title: 'Success',
           description: `Role has been ${role ? 'updated' : 'created'}.`,
@@ -101,8 +108,9 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
             <FormItem>
               <FormLabel>Role Name</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Content Editor" {...field} />
+                <Input placeholder="e.g., Content Editor" {...field} disabled={role?.id === 'admin'} />
               </FormControl>
+               {role?.id === 'admin' && <FormDescription>The 'Admin' role name cannot be changed.</FormDescription>}
               <FormMessage />
             </FormItem>
           )}
@@ -123,6 +131,7 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
                 <Switch
                   checked={field.value}
                   onCheckedChange={field.onChange}
+                  disabled={role?.id === 'admin'}
                 />
               </FormControl>
             </FormItem>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -26,6 +27,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
+import { allAdminSections } from './RoleForm';
 
 type ColumnsProps = {
   onEdit: (item: Role) => void;
@@ -59,9 +61,16 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Role>[] =>
     {
       accessorKey: 'permissions',
       header: 'Permissions',
-      cell: ({ row }) => (
-        <Badge variant="secondary">{row.original.permissions.length} assigned</Badge>
-      )
+      cell: ({ row }) => {
+          const permissions = row.original.permissions;
+          if (row.original.id === 'admin' && permissions.length === 0) {
+              return <Badge variant="default">All Permissions</Badge>
+          }
+          if (permissions.length === allAdminSections.length) {
+              return <Badge variant="default">All Permissions</Badge>
+          }
+          return <Badge variant="secondary">{permissions.length} assigned</Badge>
+      }
     },
      {
       accessorKey: 'isActive',
@@ -80,6 +89,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Role>[] =>
       id: 'actions',
       cell: ({ row }) => {
         const item = row.original;
+        const isProtectedRole = item.id === 'admin' && item.name === 'Admin';
 
         return (
           <div className="text-right">
@@ -98,7 +108,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Role>[] =>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <AlertDialogTrigger asChild>
-                     <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                     <DropdownMenuItem onSelect={(e) => e.preventDefault()} disabled={isProtectedRole}>
                       <span className="w-full text-red-600">Delete</span>
                     </DropdownMenuItem>
                   </AlertDialogTrigger>
