@@ -26,6 +26,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SingleImageSelector from '../../tours/_components/SingleImageSelector';
 import MarkdownEditor from '../../tours/_components/MarkdownEditor';
+import { Languages, Sparkles, Wand } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -148,7 +155,60 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
       return <p>Loading language settings...</p>;
   }
 
+  const callAI = async (action: 'translate' | 'generate-description' | 'generate-meta-tags', payload: any) => {
+    try {
+        const response = await fetch('/api/ai-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...payload }),
+        });
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'AI operation failed');
+        }
+        return await response.json();
+    } catch (e) {
+        toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
+        return null;
+    }
+  }
+
+  const handleTranslate = async (fieldName: 'title' | 'content' | `seo.${'metaTitle' | 'metaDescription' | 'keywords'}`, sourceLang: string) => {
+      startTransition(async () => {
+          const text = form.getValues(`${fieldName}.${sourceLang}`);
+          if (!text) {
+              toast({ variant: 'destructive', title: "No text to translate", description: `Please enter text in the ${sourceLang.toUpperCase()} field first.`});
+              return;
+          }
+          const targetLanguages = locales.filter(l => l !== sourceLang);
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
+          if (result && result.translations) {
+              for (const [lang, translatedText] of Object.entries(result.translations)) {
+                  form.setValue(`${fieldName}.${lang}`, translatedText as string);
+              }
+              toast({ title: 'Success', description: 'Fields translated successfully.' });
+          }
+      });
+  }
+
+  const handleGenerateMetaTags = async (lang: string) => {
+    startTransition(async () => {
+        const content = form.getValues(`content.${lang}`);
+        if (!content) {
+            toast({ variant: 'destructive', title: 'Content is Missing', description: `Please write content for ${lang.toUpperCase()} before generating meta tags.`});
+            return;
+        }
+        const result = await callAI('generate-meta-tags', { content });
+        if (result && result.metaTags) {
+            form.setValue(`seo.metaTitle.${lang}`, result.metaTags.metaTitle);
+            form.setValue(`seo.metaDescription.${lang}`, result.metaTags.metaDescription);
+            toast({ title: 'Success', description: `Meta tags for ${lang.toUpperCase()} generated.` });
+        }
+    });
+  }
+
   return (
+    <TooltipProvider>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
         
@@ -166,7 +226,15 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                             name={`title.${lang.code}` as const}
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Title ({lang.name})</FormLabel>
+                                    <div className="flex items-center justify-between">
+                                        <FormLabel>Title ({lang.name})</FormLabel>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('title', lang)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>Translate this title to all other languages</p></TooltipContent>
+                                        </Tooltip>
+                                    </div>
                                 <FormControl>
                                     <Input placeholder={`Post title in ${lang.name}`} {...field} value={field.value || ''} />
                                 </FormControl>
@@ -200,7 +268,15 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                             name={`content.${lang.code}` as const}
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Content ({lang.name})</FormLabel>
+                                <div className="flex items-center justify-between">
+                                    <FormLabel>Content ({lang.name})</FormLabel>
+                                     <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('content', lang)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>Translate this content to all other languages</p></TooltipContent>
+                                    </Tooltip>
+                                </div>
                                 <FormControl>
                                     <MarkdownEditor 
                                         placeholder={`Write your post content in ${lang.name}`}
@@ -279,6 +355,16 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                     </TabsList>
                     {languages.map(lang => (
                         <TabsContent key={lang.code} value={lang.code} className="pt-4">
+                            <div className="flex justify-end mb-2">
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button type="button" variant="outline" size="sm" onClick={() => handleGenerateMetaTags(lang)} disabled={isPending}>
+                                            <Wand className="h-4 w-4 mr-2" /> Generate for {lang.toUpperCase()}
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent><p>Generate Meta Title & Description from content</p></TooltipContent>
+                                </Tooltip>
+                            </div>
                             <div className="space-y-4">
                                 <FormField
                                     control={form.control}
@@ -332,6 +418,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
         <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Post'}</Button>
       </form>
     </Form>
+    </TooltipProvider>
   );
 }
 
