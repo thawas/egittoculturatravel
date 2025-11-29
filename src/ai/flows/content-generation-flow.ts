@@ -9,8 +9,16 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { Locale } from '@/i18n-config';
 import { googleAI } from '@genkit-ai/google-genai';
+import { getDocument } from '@/lib/client-data';
+import { AIPromptSettings } from '@/lib/definitions';
+
+
+async function getAiSettings(): Promise<AIPromptSettings> {
+    const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
+    return settings || {};
+}
+
 
 // == 1. TRANSLATION FLOW ==
 
@@ -29,7 +37,6 @@ const TranslationInputSchema = z.object({
 });
 export type TranslationInput = z.infer<typeof TranslationInputSchema>;
 
-// The output schema is dynamic, so we use z.any() and will construct it in the flow.
 const TranslationOutputSchema = z.record(z.string());
 export type TranslationOutput = z.infer<typeof TranslationOutputSchema>;
 
@@ -41,6 +48,8 @@ const translateContentFlow = ai.defineFlow(
   },
   async (input) => {
     const { text, sourceLanguage, targetLanguages } = input;
+    const aiSettings = await getAiSettings();
+    const modelName = aiSettings.translatorModel || 'gemini-2.5-pro';
 
     const translationPrompt = ai.definePrompt({
       name: 'translationPrompt',
@@ -61,7 +70,7 @@ Source Text:
 {{text}}
 '''
 `,
-      model: googleAI.model('gemini-2.5-pro'),
+      model: googleAI.model(modelName),
     });
 
     const translations: TranslationOutput = {};
@@ -107,6 +116,9 @@ const generateDescriptionFlow = ai.defineFlow(
     outputSchema: GenerateDescriptionOutputSchema,
   },
   async (input) => {
+    const aiSettings = await getAiSettings();
+    const modelName = aiSettings.contentGeneratorModel || 'gemini-2.5-pro';
+
     const { output } = await ai.generate({
       prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
       - The tone should be professional, evocative, and have a human feeling.
@@ -117,7 +129,7 @@ const generateDescriptionFlow = ai.defineFlow(
       Title: "${input.title}"
       ${input.keywords ? `Keywords: "${input.keywords}"` : ''}
       `,
-      model: googleAI.model('gemini-2.5-pro'),
+      model: googleAI.model(modelName),
     });
     return output?.text || '';
   }
@@ -152,6 +164,9 @@ const generateMetaTagsFlow = ai.defineFlow({
     outputSchema: GenerateMetaOutputSchema,
   },
   async (input) => {
+    const aiSettings = await getAiSettings();
+    const modelName = aiSettings.seoGeneratorModel || 'gemini-2.5-flash';
+
     const { output } = await ai.generate({
       prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
       - The tone should be professional and entice clicks.
@@ -164,7 +179,7 @@ const generateMetaTagsFlow = ai.defineFlow({
       ${input.content.substring(0, 2000)}...
       '''
       `,
-      model: googleAI.model('gemini-2.5-flash'),
+      model: googleAI.model(modelName),
       output: { schema: GenerateMetaOutputSchema },
     });
     return output!;

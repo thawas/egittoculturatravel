@@ -287,7 +287,9 @@ export interface AIPromptSettings {
     isEnabled?: boolean;
     parserModel?: string;
     parserPrompt?: string;
-
     architectModel?: string;
     architectPrompt?: string;
+    translatorModel?: string;
+    contentGeneratorModel?: string;
+    seoGeneratorModel?: string;
 }

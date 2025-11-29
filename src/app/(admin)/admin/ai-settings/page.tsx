@@ -29,7 +29,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { BrainCircuit, Info } from 'lucide-react';
+import { BrainCircuit, Info, Bot, Languages, FileText } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
 const defaultParserPrompt = `You are a Travel Data Extraction Agent. Your goal is to extract travel details from unstructured user text into a strict JSON format.
@@ -112,6 +112,9 @@ const formSchema = z.object({
     parserPrompt: z.string().min(10, 'Parser prompt is required.'),
     architectModel: z.string().min(1, 'Architect model selection is required.'),
     architectPrompt: z.string().min(10, 'Architect prompt is required.'),
+    translatorModel: z.string().min(1, 'Translation model selection is required.'),
+    contentGeneratorModel: z.string().min(1, 'Content generator model is required.'),
+    seoGeneratorModel: z.string().min(1, 'SEO generator model is required.'),
 });
 
 type AISettingsFormValues = z.infer<typeof formSchema>;
@@ -137,13 +140,15 @@ export default function AISettingsPage() {
         parserPrompt: defaultParserPrompt,
         architectModel: 'gemini-2.5-pro',
         architectPrompt: defaultArchitectPrompt,
+        translatorModel: 'gemini-2.5-pro',
+        contentGeneratorModel: 'gemini-2.5-pro',
+        seoGeneratorModel: 'gemini-2.5-flash',
     },
   });
 
   useEffect(() => {
     startTransition(async () => {
       setLoading(true);
-      // USE CLIENT-SIDE getDocument
       const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
       if (settings) {
         form.reset({
@@ -152,6 +157,9 @@ export default function AISettingsPage() {
             parserPrompt: settings.parserPrompt || defaultParserPrompt,
             architectModel: settings.architectModel || 'gemini-2.5-pro',
             architectPrompt: settings.architectPrompt || defaultArchitectPrompt,
+            translatorModel: settings.translatorModel || 'gemini-2.5-pro',
+            contentGeneratorModel: settings.contentGeneratorModel || 'gemini-2.5-pro',
+            seoGeneratorModel: settings.seoGeneratorModel || 'gemini-2.5-flash',
         });
       }
       setLoading(false);
@@ -192,161 +200,181 @@ export default function AISettingsPage() {
       <div className="flex items-center gap-4 mb-8">
         <BrainCircuit className="h-10 w-10 text-primary" />
         <div>
-            <h1 className="text-3xl font-bold">Trip Planner Agent Settings</h1>
+            <h1 className="text-3xl font-bold">AI Agent Settings</h1>
             <p className="text-muted-foreground mt-2">
-                Configure the models and prompts for the trip planning feature.
+                Configure the models and prompts for all AI-powered features.
             </p>
         </div>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-            <FormField
-              control={form.control}
-              name="isEnabled"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-base">Enable Trip Planner Agent</FormLabel>
-                    <FormDescription>
-                        Turn the entire trip planning feature on or off for all users.
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
             <Card>
                 <CardHeader>
-                    <CardTitle>API Usage</CardTitle>
-                    <CardDescription>This is a simulated view of your API credits and usage. This data is for demonstration purposes only.</CardDescription>
+                    <CardTitle>Master Switch</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div>
-                        <div className="flex justify-between items-center mb-1">
-                            <span className="text-sm font-medium">Monthly Quota Usage</span>
-                            <span className="text-sm font-semibold">1,234 / 10,000 requests</span>
+                <CardContent>
+                    <FormField
+                    control={form.control}
+                    name="isEnabled"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                            <FormLabel className="text-base">Enable AI Features</FormLabel>
+                            <FormDescription>
+                                Turn all AI-powered features (Trip Planner, Content Generation) on or off for all users.
+                            </FormDescription>
                         </div>
-                        <Progress value={12.34} />
-                    </div>
-                     <div>
-                        <div className="flex justify-between items-center mb-1">
-                            <span className="text-sm font-medium">Model Tokens Used (Last 30 Days)</span>
-                            <span className="text-sm font-semibold">1.8M / 5M tokens</span>
-                        </div>
-                        <Progress value={36} />
-                    </div>
-                     <div className="flex items-center text-xs text-muted-foreground gap-2 pt-2">
-                        <Info className="h-4 w-4" />
-                        <span>Quota resets in 18 days. Contact support to increase limits.</span>
-                    </div>
+                        <FormControl>
+                            <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                        </FormItem>
+                    )}
+                    />
                 </CardContent>
             </Card>
 
-            <div className="grid md:grid-cols-2 gap-8">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Agent 1: The "Parser"</CardTitle>
-                        <CardDescription>
-                            This agent reads the user's initial text and converts it into structured data for the form.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                         <FormField
-                            control={form.control}
-                            name="parserModel"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Parser Model</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select a model" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                    {availableModels.map(model => (
-                                        <SelectItem key={model.id} value={model.id}>{model.name}</SelectItem>
-                                    ))}
-                                    </SelectContent>
-                                </Select>
-                                <FormDescription>
-                                    A fast model like Flash is recommended for this task.
-                                </FormDescription>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="parserPrompt"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Parser System Prompt</FormLabel>
-                                <FormControl>
-                                    <Textarea {...field} rows={15} className="font-mono text-xs" />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </CardContent>
-                </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Content Creation Agents</CardTitle>
+                    <CardDescription>Configure the models used for translation and content generation in the admin forms.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid md:grid-cols-3 gap-6">
+                    <FormField
+                        control={form.control}
+                        name="translatorModel"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel className="flex items-center gap-2"><Languages className="h-4 w-4" /> Translation Model</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {availableModels.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            <FormDescription>Used for translating content between languages.</FormDescription>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="contentGeneratorModel"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel className="flex items-center gap-2"><FileText className="h-4 w-4" /> Content Generation Model</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {availableModels.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            <FormDescription>Used for generating descriptions and other body content.</FormDescription>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="seoGeneratorModel"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>SEO Generation Model</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {availableModels.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            <FormDescription>Used for generating meta titles, descriptions, and keywords.</FormDescription>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </CardContent>
+            </Card>
+            
+            <Card>
+                <CardHeader>
+                    <CardTitle>AI Trip Planner Agents</CardTitle>
+                    <CardDescription>Configure the models and system prompts for the two-step trip planning feature.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <Card className="p-6">
+                            <h3 className="font-semibold text-lg flex items-center gap-2"><Bot className="h-5 w-5" /> Agent 1: The "Parser"</h3>
+                            <p className="text-sm text-muted-foreground mb-4">Reads the user's initial text and converts it into structured data.</p>
+                             <div className="space-y-4">
+                                <FormField
+                                    control={form.control}
+                                    name="parserModel"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Parser Model</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                            <SelectContent>
+                                                {availableModels.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormDescription>A fast model like Flash is recommended.</FormDescription>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="parserPrompt"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Parser System Prompt</FormLabel>
+                                        <FormControl><Textarea {...field} rows={15} className="font-mono text-xs" /></FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        </Card>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Agent 2: The "Architect"</CardTitle>
-                        <CardDescription>
-                           This agent takes the final structured form data and generates the detailed travel itinerary.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <FormField
-                            control={form.control}
-                            name="architectModel"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Architect Model</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select a model" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                    {availableModels.map(model => (
-                                        <SelectItem key={model.id} value={model.id}>{model.name}</SelectItem>
-                                    ))}
-                                    </SelectContent>
-                                </Select>
-                                <FormDescription>
-                                    A powerful model like Pro is recommended for this creative task.
-                                </FormDescription>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="architectPrompt"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Architect System Prompt</FormLabel>
-                                <FormControl>
-                                    <Textarea {...field} rows={15} className="font-mono text-xs" />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </CardContent>
-                </Card>
-            </div>
+                        <Card className="p-6">
+                             <h3 className="font-semibold text-lg flex items-center gap-2"><Bot className="h-5 w-5" /> Agent 2: The "Architect"</h3>
+                             <p className="text-sm text-muted-foreground mb-4">Takes the final structured form data and generates the detailed itinerary.</p>
+                            <div className="space-y-4">
+                                <FormField
+                                    control={form.control}
+                                    name="architectModel"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Architect Model</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                            <SelectContent>
+                                                {availableModels.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormDescription>A powerful model like Pro is recommended.</FormDescription>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="architectPrompt"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Architect System Prompt</FormLabel>
+                                        <FormControl><Textarea {...field} rows={15} className="font-mono text-xs" /></FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        </Card>
+                    </div>
+                </CardContent>
+            </Card>
 
 
             <Button type="submit" disabled={isPending}>
@@ -357,5 +385,3 @@ export default function AISettingsPage() {
     </div>
   );
 }
-
-    
