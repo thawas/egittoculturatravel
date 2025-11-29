@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/lib/get-dictionary';
 import { getHomePageDataClient } from '@/lib/client-data';
-import { Post, SiteSettings, Slider as SliderDef, Tour } from '@/lib/definitions';
+import { Post, SiteSettings, Slider as SliderDef, Tour, AIPromptSettings } from '@/lib/definitions';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
@@ -19,6 +19,7 @@ import FeaturedTours from './_components/FeaturedTours';
 import { DictionaryProvider, useDictionary } from '@/context/DictionaryContext';
 import { Send } from 'lucide-react';
 import AboutSection from './_components/AboutSection';
+import { getDocument } from '@/lib/client-data';
 
 // --- Helper Components ---
 
@@ -138,6 +139,7 @@ export default function HomePage() {
   const lang = params.lang as Locale;
   
   const [dictionary, setDictionary] = useState<any>(null);
+  const [aiSettings, setAiSettings] = useState<AIPromptSettings | null>(null);
   const [data, setData] = useState<{
     sliders: SliderDef[];
     tours: Tour[];
@@ -154,12 +156,14 @@ export default function HomePage() {
       setLoading(true);
       setError(null);
       try {
-        const [dict, homePageData] = await Promise.all([
+        const [dict, homePageData, aiConfig] = await Promise.all([
           getDictionary(lang),
           getHomePageDataClient(),
+          getDocument<AIPromptSettings>('settings', 'aiPrompts'),
         ]);
         setDictionary(dict);
         setData(homePageData);
+        setAiSettings(aiConfig);
       } catch (err) {
         console.error("Error fetching homepage data:", err);
         setError("Failed to load page content. Please try refreshing.");
@@ -181,6 +185,7 @@ export default function HomePage() {
 
   const { sliders, tours, posts, settings } = data;
   const publishedSliders = sliders.filter(s => s.isPublished);
+  const isAiPlannerEnabled = aiSettings?.isEnabled ?? false;
 
   return (
     <DictionaryProvider dictionary={dictionary}>
@@ -208,7 +213,7 @@ export default function HomePage() {
         </div>
       </div>
       <AboutSection lang={lang} />
-      <AITripPlannerSection dictionary={dictionary} lang={lang} settings={settings} />
+      {isAiPlannerEnabled && <AITripPlannerSection dictionary={dictionary} lang={lang} settings={settings} />}
       <DiscoverEgypt
         posts={posts.slice(0, 3)}
         dictionary={dictionary}
