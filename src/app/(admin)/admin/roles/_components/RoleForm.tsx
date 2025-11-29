@@ -75,6 +75,8 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
         },
   });
 
+  const isEditingProtectedAdminRole = role?.id === 'admin' && !isSuperAdmin;
+
   const processSubmit = (values: RoleFormValues) => {
     startTransition(async () => {
       try {
@@ -106,99 +108,102 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Role Name</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Content Editor" {...field} disabled={role?.name.toLowerCase() === 'admin'} />
-              </FormControl>
-               {role?.name.toLowerCase() === 'admin' && <FormDescription>The 'Admin' role name cannot be changed.</FormDescription>}
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        
-        <FormField
-          control={form.control}
-          name="isActive"
-          render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <FormLabel>Role Status</FormLabel>
-                <FormDescription>
-                  Inactive roles cannot be assigned to users.
-                </FormDescription>
-              </div>
-              <FormControl>
-                <Switch
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  disabled={role?.name.toLowerCase() === 'admin'}
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
+        <fieldset disabled={isEditingProtectedAdminRole}>
+            <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Role Name</FormLabel>
+                <FormControl>
+                    <Input placeholder="e.g., Content Editor" {...field} disabled={role?.name.toLowerCase() === 'admin'} />
+                </FormControl>
+                {role?.name.toLowerCase() === 'admin' && <FormDescription>The 'Admin' role name cannot be changed.</FormDescription>}
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            
+            <FormField
+            control={form.control}
+            name="isActive"
+            render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 mt-8">
+                <div className="space-y-0.5">
+                    <FormLabel>Role Status</FormLabel>
+                    <FormDescription>
+                    Inactive roles cannot be assigned to users.
+                    </FormDescription>
+                </div>
+                <FormControl>
+                    <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={role?.name.toLowerCase() === 'admin'}
+                    />
+                </FormControl>
+                </FormItem>
+            )}
+            />
 
-        <Card>
-            <CardHeader>
-                <CardTitle>Permissions</CardTitle>
-                 <FormDescription>Select the sections of the admin panel this role can access.</FormDescription>
-            </CardHeader>
-            <CardContent>
-                <FormField
-                control={form.control}
-                name="permissions"
-                render={() => (
-                    <FormItem className="space-y-3">
-                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            {visibleAdminSections.map((item) => (
-                                <FormField
-                                key={item.id}
-                                control={form.control}
-                                name="permissions"
-                                render={({ field }) => {
-                                    return (
-                                    <FormItem
-                                        key={item.id}
-                                        className="flex flex-row items-start space-x-3 space-y-0"
-                                    >
-                                        <FormControl>
-                                        <Checkbox
-                                            checked={field.value?.includes(item.id)}
-                                            onCheckedChange={(checked) => {
-                                            return checked
-                                                ? field.onChange([...field.value, item.id])
-                                                : field.onChange(
-                                                    field.value?.filter(
-                                                    (value) => value !== item.id
+            <Card className="mt-8">
+                <CardHeader>
+                    <CardTitle>Permissions</CardTitle>
+                    <FormDescription>Select the sections of the admin panel this role can access.</FormDescription>
+                </CardHeader>
+                <CardContent>
+                    <FormField
+                    control={form.control}
+                    name="permissions"
+                    render={() => (
+                        <FormItem className="space-y-3">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                {visibleAdminSections.map((item) => (
+                                    <FormField
+                                    key={item.id}
+                                    control={form.control}
+                                    name="permissions"
+                                    render={({ field }) => {
+                                        return (
+                                        <FormItem
+                                            key={item.id}
+                                            className="flex flex-row items-start space-x-3 space-y-0"
+                                        >
+                                            <FormControl>
+                                            <Checkbox
+                                                checked={field.value?.includes(item.id)}
+                                                onCheckedChange={(checked) => {
+                                                return checked
+                                                    ? field.onChange([...field.value, item.id])
+                                                    : field.onChange(
+                                                        field.value?.filter(
+                                                        (value) => value !== item.id
+                                                        )
                                                     )
-                                                )
-                                            }}
-                                        />
-                                        </FormControl>
-                                        <FormLabel className="font-normal">
-                                        {item.label}
-                                        </FormLabel>
-                                    </FormItem>
-                                    )
-                                }}
-                                />
-                            ))}
-                        </div>
-                        <FormMessage />
-                    </FormItem>
-                )}
-                />
-            </CardContent>
-        </Card>
+                                                }}
+                                            />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">
+                                            {item.label}
+                                            </FormLabel>
+                                        </FormItem>
+                                        )
+                                    }}
+                                    />
+                                ))}
+                            </div>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </CardContent>
+            </Card>
 
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Saving...' : 'Save Role'}
-        </Button>
+            <Button type="submit" disabled={isPending || isEditingProtectedAdminRole}>
+            {isPending ? 'Saving...' : 'Save Role'}
+            </Button>
+            {isEditingProtectedAdminRole && <p className="text-sm text-muted-foreground mt-2">Only the Super Admin can edit the 'Admin' role.</p>}
+        </fieldset>
       </form>
     </Form>
   );

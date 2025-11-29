@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { allAdminSections } from './RoleForm';
+import { useAuthorizedUser } from '@/hooks/useAdminUser';
 
 type ColumnsProps = {
   onEdit: (item: Role) => void;
@@ -35,21 +36,67 @@ type ColumnsProps = {
 };
 
 export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Role>[] => {
-  const handleDelete = async (itemId: string) => {
-    try {
-        await deleteRoleClient(itemId);
-        toast({
-            title: "Success",
-            description: "Role deleted successfully.",
-        });
-        refetch();
-    } catch (error) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: `Failed to delete role: ${(error as Error).message}`,
-        });
+  
+  const UserActionsWrapper = ({ row }: { row: any }) => {
+    const { isSuperAdmin } = useAuthorizedUser();
+    const item = row.original as Role;
+    const isProtectedRole = item.id === 'admin';
+
+    const handleDelete = async (itemId: string) => {
+        try {
+            await deleteRoleClient(itemId);
+            toast({
+                title: "Success",
+                description: "Role deleted successfully.",
+            });
+            refetch();
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: `Failed to delete role: ${(error as Error).message}`,
+            });
+        }
     }
+
+    return (
+        <div className="text-right">
+            <AlertDialog>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => onEdit(item)} disabled={isProtectedRole && !isSuperAdmin}>
+                    {isProtectedRole && !isSuperAdmin ? 'View' : 'Edit'}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <AlertDialogTrigger asChild>
+                     <DropdownMenuItem onSelect={(e) => e.preventDefault()} disabled={isProtectedRole}>
+                      <span className="w-full text-red-600">Delete</span>
+                    </DropdownMenuItem>
+                  </AlertDialogTrigger>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete this role.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => handleDelete(item.id)} className='bg-red-600 hover:bg-red-700'>Delete</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+    )
   }
 
   return [
@@ -87,49 +134,7 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Role>[] =>
     },
     {
       id: 'actions',
-      cell: ({ row }) => {
-        const item = row.original;
-        const isProtectedRole = item.id === 'admin' && item.name === 'Admin';
-
-        return (
-          <div className="text-right">
-            <AlertDialog>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-8 w-8 p-0">
-                    <span className="sr-only">Open menu</span>
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => onEdit(item)}>
-                    Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <AlertDialogTrigger asChild>
-                     <DropdownMenuItem onSelect={(e) => e.preventDefault()} disabled={isProtectedRole}>
-                      <span className="w-full text-red-600">Delete</span>
-                    </DropdownMenuItem>
-                  </AlertDialogTrigger>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete this role.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => handleDelete(item.id)} className='bg-red-600 hover:bg-red-700'>Delete</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-        );
-      },
+      cell: ({ row }) => <UserActionsWrapper row={row} />,
     },
   ];
 };
