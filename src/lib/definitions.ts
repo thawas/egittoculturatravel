@@ -87,6 +87,11 @@ export interface Testimonial {
     isVisible: boolean;
 }
 
+export interface AdminThemeSettings {
+    accentColor?: string;
+    accentForegroundColor?: string;
+}
+
 export interface SiteSettings {
     siteName?: string;
     metaDescription?: string;
@@ -122,6 +127,7 @@ export interface SiteSettings {
     aiTripTitle?: LocalizedString;
     aiTripDescription?: LocalizedString;
     aiTripImageUrl?: string;
+    adminTheme?: AdminThemeSettings;
 }
 
 export interface LocalizationString {
@@ -280,5 +286,3 @@ export interface AIPromptSettings {
     architectModel?: string;
     architectPrompt?: string;
 }
-
-    

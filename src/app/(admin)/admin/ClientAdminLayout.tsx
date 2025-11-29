@@ -56,6 +56,36 @@ const allAdminSections = [
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
 
+function hexToHsl(hex: string): string | null {
+  if (!hex || !hex.startsWith('#')) return null;
+  let r = 0, g = 0, b = 0;
+  if (hex.length === 4) {
+    r = parseInt(hex[1] + hex[1], 16);
+    g = parseInt(hex[2] + hex[2], 16);
+    b = parseInt(hex[3] + hex[3], 16);
+  } else if (hex.length === 7) {
+    r = parseInt(hex.substring(1, 3), 16);
+    g = parseInt(hex.substring(3, 5), 16);
+    b = parseInt(hex.substring(5, 7), 16);
+  } else { return null; }
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0, l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+    }
+    h /= 6;
+  }
+  h = Math.round(h * 360); s = Math.round(s * 100); l = Math.round(l * 100);
+  return `${h} ${s}% ${l}%`;
+}
+
+
 const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: string, sections: typeof allAdminSections, isInitiallyOpen: boolean, onLinkClick?: () => void; }) => {
     const pathname = usePathname();
     const isLinkActive = (href: string, exact: boolean = false) => {
@@ -235,6 +265,11 @@ export default function ClientAdminLayout({
     fetchSettings();
   }, []);
 
+  const adminThemeStyles = {
+    '--accent': hexToHsl(siteSettings?.adminTheme?.accentColor || '#c38846'),
+    '--accent-foreground': hexToHsl(siteSettings?.adminTheme?.accentForegroundColor || '#fafafa'),
+  };
+
   useEffect(() => {
     if (isLoading) {
       return; // Wait until all loading is complete
@@ -297,14 +332,15 @@ export default function ClientAdminLayout({
   
   const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
   
+  const adminThemeCss = `
+    .admin-panel-accent {
+      ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
+    }
+  `;
+
   return (
     <>
-      <style>{`
-        .admin-panel-accent {
-          --accent: 28 62% 53%; /* Hard-coded #c38846 */
-          --accent-foreground: 210 40% 98%;
-        }
-      `}</style>
+      <style>{adminThemeCss}</style>
       <div className="admin-panel-accent">
         <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
