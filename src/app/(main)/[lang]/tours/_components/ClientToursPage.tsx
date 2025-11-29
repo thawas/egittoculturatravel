@@ -56,6 +56,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
 
   // Filter states
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedDurations, setSelectedDurations] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
   const [maxPrice, setMaxPrice] = useState(5000);
   const [sortOrder, setSortOrder] = useState<string>('name-asc');
@@ -102,6 +103,18 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
           );
       }
       
+      // Duration filter
+      if (selectedDurations.length > 0) {
+        filtered = filtered.filter(tour => {
+            const days = tour.duration_days;
+            return selectedDurations.some(range => {
+                const [min, max] = range.split('-').map(Number);
+                if (max) return days >= min && days <= max;
+                return days >= min; // For ranges like "13+"
+            });
+        });
+      }
+
       // Price filter
       filtered = filtered.filter(tour => {
           const price = tour.price || 0;
@@ -125,7 +138,7 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
       }
       
       return filtered;
-  }, [tours, selectedCategories, priceRange, sortOrder, lang]);
+  }, [tours, selectedCategories, selectedDurations, priceRange, sortOrder, lang]);
 
   const getDurationString = (days: number, nights: number) => {
     const dayString = days > 0 ? `${days} ${dictionary.tour.days}` : '';
@@ -150,6 +163,8 @@ export default function ClientToursPage({ dictionary }: { dictionary: any }) {
                     categories={categories}
                     selectedCategories={selectedCategories}
                     setSelectedCategories={setSelectedCategories}
+                    selectedDurations={selectedDurations}
+                    setSelectedDurations={setSelectedDurations}
                     priceRange={priceRange}
                     setPriceRange={setPriceRange}
                     maxPrice={maxPrice}

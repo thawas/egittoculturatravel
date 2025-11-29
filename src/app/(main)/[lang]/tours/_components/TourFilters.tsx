@@ -1,4 +1,5 @@
 
+
 'use client';
 import React, { useMemo } from 'react';
 import { Category, Language } from '@/lib/definitions';
@@ -8,11 +9,23 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrency } from '@/context/CurrencyContext';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Separator } from '@/components/ui/separator';
+
+
+const DURATION_RANGES = [
+    { id: '1-3', label: '1 - 3 Days' },
+    { id: '4-7', label: '4 - 7 Days' },
+    { id: '8-12', label: '8 - 12 Days' },
+    { id: '13', label: '13+ Days' }, // A single number indicates "min and up"
+];
+
 
 interface TourFiltersProps {
   categories: Category[];
   selectedCategories: string[];
   setSelectedCategories: (value: string[]) => void;
+  selectedDurations: string[];
+  setSelectedDurations: (value: string[]) => void;
   priceRange: [number, number];
   setPriceRange: (value: [number, number]) => void;
   maxPrice: number;
@@ -26,6 +39,8 @@ export default function TourFilters({
   categories,
   selectedCategories,
   setSelectedCategories,
+  selectedDurations,
+  setSelectedDurations,
   priceRange,
   setPriceRange,
   maxPrice,
@@ -51,6 +66,14 @@ export default function TourFilters({
                 : selectedCategories.filter(id => id !== categoryId)
         );
     }
+  };
+
+  const handleDurationChange = (durationRange: string, checked: boolean) => {
+    setSelectedDurations(
+      checked
+        ? [...selectedDurations, durationRange]
+        : selectedDurations.filter(range => range !== durationRange)
+    );
   };
   
   const { parentCategories, childCategoriesByParentId } = useMemo(() => {
@@ -139,6 +162,24 @@ export default function TourFilters({
         </CardContent>
       </Card>
       
+      <Card>
+        <CardHeader>
+            <CardTitle>Duration</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+            {DURATION_RANGES.map(range => (
+                <div key={range.id} className="flex items-center space-x-2">
+                    <Checkbox
+                        id={`dur-${range.id}`}
+                        checked={selectedDurations.includes(range.id)}
+                        onCheckedChange={(checked) => handleDurationChange(range.id, !!checked)}
+                    />
+                    <Label htmlFor={`dur-${range.id}`} className="font-normal">{range.label}</Label>
+                </div>
+            ))}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Price Range</CardTitle>
