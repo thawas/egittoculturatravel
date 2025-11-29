@@ -4,7 +4,7 @@ import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { ItineraryDay, Tour, AIPromptSettings } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
-import { getDocument } from '@/lib/client-data';
+import { getDocument } from '@/lib/data'; // Correctly import from server-side data functions
 
 const ItinerarySuggestionSchema = z.object({
   title: z.string().describe('A catchy, descriptive title for the entire trip plan. Example: "A 3-Day Historical Journey Through Cairo"'),
@@ -18,6 +18,7 @@ const ItinerarySuggestionSchema = z.object({
 });
 
 async function getAiSettings(): Promise<AIPromptSettings> {
+    // Use the server-side getDocument
     const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
     if (!settings?.architectModel || !settings?.architectPrompt || !settings.isEnabled) {
         throw new Error("AI Trip Planner is not configured or is disabled.");

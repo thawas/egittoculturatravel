@@ -63,6 +63,22 @@ export async function saveDocument<T>(collectionName: string, data: Partial<T>, 
     }
 }
 
+// NEW Server-side getDocument function
+export async function getDocument<T>(collectionName: string, id: string): Promise<T | null> {
+    try {
+        const { adminDb } = await getAdminServices();
+        const docRef = adminDb.collection(collectionName).doc(id);
+        const docSnap = await docRef.get();
+        if (docSnap.exists) {
+            return mapAndSerialize<T>(docSnap);
+        }
+        return null;
+    } catch(e) {
+        console.error(`Error fetching document from ${collectionName}/${id}:`, e);
+        return null;
+    }
+}
+
 
 export async function getTours(includeAll: boolean = false): Promise<Tour[]> {
     const { adminDb } = await getAdminServices();
