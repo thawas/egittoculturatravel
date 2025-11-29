@@ -81,10 +81,11 @@ export const parseTripQueryFlow = ai.defineFlow(
 Rules:
 1.  **Analyze the user's input meticulously.**
 2.  **Map details to the JSON schema.**
-3.  **Duration Calculation:**
-    - If the user provides a number of "nights", the \`duration_days\` is always nights + 1. (e.g., "7 nights" -> 8 days).
-    - If the user provides a number of "days", use that number directly for \`duration_days\`.
-    - If both are mentioned (e.g., "3 nights in Cairo and 4-day cruise"), SUM the durations. For "3 nights" (4 days) and "4 days", the total \`duration_days\` would be 8.
+3.  **Duration Calculation (CRITICAL):**
+    - Your primary goal is to find the **total number of nights**.
+    - **Sum all nights mentioned.** For example, "3 nights in Cairo and 4 nights on a cruise" means a total of 7 nights.
+    - Once you have the total number of nights, calculate \`duration_days\` as **total nights + 1**. (e.g., 7 total nights -> 8 days).
+    - If the user only mentions "days" and not "nights" (e.g., "a 7-day trip"), then use that number directly for \`duration_days\`.
 4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults. If specific numbers aren't given, make a reasonable guess (e.g., "family trip" might be 2 adults, 2 children).
 5.  **Missing Information:** Use "null" for any field you cannot determine. Do NOT guess or hallucinate.
 6.  **Vague Dates:** If the user mentions a vague time (e.g., "Next Summer"), estimate the month based on the current date (Assume current date is {{current_date}}).
