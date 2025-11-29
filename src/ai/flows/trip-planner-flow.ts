@@ -5,7 +5,7 @@ import { ai } from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { AIPromptSettings } from '@/lib/definitions';
-import { getDocument as getDocumentServer, getTours } from '@/lib/data';
+import { getDocument, getTours } from '@/lib/data';
 import { ItineraryDay, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 
@@ -47,13 +47,10 @@ export type ArchitectOutput = z.infer<typeof ArchitectOutputSchema>;
 
 // Helper to fetch AI settings from Firestore
 async function getAiSettings(): Promise<AIPromptSettings> {
-    // Use the server-side getDocument
-    const settings = await getDocumentServer<AIPromptSettings>('settings', 'aiPrompts');
-    // We provide defaults here now, but we still check if the feature is explicitly disabled.
+    const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
     if (settings && settings.isEnabled === false) {
         throw new Error("AI Trip Planner is not configured or is disabled in the admin settings.");
     }
-    // Return fetched settings or a default object.
     return settings || { 
         isEnabled: true,
         parserModel: 'gemini-2.5-flash',
@@ -142,7 +139,7 @@ Tone: Professional, enthusiastic, and highly practical.
 
 Core Instructions:
 1.  **Feasibility First:** You are designing a real trip. Ensure travel times between locations are realistic. Do not suggest activities that are closed on certain days.
-2.  **Adhere to Duration:** The user has specified a \`duration_days\`. Your itinerary must match this duration exactly.
+2.  **Adhere to Duration:** The user has specified a \'duration_days\'. Your itinerary must match this duration exactly.
 3.  **Egitto Cultura Brand:** The tours you suggest MUST come from the provided list of "available_tours_for_reference". You are an agent for this company; your goal is to build an itinerary that incorporates the tours they already offer.
 4.  **Personalization:** Prioritize the user's specific "Interests" tags. If they mention 'history', emphasize historical sites. If they mention 'adventure', include activities like desert safaris.
 5.  **Structured Output:** Return the response in the strictly structured JSON format specified below. This is crucial for the frontend to render the itinerary correctly.
@@ -197,5 +194,3 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
-
-    
