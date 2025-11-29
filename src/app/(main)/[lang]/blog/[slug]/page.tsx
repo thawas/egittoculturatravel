@@ -92,8 +92,27 @@ export default function BlogPostPage() {
     const title = post.title?.[lang] || post.title?.['en'] || '';
     const content = post.content?.[lang] || post.content?.['en'] || '';
     const imageSrc = post.imageUrl;
+    const publishedAt = post.publishedAt || post.createdAt;
+
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": title,
+        "image": imageSrc,
+        "author": {
+            "@type": "Person",
+            "name": post.author || "Egitto Cultura Travel"
+        },
+        "datePublished": publishedAt,
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": shareUrl
+        }
+    };
 
     return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="container mx-auto py-12 px-4 max-w-4xl">
             <article>
                 <header className="mb-8">
@@ -102,11 +121,11 @@ export default function BlogPostPage() {
                     </Button>
                     <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">{title}</h1>
                     <div className="flex items-center text-muted-foreground text-sm space-x-4">
-                        {post.createdAt && (
+                        {publishedAt && (
                             <div className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4"/>
-                                <time dateTime={post.createdAt}>
-                                    {new Date(post.createdAt).toLocaleDateString(lang, {
+                                <time dateTime={publishedAt}>
+                                    {new Date(publishedAt).toLocaleDateString(lang, {
                                         year: 'numeric',
                                         month: 'long',
                                         day: 'numeric',
@@ -143,5 +162,6 @@ export default function BlogPostPage() {
                 </div>
             </article>
         </div>
+      </>
     );
 }
