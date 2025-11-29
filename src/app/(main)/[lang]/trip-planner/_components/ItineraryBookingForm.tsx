@@ -1,7 +1,7 @@
 
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import OrderForm from "../../../tours/[slug]/_components/OrderForm";
+import OrderForm from "../../tours/[slug]/_components/OrderForm";
 import { toast } from "@/hooks/use-toast";
 
 interface ItineraryBookingFormProps {
