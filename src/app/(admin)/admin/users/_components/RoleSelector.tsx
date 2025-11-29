@@ -26,7 +26,7 @@ interface RoleSelectorProps {
 export default function RoleSelector({ user, roles, onRoleChange }: RoleSelectorProps) {
   const [isPending, startTransition] = useTransition();
   const [currentRoleId, setCurrentRoleId] = useState(user.roleId || 'customer');
-  const { isSuperAdmin } = useAuthorizedUser();
+  const { isSuperAdmin, user: currentUser } = useAuthorizedUser();
   
   const isTargetingSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
 
@@ -61,7 +61,7 @@ export default function RoleSelector({ user, roles, onRoleChange }: RoleSelector
   // Combine static roles with dynamic roles from props, filtering out duplicates
   const allRoles = [
     ...staticRoles,
-    ...roles.filter(r => !staticRoles.some(sr => sr.id === r.id || sr.name === r.name))
+    ...roles.filter(r => r.isActive && !staticRoles.some(sr => sr.id === r.id || sr.name === r.name))
   ];
   
   const isDisabled = isPending || !isSuperAdmin || isTargetingSuperAdmin;

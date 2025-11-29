@@ -8,6 +8,7 @@ import { firestore } from '@/firebase/client';
 import { UserProfile, Role } from '@/lib/definitions';
 import { mapAndSerialize } from '@/lib/client-data';
 import { saveUserClient } from '@/lib/client-data';
+import { User } from 'firebase/auth';
 
 type AuthorizedUserResult = {
   isAuthorized: boolean;
@@ -16,6 +17,7 @@ type AuthorizedUserResult = {
   permissions: string[];
   isSuperAdmin: boolean;
   profile: UserProfile | null;
+  user: User | null;
 };
 
 const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
@@ -127,5 +129,5 @@ export function useAuthorizedUser(): AuthorizedUserResult {
   
   const isAuthorized = isSuperAdmin || (role !== null && role !== 'customer' && permissions.length > 0);
   
-  return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin, profile };
+  return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin, profile, user };
 }
