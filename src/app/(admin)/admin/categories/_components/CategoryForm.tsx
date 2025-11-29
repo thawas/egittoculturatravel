@@ -74,9 +74,9 @@ export default function CategoryForm({ category, allCategories, languages, onFor
 
   useEffect(() => {
     setLoading(true);
-    // Potential parents are any category that is not the current category itself.
+    // Potential parents are any category that is not this category and does not have a parent itself.
     const potentialParents = allCategories.filter(
-      c => c.id !== category?.id
+      c => c.id !== category?.id && !c.parentId
     );
     setParentCategories(potentialParents);
     setLoading(false);
@@ -143,15 +143,6 @@ export default function CategoryForm({ category, allCategories, languages, onFor
     });
   }
   
-  const groupedParentCategories = parentCategories.reduce((acc, cat) => {
-    const group = (cat.slug?.['en'] || 'uncategorized').split('-')[0];
-    if (!acc[group]) {
-        acc[group] = [];
-    }
-    acc[group].push(cat);
-    return acc;
-  }, {} as Record<string, Category[]>);
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
@@ -241,15 +232,10 @@ export default function CategoryForm({ category, allCategories, languages, onFor
                 </FormControl>
                 <SelectContent>
                   <SelectItem value={NONE_VALUE}>- None (Root Category) -</SelectItem>
-                  {Object.entries(groupedParentCategories).map(([group, categories]) => (
-                    <React.Fragment key={group}>
-                        <FormLabel className="px-2 py-1.5 text-sm font-semibold capitalize">{group}</FormLabel>
-                        {categories.map(parent => (
-                            <SelectItem key={parent.id} value={parent.id} disabled={!!parent.parentId}>
-                                {parent.parentId ? `  ${parent.name?.['en'] || parent.slug?.['en']}` : parent.name?.['en'] || parent.slug?.['en']}
-                            </SelectItem>
-                        ))}
-                    </React.Fragment>
+                  {parentCategories.map(parent => (
+                      <SelectItem key={parent.id} value={parent.id}>
+                          {parent.name?.['en'] || parent.slug?.['en']}
+                      </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
