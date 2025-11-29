@@ -77,7 +77,7 @@ export const parseTripQueryFlow = ai.defineFlow(
 Rules:
 1.  **Analyze the user's input meticulously.**
 2.  **Map details to the JSON schema.**
-3.  **Duration:** If the user mentions "nights", calculate "duration_days" as nights + 1. If they mention "days", use that number directly. Prioritize "days" if both are mentioned.
+3.  **Duration:** If the user mentions "nights", calculate \`duration_days\` as nights + 1. If they mention "days", use that number directly. Prioritize "days" if both are mentioned.
 4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults.
 5.  **Missing Information:** Use "null" for any field you cannot determine. Do NOT guess or hallucinate.
 6.  **Vague Dates:** If the user mentions a vague time (e.g., "Next Summer"), estimate the month based on the current date (Assume current date is {{current_date}}).
@@ -197,3 +197,5 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
+
+    
