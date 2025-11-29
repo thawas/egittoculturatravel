@@ -200,6 +200,10 @@ export default function AdminThemePage() {
                  <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                     {renderColorField('adminTheme.accentColor', 'Admin Accent')}
                     {renderColorField('adminTheme.accentForegroundColor', 'Admin Accent Text')}
+                    {renderColorField('adminTheme.backgroundColor', 'Admin Background')}
+                    {renderColorField('adminTheme.foregroundColor', 'Admin Text')}
+                    {renderColorField('adminTheme.buttonColor', 'Admin Button')}
+                    {renderColorField('adminTheme.buttonTextColor', 'Admin Button Text')}
                  </div>
               </CardContent>
             </Card>
@@ -213,3 +217,5 @@ export default function AdminThemePage() {
     </div>
   );
 }
+
+    

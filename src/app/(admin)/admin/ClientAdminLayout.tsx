@@ -262,6 +262,10 @@ export default function ClientAdminLayout({
   }, []);
 
   const adminThemeStyles = {
+    '--background': hexToHsl(siteSettings?.adminTheme?.backgroundColor || '#f4f4f5'), // zinc-100
+    '--foreground': hexToHsl(siteSettings?.adminTheme?.foregroundColor || '#18181b'), // zinc-900
+    '--primary': hexToHsl(siteSettings?.adminTheme?.buttonColor || '#18181b'), // zinc-900
+    '--primary-foreground': hexToHsl(siteSettings?.adminTheme?.buttonTextColor || '#fafafa'), // zinc-50
     '--accent': hexToHsl(siteSettings?.adminTheme?.accentColor || '#c38846'),
     '--accent-foreground': hexToHsl(siteSettings?.adminTheme?.accentForegroundColor || '#fafafa'),
   };
@@ -329,7 +333,7 @@ export default function ClientAdminLayout({
   const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
   
   const adminThemeCss = `
-    .admin-panel-accent {
+    .admin-panel {
       ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
     }
   `;
@@ -337,7 +341,7 @@ export default function ClientAdminLayout({
   return (
     <>
       <style>{adminThemeCss}</style>
-      <div className="admin-panel-accent">
+      <div className="admin-panel">
         <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
@@ -389,3 +393,5 @@ export default function ClientAdminLayout({
     </>
   );
 }
+
+    
