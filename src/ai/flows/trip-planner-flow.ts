@@ -11,7 +11,7 @@ import { ai } from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { AIPromptSettings } from '@/lib/definitions';
-import { getDocument } from '@/lib/client-data';
+import { getDocument } from '@/lib/data'; // USE SERVER-SIDE
 import { ItineraryDay, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 
@@ -53,7 +53,6 @@ export type ArchitectOutput = z.infer<typeof ArchitectOutputSchema>;
 
 // Helper to fetch AI settings from Firestore
 async function getAiSettings(): Promise<AIPromptSettings> {
-    // USE CLIENT-SIDE getDocument
     const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
     if (settings && settings.isEnabled === false) {
         throw new Error("AI Trip Planner Agent is not configured or is disabled in the admin settings.");
@@ -204,3 +203,5 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
+
+    
