@@ -51,15 +51,28 @@ export const Footer = ({ lang }: { lang: Locale }) => {
     fetchFooterData();
   }, []);
 
-  const { parentCategories } = useMemo(() => {
+  const { parentCategories, childCategoriesByParentId } = useMemo(() => {
     const parents: Category[] = [];
+    const childrenByParent: Record<string, Category[]> = {};
+
     categories.forEach(cat => {
-        if (!cat.parentId) {
-            parents.push(cat);
+      if (cat.parentId) {
+        if (!childrenByParent[cat.parentId]) {
+          childrenByParent[cat.parentId] = [];
         }
+        childrenByParent[cat.parentId].push(cat);
+      } else {
+        parents.push(cat);
+      }
     });
+    
     parents.sort((a,b) => (a.name?.['en'] || a.slug?.['en'] || '').localeCompare(b.name?.['en'] || b.slug?.['en'] || ''));
-    return { parentCategories: parents };
+
+    for (const parentId in childrenByParent) {
+        childrenByParent[parentId].sort((a,b) => (a.name?.['en'] || a.slug?.['en'] || '').localeCompare(b.name?.['en'] || b.slug?.['en'] || ''));
+    }
+
+    return { parentCategories: parents, childCategoriesByParentId: childrenByParent };
   }, [categories]);
 
   const getLinkPath = (href: string) => {
@@ -145,15 +158,22 @@ export const Footer = ({ lang }: { lang: Locale }) => {
              {/* Column 3: Tour Types */}
             <div>
                  <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.activities.title || 'Tour Types'}</h3>
-                 <ul className="space-y-2">
-                     {parentCategories.map(cat => (
-                         <li key={cat.id}>
-                             <Link href={`/${lang}/tours?category=${cat.slug?.[lang] || cat.slug?.['en']}`} className="hover:text-white transition-colors">
-                                {cat.name?.[lang] || cat.name?.['en']}
-                             </Link>
-                         </li>
-                     ))}
-                 </ul>
+                 <div className="space-y-4">
+                    {parentCategories.map(parentCat => (
+                        <div key={parentCat.id}>
+                            <h4 className="font-semibold text-white mb-2">{parentCat.name?.[lang] || parentCat.name?.['en']}</h4>
+                            <ul className="space-y-2 pl-2">
+                                {(childCategoriesByParentId[parentCat.id] || []).map(childCat => (
+                                    <li key={childCat.id}>
+                                        <Link href={`/${lang}/tours?category=${childCat.slug?.[lang] || childCat.slug?.['en']}`} className="hover:text-white transition-colors">
+                                            {childCat.name?.[lang] || childCat.name?.['en']}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                 </div>
             </div>
 
             {/* Column 4: Contact & Newsletter */}

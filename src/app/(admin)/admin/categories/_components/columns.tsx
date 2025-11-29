@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -13,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, ImageOff } from 'lucide-react';
+import { MoreHorizontal, ImageOff, CornerDownRight } from 'lucide-react';
 import { deleteCategoryClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -30,6 +29,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import ParentCategorySelector from './ParentCategorySelector';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
+
 
 type ColumnsProps = {
   onEdit: (category: Category) => void;
@@ -61,8 +62,9 @@ export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): Colum
         header: 'Image',
         cell: ({ row }) => {
             const imageUrl = row.original.imageUrl;
+            const isChild = !!row.original.parentId;
             return (
-                <div className="w-16 h-16 relative rounded-md bg-muted flex items-center justify-center">
+                <div className={cn("relative rounded-md bg-muted flex items-center justify-center", isChild ? "w-10 h-10 ml-6" : "w-16 h-16")}>
                     {imageUrl ? (
                         <Image 
                             src={imageUrl}
@@ -81,7 +83,15 @@ export const columns = ({ onEdit, refetch, allCategories }: ColumnsProps): Colum
       accessorKey: 'name.en',
       id: 'name.en',
       header: 'Name (EN)',
-      cell: ({ row }) => <span className="font-medium">{row.original.name?.['en']}</span>
+      cell: ({ row }) => {
+        const isChild = !!row.original.parentId;
+        return (
+            <div className={cn("flex items-center gap-2", isChild && "ml-4")}>
+                {isChild && <CornerDownRight className="h-4 w-4 text-muted-foreground" />}
+                <span className="font-medium">{row.original.name?.['en']}</span>
+            </div>
+        )
+      }
     },
     {
       accessorKey: 'slug.en',

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition, useEffect, useMemo } from 'react';
 import { getCategoriesPageDataClient } from '@/lib/client-data';
 import { Category, Language } from '@/lib/definitions';
 import { DataTable } from '@/components/ui/data-table';
@@ -10,6 +10,13 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle, ArrowLeft } from 'lucide-react';
 import CategoryForm from './CategoryForm';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 type View = 'list' | 'form';
 
@@ -19,6 +26,7 @@ export default function AdminCategoriesClientPage() {
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedItem, setSelectedItem] = useState<Category | null>(null);
+  const [parentFilter, setParentFilter] = useState('all');
 
   const [isPending, startTransition] = useTransition();
 
@@ -35,6 +43,41 @@ export default function AdminCategoriesClientPage() {
   useEffect(() => {
     fetchData();
   }, [])
+  
+  const parentCategories = useMemo(() => items.filter(c => !c.parentId), [items]);
+
+  const filteredItems = useMemo(() => {
+    let sortedItems: Category[] = [];
+    const categoryMap = new Map(items.map(item => [item.id, item]));
+
+    parentCategories.forEach(parent => {
+        if (parentFilter === 'all' || parentFilter === parent.id) {
+            sortedItems.push(parent);
+            const children = items.filter(item => item.parentId === parent.id);
+            sortedItems.push(...children);
+        }
+    });
+
+    // Add categories without a valid parent that might have been missed
+    items.forEach(item => {
+        if (!sortedItems.find(sorted => sorted.id === item.id)) {
+            if (parentFilter === 'all' || (parentFilter === 'none' && !item.parentId) || parentFilter === item.parentId) {
+                 sortedItems.push(item);
+            }
+        }
+    });
+    
+    if (parentFilter !== 'all') {
+        return sortedItems.filter(item => {
+            if (parentFilter === 'none') return !item.parentId;
+            return item.parentId === parentFilter || item.id === parentFilter;
+        });
+    }
+
+    return sortedItems;
+
+  }, [items, parentCategories, parentFilter]);
+
 
   const handleEdit = (item: Category) => {
     setSelectedItem(item);
@@ -103,9 +146,27 @@ export default function AdminCategoriesClientPage() {
             <PlusCircle className="mr-2 h-4 w-4" /> Add New Category
         </Button>
       </div>
+
+       <div className="flex justify-start mb-4">
+        <Select value={parentFilter} onValueChange={setParentFilter}>
+            <SelectTrigger className="w-[280px]">
+                <SelectValue placeholder="Filter by parent category..." />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                <SelectItem value="none">Root Categories Only</SelectItem>
+                {parentCategories.map(parent => (
+                    <SelectItem key={parent.id} value={parent.id}>
+                        {parent.name?.['en'] || parent.id}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+      </div>
+
       <DataTable
         columns={columns({ onEdit: handleEdit, refetch: handleRefetch, allCategories: items })}
-        data={items}
+        data={filteredItems}
         filterColumn="name.en"
         filterPlaceholder="Filter by English name..."
         isLoading={isPending}
