@@ -49,7 +49,7 @@ const allAdminSections = [
     { name: "Users", href: "/admin/users", icon: UserCog, group: "Administration" },
     { name: "Roles", href: "/admin/roles", icon: Shield, group: "Administration" },
     { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
-    { name: "AI Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
+    { name: "Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
     { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
@@ -352,5 +352,3 @@ export default function ClientAdminLayout({
     </>
   );
 }
-
-    

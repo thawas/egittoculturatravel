@@ -55,7 +55,7 @@ export type ArchitectOutput = z.infer<typeof ArchitectOutputSchema>;
 async function getAiSettings(): Promise<AIPromptSettings> {
     const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
     if (settings && settings.isEnabled === false) {
-        throw new Error("AI Trip Planner is not configured or is disabled in the admin settings.");
+        throw new Error("AI Trip Planner Agent is not configured or is disabled in the admin settings.");
     }
     return settings || { 
         isEnabled: true,
@@ -108,7 +108,7 @@ Output Schema (JSON Only):
     
     const output = llmResponse.output;
     if (!output) {
-      throw new Error("AI failed to parse the user query into a valid format.");
+      throw new Error("Agent failed to parse the user query into a valid format.");
     }
     return output;
   }
@@ -198,10 +198,8 @@ User's Verified Preferences (Your Input):
 
     const output = llmResponse.output;
     if (!output) {
-      throw new Error("AI failed to generate a valid itinerary.");
+      throw new Error("Agent failed to generate a valid itinerary.");
     }
     return output;
   }
 );
-
-    
