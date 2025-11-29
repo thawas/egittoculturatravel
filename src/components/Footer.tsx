@@ -51,29 +51,15 @@ export const Footer = ({ lang }: { lang: Locale }) => {
     fetchFooterData();
   }, []);
 
-  const { parentCategories, childCategoriesByParentId } = useMemo(() => {
-    const parents: Category[] = [];
-    const childrenByParent: Record<string, Category[]> = {};
-
+  const childCategories = useMemo(() => {
+    const children: Category[] = [];
     categories.forEach(cat => {
       if (cat.parentId) {
-        if (!childrenByParent[cat.parentId]) {
-          childrenByParent[cat.parentId] = [];
-        }
-        childrenByParent[cat.parentId].push(cat);
-      } else {
-        parents.push(cat);
+        children.push(cat);
       }
     });
-    
-    parents.sort((a,b) => (a.name?.['en'] || a.slug?.['en'] || '').localeCompare(b.name?.['en'] || b.slug?.['en'] || ''));
-
-    for (const parentId in childrenByParent) {
-        childrenByParent[parentId].sort((a,b) => (a.name?.['en'] || a.slug?.['en'] || '').localeCompare(b.name?.['en'] || b.slug?.['en'] || ''));
-    }
-
-    return { parentCategories: parents, childCategoriesByParentId: childrenByParent };
-  }, [categories]);
+    return children.sort((a,b) => (a.name?.[lang] || a.name?.['en'] || '').localeCompare(b.name?.[lang] || b.name?.['en'] || ''));
+  }, [categories, lang]);
 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
@@ -158,22 +144,15 @@ export const Footer = ({ lang }: { lang: Locale }) => {
              {/* Column 3: Tour Types */}
             <div>
                  <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.activities.title || 'Tour Types'}</h3>
-                 <div className="space-y-4">
-                    {parentCategories.map(parentCat => (
-                        <div key={parentCat.id}>
-                            <h4 className="font-semibold text-white mb-2">{parentCat.name?.[lang] || parentCat.name?.['en']}</h4>
-                            <ul className="space-y-2 pl-2">
-                                {(childCategoriesByParentId[parentCat.id] || []).map(childCat => (
-                                    <li key={childCat.id}>
-                                        <Link href={`/${lang}/tours?category=${childCat.slug?.[lang] || childCat.slug?.['en']}`} className="hover:text-white transition-colors">
-                                            {childCat.name?.[lang] || childCat.name?.['en']}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                 <ul className="space-y-2">
+                    {childCategories.map(childCat => (
+                        <li key={childCat.id}>
+                            <Link href={`/${lang}/activity/${childCat.slug?.[lang] || childCat.slug?.['en']}`} className="hover:text-white transition-colors">
+                                {childCat.name?.[lang] || childCat.name?.['en']}
+                            </Link>
+                        </li>
                     ))}
-                 </div>
+                 </ul>
             </div>
 
             {/* Column 4: Contact & Newsletter */}
