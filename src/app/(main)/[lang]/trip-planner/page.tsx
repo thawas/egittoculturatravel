@@ -3,7 +3,6 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useParams } from 'next/navigation';
-import { getToursClient } from '@/lib/client-data';
 import { ItineraryResult, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,7 +16,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Sparkles, Bot } from 'lucide-react';
-import { architectTripFlow, parseTripQueryFlow } from '@/ai/flows/trip-planner-flow';
 import { useDictionary } from '@/context/DictionaryContext';
 
 
@@ -58,23 +56,40 @@ function TripPlannerContent() {
         try {
           // Step 1: Parse the user's natural language query
           setLoadingMessage(dictionary?.ai_planner?.parsing_message || "Analyzing your trip request...");
-          const parsedData = await parseTripQueryFlow(q);
+          const parseResponse = await fetch('/api/trip-planner', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'parse', query: q, lang: lang }),
+          });
 
-          // Step 2: Fetch tours to provide context to the architect
-           setLoadingMessage(dictionary?.ai_planner?.fetching_tours_message || "Finding the best tours for you...");
-          const tours = await getToursClient();
+          if (!parseResponse.ok) {
+            const errorBody = await parseResponse.json();
+            throw new Error(errorBody.error || 'Failed to parse your request.');
+          }
+          const { parsedData } = await parseResponse.json();
 
-          // Step 3: Architect the itinerary
+          // Step 2: Architect the itinerary
            setLoadingMessage(dictionary?.ai_planner?.architect_message || "Building your custom itinerary...");
-          const itineraryResult = await architectTripFlow({ formData: parsedData, tours: tours });
+          const architectResponse = await fetch('/api/trip-planner', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'architect', formData: parsedData, lang: lang }),
+          });
+
+          if (!architectResponse.ok) {
+            const errorBody = await architectResponse.json();
+            throw new Error(errorBody.error || 'Failed to generate the itinerary.');
+          }
+
+          const { itinerary } = await architectResponse.json();
           
-          setResult({ itinerary: itineraryResult, error: null });
+          setResult({ itinerary, error: null });
 
         } catch (e) {
           console.error('Error generating itinerary:', e);
           setResult({
             itinerary: null,
-            error: dictionary?.ai_planner?.error_message || 'Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.',
+            error: (e as Error).message || dictionary?.ai_planner?.error_message || 'Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.',
           });
         } finally {
           setLoading(false);
@@ -84,7 +99,7 @@ function TripPlannerContent() {
     } else {
       setLoading(false);
     }
-  }, [searchParams, dictionary]);
+  }, [searchParams, dictionary, lang]);
 
   if (loading) {
     return (
