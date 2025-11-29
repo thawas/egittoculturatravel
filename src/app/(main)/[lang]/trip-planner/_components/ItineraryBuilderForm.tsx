@@ -11,7 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { ParserOutput } from '@/lib/definitions';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
-import { Bot, Sparkles } from 'lucide-react';
+import { Bot, Sparkles, MessageSquareQuote } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 
 const availableInterests = ["History", "Food", "Nightlife", "Nature", "Adventure", "Art", "Shopping", "Kid-Friendly", "Relaxation"];
 
@@ -19,7 +20,8 @@ const formSchema = z.object({
   destination: z.string().nullable(),
   duration_days: z.coerce.number().nullable(),
   travel_month: z.string().nullable(),
-  travelers_count: z.coerce.number(),
+  adults: z.coerce.number().nullable(),
+  children: z.coerce.number().nullable(),
   budget_level: z.enum(["Budget", "Standard", "Luxury"]).nullable(),
   interests: z.array(z.string()),
   pace: z.enum(["Relaxed", "Moderate", "Packed"]).nullable(),
@@ -31,9 +33,10 @@ interface ItineraryBuilderFormProps {
   initialData: ParserOutput;
   onSubmit: (data: BuilderFormValues) => void;
   dictionary: any;
+  initialQuery: string;
 }
 
-export default function ItineraryBuilderForm({ initialData, onSubmit, dictionary }: ItineraryBuilderFormProps) {
+export default function ItineraryBuilderForm({ initialData, onSubmit, dictionary, initialQuery }: ItineraryBuilderFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const form = useForm<BuilderFormValues>({
@@ -49,8 +52,18 @@ export default function ItineraryBuilderForm({ initialData, onSubmit, dictionary
         <div className="text-center mb-8">
             <Bot className="h-12 w-12 mx-auto mb-4 text-primary" />
             <h1 className="text-3xl font-bold">Review Your Trip Details</h1>
-            <p className="text-muted-foreground mt-2">Our AI has parsed your request. Please confirm or edit the details below before we build your custom itinerary.</p>
+            <p className="text-muted-foreground mt-2">Our planning agent has parsed your request. Please confirm or edit the details below before we build your custom itinerary.</p>
         </div>
+
+        <Card className="mb-8 bg-muted/50 border-dashed">
+            <CardContent className="p-6">
+                <div className="flex items-start gap-4">
+                    <MessageSquareQuote className="h-5 w-5 text-muted-foreground mt-1 shrink-0" />
+                    <p className="text-muted-foreground italic">"{initialQuery}"</p>
+                </div>
+            </CardContent>
+        </Card>
+
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 bg-card p-8 rounded-lg shadow-lg border">
                  <div className="grid md:grid-cols-2 gap-6">
@@ -82,7 +95,7 @@ export default function ItineraryBuilderForm({ initialData, onSubmit, dictionary
                                                     checked={field.value?.includes(interest)}
                                                     onCheckedChange={(checked) => {
                                                         return checked
-                                                        ? field.onChange([...field.value, interest])
+                                                        ? field.onChange([...(field.value || []), interest])
                                                         : field.onChange(field.value?.filter((value) => value !== interest))
                                                     }}
                                                 />
@@ -99,7 +112,7 @@ export default function ItineraryBuilderForm({ initialData, onSubmit, dictionary
 
                 <div className="text-center pt-2">
                      <Button type="button" variant="link" onClick={() => setShowAdvanced(!showAdvanced)}>
-                        {showAdvanced ? 'Hide' : 'Show'} Advanced Options
+                        {showAdvanced ? 'Hide' : 'Show'} More Options
                     </Button>
                 </div>
                 
@@ -107,13 +120,22 @@ export default function ItineraryBuilderForm({ initialData, onSubmit, dictionary
                 {showAdvanced && (
                      <div className="space-y-6 border-t pt-6">
                          <div className="grid md:grid-cols-2 gap-6">
-                             <FormField control={form.control} name="travelers_count" render={({ field }) => (
+                            <FormField control={form.control} name="adults" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Number of Travelers</FormLabel>
+                                    <FormLabel>Number of Adults</FormLabel>
                                     <FormControl><Input type="number" {...field} value={field.value || ''} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
+                            <FormField control={form.control} name="children" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Number of Children</FormLabel>
+                                    <FormControl><Input type="number" {...field} value={field.value || ''} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )} />
+                        </div>
+                        <div className="grid md:grid-cols-2 gap-6">
                             <FormField control={form.control} name="travel_month" render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Travel Month</FormLabel>
@@ -121,8 +143,6 @@ export default function ItineraryBuilderForm({ initialData, onSubmit, dictionary
                                     <FormMessage />
                                 </FormItem>
                             )} />
-                        </div>
-                        <div className="grid md:grid-cols-2 gap-6">
                            <FormField control={form.control} name="budget_level" render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Budget Level</FormLabel>

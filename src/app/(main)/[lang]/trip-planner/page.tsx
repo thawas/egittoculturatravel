@@ -5,8 +5,6 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { ArchitectOutput, ParserOutput } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
-import { Skeleton } from '@/components/ui/skeleton';
-import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import {
@@ -15,10 +13,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Bot } from 'lucide-react';
+import { Bot, Sparkles, Download, Share2 } from 'lucide-react';
 import { useDictionary } from '@/context/DictionaryContext';
 import ItineraryBuilderForm from './_components/ItineraryBuilderForm';
 import ItineraryBookingForm from './_components/ItineraryBookingForm';
+import ReactMarkdown from 'react-markdown';
 
 
 type PlannerStage = 'parsing' | 'building' | 'generating' | 'displaying' | 'error';
@@ -31,6 +30,7 @@ function TripPlannerContent() {
   const { dictionary } = useDictionary();
 
   const [stage, setStage] = useState<PlannerStage>('parsing');
+  const [initialQuery, setInitialQuery] = useState<string>('');
   const [parsedData, setParsedData] = useState<ParserOutput | null>(null);
   const [finalItinerary, setFinalItinerary] = useState<ArchitectOutput | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -38,6 +38,7 @@ function TripPlannerContent() {
   useEffect(() => {
     const q = searchParams.get('q');
     if (q) {
+      setInitialQuery(q);
       handleParseRequest(q);
     } else {
         setErrorMessage("No trip description provided. Please start from the homepage.");
@@ -86,6 +87,41 @@ function TripPlannerContent() {
       setStage('error');
     }
   };
+  
+  const downloadItinerary = () => {
+    if (!finalItinerary) return;
+
+    let textContent = `Trip Title: ${finalItinerary.trip_title}\n`;
+    textContent += `Summary: ${finalItinerary.summary}\n`;
+    textContent += `Estimated Cost: ${finalItinerary.estimated_total_cost}\n\n`;
+
+    finalItinerary.itinerary.forEach(day => {
+        textContent += `--- Day ${day.day}: ${day.theme} ---\n`;
+        day.activities.forEach(activity => {
+            textContent += `\n${activity.time_of_day}: ${activity.activity_name}\n`;
+            textContent += `${activity.description.replace(/<br\s*\/?>/gi, '\n')}\n`; // Basic HTML to text
+             if(activity.tip) textContent += `Tip: ${activity.tip}\n`;
+        });
+        textContent += '\n';
+    });
+
+    const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${finalItinerary.trip_title.replace(/\s/g, '_')}_itinerary.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  
+  const shareOnWhatsApp = () => {
+      if (!finalItinerary) return;
+      const text = `Check out my custom trip to Egypt: ${finalItinerary.trip_title}!\n\n${window.location.href}`;
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+  }
 
 
   if (stage === 'parsing' || stage === 'generating') {
@@ -97,7 +133,7 @@ function TripPlannerContent() {
             </h1>
             <p className="text-lg text-muted-foreground">
                 {stage === 'parsing' 
-                    ? 'Our AI is understanding your travel preferences.' 
+                    ? 'Our planning agent is understanding your travel preferences.' 
                     : 'Your personal itinerary is being generated. This may take a moment.'
                 }
             </p>
@@ -106,7 +142,7 @@ function TripPlannerContent() {
   }
 
   if (stage === 'building' && parsedData) {
-    return <ItineraryBuilderForm initialData={parsedData} onSubmit={handleArchitectRequest} dictionary={dictionary} />
+    return <ItineraryBuilderForm initialData={parsedData} onSubmit={handleArchitectRequest} dictionary={dictionary} initialQuery={initialQuery} />
   }
 
   if (stage === 'displaying' && finalItinerary) {
@@ -124,10 +160,14 @@ function TripPlannerContent() {
                         {trip_title}
                     </h1>
                     <p className="text-xl text-muted-foreground">{summary}</p>
+                     <div className="flex justify-center gap-2 mt-6">
+                        <Button onClick={downloadItinerary} variant="outline"><Download className="mr-2 h-4 w-4" /> Download</Button>
+                        <Button onClick={shareOnWhatsApp} variant="outline"><Share2 className="mr-2 h-4 w-4" /> Share</Button>
+                    </div>
                 </div>
 
                 <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-                  {itinerary.map((day: any, index: number) => (
+                  {itinerary.sort((a,b) => a.day - b.day).map((day: any, index: number) => (
                     <AccordionItem value={`item-${index}`} key={day.day}>
                       <AccordionTrigger className="text-2xl font-bold hover:no-underline">
                          <div className="flex items-center gap-3">

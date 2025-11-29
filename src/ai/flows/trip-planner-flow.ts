@@ -15,7 +15,8 @@ const ParserOutputSchema = z.object({
   destination: z.string().nullable(),
   duration_days: z.number().nullable(),
   travel_month: z.string().nullable(),
-  travelers_count: z.number(),
+  adults: z.number().nullable(),
+  children: z.number().nullable(),
   budget_level: z.enum(["Budget", "Standard", "Luxury"]).nullable(),
   interests: z.array(z.string()),
   pace: z.enum(["Relaxed", "Moderate", "Packed"]).nullable(),
@@ -71,22 +72,25 @@ export const parseTripQueryFlow = ai.defineFlow(
     const aiSettings = await getAiSettings();
     const currentDate = new Date().toISOString().split('T')[0];
     
-    const defaultParserPrompt = `You are a Travel Data Extraction Agent. Your goal is to extract travel details from unstructured user text into a strict JSON format to pre-fill a form.
+    const defaultParserPrompt = `You are a Travel Data Extraction Agent. Your goal is to extract travel details from unstructured user text into a strict JSON format.
 
 Rules:
-1. Analyze the user's input.
-2. Map details to the following JSON schema.
-3. If information is missing, use "null". Do NOT guess or hallucinate specific dates if not mentioned.
-4. If the user mentions a vague time (e.g., "Next Summer"), estimate the month based on the current date (Assume current date is {{current_date}}).
+1.  **Analyze the user's input meticulously.**
+2.  **Map details to the JSON schema.**
+3.  **Duration:** If the user mentions "nights", calculate "duration_days" as nights + 1. If they mention "days", use that number directly. Prioritize "days" if both are mentioned.
+4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults.
+5.  **Missing Information:** Use "null" for any field you cannot determine. Do NOT guess or hallucinate.
+6.  **Vague Dates:** If the user mentions a vague time (e.g., "Next Summer"), estimate the month based on the current date (Assume current date is {{current_date}}).
 
 Output Schema (JSON Only):
 {
-  "destination": "string",
-  "duration_days": number or null,
+  "destination": "string or null",
+  "duration_days": "number or null",
   "travel_month": "string or null",
-  "travelers_count": number,
+  "adults": "number or null",
+  "children": "number or null",
   "budget_level": "Budget" | "Standard" | "Luxury" | null,
-  "interests": ["string", "string"],
+  "interests": "array of strings",
   "pace": "Relaxed" | "Moderate" | "Packed" | null
 }`;
     const finalPrompt = (aiSettings.parserPrompt || defaultParserPrompt).replace('{{current_date}}', currentDate);
@@ -138,9 +142,10 @@ Tone: Professional, enthusiastic, and highly practical.
 
 Core Instructions:
 1.  **Feasibility First:** You are designing a real trip. Ensure travel times between locations are realistic. Do not suggest activities that are closed on certain days.
-2.  **Egitto Cultura Brand:** The tours you suggest MUST come from the provided list of "available_tours_for_reference". You are an agent for this company; your goal is to build an itinerary that incorporates the tours they already offer.
-3.  **Personalization:** Prioritize the user's specific "Interests" tags. If they mention 'history', emphasize historical sites. If they mention 'adventure', include activities like desert safaris.
-4.  **Structured Output:** Return the response in the strictly structured JSON format specified below. This is crucial for the frontend to render the itinerary correctly.
+2.  **Adhere to Duration:** The user has specified a `duration_days`. Your itinerary must match this duration exactly.
+3.  **Egitto Cultura Brand:** The tours you suggest MUST come from the provided list of "available_tours_for_reference". You are an agent for this company; your goal is to build an itinerary that incorporates the tours they already offer.
+4.  **Personalization:** Prioritize the user's specific "Interests" tags. If they mention 'history', emphasize historical sites. If they mention 'adventure', include activities like desert safaris.
+5.  **Structured Output:** Return the response in the strictly structured JSON format specified below. This is crucial for the frontend to render the itinerary correctly.
 
 Available Tours (Your Primary Resource):
 This list contains the tours offered by Egitto Cultura Travel. Your job is to intelligently integrate these into the user's itinerary.
@@ -192,5 +197,3 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
-
-    
