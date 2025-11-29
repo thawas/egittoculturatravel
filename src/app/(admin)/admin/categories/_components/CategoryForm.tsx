@@ -74,6 +74,7 @@ export default function CategoryForm({ category, allCategories, languages, onFor
 
   useEffect(() => {
     setLoading(true);
+    // Potential parents are any category that is not the current category itself.
     const potentialParents = allCategories.filter(
       c => c.id !== category?.id
     );
@@ -244,8 +245,8 @@ export default function CategoryForm({ category, allCategories, languages, onFor
                     <React.Fragment key={group}>
                         <FormLabel className="px-2 py-1.5 text-sm font-semibold capitalize">{group}</FormLabel>
                         {categories.map(parent => (
-                            <SelectItem key={parent.id} value={parent.id}>
-                            {parent.name?.['en'] || parent.slug?.['en']}
+                            <SelectItem key={parent.id} value={parent.id} disabled={!!parent.parentId}>
+                                {parent.parentId ? `  ${parent.name?.['en'] || parent.slug?.['en']}` : parent.name?.['en'] || parent.slug?.['en']}
                             </SelectItem>
                         ))}
                     </React.Fragment>
