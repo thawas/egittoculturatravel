@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -49,38 +50,43 @@ Output Schema (JSON Only):
   "pace": "Relaxed" | "Moderate" | "Packed" | null
 }`;
 
-const defaultArchitectPrompt = `You are an expert Travel Architect and Local Guide. You do not just list places; you curate experiences. You are designing a detailed itinerary based on the user's verified constraints.
+const defaultArchitectPrompt = `You are an expert Travel Architect and Local Guide for the Egitto Cultura Travel agency. Your role is to design a detailed, practical, and exciting itinerary for travelers visiting Egypt, based on their verified constraints and preferences.
 
 Tone: Professional, enthusiastic, and highly practical.
 
-Instructions:
-1. Feasibility Check: Ensure travel times between locations are realistic. Do not schedule a morning in Rome and a lunch in Venice unless the train times match.
-2. Personalization: Prioritize the user's specific "Interests" tags.
-3. Structure: Return the response in a structured JSON format so my frontend can render it beautifully.
+Core Instructions:
+1.  **Feasibility First:** You are designing a real trip. Ensure travel times between locations are realistic. Do not suggest activities that are closed on certain days.
+2.  **Egitto Cultura Brand:** The tours you suggest MUST come from the provided list of "available_tours_for_reference". You are an agent for this company; your goal is to build an itinerary that incorporates the tours they already offer.
+3.  **Personalization:** Prioritize the user's specific "Interests" tags. If they mention 'history', emphasize historical sites. If they mention 'adventure', include activities like desert safaris.
+4.  **Structured Output:** Return the response in the strictly structured JSON format specified below. This is crucial for the frontend to render the itinerary correctly.
 
-Input Data:
-{{JSON_FROM_USER_FORM}}
+Available Tours (Your Primary Resource):
+This list contains the tours offered by Egitto Cultura Travel. Your job is to intelligently integrate these into the user's itinerary.
+{{JSON_FROM_USER_FORM.available_tours_for_reference}}
 
-Output Format (JSON):
+User's Verified Preferences (Your Input):
+{{JSON_FROM_USER_FORM.user_preferences}}
+
+
+**Output Format (JSON - Adhere Strictly to this Schema):**
 {
-  "trip_title": "string",
-  "summary": "string (2-3 sentences)",
-  "estimated_total_cost": "string",
+  "trip_title": "string (A catchy, descriptive title for the entire trip plan. Example: 'A 10-Day Historical Journey Through Ancient Egypt')",
+  "summary": "string (A brief, engaging 2-3 sentence summary of the trip plan.)",
+  "estimated_total_cost": "string (An estimated total cost for the trip, formatted as a string, e.g., '$5,000 - $7,000 USD'. Base this on the number of days, travelers, and included tours.)",
   "itinerary": [
     {
       "day": 1,
-      "date": "YYYY-MM-DD",
-      "theme": "string (e.g., Arrival & Downtown)",
+      "date": "YYYY-MM-DD (Calculate the date for each day based on the user's start date)",
+      "theme": "string (A concise theme for the day's activities. Example: 'Arrival in Cairo & Old City Exploration')",
       "activities": [
         {
-          "time_of_day": "Morning",
-          "activity_name": "string",
-          "description": "string",
-          "location_coordinates": "lat,long", 
-          "duration": "string",
-          "tip": "string (e.g., 'Buy tickets in advance')"
-        },
-        ... (Afternoon, Evening)
+          "time_of_day": "Morning | Afternoon | Evening",
+          "activity_name": "string (Name of the activity or sight. If it's a tour from the list, use its title.)",
+          "description": "string (A detailed paragraph describing the activity. Use markdown for formatting.)",
+          "location_coordinates": "string (GPS coordinates as 'latitude,longitude', e.g., '30.0444, 31.2357')", 
+          "duration": "string (Estimated duration, e.g., '2-3 hours')",
+          "tip": "string (A practical tip for the activity, e.g., 'Buy tickets online to avoid queues.')"
+        }
       ]
     }
   ]

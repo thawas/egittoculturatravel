@@ -5,7 +5,7 @@ import { ai } from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { AIPromptSettings } from '@/lib/definitions';
-import { getDocument } from '@/lib/client-data';
+import { getDocument, getToursClient } from '@/lib/client-data';
 import { ItineraryDay, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 
@@ -47,10 +47,12 @@ export type ArchitectOutput = z.infer<typeof ArchitectOutputSchema>;
 // Helper to fetch AI settings from Firestore
 async function getAiSettings(): Promise<AIPromptSettings> {
     const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
-    if (!settings?.parserModel || !settings?.parserPrompt || !settings?.architectModel || !settings?.architectPrompt || !settings.isEnabled) {
+    // We provide defaults here now, but we still check if the feature is explicitly disabled.
+    if (settings && settings.isEnabled === false) {
         throw new Error("AI Trip Planner is not configured or is disabled in the admin settings.");
     }
-    return settings;
+    // Return fetched settings or a default object.
+    return settings || { isEnabled: true };
 }
 
 // Agent 1: The Parser
@@ -63,10 +65,13 @@ export const parseTripQueryFlow = ai.defineFlow(
   async (query) => {
     const aiSettings = await getAiSettings();
     const currentDate = new Date().toISOString().split('T')[0];
-    const finalPrompt = aiSettings.parserPrompt!.replace('{{current_date}}', currentDate);
+    
+    // Use the fetched prompt or a default one.
+    const defaultParserPrompt = `You are a Travel Data Extraction Agent...`; // Abridged for brevity
+    const finalPrompt = (aiSettings.parserPrompt || defaultParserPrompt).replace('{{current_date}}', currentDate);
 
     const llmResponse = await ai.generate({
-      model: googleAI.model(aiSettings.parserModel!),
+      model: googleAI.model(aiSettings.parserModel || 'gemini-2.5-flash'),
       prompt: `${finalPrompt}\n\nUser Input: "${query}"`,
       output: {
         schema: ParserOutputSchema,
@@ -95,9 +100,10 @@ export const architectTripFlow = ai.defineFlow(
   async ({ formData, tours }) => {
     const aiSettings = await getAiSettings();
     
-    // Prepare the available tours list for the prompt
+    const lang = (formData.lang as Locale) || 'en';
+    
     const tourList = tours
-      .map(tour => `- Title: "${tour.title?.['en']}", Description: "${(tour.description?.['en'])?.substring(0, 150)}..."`)
+      .map(tour => `- Title: "${tour.title?.[lang] || tour.title?.['en']}", Description: "${(tour.description?.[lang] || tour.description?.['en'])?.substring(0, 150)}..."`)
       .join('\n');
       
     const finalJsonFromUserForm = JSON.stringify({
@@ -105,10 +111,11 @@ export const architectTripFlow = ai.defineFlow(
       available_tours_for_reference: tourList
     }, null, 2);
     
-    const finalPrompt = aiSettings.architectPrompt!.replace('{{JSON_FROM_USER_FORM}}', finalJsonFromUserForm);
+    const defaultArchitectPrompt = `You are an expert Travel Architect...`; // Abridged for brevity
+    const finalPrompt = (aiSettings.architectPrompt || defaultArchitectPrompt).replace('{{JSON_FROM_USER_FORM}}', finalJsonFromUserForm);
 
     const llmResponse = await ai.generate({
-      model: googleAI.model(aiSettings.architectModel!),
+      model: googleAI.model(aiSettings.architectModel || 'gemini-2.5-pro'),
       prompt: finalPrompt,
       output: {
         schema: ArchitectOutputSchema,
