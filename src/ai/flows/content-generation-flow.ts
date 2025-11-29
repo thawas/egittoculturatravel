@@ -10,6 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { Locale } from '@/i18n-config';
+import { googleAI } from '@genkit-ai/google-genai';
 
 // == 1. TRANSLATION FLOW ==
 
@@ -57,6 +58,7 @@ Source Text:
 '''
 {{text}}
 '''`,
+      model: googleAI.model('gemini-2.5-pro'),
     });
 
     const translations: TranslationOutput = {};
@@ -110,7 +112,7 @@ const generateDescriptionFlow = ai.defineFlow(
       Title: "${input.title}"
       ${input.keywords ? `Keywords: "${input.keywords}"` : ''}
       `,
-      model: 'gemini-2.5-pro',
+      model: googleAI.model('gemini-2.5-pro'),
     });
     return output?.text || '';
   }
@@ -153,7 +155,7 @@ const generateMetaTagsFlow = ai.defineFlow({
       ${input.content.substring(0, 2000)}...
       '''
       `,
-      model: 'gemini-2.5-flash',
+      model: googleAI.model('gemini-2.5-flash'),
       output: { schema: GenerateMetaOutputSchema },
     });
     return output!;
