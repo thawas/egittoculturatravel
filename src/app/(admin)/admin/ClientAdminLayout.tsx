@@ -246,7 +246,7 @@ export default function ClientAdminLayout({
   children: React.ReactNode;
 }) {
   const { user, loading: authLoading } = useFirebase();
-  const { isAuthorized, loading: roleLoading, role, permissions, isSuperAdmin } = useAuthorizedUser();
+  const { isAuthorized, loading: roleLoading, role, permissions, isSuperAdmin, profile } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
@@ -254,6 +254,7 @@ export default function ClientAdminLayout({
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
 
   const isLoading = authLoading || roleLoading;
+  const welcomeName = profile?.displayName || user?.displayName || null;
 
   useEffect(() => {
     async function fetchSettings() {
@@ -296,7 +297,6 @@ export default function ClientAdminLayout({
         
         // New permission check for non-super-admin users
         if (!isSuperAdmin && !publicAdminRoutes.includes(pathname) && pathname !== '/admin') {
-            // Check if user's permissions allow access to the current route
             const hasAccess = permissions.some(p => pathname.startsWith(p));
             if (!hasAccess) {
                 toast({
@@ -358,7 +358,7 @@ export default function ClientAdminLayout({
               <SheetHeader>
                   <SheetTitle className="sr-only">Admin Menu</SheetTitle>
               </SheetHeader>
-              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} onLinkClick={() => setMobileMenuOpen(false)} userName={user?.displayName || null} />
+              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} onLinkClick={() => setMobileMenuOpen(false)} userName={welcomeName} />
             </SheetContent>
           </Sheet>
           <span className="font-bold text-lg">{mobileTitle}</span>
@@ -371,7 +371,7 @@ export default function ClientAdminLayout({
             className="min-h-screen w-full rounded-lg border"
           >
             <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={user?.displayName || null} />
+              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={welcomeName} />
             </ResizablePanel>
             <ResizableHandle withHandle />
             <ResizablePanel defaultSize={80} className="flex flex-col">
@@ -397,5 +397,3 @@ export default function ClientAdminLayout({
     </>
   );
 }
-
-    

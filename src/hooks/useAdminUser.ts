@@ -15,12 +15,14 @@ type AuthorizedUserResult = {
   role: string | null; // 'admin' or a custom role name
   permissions: string[];
   isSuperAdmin: boolean;
+  profile: UserProfile | null;
 };
 
 const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
 
 export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
@@ -34,6 +36,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
       }
 
       if (!user) {
+        setProfile(null);
         setRole(null);
         setPermissions([]);
         setIsSuperAdmin(false);
@@ -65,6 +68,8 @@ export function useAuthorizedUser(): AuthorizedUserResult {
           await saveUserClient(newUserProfile);
           userProfile = newUserProfile;
         }
+        
+        setProfile(userProfile);
 
         // Handle role and permissions
         const roleId = userProfile.roleId || 'customer';
@@ -75,8 +80,18 @@ export function useAuthorizedUser(): AuthorizedUserResult {
             setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
         } else if (roleId === 'admin') {
             setRole('admin');
-            // Regular admin also gets all permissions
-            setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
+            const adminRoleDoc = await getDoc(doc(firestore, 'roles', 'admin'));
+            if (adminRoleDoc.exists()) {
+                const roleData = adminRoleDoc.data() as Role;
+                // If admin role has specific permissions set, use them. Otherwise, grant all.
+                if (roleData.permissions && roleData.permissions.length > 0) {
+                     setPermissions(roleData.permissions);
+                } else {
+                     setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
+                }
+            } else {
+                 setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
+            }
         } else if (roleId === 'customer') {
             setRole('customer');
             setPermissions([]);
@@ -110,7 +125,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
     checkAuthStatus();
   }, [user, authLoading]);
   
-  const isAuthorized = isSuperAdmin || (role === 'admin') || (role !== null && role !== 'customer' && permissions.length > 0);
+  const isAuthorized = isSuperAdmin || (role !== null && role !== 'customer' && permissions.length > 0);
   
-  return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin };
+  return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin, profile };
 }
