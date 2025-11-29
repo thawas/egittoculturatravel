@@ -3,14 +3,16 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import OrderForm from "../../tours/[slug]/_components/OrderForm";
 import { toast } from "@/hooks/use-toast";
+import { ParserOutput } from "@/lib/definitions";
 
 interface ItineraryBookingFormProps {
     tourName: string;
     prefilledMessage: string;
     dictionary: any;
+    confirmedRequest: ParserOutput;
 }
 
-export default function ItineraryBookingForm({ tourName, prefilledMessage, dictionary }: ItineraryBookingFormProps) {
+export default function ItineraryBookingForm({ tourName, prefilledMessage, dictionary, confirmedRequest }: ItineraryBookingFormProps) {
     return (
         <Card className="bg-muted/50">
             <CardHeader>
@@ -27,8 +29,12 @@ export default function ItineraryBookingForm({ tourName, prefilledMessage, dicti
                     onFormSubmit={() => toast({ title: "Quote Request Sent!", description: "Our team will review your custom itinerary and get back to you shortly."})}
                     dictionary={dictionary}
                     prefilledMessage={prefilledMessage}
+                    prefilledAdults={confirmedRequest.adults}
+                    prefilledChildren={confirmedRequest.children}
                 />
             </CardContent>
         </Card>
     )
 }
+
+    

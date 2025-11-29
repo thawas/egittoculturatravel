@@ -1,5 +1,11 @@
 
 'use server';
+/**
+ * @fileOverview A trip planning AI agent with two main functions: parsing user input and building an itinerary.
+ *
+ * - parseTripQueryFlow: Extracts structured data from a user's natural language request.
+ * - architectTripFlow: Creates a detailed travel itinerary from structured user preferences.
+ */
 
 import { ai } from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/google-genai';
@@ -58,7 +64,7 @@ async function getAiSettings(): Promise<AIPromptSettings> {
     };
 }
 
-// Agent 1: The Parser
+// Agent 1: The "Parser"
 export const parseTripQueryFlow = ai.defineFlow(
   {
     name: 'parseTripQueryFlow',
@@ -72,10 +78,10 @@ export const parseTripQueryFlow = ai.defineFlow(
     const defaultParserPrompt = `You are a Travel Data Extraction Agent. Your goal is to extract travel details from unstructured user text into a strict JSON format.
 
 Rules:
-1.  **Analyze the user's input meticulously.**
+1.  **Analyze the user\'s input meticulously.**
 2.  **Map details to the JSON schema.**
 3.  **Duration:** If the user mentions "nights", calculate \`duration_days\` as nights + 1. If they mention "days", use that number directly. Prioritize "days" if both are mentioned.
-4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults.
+4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults. If specific numbers aren't given, make a reasonable guess (e.g., "family trip" might be 2 adults, 2 children).
 5.  **Missing Information:** Use "null" for any field you cannot determine. Do NOT guess or hallucinate.
 6.  **Vague Dates:** If the user mentions a vague time (e.g., "Next Summer"), estimate the month based on the current date (Assume current date is {{current_date}}).
 
@@ -109,7 +115,7 @@ Output Schema (JSON Only):
 );
 
 
-// Agent 2: The Architect
+// Agent 2: The "Architect"
 export const architectTripFlow = ai.defineFlow(
   {
     name: 'architectTripFlow',
@@ -124,6 +130,7 @@ export const architectTripFlow = ai.defineFlow(
     
     const lang = (formData.lang as Locale) || 'en';
     
+    // Use english as a fallback for the AI to have a consistent list of tours
     const tourList = tours
       .map(tour => `- Title: "${tour.title?.[lang] || tour.title?.['en']}", Description: "${(tour.description?.[lang] || tour.description?.['en'])?.substring(0, 150)}..."`)
       .join('\n');
@@ -196,3 +203,5 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
+
+    

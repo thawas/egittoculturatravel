@@ -47,10 +47,12 @@ type OrderFormProps = {
   onFormSubmit: () => void;
   dictionary: any;
   prefilledMessage?: string;
+  prefilledAdults?: number | null;
+  prefilledChildren?: number | null;
 };
 
 export default function OrderForm(props: OrderFormProps) {
-  const { tourId, tourName, isQuoteRequest, onFormSubmit, dictionary, prefilledMessage } = props;
+  const { tourId, tourName, isQuoteRequest, onFormSubmit, dictionary, prefilledMessage, prefilledAdults, prefilledChildren } = props;
   const [isPending, startTransition] = useTransition();
   
   const form = useForm<OrderFormValues>({
@@ -59,8 +61,8 @@ export default function OrderForm(props: OrderFormProps) {
         customerName: '',
         customerEmail: '',
         customerPhone: '',
-        numAdults: 1,
-        numChildren: 0,
+        numAdults: prefilledAdults || 1,
+        numChildren: prefilledChildren || 0,
         departureCity: '',
         message: prefilledMessage || '',
     },
@@ -70,7 +72,13 @@ export default function OrderForm(props: OrderFormProps) {
     if (prefilledMessage) {
         form.setValue('message', prefilledMessage);
     }
-  }, [prefilledMessage, form]);
+     if (prefilledAdults) {
+        form.setValue('numAdults', prefilledAdults);
+    }
+     if (prefilledChildren) {
+        form.setValue('numChildren', prefilledChildren);
+    }
+  }, [prefilledMessage, prefilledAdults, prefilledChildren, form]);
 
   const processSubmit = (values: OrderFormValues) => {
     startTransition(async () => {
@@ -228,3 +236,5 @@ export default function OrderForm(props: OrderFormProps) {
     </Form>
   );
 }
+
+    

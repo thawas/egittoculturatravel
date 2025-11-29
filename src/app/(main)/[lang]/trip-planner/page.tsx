@@ -18,7 +18,8 @@ import { useDictionary } from '@/context/DictionaryContext';
 import ItineraryBuilderForm from './_components/ItineraryBuilderForm';
 import ItineraryBookingForm from './_components/ItineraryBookingForm';
 import ReactMarkdown from 'react-markdown';
-
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 
 type PlannerStage = 'parsing' | 'building' | 'generating' | 'displaying' | 'error';
 
@@ -32,8 +33,10 @@ function TripPlannerContent() {
   const [stage, setStage] = useState<PlannerStage>('parsing');
   const [initialQuery, setInitialQuery] = useState<string>('');
   const [parsedData, setParsedData] = useState<ParserOutput | null>(null);
+  const [confirmedRequest, setConfirmedRequest] = useState<ParserOutput | null>(null);
   const [finalItinerary, setFinalItinerary] = useState<ArchitectOutput | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState('');
 
   useEffect(() => {
     const q = searchParams.get('q');
@@ -44,6 +47,7 @@ function TripPlannerContent() {
         setErrorMessage("No trip description provided. Please start from the homepage.");
         setStage('error');
     }
+     setShareUrl(window.location.href);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
@@ -55,7 +59,10 @@ function TripPlannerContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'parse', query }),
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) {
+         const errorBody = await response.json();
+         throw new Error(errorBody.error || 'Failed to parse your request.');
+      }
       const { parsedData: data } = await response.json();
       setParsedData(data);
       setStage('building');
@@ -68,6 +75,7 @@ function TripPlannerContent() {
 
   const handleArchitectRequest = async (formData: any) => {
     setStage('generating');
+    setConfirmedRequest(formData);
     try {
       const response = await fetch('/api/trip-planner', {
         method: 'POST',
@@ -88,28 +96,41 @@ function TripPlannerContent() {
     }
   };
   
-  const downloadItinerary = () => {
-    if (!finalItinerary) return;
+   const getFullItineraryAsText = () => {
+    if (!finalItinerary || !confirmedRequest) return '';
 
-    let textContent = `Trip Title: ${finalItinerary.trip_title}\n`;
-    textContent += `Summary: ${finalItinerary.summary}\n`;
-    textContent += `Estimated Cost: ${finalItinerary.estimated_total_cost}\n\n`;
+    let text = `**My Custom Trip to Egypt**\n\n`;
+    text += `*Original Request:* "${initialQuery}"\n\n`;
+    text += `**Confirmed Details:**\n`;
+    text += `- Destination: ${confirmedRequest.destination || 'Not specified'}\n`;
+    text += `- Duration: ${confirmedRequest.duration_days} days\n`;
+    text += `- Travelers: ${confirmedRequest.adults || 0} Adults, ${confirmedRequest.children || 0} Children\n`;
+    text += `- Interests: ${confirmedRequest.interests.join(', ')}\n\n`;
+    text += `--- \n\n`;
+
+    text += `**${finalItinerary.trip_title}**\n`;
+    text += `${finalItinerary.summary}\n\n`;
 
     finalItinerary.itinerary.forEach(day => {
-        textContent += `--- Day ${day.day}: ${day.theme} ---\n`;
+        text += `**Day ${day.day}: ${day.theme}**\n`;
         day.activities.forEach(activity => {
-            textContent += `\n${activity.time_of_day}: ${activity.activity_name}\n`;
-            textContent += `${activity.description.replace(/<br\s*\/?>/gi, '\n')}\n`; // Basic HTML to text
-             if(activity.tip) textContent += `Tip: ${activity.tip}\n`;
+            text += `*${activity.time_of_day}:* ${activity.activity_name}\n`;
         });
-        textContent += '\n';
+        text += '\n';
     });
+    
+    text += `--- \n\nDesign your next trip with Egitto Cultura Travel Planner:\n${window.location.origin}/${lang}`;
+    
+    return text;
+  }
 
+  const downloadItinerary = () => {
+    const textContent = getFullItineraryAsText().replace(/\*/g, ''); // Simple markdown removal
     const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${finalItinerary.trip_title.replace(/\s/g, '_')}_itinerary.txt`;
+    a.download = `${finalItinerary?.trip_title.replace(/\s/g, '_') || 'Egypt_Itinerary'}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -117,8 +138,7 @@ function TripPlannerContent() {
   }
   
   const shareOnWhatsApp = () => {
-      if (!finalItinerary) return;
-      const text = `Check out my custom trip to Egypt: ${finalItinerary.trip_title}!\n\n${window.location.href}`;
+      const text = getFullItineraryAsText();
       const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank');
   }
@@ -145,12 +165,10 @@ function TripPlannerContent() {
     return <ItineraryBuilderForm initialData={parsedData} onSubmit={handleArchitectRequest} dictionary={dictionary} initialQuery={initialQuery} />
   }
 
-  if (stage === 'displaying' && finalItinerary) {
+  if (stage === 'displaying' && finalItinerary && confirmedRequest) {
      const { trip_title, summary, itinerary } = finalItinerary;
-     const itineraryText = itinerary.map(day => 
-        `Day ${day.day}: ${day.theme}\n` + 
-        day.activities.map(act => `- ${act.time_of_day}: ${act.activity_name}`).join('\n')
-      ).join('\n\n');
+     const itineraryForBooking = `I'm interested in the following AI-generated itinerary:\n\nTrip: ${trip_title}\nSummary: ${summary}\n\nConfirmed Details:\n- Destination: ${confirmedRequest.destination || 'N/A'}\n- Duration: ${confirmedRequest.duration_days} days\n- Travelers: ${confirmedRequest.adults} Adults, ${confirmedRequest.children} Children\n- Interests: ${confirmedRequest.interests.join(', ')}`;
+
 
     return (
         <div className="container mx-auto py-12 px-4 max-w-4xl">
@@ -165,6 +183,31 @@ function TripPlannerContent() {
                         <Button onClick={shareOnWhatsApp} variant="outline"><Share2 className="mr-2 h-4 w-4" /> Share</Button>
                     </div>
                 </div>
+                
+                <Card className="mb-8">
+                    <CardHeader>
+                        <CardTitle>Your Trip Request</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm">
+                        <div>
+                            <p className="font-semibold text-muted-foreground">Original Request</p>
+                            <p className="italic">"{initialQuery}"</p>
+                        </div>
+                        <Separator/>
+                         <div>
+                            <p className="font-semibold text-muted-foreground">Confirmed Details</p>
+                            <ul className="list-disc pl-5">
+                                <li>Destination: {confirmedRequest.destination || 'Not specified'}</li>
+                                <li>Duration: {confirmedRequest.duration_days} days</li>
+                                <li>Travelers: {confirmedRequest.adults || 0} Adults, {confirmedRequest.children || 0} Children</li>
+                                <li>Interests: {confirmedRequest.interests.join(', ')}</li>
+                                {confirmedRequest.budget_level && <li>Budget: {confirmedRequest.budget_level}</li>}
+                                {confirmedRequest.pace && <li>Pace: {confirmedRequest.pace}</li>}
+                            </ul>
+                        </div>
+                    </CardContent>
+                </Card>
+
 
                 <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
                   {itinerary.sort((a,b) => a.day - b.day).map((day: any, index: number) => (
@@ -197,8 +240,9 @@ function TripPlannerContent() {
              <div className="mt-12">
                 <ItineraryBookingForm
                     tourName={trip_title}
-                    prefilledMessage={`I'm interested in the following AI-generated itinerary:\n\n${trip_title}\n${summary}\n\n${itineraryText}`}
+                    prefilledMessage={itineraryForBooking}
                     dictionary={dictionary}
+                    confirmedRequest={confirmedRequest}
                 />
             </div>
         </div>
@@ -228,3 +272,5 @@ export default function TripPlannerPage() {
         </Suspense>
     );
 }
+
+    
