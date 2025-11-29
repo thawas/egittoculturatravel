@@ -167,9 +167,11 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
     );
     
     const visibleSections = allAdminSections.filter(section => {
-        if (role === 'admin') return true;
+        if (role === 'admin' || isSuperAdmin) return true; // Super Admin and regular 'admin' see everything
         if (section.href === '/admin') return true; // Dashboard is always visible
-        const sectionBase = section.href.replace(/\/albums$|\/images$|\/videos$/, '');
+        
+        // This handles nested routes like /admin/gallery/albums
+        const sectionBase = section.href.split('/').slice(0, 3).join('/');
         return permissions.some(p => sectionBase.startsWith(p));
     });
 
@@ -291,8 +293,10 @@ export default function ClientAdminLayout({
              router.replace('/admin/not-authorized');
              return;
         }
-        // New permission check for non-admin users
-        if (role !== 'admin' && !publicAdminRoutes.includes(pathname) && pathname !== '/admin') {
+        
+        // New permission check for non-super-admin users
+        if (!isSuperAdmin && role !== 'admin' && !publicAdminRoutes.includes(pathname) && pathname !== '/admin') {
+            // Check if user's permissions allow access to the current route
             const hasAccess = permissions.some(p => pathname.startsWith(p));
             if (!hasAccess) {
                 toast({
@@ -305,7 +309,7 @@ export default function ClientAdminLayout({
         }
     }
 
-  }, [user, isAuthorized, isLoading, router, pathname, role, permissions, toast]);
+  }, [user, isAuthorized, isLoading, router, pathname, role, permissions, toast, isSuperAdmin]);
 
   if (isLoading) {
      return (
@@ -393,5 +397,3 @@ export default function ClientAdminLayout({
     </>
   );
 }
-
-    

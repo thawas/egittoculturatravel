@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -11,7 +12,10 @@ import {
 import { updateUserRoleClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { UserProfile, Role } from '@/lib/definitions';
-import { useFirebase } from '@/firebase';
+import { useAuthorizedUser } from '@/hooks/useAdminUser';
+
+
+const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
 
 interface RoleSelectorProps {
   user: UserProfile;
@@ -19,15 +23,12 @@ interface RoleSelectorProps {
   onRoleChange: () => void;
 }
 
-const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
-
 export default function RoleSelector({ user, roles, onRoleChange }: RoleSelectorProps) {
   const [isPending, startTransition] = useTransition();
   const [currentRoleId, setCurrentRoleId] = useState(user.roleId || 'customer');
-  const { user: currentUser } = useFirebase();
-
-  const isSuperAdmin = currentUser?.email === SUPER_ADMIN_EMAIL;
-  const isTargetSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
+  const { isSuperAdmin } = useAuthorizedUser();
+  
+  const isTargetingSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
 
   const handleRoleChange = (newRoleId: string) => {
     if (newRoleId === currentRoleId || !user.uid) return;
@@ -62,12 +63,14 @@ export default function RoleSelector({ user, roles, onRoleChange }: RoleSelector
     ...staticRoles,
     ...roles.filter(r => !staticRoles.some(sr => sr.id === r.id || sr.name === r.name))
   ];
+  
+  const isDisabled = isPending || !isSuperAdmin || isTargetingSuperAdmin;
 
   return (
     <Select
       value={currentRoleId}
       onValueChange={handleRoleChange}
-      disabled={isPending || !isSuperAdmin}
+      disabled={isDisabled}
     >
       <SelectTrigger className="w-[180px]">
         <SelectValue placeholder="Select a role" />

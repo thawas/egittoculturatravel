@@ -79,7 +79,7 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
     startTransition(async () => {
       try {
         const id = role?.id;
-        if (id === 'admin' && values.name !== 'Admin') {
+        if (id === 'admin' && values.name.toLowerCase() !== 'admin') {
             toast({ variant: 'destructive', title: 'Error', description: 'Cannot rename the main Admin role.' });
             return;
         }
@@ -113,9 +113,9 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
             <FormItem>
               <FormLabel>Role Name</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Content Editor" {...field} disabled={role?.id === 'admin'} />
+                <Input placeholder="e.g., Content Editor" {...field} disabled={role?.name.toLowerCase() === 'admin'} />
               </FormControl>
-               {role?.id === 'admin' && <FormDescription>The 'Admin' role name cannot be changed.</FormDescription>}
+               {role?.name.toLowerCase() === 'admin' && <FormDescription>The 'Admin' role name cannot be changed.</FormDescription>}
               <FormMessage />
             </FormItem>
           )}
@@ -136,7 +136,7 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
                 <Switch
                   checked={field.value}
                   onCheckedChange={field.onChange}
-                  disabled={role?.id === 'admin'}
+                  disabled={role?.name.toLowerCase() === 'admin'}
                 />
               </FormControl>
             </FormItem>
