@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 import { getToursClient } from '@/lib/client-data';
 import { ItineraryResult, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
@@ -15,67 +16,65 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Bot } from 'lucide-react';
+import { architectTripFlow, parseTripQueryFlow } from '@/ai/flows/trip-planner-flow';
+import { useDictionary } from '@/context/DictionaryContext';
 
-async function generateItineraryOnClient(
-  query: string,
-  lang: Locale,
-  tours: Tour[]
-): Promise<ItineraryResult> {
-  try {
-    const response = await fetch('/api/generate-itinerary', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ query, lang, tours }), // Pass tours in the body
-    });
 
-    if (!response.ok) {
-      const errorBody = await response.json();
-      throw new Error(errorBody.error || 'Failed to generate itinerary');
-    }
-
-    const result = await response.json();
-    return { itinerary: result.itinerary, error: null };
-
-  } catch (e) {
-    console.error('Error calling itinerary API:', e);
-    return {
-      itinerary: null,
-      error: 'Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.',
-    };
-  }
+function TripPlannerSkeleton() {
+  return (
+    <div className="container mx-auto py-12 px-4 max-w-4xl">
+        <Skeleton className="h-10 w-2/3 mx-auto mb-4" />
+        <Skeleton className="h-6 w-full mx-auto mb-12" />
+        <div className="space-y-4">
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+        </div>
+    </div>
+  );
 }
-
 
 function TripPlannerContent() {
   const searchParams = useSearchParams();
+  const params = useParams();
+  const lang = params.lang as Locale;
+  const { dictionary } = useDictionary();
+
   const [query, setQuery] = useState('');
-  const [lang, setLang] = useState<Locale>('en');
-  const [result, setResult] = useState<ItineraryResult | null>(null);
+  const [result, setResult] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMessage, setLoadingMessage] = useState('Analyzing your request...');
+
 
   useEffect(() => {
     const q = searchParams.get('q') || '';
-    const l = (searchParams.get('lang') as Locale) || 'en';
     setQuery(q);
-    setLang(l);
 
     if (q) {
       const fetchItinerary = async () => {
         setLoading(true);
         try {
-          // 1. Fetch tours on the client
+          // Step 1: Parse the user's natural language query
+          setLoadingMessage(dictionary?.ai_planner?.parsing_message || "Analyzing your trip request...");
+          const parsedData = await parseTripQueryFlow(q);
+
+          // Step 2: Fetch tours to provide context to the architect
+           setLoadingMessage(dictionary?.ai_planner?.fetching_tours_message || "Finding the best tours for you...");
           const tours = await getToursClient();
-          // 2. Call the API route with the tours data
-          const itineraryResult = await generateItineraryOnClient(q, l, tours);
-          setResult(itineraryResult);
+
+          // Step 3: Architect the itinerary
+           setLoadingMessage(dictionary?.ai_planner?.architect_message || "Building your custom itinerary...");
+          const itineraryResult = await architectTripFlow({ formData: parsedData, tours: tours });
+          
+          setResult({ itinerary: itineraryResult, error: null });
+
         } catch (e) {
           console.error('Error generating itinerary:', e);
           setResult({
             itinerary: null,
-            error: 'Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.',
+            error: dictionary?.ai_planner?.error_message || 'Sorry, the AI itinerary planner is temporarily unavailable. Please check back later.',
           });
         } finally {
           setLoading(false);
@@ -85,19 +84,15 @@ function TripPlannerContent() {
     } else {
       setLoading(false);
     }
-  }, [searchParams]);
+  }, [searchParams, dictionary]);
 
   if (loading) {
     return (
-      <div className="container mx-auto py-12 px-4 max-w-4xl">
-        <Skeleton className="h-12 w-3/4 mb-4" />
-        <Skeleton className="h-6 w-full mb-8" />
-        <div className="space-y-4">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
+        <div className="container mx-auto py-24 px-4 max-w-2xl text-center">
+            <Bot className="h-16 w-16 mx-auto mb-6 text-primary animate-pulse" />
+            <h1 className="text-3xl font-bold mb-4">Crafting Your Adventure...</h1>
+            <p className="text-lg text-muted-foreground">{loadingMessage}</p>
         </div>
-      </div>
     );
   }
 
@@ -125,45 +120,41 @@ function TripPlannerContent() {
     );
   }
   
-  const { title, description, days } = result.itinerary;
+  const { trip_title, summary, itinerary } = result.itinerary;
 
   return (
     <div className="container mx-auto py-12 px-4 max-w-4xl">
         <div className="prose dark:prose-invert max-w-full">
             <div className="text-center mb-12">
                  <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl mb-4 bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-                    {title}
+                    {trip_title}
                 </h1>
-                <p className="text-xl text-muted-foreground">{description}</p>
+                <p className="text-xl text-muted-foreground">{summary}</p>
             </div>
 
             <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-              {days.map((day, index) => (
+              {itinerary.map((day: any, index: number) => (
                 <AccordionItem value={`item-${index}`} key={day.day}>
                   <AccordionTrigger className="text-2xl font-bold hover:no-underline">
                      <div className="flex items-center gap-3">
                         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
                             {day.day}
                         </span>
-                        <span>{day.title}</span>
+                        <span>{day.theme}</span>
                      </div>
                   </AccordionTrigger>
-                  <AccordionContent className="pl-16 pt-4">
-                    <ReactMarkdown className="text-base leading-relaxed">{day.description}</ReactMarkdown>
-                     {day.tourSuggestions && day.tourSuggestions.length > 0 && (
-                        <div className="mt-6 p-4 bg-muted/50 rounded-lg border">
-                            <h4 className="font-semibold mb-3 flex items-center gap-2 text-primary"><Sparkles className="h-5 w-5" /> Suggested Tours for this Day:</h4>
-                            <ul className="list-disc pl-5 space-y-2">
-                                {day.tourSuggestions.map(tour => (
-                                    <li key={tour.slug}>
-                                        <Link href={`/${lang}/tours/${tour.slug}`} className="text-foreground hover:underline font-medium">
-                                            {tour.title}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
+                  <AccordionContent className="pl-16 pt-4 space-y-6">
+                    {day.activities.map((activity: any, actIndex: number) => (
+                        <div key={actIndex}>
+                            <h4 className="font-semibold text-lg">{activity.time_of_day}: {activity.activity_name}</h4>
+                            <ReactMarkdown className="text-base leading-relaxed text-muted-foreground mt-1">{activity.description}</ReactMarkdown>
+                            {activity.tip && (
+                                <div className="mt-3 p-3 bg-blue-50 border-l-4 border-blue-400 text-blue-800 rounded-r-lg text-sm">
+                                    <span className="font-semibold">Tip:</span> {activity.tip}
+                                </div>
+                            )}
                         </div>
-                    )}
+                    ))}
                   </AccordionContent>
                 </AccordionItem>
               ))}
@@ -176,12 +167,7 @@ function TripPlannerContent() {
 
 export default function TripPlannerPage() {
     return (
-        <Suspense fallback={
-            <div className="container mx-auto py-12 px-4 max-w-4xl">
-                 <Skeleton className="h-12 w-3/4 mb-4" />
-                 <Skeleton className="h-6 w-full mb-8" />
-            </div>
-        }>
+        <Suspense fallback={<TripPlannerSkeleton />}>
             <TripPlannerContent />
         </Suspense>
     );

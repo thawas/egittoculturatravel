@@ -92,7 +92,8 @@ const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any,
     const handlePlanTrip = (e: React.FormEvent) => {
         e.preventDefault();
         if (query.trim()) {
-            router.push(`/${lang}/trip-planner?q=${encodeURIComponent(query)}&lang=${lang}`);
+            // Redirect to the trip-planner page with the query
+            router.push(`/${lang}/trip-planner?q=${encodeURIComponent(query)}`);
         }
     };
     
