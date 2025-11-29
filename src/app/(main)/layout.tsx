@@ -1,25 +1,29 @@
 
-
+'use client';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import { SiteSettings } from '@/lib/definitions';
-import { getSiteSettings } from '@/lib/data';
+import { getSiteSettingsClient } from '@/lib/client-data';
+import { useEffect, useState } from 'react';
 
-async function getLayoutData() {
-    try {
-        const settings = await getSiteSettings();
-        return { settings };
-    } catch(e) {
-        console.error("Could not fetch layout data:", e);
-        return { settings: null };
-    }
-}
-
-export default async function MainLayout({
+export default function MainLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { settings } = await getLayoutData();
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const siteSettings = await getSiteSettingsClient();
+        setSettings(siteSettings);
+      } catch (e) {
+        console.error("Could not fetch layout data:", e);
+      }
+    }
+    fetchSettings();
+  }, []);
+
   const contactInfo = {
     address: settings?.address,
     email: settings?.contactEmail,

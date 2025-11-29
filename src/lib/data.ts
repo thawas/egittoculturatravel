@@ -1,6 +1,15 @@
 
 'use server';
 
+// =================================================================
+// DEPRECATION WARNING
+// =================================================================
+// The server-side Admin SDK functions in this file are unreliable in this environment due to authentication complexities.
+// All new data fetching and mutation logic should be implemented in `src/lib/client-data.ts`
+// and executed on the client-side.
+// This file is being kept temporarily to avoid breaking existing imports, but it should not be used for new development.
+// =================================================================
+
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
@@ -367,4 +376,14 @@ export async function getHomePageData() {
     }
 }
 
-    
+export async function getCategories(): Promise<Category[]> {
+  const { adminDb } = await getAdminServices();
+  const categoriesCollection = adminDb.collection("categories");
+  try {
+    const snapshot = await categoriesCollection.get();
+    return await Promise.all(snapshot.docs.map((doc) => mapAndSerialize<Category>(doc)));
+  } catch (e) {
+    console.error("Error getting categories:", e)
+    return [];
+  }
+}
