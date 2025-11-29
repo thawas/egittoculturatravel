@@ -318,6 +318,16 @@ export async function updateUserRoleClient(uid: string, roleId: string) {
     return saveUserClient({ roleId }, uid);
 }
 
+export async function deleteUserClient(uid: string): Promise<void> {
+    if (!uid) throw new Error("UID is required to delete a user.");
+    // This is a placeholder. Deleting a user from Auth requires Admin SDK,
+    // which should be done in a server action or cloud function.
+    // For now, we only delete the Firestore document.
+    // A cloud function could be triggered on user deletion from Auth to clean up this doc.
+    console.warn("deleteUserClient only deletes the Firestore user profile, not the Auth user. A server-side implementation is needed for full deletion.");
+    await deleteDocument('users', uid);
+}
+
 // Role Client Actions
 export async function saveRoleClient(roleData: Partial<Role>, id?: string) {
     return saveDocument('roles', roleData, id);

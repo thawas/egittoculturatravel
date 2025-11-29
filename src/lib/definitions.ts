@@ -102,6 +102,8 @@ export interface SiteSettings {
     defaultCurrency?: string;
     headerBackgroundColor?: string;
     headerFontColor?: string;
+    headerHoverBackgroundColor?: string;
+    headerHoverFontColor?: string;
     topbarBackgroundColor?: string;
     topbarFontColor?: string;
     footerBackgroundColor?: string;

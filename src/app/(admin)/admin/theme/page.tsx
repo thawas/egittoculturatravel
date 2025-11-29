@@ -26,6 +26,8 @@ import { Paintbrush, Type } from 'lucide-react';
 const formSchema = z.object({
     headerBackgroundColor: z.string().optional(),
     headerFontColor: z.string().optional(),
+    headerHoverBackgroundColor: z.string().optional(),
+    headerHoverFontColor: z.string().optional(),
     topbarBackgroundColor: z.string().optional(),
     topbarFontColor: z.string().optional(),
     footerBackgroundColor: z.string().optional(),
@@ -138,6 +140,8 @@ export default function AdminThemePage() {
                 {renderColorField('topbarFontColor', 'Top Bar Font')}
                 {renderColorField('headerBackgroundColor', 'Header Background')}
                 {renderColorField('headerFontColor', 'Header Font')}
+                {renderColorField('headerHoverBackgroundColor', 'Header Hover Background')}
+                {renderColorField('headerHoverFontColor', 'Header Hover Font')}
                 {renderColorField('footerBackgroundColor', 'Footer Background')}
                 {renderColorField('footerFontColor', 'Footer Font')}
             </CardContent>
@@ -146,10 +150,29 @@ export default function AdminThemePage() {
            <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" /> Typography</CardTitle>
-              <CardDescription>Manage fonts and text styles. (Coming Soon)</CardDescription>
+              <CardDescription>Preview of the site's typography styles.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground italic">This section is under development.</p>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="prose dark:prose-invert">
+                    <h3 className="font-roboto">Latin Font (Roboto)</h3>
+                    <h1>H1: The quick brown fox jumps over the lazy dog</h1>
+                    <h2>H2: The quick brown fox jumps over the lazy dog</h2>
+                    <h3>H3: The quick brown fox jumps over the lazy dog</h3>
+                    <h4>H4: The quick brown fox jumps over the lazy dog</h4>
+                    <h5>H5: The quick brown fox jumps over the lazy dog</h5>
+                    <h6>H6: The quick brown fox jumps over the lazy dog</h6>
+                    <p>P: The quick brown fox jumps over the lazy dog. A paragraph for testing body text rendering.</p>
+                </div>
+                <div className="prose dark:prose-invert" dir="rtl">
+                    <h3 className="font-almarai">Arabic Font (Almarai)</h3>
+                    <h1>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h1>
+                    <h2>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h2>
+                    <h3>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h3>
+                    <h4>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h4>
+                    <h5>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h5>
+                    <h6>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h6>
+                    <p>فقرة لاختبار عرض النص الأساسي. القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ.</p>
+                </div>
             </CardContent>
           </Card>
 
