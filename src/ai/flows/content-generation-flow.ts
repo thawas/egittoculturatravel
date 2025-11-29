@@ -86,6 +86,7 @@ export async function translateContent(
 const GenerateDescriptionInputSchema = z.object({
   title: z.string().describe('The title of the tour or blog post.'),
   keywords: z.string().optional().describe('Optional SEO keywords.'),
+  contentType: z.string().optional().describe('The type of content, e.g., "Tour Description", "Blog Post".'),
 });
 export type GenerateDescriptionInput = z.infer<
   typeof GenerateDescriptionInputSchema
@@ -104,8 +105,9 @@ const generateDescriptionFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await ai.generate({
-      prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a tour or blog post.
+      prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
       - The tone should be professional, evocative, and have a human feeling.
+      - Use Markdown for formatting (e.g., headings, bullet points, bold text) to create a rich and readable text.
       - Incorporate the keywords naturally if they are provided.
       - The output should be the description text only, without any titles or labels.
 
@@ -130,12 +132,14 @@ const GenerateMetaInputSchema = z.object({
   content: z
     .string()
     .describe('The main content of the tour or blog post.'),
+  title: z.string().optional().describe('The main title of the content.'),
 });
 export type GenerateMetaInput = z.infer<typeof GenerateMetaInputSchema>;
 
 const GenerateMetaOutputSchema = z.object({
   metaTitle: z.string().describe('A concise, SEO-friendly title (50-60 characters).'),
   metaDescription: z.string().describe('An engaging meta description (150-160 characters).'),
+  keywords: z.string().describe('A comma-separated list of 5-7 relevant keywords.'),
 });
 export type GenerateMetaOutput = z.infer<typeof GenerateMetaOutputSchema>;
 
@@ -146,9 +150,11 @@ const generateMetaTagsFlow = ai.defineFlow({
   },
   async (input) => {
     const { output } = await ai.generate({
-      prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title and meta description.
+      prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
       - The tone should be professional and entice clicks.
       - Adhere to character limits for best results in search engines.
+
+      Title: "${input.title || 'Untitled'}"
 
       Content:
       '''

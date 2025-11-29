@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useTransition, useMemo } from 'react';
@@ -22,10 +21,11 @@ import { saveSliderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Sparkles, Languages } from 'lucide-react';
 import React from 'react';
 import { Switch } from '@/components/ui/switch';
 import SingleImageSelector from '../../tours/_components/SingleImageSelector';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -89,6 +89,63 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
     },
     mode: 'onChange',
   });
+  
+  const callAI = async (action: string, payload: any) => {
+    try {
+        const response = await fetch('/api/ai-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...payload }),
+        });
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
+        }
+        
+        try {
+            return await response.json();
+        } catch(e) {
+            throw new Error(`AI service returned an invalid response. Please try again.`);
+        }
+    } catch (e) {
+        toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
+        return null;
+    }
+  }
+
+   const handleTranslate = async (fieldName: 'title' | 'description' | 'buttonText', sourceLang: string) => {
+      startTransition(async () => {
+          const text = form.getValues(`${fieldName}.${sourceLang}`);
+          if (!text) {
+              toast({ variant: 'destructive', title: "No text to translate", description: `Please enter text in the source field first.`});
+              return;
+          }
+          const targetLanguages = locales.filter(l => l !== sourceLang);
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
+          if (result && result.translations) {
+              for (const [lang, translatedText] of Object.entries(result.translations)) {
+                  form.setValue(`${fieldName}.${lang}`, translatedText as string);
+              }
+              toast({ title: 'Success', description: 'Fields translated successfully.' });
+          }
+      });
+  }
+
+  const handleGenerateDescription = async (lang: string) => {
+    startTransition(async () => {
+        const title = form.getValues(`title.${lang}`);
+        if (!title) {
+            toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating content.`});
+            return;
+        }
+        const result = await callAI('generate-description', { context: { title, contentType: 'Hero Slider' } });
+        if (result && result.description) {
+            form.setValue(`description.${lang}`, result.description);
+            toast({ title: 'Success', description: `Description for ${lang.toUpperCase()} generated.` });
+        }
+    });
+  };
+
 
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
@@ -113,6 +170,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   const formErrors = form.formState.errors;
 
   return (
+    <TooltipProvider>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
         <Tabs defaultValue={languages.length > 0 ? languages[0].code : 'en'} className="w-full">
@@ -128,7 +186,13 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
                 name={`title.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Title ({lang.name})</FormLabel>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>Title ({lang.name})</FormLabel>
+                       <Tooltip>
+                          <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('title', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                          <TooltipContent><p>Translate this title</p></TooltipContent>
+                      </Tooltip>
+                    </div>
                     <FormControl>
                       <Input placeholder={`Slide title in ${lang.name}`} {...field} value={field.value || ''} />
                     </FormControl>
@@ -141,7 +205,19 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
                 name={`description.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description ({lang.name})</FormLabel>
+                     <div className="flex items-center justify-between">
+                        <FormLabel>Description ({lang.name})</FormLabel>
+                        <div className="flex items-center gap-1">
+                           <Tooltip>
+                              <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleGenerateDescription(lang.code)} disabled={isPending}><Sparkles className="h-4 w-4" /></Button></TooltipTrigger>
+                              <TooltipContent><p>Generate description from title</p></TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                              <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('description', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                              <TooltipContent><p>Translate this description</p></TooltipContent>
+                          </Tooltip>
+                        </div>
+                    </div>
                     <FormControl>
                       <Textarea placeholder={`Slide description in ${lang.name}`} {...field} value={field.value || ''} />
                     </FormControl>
@@ -154,7 +230,13 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
                 name={`buttonText.${lang.code}`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Button Text ({lang.name})</FormLabel>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>Button Text ({lang.name})</FormLabel>
+                       <Tooltip>
+                          <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('buttonText', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                          <TooltipContent><p>Translate this button text</p></TooltipContent>
+                      </Tooltip>
+                    </div>
                     <FormControl>
                       <Input placeholder={`e.g. Explore Now`} {...field} value={field.value || ''} />
                     </FormControl>
@@ -284,7 +366,6 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
         <Button type="submit" disabled={isPending}>{isPending ? 'Saving...' : 'Save Slide'}</Button>
       </form>
     </Form>
+    </TooltipProvider>
   );
 }
-
-    

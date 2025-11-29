@@ -1,4 +1,3 @@
-
 'use server';
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -11,8 +10,14 @@ import { Locale } from '@/i18n-config';
 
 export async function POST(request: NextRequest) {
   try {
-    const { action, text, sourceLanguage, targetLanguages, context, content } =
-      await request.json();
+    const {
+      action,
+      text,
+      sourceLanguage,
+      targetLanguages,
+      context,
+      content,
+    } = await request.json();
 
     switch (action) {
       case 'translate':
@@ -56,6 +61,12 @@ export async function POST(request: NextRequest) {
     console.error('[API /ai-content] Error:', error);
     const errorMessage =
       error instanceof Error ? error.message : 'An unknown error occurred';
+    
+    // Check for JSON parsing error, which might happen if the AI service returns HTML/error page
+    if (errorMessage.includes('invalid JSON')) {
+       return NextResponse.json({ error: 'The AI service returned an invalid response. This may be due to a temporary network issue. Please try again.' }, { status: 502 });
+    }
+    
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }

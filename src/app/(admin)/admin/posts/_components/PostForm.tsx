@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useEffect, useTransition, useState } from 'react';
@@ -177,7 +175,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
       return <p>Loading language settings...</p>;
   }
 
-  const callAI = async (action: 'translate' | 'generate-description' | 'generate-meta-tags', payload: any) => {
+  const callAI = async (action: string, payload: any) => {
     try {
         const response = await fetch('/api/ai-content', {
             method: 'POST',
@@ -188,12 +186,11 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
             const errorText = await response.text();
             throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
         }
-        // Gracefully handle non-JSON responses
-        const responseText = await response.text();
+        
         try {
-            return JSON.parse(responseText);
+            return await response.json();
         } catch(e) {
-            throw new Error(`AI service returned an invalid response. Please try again. Raw response: ${responseText.substring(0, 100)}...`);
+            throw new Error(`AI service returned an invalid response. Please try again.`);
         }
     } catch (e) {
         toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
@@ -219,17 +216,34 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
       });
   }
 
+  const handleGenerateContent = async (lang: string) => {
+    startTransition(async () => {
+        const title = form.getValues(`title.${lang}`);
+        if (!title) {
+            toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating content.`});
+            return;
+        }
+        const result = await callAI('generate-description', { context: { title, contentType: 'Blog Post' } });
+        if (result && result.description) {
+            form.setValue(`content.${lang}`, result.description);
+            toast({ title: 'Success', description: `Content for ${lang.toUpperCase()} generated.` });
+        }
+    });
+  };
+
   const handleGenerateMetaTags = async (lang: string) => {
     startTransition(async () => {
         const content = form.getValues(`content.${lang}`);
-        if (!content) {
-            toast({ variant: 'destructive', title: 'Content is Missing', description: `Please write content for ${lang.toUpperCase()} before generating meta tags.`});
+        const title = form.getValues(`title.${lang}`);
+        if (!content || !title) {
+            toast({ variant: 'destructive', title: 'Content is Missing', description: `Please write content and a title for ${lang.toUpperCase()} before generating meta tags.`});
             return;
         }
-        const result = await callAI('generate-meta-tags', { content });
+        const result = await callAI('generate-meta-tags', { content, title });
         if (result && result.metaTags) {
             form.setValue(`seo.metaTitle.${lang}`, result.metaTags.metaTitle);
             form.setValue(`seo.metaDescription.${lang}`, result.metaTags.metaDescription);
+            form.setValue(`seo.keywords.${lang}`, result.metaTags.keywords);
             toast({ title: 'Success', description: `Meta tags for ${lang.toUpperCase()} generated.` });
         }
     });
@@ -298,12 +312,20 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                                 <FormItem>
                                 <div className="flex items-center justify-between">
                                     <FormLabel>Content ({lang.name})</FormLabel>
-                                     <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('content', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent><p>Translate this content to all other languages</p></TooltipContent>
-                                    </Tooltip>
+                                    <div className="flex items-center gap-1">
+                                         <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleGenerateContent(lang.code)} disabled={isPending}><Sparkles className="h-4 w-4" /></Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>Generate content from title</p></TooltipContent>
+                                        </Tooltip>
+                                         <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('content', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>Translate this content to all other languages</p></TooltipContent>
+                                        </Tooltip>
+                                    </div>
                                 </div>
                                 <FormControl>
                                     <MarkdownEditor 
@@ -390,7 +412,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                                             <Wand className="h-4 w-4 mr-2" /> Generate for {lang.code.toUpperCase()}
                                         </Button>
                                     </TooltipTrigger>
-                                    <TooltipContent><p>Generate Meta Title & Description from content</p></TooltipContent>
+                                    <TooltipContent><p>Generate Meta Title, Description & Keywords from content</p></TooltipContent>
                                 </Tooltip>
                             </div>
                             <div className="space-y-4">
@@ -449,5 +471,3 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
     </TooltipProvider>
   );
 }
-
-    

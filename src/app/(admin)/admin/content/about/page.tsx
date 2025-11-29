@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useTransition, useMemo, useEffect, useState } from 'react';
@@ -25,7 +24,7 @@ import MarkdownEditor from '../../tours/_components/MarkdownEditor';
 import SingleImageSelector from '../../tours/_components/SingleImageSelector';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Award, Target, Users, Heart } from 'lucide-react';
+import { Award, Target, Users, Heart, Sparkles, Languages } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -33,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -151,6 +151,48 @@ export default function AboutPageAdmin() {
         fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+    
+      const callAI = async (action: string, payload: any) => {
+        try {
+            const response = await fetch('/api/ai-content', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, ...payload }),
+            });
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
+            }
+            
+            try {
+                return await response.json();
+            } catch(e) {
+                throw new Error(`AI service returned an invalid response. Please try again.`);
+            }
+        } catch (e) {
+            toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
+            return null;
+        }
+    };
+    
+    const handleTranslate = async (fieldName: any, sourceLang: string) => {
+      startTransition(async () => {
+          const text = form.getValues(fieldName);
+          if (!text) {
+              toast({ variant: 'destructive', title: "No text to translate", description: `Please enter text in the source field first.`});
+              return;
+          }
+          const targetLanguages = locales.filter(l => l !== sourceLang);
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
+          if (result && result.translations) {
+              const basePath = fieldName.substring(0, fieldName.lastIndexOf('.'));
+              for (const [lang, translatedText] of Object.entries(result.translations)) {
+                  form.setValue(`${basePath}.${lang}`, translatedText as string);
+              }
+              toast({ title: 'Success', description: 'Field translated successfully.' });
+          }
+      });
+    }
 
     const processSubmit = (values: AboutPageFormValues) => {
         startTransition(async () => {
@@ -176,6 +218,7 @@ export default function AboutPageAdmin() {
     }
 
     return (
+        <TooltipProvider>
         <div className="container mx-auto py-8 w-full">
             <div className="flex justify-between items-center mb-8">
                 <div>
@@ -196,13 +239,25 @@ export default function AboutPageAdmin() {
                                 <TabsContent key={lang.code} value={lang.code} className="pt-4 space-y-4">
                                      <FormField control={form.control} name={`hero.subtitle.${lang.code}`} render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Subtitle ({lang.name})</FormLabel>
+                                            <div className="flex items-center justify-between">
+                                                <FormLabel>Subtitle ({lang.name})</FormLabel>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`hero.subtitle.${lang.code}`, lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipContent><p>Translate subtitle</p></TooltipContent>
+                                                </Tooltip>
+                                            </div>
                                             <FormControl><Input {...field} value={field.value || ''}/></FormControl>
                                         </FormItem>
                                     )} />
                                      <FormField control={form.control} name={`hero.title.${lang.code}`} render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Title ({lang.name})</FormLabel>
+                                            <div className="flex items-center justify-between">
+                                                <FormLabel>Title ({lang.name})</FormLabel>
+                                                 <Tooltip>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`hero.title.${lang.code}`, lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipContent><p>Translate title</p></TooltipContent>
+                                                </Tooltip>
+                                            </div>
                                             <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={3} /></FormControl>
                                         </FormItem>
                                     )} />
@@ -224,13 +279,25 @@ export default function AboutPageAdmin() {
                                     <TabsContent value={l.code} key={l.code} className="pt-4 space-y-4">
                                         <FormField control={form.control} name={`mission.title.${l.code}`} render={({field}) => (
                                             <FormItem>
-                                                <FormLabel>Title ({l.name})</FormLabel>
+                                                <div className="flex items-center justify-between">
+                                                    <FormLabel>Title ({l.name})</FormLabel>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`mission.title.${l.code}`, l.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate title</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
                                                 <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={2} /></FormControl>
                                             </FormItem>
                                         )} />
                                         <FormField control={form.control} name={`mission.text.${l.code}`} render={({field}) => (
                                             <FormItem>
-                                                <FormLabel>Text ({l.name})</FormLabel>
+                                                <div className="flex items-center justify-between">
+                                                    <FormLabel>Text ({l.name})</FormLabel>
+                                                     <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`mission.text.${l.code}`, l.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate text</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
                                                 <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={8} /></FormControl>
                                             </FormItem>
                                         )} />
@@ -250,14 +317,22 @@ export default function AboutPageAdmin() {
                         <CardContent className="space-y-6">
                             <Tabs defaultValue={languages[0]?.code || 'en'}>
                                 <TabsList>{languages.map(l => <TabsTrigger value={l.code} key={l.code}>{l.name}</TabsTrigger>)}</TabsList>
-                                <TabsContent value={languages[0]?.code || 'en'}>
-                                    <FormField control={form.control} name={`why_choose_us.title.${languages[0]?.code || 'en'}`} render={({field}) => (
-                                        <FormItem>
-                                            <FormLabel>Section Title</FormLabel>
-                                            <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={2} /></FormControl>
-                                        </FormItem>
-                                    )} />
-                                </TabsContent>
+                                 {languages.map(l => (
+                                    <TabsContent key={l.code} value={l.code} className="pt-4">
+                                        <FormField control={form.control} name={`why_choose_us.title.${l.code}`} render={({field}) => (
+                                            <FormItem>
+                                                 <div className="flex items-center justify-between">
+                                                    <FormLabel>Section Title ({l.name})</FormLabel>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`why_choose_us.title.${l.code}`, l.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate section title</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
+                                                <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={2} /></FormControl>
+                                            </FormItem>
+                                        )} />
+                                    </TabsContent>
+                                ))}
                             </Tabs>
                             <div className="grid md:grid-cols-2 gap-6">
                                 {([1,2,3,4] as const).map(i => (
@@ -303,13 +378,25 @@ export default function AboutPageAdmin() {
                                     <TabsContent value={l.code} key={l.code} className="pt-4 space-y-4">
                                         <FormField control={form.control} name={`founder.title.${l.code}`} render={({field}) => (
                                             <FormItem>
-                                                <FormLabel>Title ({l.name})</FormLabel>
+                                                 <div className="flex items-center justify-between">
+                                                    <FormLabel>Title ({l.name})</FormLabel>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`founder.title.${l.code}`, l.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate title</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
                                                 <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={2} /></FormControl>
                                             </FormItem>
                                         )} />
                                         <FormField control={form.control} name={`founder.text.${l.code}`} render={({field}) => (
                                             <FormItem>
-                                                <FormLabel>Text ({l.name})</FormLabel>
+                                                <div className="flex items-center justify-between">
+                                                    <FormLabel>Text ({l.name})</FormLabel>
+                                                     <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`founder.text.${l.code}`, l.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate text</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
                                                 <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={8} /></FormControl>
                                             </FormItem>
                                         )} />
@@ -334,13 +421,25 @@ export default function AboutPageAdmin() {
                                      <TabsContent value={l.code} key={l.code} className="pt-4 space-y-4">
                                         <FormField control={form.control} name={`cta.title.${l.code}`} render={({field}) => (
                                             <FormItem>
-                                                <FormLabel>Title ({l.name})</FormLabel>
+                                                <div className="flex items-center justify-between">
+                                                    <FormLabel>Title ({l.name})</FormLabel>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`cta.title.${l.code}`, l.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate title</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
                                                 <FormControl><MarkdownEditor value={field.value || ''} onChange={field.onChange} rows={2} /></FormControl>
                                             </FormItem>
                                         )} />
                                         <FormField control={form.control} name={`cta.subtitle.${l.code}`} render={({field}) => (
                                             <FormItem>
-                                                <FormLabel>Subtitle ({l.name})</FormLabel>
+                                                <div className="flex items-center justify-between">
+                                                    <FormLabel>Subtitle ({l.name})</FormLabel>
+                                                     <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`cta.subtitle.${l.code}`, l.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate subtitle</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
                                                 <FormControl><Textarea {...field} value={field.value || ''}/></FormControl>
                                             </FormItem>
                                         )} />
@@ -354,7 +453,6 @@ export default function AboutPageAdmin() {
                 </form>
             </Form>
         </div>
+        </TooltipProvider>
     );
 }
-
-    
