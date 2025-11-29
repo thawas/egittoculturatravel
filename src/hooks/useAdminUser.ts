@@ -80,8 +80,11 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         if (roleId === 'customer') {
             setRole('customer');
             setPermissions([]);
+        } else if (roleId === 'admin') {
+            setRole('admin');
+            setPermissions([]); // Regular admin also gets full access
         } else {
-            // It's a custom role (or 'admin'), fetch its permissions
+            // It's a custom role, fetch its permissions
             const roleDocRef = doc(firestore, 'roles', roleId);
             const roleDocSnap = await getDoc(roleDocRef);
             if (roleDocSnap.exists()) {
@@ -110,8 +113,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
     checkAuthStatus();
   }, [user, authLoading]);
   
-  // A user is authorized if they are a super-admin or their role gives them permissions.
-  const isAuthorized = isSuperAdmin || (role !== 'customer' && permissions && permissions.length > 0);
+  const isAuthorized = isSuperAdmin || (role === 'admin') || (role !== 'customer' && permissions && permissions.length > 0);
   
   return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin };
 }
