@@ -29,7 +29,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { BrainCircuit } from 'lucide-react';
+import { BrainCircuit, Info } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 
 const defaultParserPrompt = `You are a Travel Data Extraction Agent. Your goal is to extract travel details from unstructured user text into a strict JSON format to pre-fill a form.
 
@@ -201,6 +202,34 @@ export default function AISettingsPage() {
                 </FormItem>
               )}
             />
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>API Usage</CardTitle>
+                    <CardDescription>This is a simulated view of your API credits and usage. This data is for demonstration purposes only.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div>
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-medium">Monthly Quota Usage</span>
+                            <span className="text-sm font-semibold">1,234 / 10,000 requests</span>
+                        </div>
+                        <Progress value={12.34} />
+                    </div>
+                     <div>
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-medium">Model Tokens Used (Last 30 Days)</span>
+                            <span className="text-sm font-semibold">1.8M / 5M tokens</span>
+                        </div>
+                        <Progress value={36} />
+                    </div>
+                     <div className="flex items-center text-xs text-muted-foreground gap-2 pt-2">
+                        <Info className="h-4 w-4" />
+                        <span>Quota resets in 18 days. Contact support to increase limits.</span>
+                    </div>
+                </CardContent>
+            </Card>
+
             <div className="grid md:grid-cols-2 gap-8">
                 <Card>
                     <CardHeader>
@@ -310,5 +339,3 @@ export default function AISettingsPage() {
     </div>
   );
 }
-
-    

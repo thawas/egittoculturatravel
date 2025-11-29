@@ -153,8 +153,8 @@ export default function AdminThemePage() {
               <CardDescription>Preview of the site's typography styles.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="prose dark:prose-invert">
-                    <h3 className="font-roboto">Latin Font (Roboto)</h3>
+                <div className="prose dark:prose-invert font-roboto">
+                    <h3>Latin Font (Roboto)</h3>
                     <h1>H1: The quick brown fox jumps over the lazy dog</h1>
                     <h2>H2: The quick brown fox jumps over the lazy dog</h2>
                     <h3>H3: The quick brown fox jumps over the lazy dog</h3>
@@ -163,8 +163,8 @@ export default function AdminThemePage() {
                     <h6>H6: The quick brown fox jumps over the lazy dog</h6>
                     <p>P: The quick brown fox jumps over the lazy dog. A paragraph for testing body text rendering.</p>
                 </div>
-                <div className="prose dark:prose-invert" dir="rtl">
-                    <h3 className="font-almarai">Arabic Font (Almarai)</h3>
+                <div className="prose dark:prose-invert font-almarai" dir="rtl">
+                    <h3>Arabic Font (Almarai)</h3>
                     <h1>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h1>
                     <h2>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h2>
                     <h3>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h3>

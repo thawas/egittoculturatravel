@@ -3,12 +3,12 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, UserCog, FileText, TrendingUp, Eye, Wrench, Info } from "lucide-react";
+import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, UserCog, FileText, TrendingUp, Eye, Wrench, Info, AlertTriangle, CheckCircle, Clock } from "lucide-react";
 import { useAuthorizedUser } from "@/hooks/useAdminUser";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { getOrdersClient, getToursClient, getCategoriesClient, getSubscribersClient, getVisitsClient, getSiteSettingsClient } from "@/lib/client-data";
-import { Order, Tour, Category, Subscriber, Visit, SiteSettings } from "@/lib/definitions";
+import { Order, Tour, Category, Subscriber, Visit, SiteSettings, OrderStatus } from "@/lib/definitions";
 import { Bar, BarChart as RechartsBarChart, Pie, PieChart as RechartsPieChart, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { format, subDays, startOfYear } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -255,6 +255,13 @@ export default function AdminPage() {
           setSiteSettings(settings);
       });
   }, []);
+  
+  const orderStats = useMemo(() => {
+      return stats.orders.reduce((acc, order) => {
+          acc[order.status] = (acc[order.status] || 0) + 1;
+          return acc;
+      }, {} as Record<OrderStatus, number>);
+  }, [stats.orders]);
 
   const totalVisits = useMemo(() => stats.visits.reduce((acc, v) => acc + v.count, 0), [stats.visits]);
 
@@ -286,41 +293,45 @@ export default function AdminPage() {
       <h1 className="text-2xl md:text-3xl font-bold mb-2">{dashboardTitle}</h1>
       <p className="text-muted-foreground mb-8">Welcome! Here's a snapshot of your website's activity.</p>
       
-       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Tours</CardTitle>
-                    <ShipWheel className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">New Inquiries</CardTitle>
+                    <AlertTriangle className="h-4 w-4 text-amber-500" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{stats.tours.length}</div>
+                    <div className="text-2xl font-bold">{orderStats.inquiry || 0}</div>
+                     <p className="text-xs text-muted-foreground">Require immediate attention</p>
                 </CardContent>
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
-                    <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Pending Orders</CardTitle>
+                    <Clock className="h-4 w-4 text-blue-500" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{stats.orders.length}</div>
+                    <div className="text-2xl font-bold">{orderStats.pending || 0}</div>
+                    <p className="text-xs text-muted-foreground">Awaiting confirmation</p>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-sm font-medium">Confirmed Orders</CardTitle>
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{orderStats.confirmed || 0}</div>
+                     <p className="text-xs text-muted-foreground">Booked and confirmed</p>
                 </CardContent>
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Subscribers</CardTitle>
+                    <CardTitle className="text-sm font-medium">Total Subscribers</CardTitle>
                     <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
                     <div className="text-2xl font-bold">{stats.subscribers.length}</div>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Total Visits</CardTitle>
-                    <Eye className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{totalVisits}</div>
+                    <p className="text-xs text-muted-foreground">Newsletter audience</p>
                 </CardContent>
             </Card>
         </div>
