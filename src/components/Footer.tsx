@@ -1,4 +1,3 @@
-
 'use client'
 
 import { SiteSettings, Category } from "@/lib/definitions";
