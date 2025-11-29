@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, CheckCircle, XCircle } from 'lucide-react';
+import { MoreHorizontal, CheckCircle, XCircle, View } from 'lucide-react';
 import { deleteRoleClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -71,8 +71,15 @@ export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Role>[] =>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => onEdit(item)} disabled={isProtectedRole && !isSuperAdmin}>
-                    {isProtectedRole && !isSuperAdmin ? 'View' : 'Edit'}
+                  <DropdownMenuItem 
+                    onClick={() => onEdit(item)} 
+                    disabled={isProtectedRole && !isSuperAdmin}
+                  >
+                    {isProtectedRole && !isSuperAdmin ? (
+                        <>
+                            <View className="mr-2 h-4 w-4" /> View
+                        </>
+                    ) : 'Edit'}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <AlertDialogTrigger asChild>
