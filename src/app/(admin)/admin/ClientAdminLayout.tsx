@@ -52,7 +52,6 @@ const allAdminSections = [
     { name: "Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
     { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
     { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
-    { name: "Backend Theme", href: "/admin/theme/backend", icon: Cog, group: "Administration", superAdminOnly: true },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
 
@@ -168,9 +167,6 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
     );
     
     const visibleSections = allAdminSections.filter(section => {
-        if (section.superAdminOnly) {
-            return isSuperAdmin;
-        }
         if (role === 'admin') return true;
         if (section.href === '/admin') return true; // Dashboard is always visible
         const sectionBase = section.href.replace(/\/albums$|\/images$|\/videos$/, '');
