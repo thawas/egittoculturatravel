@@ -230,7 +230,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                                         <FormLabel>Title ({lang.name})</FormLabel>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('title', lang)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
+                                                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('title', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
                                             </TooltipTrigger>
                                             <TooltipContent><p>Translate this title to all other languages</p></TooltipContent>
                                         </Tooltip>
@@ -272,7 +272,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                                     <FormLabel>Content ({lang.name})</FormLabel>
                                      <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('content', lang)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
+                                            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('content', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button>
                                         </TooltipTrigger>
                                         <TooltipContent><p>Translate this content to all other languages</p></TooltipContent>
                                     </Tooltip>
@@ -358,8 +358,8 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
                             <div className="flex justify-end mb-2">
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button type="button" variant="outline" size="sm" onClick={() => handleGenerateMetaTags(lang)} disabled={isPending}>
-                                            <Wand className="h-4 w-4 mr-2" /> Generate for {lang.toUpperCase()}
+                                        <Button type="button" variant="outline" size="sm" onClick={() => handleGenerateMetaTags(lang.code)} disabled={isPending}>
+                                            <Wand className="h-4 w-4 mr-2" /> Generate for {lang.code.toUpperCase()}
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent><p>Generate Meta Title & Description from content</p></TooltipContent>

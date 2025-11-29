@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useEffect, useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef, useMemo, useTransition } from 'react';
 import { useForm, useFieldArray, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -22,7 +23,7 @@ import { toast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Languages, Sparkles, Wand } from 'lucide-react';
 import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
@@ -32,6 +33,7 @@ import SingleImageSelector from './SingleImageSelector';
 import ImageGalleryInput from './ImageGalleryInput';
 import MarkdownEditor from './MarkdownEditor';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -148,6 +150,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     languages.reduce((acc, lang) => ({ ...acc, [lang.code]: !!tour?.slug?.[lang.code] }), {})
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const [isPending, startTransition] = useTransition();
 
   const locales = useMemo(() => languages.map(l => l.code), [languages]);
   const formSchema = getFormSchema(locales);
@@ -278,6 +281,86 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     };
     appendItinerary(newDay as any);
   };
+  
+    const callAI = async (action: 'translate' | 'generate-description' | 'generate-meta-tags', payload: any) => {
+    try {
+        const response = await fetch('/api/ai-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...payload }),
+        });
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'AI operation failed');
+        }
+        return await response.json();
+    } catch (e) {
+        toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
+        return null;
+    }
+  }
+
+  const handleTranslate = async (fieldName: 'title' | 'description' | 'metaTitle' | 'metaDescription' | 'keywords' | `itinerary.${number}.${'title'|'description'}`, sourceLang: string, dayIndex?: number) => {
+      startTransition(async () => {
+          let text;
+          if(fieldName.startsWith('itinerary')) {
+              text = form.getValues(fieldName as any);
+          } else {
+             text = form.getValues(`${fieldName}.${sourceLang}`);
+          }
+          
+          if (!text) {
+              toast({ variant: 'destructive', title: "No text to translate", description: `Please enter text in the source field first.`});
+              return;
+          }
+
+          const targetLanguages = locales.filter(l => l !== sourceLang);
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
+
+          if (result && result.translations) {
+              for (const [lang, translatedText] of Object.entries(result.translations)) {
+                  if(fieldName.startsWith('itinerary')) {
+                      form.setValue(`itinerary.${dayIndex}.title.${lang}` as any, translatedText as string);
+                  } else {
+                      form.setValue(`${fieldName}.${lang}`, translatedText as string);
+                  }
+              }
+              toast({ title: 'Success', description: 'Fields translated successfully.' });
+          }
+      });
+  }
+
+    const handleGenerateDescription = async (lang: string) => {
+        startTransition(async () => {
+            const title = form.getValues(`title.${lang}`);
+            const keywords = form.getValues(`keywords.${lang}`);
+            if (!title) {
+                toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating a description.` });
+                return;
+            }
+            const result = await callAI('generate-description', { context: { title, keywords } });
+            if (result && result.description) {
+                form.setValue(`description.${lang}`, result.description);
+                toast({ title: 'Success', description: `Description for ${lang.toUpperCase()} generated.` });
+            }
+        });
+    }
+    
+    const handleGenerateMetaTags = async (lang: string) => {
+    startTransition(async () => {
+        const content = form.getValues(`description.${lang}`);
+        if (!content) {
+            toast({ variant: 'destructive', title: 'Content is Missing', description: `Please write a description for ${lang.toUpperCase()} before generating meta tags.`});
+            return;
+        }
+        const result = await callAI('generate-meta-tags', { content });
+        if (result && result.metaTags) {
+            form.setValue(`metaTitle.${lang}`, result.metaTags.metaTitle);
+            form.setValue(`metaDescription.${lang}`, result.metaTags.metaDescription);
+            toast({ title: 'Success', description: `Meta tags for ${lang.toUpperCase()} generated.` });
+        }
+    });
+  }
 
   const requiredMarker = <span className="text-destructive">*</span>;
 
@@ -286,6 +369,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   }
   
   return (
+    <TooltipProvider>
     <Form {...form}>
       <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-8 pb-8">
         
@@ -325,7 +409,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                             name={`title.${lang.code}` as const}
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
+                                    <div className="flex items-center justify-between">
+                                        <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('title', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                            <TooltipContent><p>Translate this title to all other languages</p></TooltipContent>
+                                        </Tooltip>
+                                    </div>
                                     <FormControl>
                                         <Input placeholder={`Tour title in ${lang.name}`} {...field} value={field.value || ''} />
                                     </FormControl>
@@ -359,7 +449,19 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                             name={`description.${lang.code}` as const}
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Description ({lang.name})</FormLabel>
+                                     <div className="flex items-center justify-between">
+                                        <FormLabel>Description ({lang.name})</FormLabel>
+                                        <div className="flex items-center gap-1">
+                                            <Tooltip>
+                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleGenerateDescription(lang.code)} disabled={isPending}><Sparkles className="h-4 w-4" /></Button></TooltipTrigger>
+                                                <TooltipContent><p>Generate a description from the title</p></TooltipContent>
+                                            </Tooltip>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('description', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                <TooltipContent><p>Translate this description to all other languages</p></TooltipContent>
+                                            </Tooltip>
+                                        </div>
+                                    </div>
                                     <FormControl>
                                         <MarkdownEditor 
                                             placeholder={`A brief description in ${lang.name}`}
@@ -551,11 +653,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                         name={`itinerary.${index}.title.${lang.code}`}
                                         render={({ field }) => (
                                             <FormItem>
-                                            <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder={`Day ${index + 1} title in ${lang.name}`} {...field} value={field.value ?? ''} />
-                                            </FormControl>
-                                            <FormMessage />
+                                                <div className="flex items-center justify-between">
+                                                    <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`itinerary.${index}.title` as any, lang.code, index)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate this title</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
+                                                <FormControl>
+                                                    <Input placeholder={`Day ${index + 1} title in ${lang.name}`} {...field} value={field.value ?? ''} />
+                                                </FormControl>
+                                                <FormMessage />
                                             </FormItem>
                                         )}
                                     />
@@ -564,16 +672,22 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                         name={`itinerary.${index}.description.${lang.code}`}
                                         render={({ field }) => (
                                             <FormItem>
-                                            <FormLabel>Description ({lang.name})</FormLabel>
-                                            <FormControl>
-                                                <MarkdownEditor 
-                                                    placeholder={`Day ${index + 1} activities in ${lang.name}`}
-                                                    value={field.value || ''}
-                                                    onChange={field.onChange}
-                                                    rows={5} 
-                                                />
-                                            </FormControl>
-                                            <FormMessage />
+                                                <div className="flex items-center justify-between">
+                                                    <FormLabel>Description ({lang.name})</FormLabel>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`itinerary.${index}.description` as any, lang.code, index)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipContent><p>Translate this description</p></TooltipContent>
+                                                    </Tooltip>
+                                                </div>
+                                                <FormControl>
+                                                    <MarkdownEditor 
+                                                        placeholder={`Day ${index + 1} activities in ${lang.name}`}
+                                                        value={field.value || ''}
+                                                        onChange={field.onChange}
+                                                        rows={5} 
+                                                    />
+                                                </FormControl>
+                                                <FormMessage />
                                             </FormItem>
                                         )}
                                     />
@@ -659,17 +773,33 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     </TabsList>
                     {languages.map(lang => (
                         <TabsContent key={lang.code} value={lang.code} className="pt-4">
+                            <div className="flex justify-end mb-2">
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button type="button" variant="outline" size="sm" onClick={() => handleGenerateMetaTags(lang.code)} disabled={isPending}>
+                                            <Wand className="h-4 w-4 mr-2" /> Generate for {lang.code.toUpperCase()}
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent><p>Generate Meta Title & Description from description</p></TooltipContent>
+                                </Tooltip>
+                            </div>
                              <div className="space-y-4">
                                 <FormField
                                     control={form.control}
                                     name={`metaTitle.${lang.code}` as const}
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>SEO Title ({lang.name})</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={`SEO title in ${lang.name}`} {...field} value={field.value || ''} />
-                                        </FormControl>
-                                        <FormMessage />
+                                            <div className="flex items-center justify-between">
+                                                <FormLabel>SEO Title ({lang.name})</FormLabel>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('metaTitle', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipContent><p>Translate this title</p></TooltipContent>
+                                                </Tooltip>
+                                            </div>
+                                            <FormControl>
+                                                <Input placeholder={`SEO title in ${lang.name}`} {...field} value={field.value || ''} />
+                                            </FormControl>
+                                            <FormMessage />
                                         </FormItem>
                                     )}
                                 />
@@ -678,11 +808,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                     name={`metaDescription.${lang.code}` as const}
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>Meta Description ({lang.name})</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder={`Meta description in ${lang.name}`} {...field} value={field.value || ''}/>
-                                        </FormControl>
-                                        <FormMessage />
+                                            <div className="flex items-center justify-between">
+                                                <FormLabel>Meta Description ({lang.name})</FormLabel>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('metaDescription', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipContent><p>Translate this description</p></TooltipContent>
+                                                </Tooltip>
+                                            </div>
+                                            <FormControl>
+                                                <Textarea placeholder={`Meta description in ${lang.name}`} {...field} value={field.value || ''}/>
+                                            </FormControl>
+                                            <FormMessage />
                                         </FormItem>
                                     )}
                                 />
@@ -691,14 +827,20 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                     name={`keywords.${lang.code}` as const}
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>Keywords ({lang.name})</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={`keyword1, keyword2, ... in ${lang.name}`} {...field} value={field.value || ''} />
-                                        </FormControl>
-                                        <FormDescription>
-                                            Comma-separated keywords.
-                                        </FormDescription>
-                                        <FormMessage />
+                                            <div className="flex items-center justify-between">
+                                                <FormLabel>Keywords ({lang.name})</FormLabel>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('keywords', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipContent><p>Translate these keywords</p></TooltipContent>
+                                                </Tooltip>
+                                            </div>
+                                            <FormControl>
+                                                <Input placeholder={`keyword1, keyword2, ... in ${lang.name}`} {...field} value={field.value || ''} />
+                                            </FormControl>
+                                            <FormDescription>
+                                                Comma-separated keywords.
+                                            </FormDescription>
+                                            <FormMessage />
                                         </FormItem>
                                     )}
                                 />
@@ -721,5 +863,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         </div>
       </form>
     </Form>
+    </TooltipProvider>
   );
 }
