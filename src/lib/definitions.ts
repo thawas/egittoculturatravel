@@ -155,6 +155,8 @@ export interface OrderLogEntry {
     comment?: string;
 }
 
+export type OrderStatus = 'inquiry' | 'pending' | 'confirmed' | 'cancelled';
+
 export interface Order {
     id: string;
     tourId: string;
@@ -167,7 +169,7 @@ export interface Order {
     departureCity?: string;
     travelDate: string; // ISO string
     message?: string;
-    status: 'inquiry' | 'pending' | 'confirmed' | 'cancelled';
+    status: OrderStatus;
     createdAt: string; // ISO string
     history?: OrderLogEntry[];
 }
@@ -217,6 +219,7 @@ export interface GalleryAlbum {
     description?: LocalizedString;
     createdAt?: string; // ISO string
     imageUrl?: string;
+    categoryIds?: string[];
     imageCount?: number;
 }
 
@@ -238,6 +241,18 @@ export interface GalleryImage {
     fileSize?: number; // in bytes
 }
 
+export interface GalleryVideo {
+    id: string;
+    videoUrl?: string;
+    youtubeUrl?: string;
+    thumbnailUrl?: string;
+    title: LocalizedString;
+    description?: LocalizedString;
+    albumId?: string;
+    categoryIds?: string[];
+    createdAt?: string; // ISO string
+}
+
 export interface ItineraryResult {
   itinerary: {
     title: string;
@@ -248,9 +263,20 @@ export interface ItineraryResult {
       description: string;
       tourSuggestions: {
         title: string;
-        slug: LocalizedString;
+        slug: string;
       }[];
     }[];
   } | null;
   error: string | null;
 }
+
+export interface AIPromptSettings {
+    isEnabled?: boolean;
+    parserModel?: string;
+    parserPrompt?: string;
+
+    architectModel?: string;
+    architectPrompt?: string;
+}
+
+    

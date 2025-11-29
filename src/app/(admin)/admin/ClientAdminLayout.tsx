@@ -9,7 +9,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -49,6 +49,7 @@ const allAdminSections = [
     { name: "Users", href: "/admin/users", icon: UserCog, group: "Administration" },
     { name: "Roles", href: "/admin/roles", icon: Shield, group: "Administration" },
     { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
+    { name: "AI Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
     { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
@@ -351,3 +352,5 @@ export default function ClientAdminLayout({
     </>
   );
 }
+
+    
