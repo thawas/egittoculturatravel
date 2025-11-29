@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A suite of AI flows for content generation, translation, and optimization.
@@ -111,7 +110,7 @@ const generateDescriptionFlow = ai.defineFlow(
       Title: "${input.title}"
       ${input.keywords ? `Keywords: "${input.keywords}"` : ''}
       `,
-      model: 'googleai/gemini-2.5-pro',
+      model: 'gemini-2.5-pro',
     });
     return output?.text || '';
   }
@@ -154,7 +153,7 @@ const generateMetaTagsFlow = ai.defineFlow({
       ${input.content.substring(0, 2000)}...
       '''
       `,
-      model: 'googleai/gemini-2.5-flash',
+      model: 'gemini-2.5-flash',
       output: { schema: GenerateMetaOutputSchema },
     });
     return output!;
