@@ -1,3 +1,4 @@
+
 'use client'
 
 import { SiteSettings, Category } from "@/lib/definitions";
@@ -142,7 +143,7 @@ export const Footer = ({ lang }: { lang: Locale }) => {
             <div>
                  <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.activities.title || 'Activities'}</h3>
                  <ul className="space-y-2">
-                    {childCategories.map(childCat => (
+                    {childCategories.slice(0, 5).map(childCat => (
                         <li key={childCat.id}>
                             <Link href={`/${lang}/activity/${childCat.slug?.[lang] || childCat.slug?.['en']}`} className="hover:text-white transition-colors">
                                 {childCat.name?.[lang] || childCat.name?.['en']}
