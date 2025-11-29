@@ -20,6 +20,7 @@ import { DictionaryProvider, useDictionary } from '@/context/DictionaryContext';
 import { Send } from 'lucide-react';
 import AboutSection from './AboutSection';
 import { getDocument } from '@/lib/client-data';
+import { Textarea } from '@/components/ui/textarea';
 
 // --- Helper Components ---
 
@@ -88,7 +89,7 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
 const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
     const router = useRouter();
     const [query, setQuery] = useState('');
-    const inputRef = useRef<HTMLInputElement>(null);
+    const inputRef = useRef<HTMLTextAreaElement>(null);
 
     const handlePlanTrip = (e: React.FormEvent) => {
         e.preventDefault();
@@ -113,16 +114,16 @@ const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any,
             <div className="container mx-auto px-4 relative z-10 text-center">
                 <h2 className="text-3xl font-bold mb-2">{title}</h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto mb-8">{description}</p>
-                <form onSubmit={handlePlanTrip} className="max-w-2xl mx-auto flex gap-2">
-                    <Input 
+                <form onSubmit={handlePlanTrip} className="max-w-2xl mx-auto flex flex-col gap-4">
+                    <Textarea 
                         ref={inputRef}
-                        type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder={dictionary.home.ai_planner.placeholder}
-                        className="flex-grow h-12 text-base"
+                        className="flex-grow min-h-[80px] md:min-h-[60px] text-base"
+                        rows={3}
                     />
-                    <Button type="submit" size="lg" className="h-12">
+                    <Button type="submit" size="lg" className="h-12 w-full md:w-auto md:self-center">
                         <Send className="mr-2 h-5 w-5" />
                         {dictionary.home.ai_planner.button_text}
                     </Button>

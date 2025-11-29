@@ -18,6 +18,8 @@ import { Locale } from '@/i18n-config';
 // Schemas for AI parsing and generation
 
 const ParserOutputSchema = z.object({
+  is_travel_request: z.boolean().describe("Is the user's query a request to plan a trip or a general travel question?"),
+  response_message: z.string().nullable().describe("If the query is NOT a travel request, provide a polite response here. For general questions, answer them. For non-travel tasks, politely decline."),
   destination: z.string().nullable(),
   duration_days: z.number().nullable(),
   travel_month: z.string().nullable(),
@@ -75,18 +77,40 @@ export const parseTripQueryFlow = ai.defineFlow(
     const aiSettings = await getAiSettings();
     const currentDate = new Date().toISOString().split('T')[0];
     
-    const defaultParserPrompt = `You are a Travel Data Extraction Agent. Your goal is to extract travel details from unstructured user text into a strict JSON format.
+    const defaultParserPrompt = `You are a sophisticated Travel Query Classifier and Data Extraction Agent for "Egitto Cultura Travel". Your task is to analyze user input and respond in one of three ways, outputting a strict JSON format.
 
-Rules:
-1.  **Analyze the user's input meticulously.**
-2.  **Map details to the JSON schema.**
-3.  **Duration Calculation (CRITICAL):** Your primary goal is to determine the total number of nights and then calculate the days. First, find and sum all "nights" mentioned (e.g., "3 nights in Cairo and 4 nights on a cruise" means a total of 7 nights). Then, set \`duration_days\` as **total nights + 1**. If the user only mentions "days" (e.g., "a 7-day trip"), use that number directly for \`duration_days\`.
-4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults. If specific numbers aren't given, make a reasonable guess (e.g., "family trip" might be 2 adults, 2 children).
-5.  **Missing Information:** Use "null" for any field you cannot determine. Do NOT guess or hallucinate.
-6.  **Vague Dates:** If the user mentions a vague time (e.g., "Next Summer"), estimate the month based on the current date (Assume current date is {{current_date}}).
+**Rules:**
 
-Output Schema (JSON Only):
+1.  **Classify the Query:** First, determine the user's intent. Is it:
+    a. A request to plan a trip to Egypt? (e.g., "plan a 5 day trip...")
+    b. A general question about travel in Egypt? (e.g., "what's the best time to visit?")
+    c. Something completely unrelated to travel? (e.g., "what's the capital of France?")
+
+2.  **Response Scenarios:**
+
+    *   **Scenario A (Trip Planning Request):**
+        *   Set \`is_travel_request\` to \`true\`.
+        *   Set \`response_message\` to \`null\`.
+        *   Extract all relevant details into the other JSON fields.
+        *   **Duration Calculation (CRITICAL):** Your primary goal is to determine the total trip duration. First, find and sum all "nights" mentioned (e.g., "3 nights in Cairo and 4 nights on a cruise" means a total of 7 nights). Then, set \`duration_days\` as **total nights + 1**. If the user only mentions "days" (e.g., "a 7-day trip"), use that number directly for \`duration_days\`.
+        *   **Missing Information:** Use \`null\` for any field you cannot determine. Do NOT guess or hallucinate.
+
+    *   **Scenario B (General Travel Question):**
+        *   Set \`is_travel_request\` to \`false\`.
+        *   Provide a helpful, concise answer to the user's question in the \`response_message\` field.
+        *   Set all other fields to \`null\` or empty arrays.
+
+    *   **Scenario C (Non-Travel Query):**
+        *   Set \`is_travel_request\` to \`false\`.
+        *   Provide a polite, friendly message in the \`response_message\` field, explaining that you are a travel assistant for Egypt and cannot help with unrelated topics.
+        *   Set all other fields to \`null\` or empty arrays.
+
+**Current Date for Reference:** {{current_date}}
+
+**Output Schema (JSON Only):**
 {
+  "is_travel_request": boolean,
+  "response_message": "string or null",
   "destination": "string or null",
   "duration_days": "number or null",
   "travel_month": "string or null",
@@ -192,7 +216,7 @@ User's Verified Preferences (Your Input):
   ]
 }`;
     let finalPrompt = (aiSettings.architectPrompt || defaultArchitectPrompt).replace('{{JSON_FROM_USER_FORM}}', finalJsonFromUserForm);
-    finalPrompt = finalPrompt.replace('{{lang}}', lang);
+    finalPrompt = finalPrompt.replace(/{{lang}}/g, lang);
 
 
     const llmResponse = await ai.generate({

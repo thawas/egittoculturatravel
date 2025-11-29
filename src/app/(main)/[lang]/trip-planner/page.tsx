@@ -21,8 +21,10 @@ import ReactMarkdown from 'react-markdown';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { getToursClient } from '@/lib/client-data';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Info } from 'lucide-react';
 
-type PlannerStage = 'parsing' | 'building' | 'generating' | 'displaying' | 'error';
+type PlannerStage = 'parsing' | 'building' | 'info_reply' | 'generating' | 'displaying' | 'error';
 
 function TripPlannerContent() {
   const searchParams = useSearchParams();
@@ -73,8 +75,16 @@ function TripPlannerContent() {
          throw new Error(errorBody.error || 'Failed to parse your request.');
       }
       const { parsedData: data } = await response.json();
-      setParsedData(data);
-      setStage('building');
+      
+      if (data.is_travel_request) {
+        setParsedData(data);
+        setStage('building');
+      } else {
+        // Handle non-travel-requests (general questions, declines)
+        setParsedData(data); // We still store the data to display the response_message
+        setStage('info_reply');
+      }
+
     } catch (e) {
       console.error('Parsing failed:', e);
       setErrorMessage((e as Error).message || 'Failed to understand your request.');
@@ -95,7 +105,7 @@ function TripPlannerContent() {
       const response = await fetch('/api/trip-planner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'architect', formData, lang, tours }), // Pass tours to the API
+        body: JSON.stringify({ action: 'architect', formData: { ...formData, lang }, tours }),
       });
       if (!response.ok) {
         const errorData = await response.json();
@@ -178,6 +188,24 @@ function TripPlannerContent() {
 
   if (stage === 'building' && parsedData) {
     return <ItineraryBuilderForm initialData={parsedData} onSubmit={handleArchitectRequest} dictionary={dictionary} initialQuery={initialQuery} />
+  }
+
+  if (stage === 'info_reply' && parsedData?.response_message) {
+    return (
+      <div className="container mx-auto py-12 px-4 max-w-2xl text-center">
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertTitle>Response from our Travel Agent</AlertTitle>
+          <AlertDescription className="mt-2 text-left">
+             <p className="italic text-muted-foreground mb-4">You asked: "{initialQuery}"</p>
+             <p>{parsedData.response_message}</p>
+          </AlertDescription>
+        </Alert>
+         <Button asChild className="mt-8" onClick={() => router.push(`/${lang}`)}>
+          <Link href={`/${lang}`}>Return Home</Link>
+        </Button>
+      </div>
+    );
   }
 
   if (stage === 'displaying' && finalItinerary && confirmedRequest) {
