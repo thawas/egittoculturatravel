@@ -9,7 +9,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -51,7 +51,8 @@ const allAdminSections = [
     { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
     { name: "Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
     { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
-    { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration" },
+    { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
+    { name: "Backend Theme", href: "/admin/theme/backend", icon: Cog, group: "Administration", superAdminOnly: true },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
 
@@ -92,7 +93,7 @@ const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: st
 }
 
 
-const AdminNav = ({ role, permissions, onLinkClick, userName }: { role: string | null; permissions: string[]; onLinkClick?: () => void; userName: string | null }) => {
+const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { role: string | null; permissions: string[]; isSuperAdmin: boolean, onLinkClick?: () => void; userName: string | null }) => {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -137,6 +138,9 @@ const AdminNav = ({ role, permissions, onLinkClick, userName }: { role: string |
     );
     
     const visibleSections = allAdminSections.filter(section => {
+        if (section.superAdminOnly) {
+            return isSuperAdmin;
+        }
         if (role === 'admin') return true;
         if (section.href === '/admin') return true; // Dashboard is always visible
         const sectionBase = section.href.replace(/\/albums$|\/images$|\/videos$/, '');
@@ -214,7 +218,7 @@ export default function ClientAdminLayout({
   children: React.ReactNode;
 }) {
   const { user, loading: authLoading } = useFirebase();
-  const { isAuthorized, loading: roleLoading, role, permissions } = useAuthorizedUser();
+  const { isAuthorized, loading: roleLoading, role, permissions, isSuperAdmin } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
@@ -314,7 +318,7 @@ export default function ClientAdminLayout({
               <SheetHeader>
                   <SheetTitle className="sr-only">Admin Menu</SheetTitle>
               </SheetHeader>
-              <AdminNav role={role} permissions={permissions} onLinkClick={() => setMobileMenuOpen(false)} userName={user?.displayName || null} />
+              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} onLinkClick={() => setMobileMenuOpen(false)} userName={user?.displayName || null} />
             </SheetContent>
           </Sheet>
           <span className="font-bold text-lg">{mobileTitle}</span>
@@ -327,7 +331,7 @@ export default function ClientAdminLayout({
             className="min-h-screen w-full rounded-lg border"
           >
             <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-              <AdminNav role={role} permissions={permissions} userName={user?.displayName || null} />
+              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={user?.displayName || null} />
             </ResizablePanel>
             <ResizableHandle withHandle />
             <ResizablePanel defaultSize={80} className="flex flex-col">

@@ -14,6 +14,7 @@ type AuthorizedUserResult = {
   loading: boolean;
   role: string | null; // 'admin' or a custom role name
   permissions: string[];
+  isSuperAdmin: boolean;
 };
 
 const ADMIN_EMAIL = 'thawas@gmail.com';
@@ -22,6 +23,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
   const [role, setRole] = useState<string | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -34,12 +36,16 @@ export function useAuthorizedUser(): AuthorizedUserResult {
       if (!user) {
         setRole(null);
         setPermissions([]);
+        setIsSuperAdmin(false);
         setLoading(false);
         return;
       }
       
+      const isUserSuperAdmin = user.email === ADMIN_EMAIL;
+      setIsSuperAdmin(isUserSuperAdmin);
+
       // Explicitly grant admin role for the specified email
-      if (user.email === ADMIN_EMAIL) {
+      if (isUserSuperAdmin) {
           setRole('admin');
           setPermissions([]); // Super admin has implicit full access
           setLoading(false);
@@ -80,22 +86,15 @@ export function useAuthorizedUser(): AuthorizedUserResult {
             const roleDocSnap = await getDoc(roleDocRef);
             if (roleDocSnap.exists()) {
                 const roleData = roleDocSnap.data() as Role;
+                setRole(roleData.name); // Use the name from the role document
                 if (roleData.isActive) {
-                    setRole(roleData.name); // Use the name from the role document
                     setPermissions(roleData.permissions);
                 } else {
-                    setRole('customer'); // Role is inactive
                     setPermissions([]);
                 }
             } else {
-                if (roleId === 'admin') {
-                    // Fallback for admin if no document exists yet
-                    setRole('admin');
-                    setPermissions([]); // Implicit full access
-                } else {
-                    setRole('customer'); // Role not found
-                    setPermissions([]);
-                }
+                 setRole('customer'); // Role not found
+                 setPermissions([]);
             }
         }
 
@@ -112,7 +111,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
   }, [user, authLoading]);
   
   // A user is authorized if they are a super-admin or their role gives them permissions.
-  const isAuthorized = role === 'admin' || (permissions && permissions.length > 0);
+  const isAuthorized = isSuperAdmin || (role !== 'customer' && permissions && permissions.length > 0);
   
-  return { isAuthorized, loading: authLoading || loading, role, permissions };
+  return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin };
 }
