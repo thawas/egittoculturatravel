@@ -69,14 +69,36 @@ type PostFormProps = {
 };
 
 function slugify(text: string): string {
+  if (!text) return '';
+
+  const isArabic = /[\u0600-\u06FF]/.test(text);
+
+  if (isArabic) {
     return text
-        .toString()
-        .toLowerCase()
-        .trim()
-        .replace(/\s+/g, '-')
-        .replace(/[^\w\-]+/g, '')
-        .replace(/\-\-+/g, '-')
+      .toString()
+      .trim()
+      .replace(/\s+/g, '-') // Replace spaces with hyphens
+      .replace(/[^\u0621-\u064A0-9\-]/g, '') // Keep Arabic letters, numbers, and hyphens
+      .replace(/\-\-+/g, '-') // Replace multiple hyphens with a single one
+      .replace(/^-+/, '') // Trim hyphens from the start
+      .replace(/-+$/, '') // Trim hyphens from the end
+      .substring(0, 75);
+  } else {
+    // Latin character slugification
+    const a = 'àáâäæãåāăąçćčđďèéêëēėęěğǵḧîïíīįìłḿñńǹňôöòóœøōõőṕŕřßśšşșťțûüùúūǘůűųẃẍÿýžźż·/_,:;'
+    const b = 'aaaaaaaaaacccddeeeeeeeegghiiiiiilmnnnnoooooooooprrsssssttuuuuuuuuuwxyyzzz------'
+    const p = new RegExp(a.split('').join('|'), 'g')
+
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-') // Replace spaces with -
+        .replace(p, c => b.charAt(a.indexOf(c))) // Replace special characters
+        .replace(/&/g, '-and-') // Replace & with 'and'
+        .replace(/[^\w\-]+/g, '') // Remove all non-word chars
+        .replace(/\-\-+/g, '-') // Replace multiple - with single -
+        .replace(/^-+/, '') // Trim - from start of text
+        .replace(/-+$/, '') // Trim - from end of text
         .substring(0, 75);
+  }
 }
 
 const getInitialValues = (post: Post | null | undefined, locales: string[]) => {
@@ -128,7 +150,7 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
           }
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watchedTitles, isSlugManuallyEdited, form]);
+  }, [watchedTitles]);
 
 
   const processSubmit = async (values: PostFormValues) => {
@@ -163,10 +185,16 @@ export default function PostForm({ post, onFormSubmit, languages }: PostFormProp
             body: JSON.stringify({ action, ...payload }),
         });
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.error || 'AI operation failed');
+            const errorText = await response.text();
+            throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
         }
-        return await response.json();
+        // Gracefully handle non-JSON responses
+        const responseText = await response.text();
+        try {
+            return JSON.parse(responseText);
+        } catch(e) {
+            throw new Error(`AI service returned an invalid response. Please try again. Raw response: ${responseText.substring(0, 100)}...`);
+        }
     } catch (e) {
         toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
         return null;

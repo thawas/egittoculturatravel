@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useRef, useMemo, useTransition } from 'react';
@@ -94,15 +95,38 @@ type TourFormProps = {
 };
 
 function slugify(text: string): string {
+  if (!text) return '';
+
+  const isArabic = /[\u0600-\u06FF]/.test(text);
+
+  if (isArabic) {
     return text
-        .toString()
-        .toLowerCase()
-        .trim()
+      .toString()
+      .trim()
+      .replace(/\s+/g, '-') // Replace spaces with hyphens
+      .replace(/[^\u0621-\u064A0-9\-]/g, '') // Keep Arabic letters, numbers, and hyphens
+      .replace(/\-\-+/g, '-') // Replace multiple hyphens with a single one
+      .replace(/^-+/, '') // Trim hyphens from the start
+      .replace(/-+$/, '') // Trim hyphens from the end
+      .substring(0, 75);
+  } else {
+    // Latin character slugification
+    const a = 'àáâäæãåāăąçćčđďèéêëēėęěğǵḧîïíīįìłḿñńǹňôöòóœøōõőṕŕřßśšşșťțûüùúūǘůűųẃẍÿýžźż·/_,:;'
+    const b = 'aaaaaaaaaacccddeeeeeeeegghiiiiiilmnnnnoooooooooprrsssssttuuuuuuuuuwxyyzzz------'
+    const p = new RegExp(a.split('').join('|'), 'g')
+
+    return text.toString().toLowerCase()
         .replace(/\s+/g, '-') // Replace spaces with -
+        .replace(p, c => b.charAt(a.indexOf(c))) // Replace special characters
+        .replace(/&/g, '-and-') // Replace & with 'and'
         .replace(/[^\w\-]+/g, '') // Remove all non-word chars
         .replace(/\-\-+/g, '-') // Replace multiple - with single -
-        .substring(0, 75); // Truncate to 75 chars
+        .replace(/^-+/, '') // Trim - from start of text
+        .replace(/-+$/, '') // Trim - from end of text
+        .substring(0, 75);
+  }
 }
+
 
 const getInitialValues = (tour: Tour | null | undefined, locales: string[], currencies: Currency[]): z.infer<ReturnType<typeof getFormSchema>> => {
   const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
@@ -212,7 +236,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
           }
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watchedTitles, isSlugManuallyEdited, form]);
+  }, [watchedTitles]);
 
 
   const processSubmit = async (values: TourFormValues) => {
@@ -290,10 +314,15 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             body: JSON.stringify({ action, ...payload }),
         });
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.error || 'AI operation failed');
+            const errorText = await response.text();
+            throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
         }
-        return await response.json();
+        const responseText = await response.text();
+        try {
+            return JSON.parse(responseText);
+        } catch(e) {
+            throw new Error(`AI service returned an invalid response. Please try again. Raw response: ${responseText.substring(0, 100)}...`);
+        }
     } catch (e) {
         toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
         return null;
@@ -430,10 +459,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                 <FormItem>
                                     <div className="flex items-center justify-between">
                                         <FormLabel>Slug ({lang.name})</FormLabel>
-                                         <Tooltip>
-                                            <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('slug', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
-                                            <TooltipContent><p>Translate this slug to all other languages</p></TooltipContent>
-                                        </Tooltip>
                                     </div>
                                     <FormControl>
                                         <Input
