@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
@@ -5,6 +6,7 @@ import { Auth, onAuthStateChanged, User } from 'firebase/auth';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
 import { auth, firestore, app } from './client'; // Import initialized services
+import FirebaseErrorListener from '@/components/FirebaseErrorListener';
 
 interface FirebaseContextValue {
   app: FirebaseApp | null;
@@ -54,6 +56,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children }) 
 
   return (
     <FirebaseContext.Provider value={value}>
+        <FirebaseErrorListener />
         {children}
     </FirebaseContext.Provider>
   );

@@ -7,6 +7,8 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
+import { errorEmitter } from './error-emitter';
+import { FirestorePermissionError, type SecurityRuleContext } from './errors';
 
 
 // Client-side helper to map and serialize document data
@@ -65,11 +67,27 @@ export async function saveDocument<T>(collectionName: string, data: Partial<T>, 
     const dataToSave: any = { ...cleanData };
     if (id) {
         const docRef = doc(firestore, collectionName, id);
-        await setDoc(docRef, dataToSave, { merge: true });
+        setDoc(docRef, dataToSave, { merge: true }).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'update',
+                requestResourceData: dataToSave,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
         return id;
     } else {
         dataToSave.createdAt = serverTimestamp();
-        const docRef = await addDoc(collection(firestore, collectionName), dataToSave);
+        const docRef = await addDoc(collection(firestore, collectionName), dataToSave).catch(async (serverError) => {
+             const permissionError = new FirestorePermissionError({
+                path: collectionName,
+                operation: 'create',
+                requestResourceData: dataToSave,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            // Return a resolved promise with a dummy ID to prevent downstream errors
+            return Promise.resolve({ id: 'error-id' });
+        });
         return docRef.id;
     }
 }
@@ -77,7 +95,13 @@ export async function saveDocument<T>(collectionName: string, data: Partial<T>, 
 // Generic Delete
 export async function deleteDocument(collectionName: string, id: string): Promise<void> {
     const docRef = doc(firestore, collectionName, id);
-    await deleteDoc(docRef);
+    deleteDoc(docRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 // Generic Fetch
@@ -241,16 +265,39 @@ export async function saveOrderClient(orderData: Partial<Omit<Order, 'id' | 'cre
             userId: orderData.customerEmail || 'customer-unauthed',
         };
         dataToSave.history = [initialLog];
+        
+        const collRef = collection(firestore, "orders");
+        addDoc(collRef, dataToSave).catch(async (serverError) => {
+             const permissionError = new FirestorePermissionError({
+                path: collRef.path,
+                operation: 'create',
+                requestResourceData: dataToSave,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
 
-        return addDoc(collection(firestore, "orders"), dataToSave);
     } else {
         const docRef = doc(firestore, 'orders', id);
         if (dataToSave.history) {
             const newHistoryEntry = dataToSave.history[dataToSave.history.length - 1];
             delete dataToSave.history; 
-            return setDoc(docRef, { ...dataToSave, history: arrayUnion(newHistoryEntry) }, { merge: true });
+             setDoc(docRef, { ...dataToSave, history: arrayUnion(newHistoryEntry) }, { merge: true }).catch(async (serverError) => {
+                 const permissionError = new FirestorePermissionError({
+                    path: docRef.path,
+                    operation: 'update',
+                    requestResourceData: dataToSave,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
         }
-        return setDoc(docRef, dataToSave, { merge: true });
+        setDoc(docRef, dataToSave, { merge: true }).catch(async (serverError) => {
+             const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'update',
+                requestResourceData: dataToSave,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
     }
 }
 
@@ -261,9 +308,7 @@ export async function saveUserClient(userData: Partial<UserProfile>, id?: string
     if (!userId) {
         throw new Error("UID is required to create or update a user profile.");
     }
-    const userDocRef = doc(firestore, 'users', userId);
-    await setDoc(userDocRef, userData, { merge: true });
-    return userId;
+    return saveDocument('users', userData, userId);
 }
 
 export async function updateUserRoleClient(uid: string, roleId: string) {
