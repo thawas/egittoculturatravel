@@ -295,16 +295,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         });
     }
   };
-
-  const addItineraryDay = () => {
-    const emptyLocalized = locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
-    const newDay: ItineraryItem = {
-      day: itineraryFields.length + 1,
-      title: emptyLocalized,
-      description: emptyLocalized,
-    };
-    appendItinerary(newDay as any);
-  };
   
   const callAI = async (endpoint: string, action: string, payload: any) => {
     try {
@@ -317,12 +307,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         const errorText = await response.text();
         throw new Error(`AI service failed: ${errorText}`);
       }
-      const responseText = await response.text();
       try {
-        return JSON.parse(responseText);
+        return await response.json();
       } catch (e) {
         throw new Error(
-          `AI service returned an invalid response. Raw: ${responseText.substring(0, 100)}...`
+          `AI service returned an invalid response. Please try again.`
         );
       }
     } catch (e) {
@@ -352,10 +341,19 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
               for (const [lang, translatedText] of Object.entries(result.translations)) {
                   if(fieldName.startsWith('itinerary') && dayIndex !== undefined) {
                       const field = fieldName.split('.').pop() as 'title' | 'description';
-                      form.setValue(`itinerary.${dayIndex}.${field}.${lang}`, translatedText as string);
+                      form.setValue(`itinerary.${dayIndex}.${field}.${lang}`, translatedText as string, { shouldValidate: true });
                   } else {
-                      form.setValue(`${fieldName}.${lang}`, translatedText as string);
+                      form.setValue(`${fieldName}.${lang}`, translatedText as string, { shouldValidate: true });
                   }
+              }
+              // This is a special case to auto-generate translated slugs from translated titles
+              if (fieldName === 'title') {
+                for (const lang of targetLanguages) {
+                    const translatedTitle = result.translations[lang];
+                    if (translatedTitle) {
+                        form.setValue(`slug.${lang}`, slugify(translatedTitle), { shouldValidate: true });
+                    }
+                }
               }
               toast({ title: 'Success', description: 'Fields translated successfully.' });
           }
@@ -395,7 +393,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         
         toast({ title: 'Generating SEO...', description: 'This may take a moment.'});
         
-        // Step 1: Generate for English
         const enResult = await callAI('/api/ai-content', 'generate-meta-tags', { content, title });
         if (!enResult || !enResult.metaTags) {
             toast({ variant: 'destructive', title: 'AI Error', description: 'Failed to generate SEO for English.'});
@@ -406,7 +403,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         form.setValue(`metaDescription.en`, enResult.metaTags.metaDescription);
         form.setValue(`keywords.en`, enResult.metaTags.keywords);
 
-        // Step 2: Translate to other languages
         const targetLanguages = locales.filter(l => l !== 'en');
         const fieldsToTranslate: ('metaTitle'|'metaDescription'|'keywords')[] = ['metaTitle', 'metaDescription', 'keywords'];
 
@@ -500,6 +496,17 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         }
     });
   }
+
+
+  const addItineraryDay = () => {
+    const emptyLocalized = locales.reduce((acc, lang) => ({...acc, [lang]: ''}), {});
+    const newDay: ItineraryItem = {
+      day: itineraryFields.length + 1,
+      title: emptyLocalized,
+      description: emptyLocalized,
+    };
+    appendItinerary(newDay as any);
+  };
 
 
   const requiredMarker = <span className="text-destructive">*</span>;

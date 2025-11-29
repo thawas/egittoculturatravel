@@ -57,7 +57,9 @@ const translateContentFlow = ai.defineFlow(
 Source Text:
 '''
 {{text}}
-'''`,
+'''
+
+Return ONLY the translated text, with no additional comments or explanations.`,
       model: googleAI.model('gemini-2.5-pro'),
     });
 
