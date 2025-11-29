@@ -136,12 +136,12 @@ export async function saveTourClient(tourData: Partial<Tour>, id?: string) {
     }
     if (typeof dataToSave.included === 'string') {
         dataToSave.included = dataToSave.included.split('\n').filter(s => s.trim() !== '');
-    } else {
+    } else if (!dataToSave.included) {
         dataToSave.included = [];
     }
     if (typeof dataToSave.notIncluded === 'string') {
         dataToSave.notIncluded = dataToSave.notIncluded.split('\n').filter(s => s.trim() !== '');
-    } else {
+    } else if (!dataToSave.notIncluded) {
         dataToSave.notIncluded = [];
     }
     
@@ -320,10 +320,9 @@ export async function updateUserRoleClient(uid: string, roleId: string) {
 
 export async function deleteUserClient(uid: string): Promise<void> {
     if (!uid) throw new Error("UID is required to delete a user.");
-    // This is a placeholder. Deleting a user from Auth requires Admin SDK,
-    // which should be done in a server action or cloud function.
+    // This action now requires server-side logic which is deprecated.
     // For now, we only delete the Firestore document.
-    // A cloud function could be triggered on user deletion from Auth to clean up this doc.
+    // A cloud function would be needed to delete the Auth user.
     console.warn("deleteUserClient only deletes the Firestore user profile, not the Auth user. A server-side implementation is needed for full deletion.");
     await deleteDocument('users', uid);
 }
@@ -746,3 +745,5 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
     return [];
   }
 }
+
+    

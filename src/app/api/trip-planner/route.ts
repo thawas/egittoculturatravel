@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from 'next/server';
 import { parseTripQueryFlow, architectTripFlow } from '@/ai/flows/trip-planner-flow';
 import { Tour } from '@/lib/definitions';
@@ -34,3 +35,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
+
+    

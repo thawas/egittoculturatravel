@@ -1,3 +1,4 @@
+
 'use server';
 
 import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content } from "./definitions";
@@ -365,3 +366,5 @@ export async function getHomePageData() {
         return { sliders: [], tours: [], posts: [], settings: null };
     }
 }
+
+    

@@ -130,6 +130,7 @@ export default function AISettingsPage() {
   useEffect(() => {
     startTransition(async () => {
       setLoading(true);
+      // USE CLIENT-SIDE getDocument
       const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
       if (settings) {
         form.reset({
