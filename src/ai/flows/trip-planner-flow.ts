@@ -78,7 +78,7 @@ export const parseTripQueryFlow = ai.defineFlow(
     const defaultParserPrompt = `You are a Travel Data Extraction Agent. Your goal is to extract travel details from unstructured user text into a strict JSON format.
 
 Rules:
-1.  **Analyze the user\'s input meticulously.**
+1.  **Analyze the user's input meticulously.**
 2.  **Map details to the JSON schema.**
 3.  **Duration:** If the user mentions "nights", calculate \`duration_days\` as nights + 1. If they mention "days", use that number directly. Prioritize "days" if both are mentioned.
 4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults. If specific numbers aren't given, make a reasonable guess (e.g., "family trip" might be 2 adults, 2 children).
@@ -203,3 +203,5 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
+
+    
