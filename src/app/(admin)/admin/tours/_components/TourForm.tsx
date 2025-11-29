@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useEffect, useState, useRef, useMemo, useTransition } from 'react';
@@ -296,9 +294,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     }
   };
   
-  const callAI = async (endpoint: string, action: string, payload: any) => {
+  const callAI = async (action: string, payload: any) => {
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch('/api/ai-content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, ...payload }),
@@ -335,7 +333,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
           }
 
           const targetLanguages = locales.filter(l => l !== sourceLang);
-          const result = await callAI('/api/ai-content', 'translate', { text, sourceLanguage: sourceLang, targetLanguages });
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
 
           if (result && result.translations) {
               for (const [lang, translatedText] of Object.entries(result.translations)) {
@@ -372,7 +370,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         });
         return;
       }
-      const result = await callAI('/api/ai-content', 'generate-description', {
+      const result = await callAI('generate-description', {
         context: { title, keywords },
       });
       if (result && result.description) {
@@ -393,7 +391,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         
         toast({ title: 'Generating SEO...', description: 'This may take a moment.'});
         
-        const enResult = await callAI('/api/ai-content', 'generate-meta-tags', { content, title });
+        const enResult = await callAI('generate-meta-tags', { content, title });
         if (!enResult || !enResult.metaTags) {
             toast({ variant: 'destructive', title: 'AI Error', description: 'Failed to generate SEO for English.'});
             return;
@@ -409,7 +407,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         for (const field of fieldsToTranslate) {
             const text = enResult.metaTags[field];
             if (text) {
-                const transResult = await callAI('/api/ai-content', 'translate', { text, sourceLanguage: 'en', targetLanguages });
+                const transResult = await callAI('translate', { text, sourceLanguage: 'en', targetLanguages });
                 if (transResult && transResult.translations) {
                     for (const [lang, translatedText] of Object.entries(transResult.translations)) {
                         form.setValue(`${field}.${lang}`, translatedText as string);
@@ -432,7 +430,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
       
       startTransition(async () => {
           toast({ title: 'Generating Itinerary...', description: 'AI is crafting the day-by-day plan. Please wait.'});
-          const result = await callAI('/api/ai-itinerary', 'generate-itinerary', { tourTitle, tourDuration, lang: 'en' });
+          const result = await callAI('generate-itinerary', { tourTitle, tourDuration, lang: 'en' });
           if (result && result.itinerary) {
               const newItinerary = result.itinerary.map((day: any) => ({
                   day: day.day,
@@ -470,8 +468,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             const descToTranslate = day.description?.[sourceLang];
 
             const [titleTranslations, descTranslations] = await Promise.all([
-                titleToTranslate ? callAI('/api/ai-content', 'translate', { text: titleToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null),
-                descToTranslate ? callAI('/api/ai-content', 'translate', { text: descToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null)
+                titleToTranslate ? callAI('translate', { text: titleToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null),
+                descToTranslate ? callAI('translate', { text: descToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null)
             ]);
 
             if (titleTranslations?.translations) {

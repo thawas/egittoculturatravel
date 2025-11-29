@@ -52,14 +52,15 @@ const translateContentFlow = ai.defineFlow(
             .describe('The translated text. Do not add any extra commentary.'),
         }),
       },
-      prompt: `You are a professional translator. Your tone must be professional but with a human feeling, suitable for a high-end travel agency. Translate the following text from '${sourceLanguage}' to '{{targetLanguage}}'. Ensure the translation is accurate, natural, and maintains the original tone.
+      prompt: `You are a professional translator. Your tone must be professional but with a human feeling, suitable for a high-end travel agency. Translate the following text from '${sourceLanguage}' to '{{targetLanguage}}'. 
+
+CRITICAL: Return ONLY the translated text. Do not add any extra comments, labels, or explanations like "Here is the translation:".
 
 Source Text:
 '''
 {{text}}
 '''
-
-Return ONLY the translated text, with no additional comments or explanations.`,
+`,
       model: googleAI.model('gemini-2.5-pro'),
     });
 
