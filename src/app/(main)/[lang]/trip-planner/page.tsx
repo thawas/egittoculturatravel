@@ -3,7 +3,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useParams, useRouter } from 'next/navigation';
-import { ArchitectOutput, ParserOutput } from '@/lib/definitions';
+import { ArchitectOutput, ParserOutput, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -20,6 +20,7 @@ import ItineraryBookingForm from './_components/ItineraryBookingForm';
 import ReactMarkdown from 'react-markdown';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { getToursClient } from '@/lib/client-data';
 
 type PlannerStage = 'parsing' | 'building' | 'generating' | 'displaying' | 'error';
 
@@ -37,6 +38,7 @@ function TripPlannerContent() {
   const [finalItinerary, setFinalItinerary] = useState<ArchitectOutput | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState('');
+  const [tours, setTours] = useState<Tour[]>([]);
 
   useEffect(() => {
     const q = searchParams.get('q');
@@ -48,6 +50,13 @@ function TripPlannerContent() {
         setStage('error');
     }
      setShareUrl(window.location.href);
+
+     // Fetch tours on component mount
+     getToursClient(true).then(setTours).catch(err => {
+        console.error("Failed to fetch tours:", err);
+        setErrorMessage("Could not load necessary tour data. Please try again.");
+        setStage('error');
+     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
@@ -74,13 +83,19 @@ function TripPlannerContent() {
   };
 
   const handleArchitectRequest = async (formData: any) => {
+    if (tours.length === 0) {
+        setErrorMessage("Tour data is not available yet. Please wait a moment and try again.");
+        setStage('error');
+        return;
+    }
+
     setStage('generating');
     setConfirmedRequest(formData);
     try {
       const response = await fetch('/api/trip-planner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'architect', formData, lang }),
+        body: JSON.stringify({ action: 'architect', formData, lang, tours }), // Pass tours to the API
       });
       if (!response.ok) {
         const errorData = await response.json();
@@ -272,5 +287,3 @@ export default function TripPlannerPage() {
         </Suspense>
     );
 }
-
-    

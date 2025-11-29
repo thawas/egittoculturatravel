@@ -1,12 +1,10 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { parseTripQueryFlow, architectTripFlow } from '@/ai/flows/trip-planner-flow';
-import { Tour } from '@/lib/definitions';
-import { getTours } from '@/lib/data'; // Correctly import from server-side data functions
 
 export async function POST(request: NextRequest) {
   try {
-    const { action, query, formData, lang } = await request.json();
+    const { action, query, formData, lang, tours } = await request.json();
     
 
     if (action === 'parse') {
@@ -17,11 +15,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ parsedData });
 
     } else if (action === 'architect') {
-      if (!formData) {
-        return NextResponse.json({ error: 'Missing required parameters: formData' }, { status: 400 });
+      if (!formData || !tours) {
+        return NextResponse.json({ error: 'Missing required parameters: formData, tours' }, { status: 400 });
       }
-      // Fetch tours on the server for the architect context
-      const tours = await getTours(true); 
+      // The tours are now passed from the client, so we don't need to fetch them here.
       const itinerary = await architectTripFlow({ formData, tours });
       return NextResponse.json({ itinerary });
 
@@ -35,5 +32,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
-
-    
