@@ -248,10 +248,15 @@ export default function ClientTourPage({ dictionary }: { dictionary: any }) {
             <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
               {itinerary.sort((a,b) => a.day - b.day).map((day, index) => (
                 <AccordionItem value={`item-${index}`} key={day.day}>
-                  <AccordionTrigger className="text-xl font-medium">
-                    {`Day ${day.day}: ${day.title?.[lang] || day.title?.['en']}`}
+                  <AccordionTrigger className="text-xl font-bold hover:no-underline">
+                     <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                            {day.day}
+                        </span>
+                        <span>{day.title?.[lang] || day.title?.['en']}</span>
+                     </div>
                   </AccordionTrigger>
-                  <AccordionContent>
+                  <AccordionContent className="pl-16 pt-4">
                     <div className="prose dark:prose-invert max-w-full">
                         <ReactMarkdown>
                           {day.description?.[lang] || day.description?.['en'] || ''}
