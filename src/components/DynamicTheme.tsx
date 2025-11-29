@@ -86,6 +86,20 @@ export const DynamicTheme = () => {
     }, []);
 
     useEffect(() => {
+        if (settings) {
+            // Update document title
+            if (settings.siteName) {
+                document.title = settings.siteName;
+            }
+            // Update favicon
+            const favicon = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
+            if (favicon && settings.faviconUrl) {
+                favicon.href = settings.faviconUrl;
+            }
+        }
+    }, [settings]);
+
+    useEffect(() => {
         if (localizationConfig && lang) {
             const langConfig = localizationConfig.languages.find(l => l.code === lang);
             const direction = langConfig?.direction || 'ltr';

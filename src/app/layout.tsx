@@ -8,36 +8,15 @@ import { CurrencyProvider } from '@/context/CurrencyContext';
 import React from 'react';
 import { BodyFontManager } from '@/components/BodyFontManager';
 import VisitTracker from '@/components/VisitTracker';
-import { getSiteSettings } from '@/lib/data';
 
-type Props = {
-  params: { lang: Locale };
+// Static metadata as a fallback. Dynamic values are handled by DynamicTheme.tsx
+export const metadata: Metadata = {
+  title: 'Egitto Cultura Travel',
+  description: 'Your expert travel agency for tours in Egypt.',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
-
-// Remove the server-side data fetching from generateMetadata to prevent build errors.
-// The dynamic title and favicon are handled on the client-side via DynamicTheme and useEffect.
-export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
-  // Static fallback metadata
-  const siteName = "Egitto Cultura Travel";
-  const description = "Your expert travel agency for tours in Egypt.";
-  const logoUrl = "https://egittoculturatravel.com/wp-content/uploads/2025/03/Logo-WIDE.png";
-  const faviconUrl = '/favicon.ico';
-  
-  const previousImages = (await parent).openGraph?.images || [];
-
-  return {
-    title: siteName,
-    description: description,
-    icons: {
-      icon: faviconUrl,
-    },
-    openGraph: {
-      title: siteName,
-      description: description,
-      images: [logoUrl, ...previousImages],
-    },
-  };
-}
 
 export async function generateStaticParams() {
     return i18n.locales.map((locale) => ({ lang: locale }));
