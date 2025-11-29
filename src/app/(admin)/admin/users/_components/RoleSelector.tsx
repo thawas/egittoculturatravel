@@ -11,6 +11,7 @@ import {
 import { updateUserRoleClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { UserProfile, Role } from '@/lib/definitions';
+import { useFirebase } from '@/firebase';
 
 interface RoleSelectorProps {
   user: UserProfile;
@@ -18,9 +19,15 @@ interface RoleSelectorProps {
   onRoleChange: () => void;
 }
 
+const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
+
 export default function RoleSelector({ user, roles, onRoleChange }: RoleSelectorProps) {
   const [isPending, startTransition] = useTransition();
   const [currentRoleId, setCurrentRoleId] = useState(user.roleId || 'customer');
+  const { user: currentUser } = useFirebase();
+
+  const isSuperAdmin = currentUser?.email === SUPER_ADMIN_EMAIL;
+  const isTargetSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
 
   const handleRoleChange = (newRoleId: string) => {
     if (newRoleId === currentRoleId || !user.uid) return;
@@ -60,7 +67,7 @@ export default function RoleSelector({ user, roles, onRoleChange }: RoleSelector
     <Select
       value={currentRoleId}
       onValueChange={handleRoleChange}
-      disabled={isPending || user.roleId === 'admin'}
+      disabled={isPending || !isSuperAdmin}
     >
       <SelectTrigger className="w-[180px]">
         <SelectValue placeholder="Select a role" />

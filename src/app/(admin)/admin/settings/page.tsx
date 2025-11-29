@@ -160,28 +160,6 @@ export default function AdminSettingsPage() {
             />
         )
     }
-    if (type === 'color') {
-        return (
-             <FormField
-                key={name}
-                control={form.control}
-                name={name}
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>{label}</FormLabel>
-                        <FormControl>
-                            <div className="flex items-center gap-2">
-                                <Input type="color" {...field} className="w-12 h-10 p-1" value={field.value || ''}/>
-                                <Input type="text" {...field} placeholder="#FFFFFF" value={field.value || ''} />
-                            </div>
-                        </FormControl>
-                        {description && <FormDescription>{description}</FormDescription>}
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-        )
-    }
      if (type === 'switch') {
           return (
             <FormField
@@ -285,7 +263,7 @@ export default function AdminSettingsPage() {
       )
   }
 
-  const fieldLabels: Record<keyof Omit<SettingsFormValues, 'aiTripTitle' | 'aiTripDescription' | 'aiTripImageUrl'>, string> = {
+  const fieldLabels: Record<keyof Omit<SettingsFormValues, 'aiTripTitle' | 'aiTripDescription' | 'aiTripImageUrl' | 'primaryColor' | 'secondaryColor' | 'accentColor' | 'backgroundColor' | 'foregroundColor' | 'headerBackgroundColor' | 'headerFontColor' | 'topbarBackgroundColor' | 'topbarFontColor' | 'footerBackgroundColor' | 'footerFontColor'>, string> = {
     siteName: "Site Name",
     metaDescription: "Site Meta Description",
     displaySiteName: "Display Site Name in Header",
@@ -298,17 +276,6 @@ export default function AdminSettingsPage() {
     address: "Address",
     defaultLanguage: "Default Language",
     defaultCurrency: "Default Currency",
-    headerBackgroundColor: "Header Background Color",
-    headerFontColor: "Header Font Color",
-    topbarBackgroundColor: "Top Bar Background Color",
-    topbarFontColor: "Top Bar Font Color",
-    footerBackgroundColor: "Footer Background Color",
-    footerFontColor: "Footer Font Color",
-    primaryColor: "Primary Color",
-    secondaryColor: "Secondary Color",
-    accentColor: "Accent Color",
-    backgroundColor: "Site Background Color",
-    foregroundColor: "Site Foreground (Text) Color",
     socialFacebook: "Facebook URL",
     socialInstagram: "Instagram URL",
     socialTwitter: "Twitter URL",
@@ -361,22 +328,6 @@ export default function AdminSettingsPage() {
                 {renderField('contactEmail', fieldLabels.contactEmail, 'email')}
                 {renderField('contactPhone', fieldLabels.contactPhone, 'tel')}
                 {renderField('address', fieldLabels.address)}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader><CardTitle>Theme Colors</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {renderField('primaryColor', fieldLabels.primaryColor, 'color')}
-                {renderField('secondaryColor', fieldLabels.secondaryColor, 'color')}
-                {renderField('accentColor', fieldLabels.accentColor, 'color')}
-                {renderField('backgroundColor', fieldLabels.backgroundColor, 'color')}
-                {renderField('foregroundColor', fieldLabels.foregroundColor, 'color')}
-                {renderField('headerBackgroundColor', fieldLabels.headerBackgroundColor, 'color')}
-                {renderField('headerFontColor', fieldLabels.headerFontColor, 'color')}
-                {renderField('topbarBackgroundColor', fieldLabels.topbarBackgroundColor, 'color')}
-                {renderField('topbarFontColor', fieldLabels.topbarFontColor, 'color')}
-                {renderField('footerBackgroundColor', fieldLabels.footerBackgroundColor, 'color')}
-                {renderField('footerFontColor', fieldLabels.footerFontColor, 'color')}
             </CardContent>
           </Card>
            <Card>
@@ -451,5 +402,3 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
-
-    

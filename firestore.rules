@@ -4,10 +4,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
+    function isSuperAdmin() {
+      return request.auth.token.email == 'thawas@gmail.com';
+    }
+
     function isAdmin() {
       return request.auth != null && (
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roleId == 'admin' ||
-        request.auth.token.email == 'thawas@gmail.com'
+        isSuperAdmin()
       );
     }
 
@@ -87,11 +91,20 @@ service cloud.firestore {
 
     // User-specific rules
     match /users/{userId} {
-      // Allow a user to read/write their own document
-      // OR allow an admin to read/write any user document
-      allow read, write: if request.auth != null && (
+      // Allow a user to read their own document
+      // Allow an admin to read any user document (except super admin)
+      allow read: if request.auth != null && (
           request.auth.uid == userId ||
           isAdmin()
+      );
+      
+      // Super admin can write to any user document
+      // Admin can write to any non-admin document
+      // Users can write to their own document
+      allow write: if request.auth != null && (
+          isSuperAdmin() ||
+          (isAdmin() && get(/databases/$(database)/documents/users/$(userId)).data.roleId != 'admin') ||
+          request.auth.uid == userId
       );
       
       // Admins should be able to list all users

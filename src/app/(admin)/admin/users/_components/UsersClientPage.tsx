@@ -19,6 +19,9 @@ import {
 import { ShieldCheck, Edit, User, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { allAdminSections } from '../../roles/_components/RoleForm';
+import { useFirebase } from '@/firebase';
+
+const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
 
 const staticRolesForInfo = [
     { name: 'Admin', description: 'Full access to all sections, including site settings, user management, and localization.', icon: ShieldCheck, permissions: ['all'] },
@@ -30,6 +33,7 @@ export default function UsersClientPage() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
+  const { user: currentUser } = useFirebase();
 
   const fetchData = () => {
     startTransition(async () => {
@@ -39,7 +43,13 @@ export default function UsersClientPage() {
           getUsersClient(),
           getRolesClient()
         ]);
-        setUsers(allUsers);
+        
+        // If the current user is not the super admin, filter the super admin out of the list
+        const filteredUsers = currentUser?.email === SUPER_ADMIN_EMAIL 
+            ? allUsers
+            : allUsers.filter(u => u.email !== SUPER_ADMIN_EMAIL);
+            
+        setUsers(filteredUsers);
         setRoles(allRoles.filter(r => r.isActive));
       } catch (error) {
         toast({
@@ -54,8 +64,11 @@ export default function UsersClientPage() {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (currentUser) {
+        fetchData();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser]);
 
   const getPermissionLabel = (permissionId: string) => {
     const section = allAdminSections.find(s => s.id === permissionId);
