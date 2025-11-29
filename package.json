@@ -60,7 +60,6 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "baseline-browser-mapping": "latest",
     "@types/negotiator": "^0.6.3",
     "@types/node": "^20",
     "@types/react": "^18",
