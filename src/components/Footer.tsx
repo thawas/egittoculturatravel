@@ -18,6 +18,7 @@ import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
 import { Locale, i18n } from "@/i18n-config";
 import { useDictionary } from "@/context/DictionaryContext";
+import React from 'react';
 
 
 const formSchema = z.object({
@@ -52,14 +53,11 @@ export const Footer = ({ lang }: { lang: Locale }) => {
   }, []);
 
   const childCategories = useMemo(() => {
-    const children: Category[] = [];
-    categories.forEach(cat => {
-      if (cat.parentId) {
-        children.push(cat);
-      }
-    });
-    return children.sort((a,b) => (a.name?.[lang] || a.name?.['en'] || '').localeCompare(b.name?.[lang] || b.name?.['en'] || ''));
+    return categories
+      .filter(cat => cat.parentId)
+      .sort((a,b) => (a.name?.[lang] || a.name?.['en'] || '').localeCompare(b.name?.[lang] || b.name?.['en'] || ''));
   }, [categories, lang]);
+
 
   const getLinkPath = (href: string) => {
     const currentLang = lang || i18n.defaultLocale;
@@ -141,9 +139,9 @@ export const Footer = ({ lang }: { lang: Locale }) => {
                 </ul>
             </div>
 
-             {/* Column 3: Tour Types */}
+             {/* Column 3: Activities */}
             <div>
-                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.activities.title || 'Tour Types'}</h3>
+                 <h3 className="font-bold text-white mb-4 uppercase">{dictionary.footer.activities.title || 'Activities'}</h3>
                  <ul className="space-y-2">
                     {childCategories.map(childCat => (
                         <li key={childCat.id}>
