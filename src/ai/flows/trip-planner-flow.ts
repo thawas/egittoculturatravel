@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A trip planning AI agent with two main functions: parsing user input and building an itinerary.
@@ -203,5 +202,3 @@ User's Verified Preferences (Your Input):
     return output;
   }
 );
-
-    
