@@ -20,12 +20,16 @@ import { getSiteSettingsClient, saveSiteSettingsClient } from '@/lib/client-data
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Cog, Paintbrush } from 'lucide-react';
+import { Cog, Paintbrush, Type } from 'lucide-react';
 
 const formSchema = z.object({
   adminTheme: z.object({
     accentColor: z.string().optional(),
     accentForegroundColor: z.string().optional(),
+    backgroundColor: z.string().optional(),
+    foregroundColor: z.string().optional(),
+    buttonColor: z.string().optional(),
+    buttonTextColor: z.string().optional(),
   }).optional(),
 });
 
@@ -39,8 +43,12 @@ export default function AdminBackendThemePage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       adminTheme: {
-        accentColor: '#c38846', // Default accent
-        accentForegroundColor: '#fafafa', // Default accent foreground
+        accentColor: '#c38846',
+        accentForegroundColor: '#fafafa',
+        backgroundColor: '',
+        foregroundColor: '',
+        buttonColor: '',
+        buttonTextColor: '',
       }
     },
   });
@@ -68,7 +76,7 @@ export default function AdminBackendThemePage() {
         } catch (error) {
           console.error(error);
           toast({
-            variant: 'destructive',
+            variant: "destructive",
             title: 'Error',
             description: 'Failed to save backend theme settings.',
           });
@@ -76,11 +84,11 @@ export default function AdminBackendThemePage() {
     });
   };
 
-  const renderColorField = (name: "adminTheme.accentColor" | "adminTheme.accentForegroundColor", label: string) => (
+  const renderColorField = (name: keyof NonNullable<ThemeFormValues['adminTheme']>, label: string) => (
     <FormField
         key={name}
         control={form.control}
-        name={name}
+        name={`adminTheme.${name}`}
         render={({ field }) => (
             <FormItem>
                 <FormLabel>{label}</FormLabel>
@@ -98,8 +106,9 @@ export default function AdminBackendThemePage() {
   
   if (loading) {
       return (
-        <div className="container mx-auto py-8 w-full">
+        <div className="container mx-auto py-8 w-full space-y-8">
             <Skeleton className="h-10 w-1/2 mb-8" />
+            <Skeleton className="h-64 w-full" />
             <Skeleton className="h-64 w-full" />
         </div>
       )
@@ -119,13 +128,48 @@ export default function AdminBackendThemePage() {
             <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Admin Panel Colors</CardTitle>
-                <CardDescription>Define the branding for the admin dashboard.</CardDescription>
+                <CardDescription>Define the branding for the admin dashboard. Leave fields empty to use system defaults.</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {renderColorField('adminTheme.accentColor', 'Accent Color')}
-                {renderColorField('adminTheme.accentForegroundColor', 'Accent Foreground (Text)')}
+            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {renderColorField('accentColor', 'Accent Color')}
+                {renderColorField('accentForegroundColor', 'Accent Foreground (Text)')}
+                {renderColorField('backgroundColor', 'Background Color')}
+                {renderColorField('foregroundColor', 'Foreground (Text)')}
+                {renderColorField('buttonColor', 'Button Color')}
+                {renderColorField('buttonTextColor', 'Button Text Color')}
             </CardContent>
             </Card>
+
+             <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" /> Typography</CardTitle>
+              <CardDescription>Preview of the admin panel's typography styles.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="prose dark:prose-invert font-sans">
+                    <h3>Latin Font (System Default)</h3>
+                    <h1>H1: The quick brown fox jumps over the lazy dog</h1>
+                    <h2>H2: The quick brown fox jumps over the lazy dog</h2>
+                    <h3>H3: The quick brown fox jumps over the lazy dog</h3>
+                    <h4>H4: The quick brown fox jumps over the lazy dog</h4>
+                    <h5>H5: The quick brown fox jumps over the lazy dog</h5>
+                    <h6>H6: The quick brown fox jumps over the lazy dog</h6>
+                    <p>P: The quick brown fox jumps over the lazy dog. A paragraph for testing body text rendering.</p>
+                </div>
+                <div className="prose dark:prose-invert font-almarai" dir="rtl">
+                    <h3>Arabic Font (Almarai)</h3>
+                    <h1>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h1>
+                    <h2>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h2>
+                    <h3>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h2>
+                    <h4>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h4>
+                    <h5>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h5>
+                    <h6>جملة اختبار: القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ</h6>
+                    <p>فقرة لاختبار عرض النص الأساسي. القِطُّ البُنِّيُّ السَّرِيعُ يَقْفِزُ فَوْقَ الْكَلْبِ الْكَسُولِ.</p>
+                </div>
+            </CardContent>
+          </Card>
+
+
              <Button type="submit" disabled={isPending}>
                 {isPending ? 'Saving...' : 'Save Backend Theme'}
             </Button>
@@ -134,3 +178,5 @@ export default function AdminBackendThemePage() {
     </div>
   );
 }
+
+    

@@ -11,7 +11,7 @@ import { ai } from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { AIPromptSettings } from '@/lib/definitions';
-import { getDocument } from '@/lib/data'; // USE SERVER-SIDE
+import { getDocument, getTours } from '@/lib/data'; // USE SERVER-SIDE
 import { ItineraryDay, Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 
@@ -80,7 +80,7 @@ export const parseTripQueryFlow = ai.defineFlow(
 Rules:
 1.  **Analyze the user's input meticulously.**
 2.  **Map details to the JSON schema.**
-3.  **Duration Calculation (CRITICAL):** Your primary goal is to find the **total number of nights**. Sum all nights mentioned (e.g., "3 nights in Cairo and 4 nights on a cruise" means a total of 7 nights). Once you have the total number of nights, calculate \`duration_days\` as **total nights + 1**. If the user only mentions "days" (e.g., "a 7-day trip"), use that number directly for \`duration_days\`.
+3.  **Duration Calculation (CRITICAL):** Your primary goal is to determine the total number of nights and then calculate the days. First, find and sum all "nights" mentioned (e.g., "3 nights in Cairo and 4 nights on a cruise" means a total of 7 nights). Then, set \`duration_days\` as **total nights + 1**. If the user only mentions "days" (e.g., "a 7-day trip"), use that number directly for \`duration_days\`.
 4.  **Travelers:** Identify the number of adults and children. If it says "me and my wife and 2 kids", that is 2 adults and 2 children. "a couple" is 2 adults. If specific numbers aren't given, make a reasonable guess (e.g., "family trip" might be 2 adults, 2 children).
 5.  **Missing Information:** Use "null" for any field you cannot determine. Do NOT guess or hallucinate.
 6.  **Vague Dates:** If the user mentions a vague time (e.g., "Next Summer"), estimate the month based on the current date (Assume current date is {{current_date}}).
@@ -153,8 +153,15 @@ Core Instructions:
 4.  **Personalization:** Prioritize the user's specific "Interests" tags. If they mention 'history', emphasize historical sites. If they mention 'adventure', include activities like desert safaris.
 5.  **Structured Output:** Return the response in the strictly structured JSON format specified below. This is crucial for the frontend to render the itinerary correctly.
 
+**Verification Step (MANDATORY):**
+Before producing the final JSON, review your generated plan against the user's request.
+- Does the number of days in the \`itinerary\` array EXACTLY match the \`duration_days\` in the user's preferences?
+- Have you incorporated the user's "interests"?
+- Are the suggested activities feasible and based on the provided tour list?
+- Is the entire output in the requested language: **{{lang}}**?
+**You must correct any discrepancies before finalizing the output.**
+
 Available Tours (Your Primary Resource):
-This list contains the tours offered by Egitto Cultura Travel. Your job is to intelligently integrate these into the user's itinerary.
 {{JSON_FROM_USER_FORM.available_tours_for_reference}}
 
 User's Verified Preferences (Your Input):
