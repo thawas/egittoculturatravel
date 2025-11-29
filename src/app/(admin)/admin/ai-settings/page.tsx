@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -98,9 +97,8 @@ const formSchema = z.object({
 type AISettingsFormValues = z.infer<typeof formSchema>;
 
 const availableModels = [
-    { id: 'gemini-1.5-pro-latest', name: 'Gemini 1.5 Pro (Recommended)' },
-    { id: 'gemini-pro', name: 'Gemini Pro' },
-    { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash (Fast)' },
+    { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
+    { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
 ];
 
 export default function AISettingsPage() {
@@ -111,9 +109,9 @@ export default function AISettingsPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
         isEnabled: true,
-        parserModel: 'gemini-1.5-flash-latest',
+        parserModel: 'gemini-2.5-flash',
         parserPrompt: defaultParserPrompt,
-        architectModel: 'gemini-1.5-pro-latest',
+        architectModel: 'gemini-2.5-pro',
         architectPrompt: defaultArchitectPrompt,
     },
   });
@@ -125,9 +123,9 @@ export default function AISettingsPage() {
       if (settings) {
         form.reset({
             isEnabled: settings.isEnabled ?? true,
-            parserModel: settings.parserModel || 'gemini-1.5-flash-latest',
+            parserModel: settings.parserModel || 'gemini-2.5-flash',
             parserPrompt: settings.parserPrompt || defaultParserPrompt,
-            architectModel: settings.architectModel || 'gemini-1.5-pro-latest',
+            architectModel: settings.architectModel || 'gemini-2.5-pro',
             architectPrompt: settings.architectPrompt || defaultArchitectPrompt,
         });
       }
@@ -306,5 +304,3 @@ export default function AISettingsPage() {
     </div>
   );
 }
-
-    

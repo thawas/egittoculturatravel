@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
@@ -10,6 +9,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Sparkles } from 'lucide-react';
 
 async function generateItineraryOnClient(
   query: string,
@@ -84,12 +90,12 @@ function TripPlannerContent() {
   if (loading) {
     return (
       <div className="container mx-auto py-12 px-4 max-w-4xl">
-        <h1 className="text-3xl font-bold mb-4">Your Custom Itinerary</h1>
+        <Skeleton className="h-12 w-3/4 mb-4" />
+        <Skeleton className="h-6 w-full mb-8" />
         <div className="space-y-4">
-          <Skeleton className="h-8 w-1/2" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-8 w-1/3" />
-          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
         </div>
       </div>
     );
@@ -98,8 +104,11 @@ function TripPlannerContent() {
   if (result?.error) {
     return (
       <div className="container mx-auto py-12 px-4 max-w-4xl text-center">
-        <h1 className="text-3xl font-bold mb-4">Your Custom Itinerary</h1>
-        <p className="text-destructive">{result.error}</p>
+        <h1 className="text-3xl font-bold mb-4">Trip Planner</h1>
+        <p className="text-destructive bg-destructive/10 p-4 rounded-md">{result.error}</p>
+         <Button asChild className="mt-8">
+          <Link href={`/${lang}`}>Return Home</Link>
+        </Button>
       </div>
     );
   }
@@ -121,22 +130,33 @@ function TripPlannerContent() {
   return (
     <div className="container mx-auto py-12 px-4 max-w-4xl">
         <div className="prose dark:prose-invert max-w-full">
-            <h1 className="text-4xl font-bold mb-4">{title}</h1>
-            <p className="text-lg text-muted-foreground">{description}</p>
-            <hr className="my-8" />
-            {days.map((day, index) => (
-                <div key={index} className="mb-8">
-                    <h2 className="text-2xl font-semibold border-b-2 border-primary pb-2 mb-4">
-                        Day {day.day}: {day.title}
-                    </h2>
-                    <ReactMarkdown>{day.description}</ReactMarkdown>
-                    {day.tourSuggestions && day.tourSuggestions.length > 0 && (
-                        <div className="mt-4 p-4 bg-muted rounded-lg">
-                            <h4 className="font-semibold mb-2">Suggested Tours:</h4>
+            <div className="text-center mb-12">
+                 <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl mb-4 bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+                    {title}
+                </h1>
+                <p className="text-xl text-muted-foreground">{description}</p>
+            </div>
+
+            <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+              {days.map((day, index) => (
+                <AccordionItem value={`item-${index}`} key={day.day}>
+                  <AccordionTrigger className="text-2xl font-bold hover:no-underline">
+                     <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                            {day.day}
+                        </span>
+                        <span>{day.title}</span>
+                     </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pl-16 pt-4">
+                    <ReactMarkdown className="text-base leading-relaxed">{day.description}</ReactMarkdown>
+                     {day.tourSuggestions && day.tourSuggestions.length > 0 && (
+                        <div className="mt-6 p-4 bg-muted/50 rounded-lg border">
+                            <h4 className="font-semibold mb-3 flex items-center gap-2 text-primary"><Sparkles className="h-5 w-5" /> Suggested Tours for this Day:</h4>
                             <ul className="list-disc pl-5 space-y-2">
                                 {day.tourSuggestions.map(tour => (
                                     <li key={tour.slug}>
-                                        <Link href={`/${lang}/tours/${tour.slug}`} className="text-primary hover:underline font-medium">
+                                        <Link href={`/${lang}/tours/${tour.slug}`} className="text-foreground hover:underline font-medium">
                                             {tour.title}
                                         </Link>
                                     </li>
@@ -144,8 +164,10 @@ function TripPlannerContent() {
                             </ul>
                         </div>
                     )}
-                </div>
-            ))}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
         </div>
     </div>
   );
@@ -154,7 +176,12 @@ function TripPlannerContent() {
 
 export default function TripPlannerPage() {
     return (
-        <Suspense fallback={<div className="container mx-auto py-12 px-4 max-w-4xl"><h1 className="text-3xl font-bold mb-4">Loading...</h1></div>}>
+        <Suspense fallback={
+            <div className="container mx-auto py-12 px-4 max-w-4xl">
+                 <Skeleton className="h-12 w-3/4 mb-4" />
+                 <Skeleton className="h-6 w-full mb-8" />
+            </div>
+        }>
             <TripPlannerContent />
         </Suspense>
     );

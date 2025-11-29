@@ -1,10 +1,10 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { ai } from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
-import { ItineraryDay, Tour } from '@/lib/definitions';
+import { ItineraryDay, Tour, AIPromptSettings } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
+import { getDocument } from '@/lib/client-data';
 
 const ItinerarySuggestionSchema = z.object({
   title: z.string().describe('A catchy, descriptive title for the entire trip plan. Example: "A 3-Day Historical Journey Through Cairo"'),
@@ -17,31 +17,36 @@ const ItinerarySuggestionSchema = z.object({
   })).describe('An array of daily itinerary plans.')
 });
 
+async function getAiSettings(): Promise<AIPromptSettings> {
+    const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
+    if (!settings?.architectModel || !settings?.architectPrompt || !settings.isEnabled) {
+        throw new Error("AI Trip Planner is not configured or is disabled.");
+    }
+    return settings;
+}
+
 // This is the main function that will be called by our API route
 async function generateItinerary(
   query: string,
   lang: Locale,
   tours: Tour[]
 ) {
+  const aiSettings = await getAiSettings();
+  
   const tourList = tours
     .map(tour => `- Slug: "${tour.slug?.[lang] || tour.slug?.['en']}", Title: "${tour.title?.[lang] || tour.title?.['en']}", Description: "${(tour.description?.[lang] || tour.description?.['en'])?.substring(0, 150)}..."`)
     .join('\n');
+    
+  const finalJsonFromUserForm = JSON.stringify({
+    request: query,
+    language: lang,
+    available_tours: tourList
+  }, null, 2);
 
-  const prompt = `
-    You are a tour planner for a travel agency in Egypt. Your task is to create a custom travel itinerary based on a user's request.
-    The user's request is: "${query}"
-    The response should be in ${lang}.
-
-    Here is a list of available tours you can suggest. Use their slugs to reference them:
-    ${tourList}
-
-    Based on the user's query, create a coherent, day-by-day itinerary.
-    For each day, provide a title and a detailed description of activities.
-    If any of the available tours are a good match for a day's activities, include their slugs in the 'tourSlugs' array for that day. Do NOT invent slugs; only use the ones from the provided list.
-  `;
+  const prompt = aiSettings.architectPrompt?.replace('{{JSON_FROM_USER_FORM}}', finalJsonFromUserForm) || '';
 
   const llmResponse = await ai.generate({
-    model: googleAI.model('gemini-pro'),
+    model: googleAI.model(aiSettings.architectModel!),
     prompt: prompt,
     output: {
       schema: ItinerarySuggestionSchema,
