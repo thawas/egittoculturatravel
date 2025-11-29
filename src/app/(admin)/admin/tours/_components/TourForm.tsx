@@ -300,7 +300,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     }
   }
 
-  const handleTranslate = async (fieldName: 'title' | 'description' | 'metaTitle' | 'metaDescription' | 'keywords' | `itinerary.${number}.${'title'|'description'}`, sourceLang: string, dayIndex?: number) => {
+  const handleTranslate = async (fieldName: 'title' | 'description' | 'slug' | 'metaTitle' | 'metaDescription' | 'keywords' | `itinerary.${number}.${'title'|'description'}`, sourceLang: string, dayIndex?: number) => {
       startTransition(async () => {
           let text;
           if(fieldName.startsWith('itinerary')) {
@@ -428,7 +428,13 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                             name={`slug.${lang.code}` as const}
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Slug ({lang.name})</FormLabel>
+                                    <div className="flex items-center justify-between">
+                                        <FormLabel>Slug ({lang.name})</FormLabel>
+                                         <Tooltip>
+                                            <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('slug', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                            <TooltipContent><p>Translate this slug to all other languages</p></TooltipContent>
+                                        </Tooltip>
+                                    </div>
                                     <FormControl>
                                         <Input
                                             placeholder={`tour-slug-in-${lang.name}`}
