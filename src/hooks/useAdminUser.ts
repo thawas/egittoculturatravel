@@ -65,7 +65,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
             email: user.email!,
             displayName: user.displayName || user.email!,
             photoURL: user.photoURL || '',
-            roleId: 'customer', // Default role for new users
+            roleId: isUserSuperAdmin ? 'admin' : 'customer',
           };
           await saveUserClient(newUserProfile);
           userProfile = newUserProfile;
@@ -73,51 +73,39 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         
         setProfile(userProfile);
 
-        // Handle role and permissions
-        const roleId = userProfile.roleId || 'customer';
+        const roleId = userProfile.roleId || (isUserSuperAdmin ? 'admin' : 'customer');
         
         if (isUserSuperAdmin) {
             setRole('admin');
-            // Super admin has all permissions implicitly
             setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
         } else if (roleId === 'admin') {
             setRole('admin');
             const adminRoleDoc = await getDoc(doc(firestore, 'roles', 'admin'));
             if (adminRoleDoc.exists()) {
                 const roleData = adminRoleDoc.data() as Role;
-                // If admin role has specific permissions set, use them. Otherwise, grant all.
-                if (roleData.permissions && roleData.permissions.length > 0) {
-                     setPermissions(roleData.permissions);
-                } else {
-                     setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
-                }
+                setPermissions(roleData.permissions && roleData.permissions.length > 0 ? roleData.permissions : ['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
             } else {
                  setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
             }
-        } else if (roleId === 'customer') {
-            setRole('customer');
-            setPermissions([]);
-        } else {
-            // It's a custom role, fetch its permissions
+        } else if (roleId !== 'customer') {
             const roleDocRef = doc(firestore, 'roles', roleId);
             const roleDocSnap = await getDoc(roleDocRef);
             if (roleDocSnap.exists()) {
                 const roleData = roleDocSnap.data() as Role;
-                setRole(roleData.name); // Use the name from the role document
-                if (roleData.isActive) {
-                    setPermissions(roleData.permissions);
-                } else {
-                    setPermissions([]);
-                }
+                setRole(roleData.name);
+                setPermissions(roleData.isActive ? roleData.permissions : []);
             } else {
-                 setRole('customer'); // Role not found
+                 setRole('customer');
                  setPermissions([]);
             }
+        } else {
+            setRole('customer');
+            setPermissions([]);
         }
 
       } catch (error) {
         console.error("Error checking authorization status:", error);
-        setRole('customer'); // Default to customer on error
+        setRole('customer');
         setPermissions([]);
       } finally {
         setLoading(false);
@@ -127,7 +115,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
     checkAuthStatus();
   }, [user, authLoading]);
   
-  const isAuthorized = isSuperAdmin || (role !== null && role !== 'customer' && permissions.length > 0);
+  const isAuthorized = isSuperAdmin || (!!role && role !== 'customer' && permissions.length > 0);
   
   return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin, profile, user };
 }

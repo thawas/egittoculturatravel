@@ -170,7 +170,6 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
         if (isSuperAdmin) return true; // Super Admin sees everything
         if (section.href === '/admin') return true; // Dashboard is always visible
         
-        // This handles nested routes like /admin/gallery/albums and base routes like /admin/tours
         const hasPermission = permissions.some(p => section.href.startsWith(p));
         return hasPermission;
     });
@@ -277,27 +276,23 @@ export default function ClientAdminLayout({
     if (isLoading) {
       return; // Wait until all loading is complete
     }
-
-    const publicAdminRoutes = ['/admin/login', '/admin/not-authorized'];
-
-    if (!user && !publicAdminRoutes.includes(pathname)) {
+  
+    const isPublicAdminRoute = pathname === '/admin/login' || pathname === '/admin/not-authorized';
+  
+    if (!user && !isPublicAdminRoute) {
       router.replace('/admin/login');
       return;
     }
-    
+  
     if (user) {
-        if (isAuthorized && publicAdminRoutes.includes(pathname)) {
-            router.replace('/admin');
-            return;
+      if (isAuthorized) {
+        if (isPublicAdminRoute) {
+          router.replace('/admin');
+          return;
         }
-        if (!isAuthorized && !publicAdminRoutes.includes(pathname)) {
-             router.replace('/admin/not-authorized');
-             return;
-        }
-        
-        // New permission check for non-super-admin users
-        if (!isSuperAdmin && !publicAdminRoutes.includes(pathname) && pathname !== '/admin') {
-            const hasAccess = permissions.some(p => pathname.startsWith(p));
+        // User is authorized and on a protected route, check specific permissions
+        if (!isSuperAdmin && pathname !== '/admin') {
+           const hasAccess = permissions.some(p => pathname.startsWith(p));
             if (!hasAccess) {
                 toast({
                     variant: 'destructive',
@@ -307,9 +302,15 @@ export default function ClientAdminLayout({
                 router.replace('/admin');
             }
         }
+      } else {
+        // User is logged in but not authorized
+        if (!isPublicAdminRoute) {
+          router.replace('/admin/not-authorized');
+        }
+      }
     }
-
-  }, [user, isAuthorized, isLoading, router, pathname, role, permissions, toast, isSuperAdmin]);
+  
+  }, [user, isAuthorized, isLoading, router, pathname, permissions, isSuperAdmin, toast]);
 
   if (isLoading) {
      return (
@@ -325,7 +326,9 @@ export default function ClientAdminLayout({
     return <>{children}</>;
   }
 
-  if (!isAuthorized) {
+  // If we are still loading, or user is not authorized and not on a public route, show loading.
+  // This prevents brief flashes of the admin dashboard before redirection.
+  if (isLoading || !isAuthorized) {
     return (
        <div className="flex h-screen w-full items-center justify-center">
          <Loader className="animate-spin" />
