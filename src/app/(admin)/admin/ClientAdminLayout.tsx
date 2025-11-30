@@ -265,8 +265,7 @@ const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     );
 };
 
-// This component now contains the logic that needs to run on every navigation
-const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
+const AdminPageManager = memo(({ children }: { children: React.ReactNode }) => {
   const { user, loading: authLoading } = useFirebase();
   const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
   const router = useRouter();
@@ -275,9 +274,7 @@ const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
   const isLoading = authLoading || roleLoading;
 
   useEffect(() => {
-    if (isLoading) {
-      return; // Wait until all loading is complete
-    }
+    if (isLoading) return;
   
     const isPublicAdminRoute = pathname === '/admin/login' || pathname === '/admin/not-authorized';
   
@@ -292,7 +289,6 @@ const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
           router.replace('/admin');
           return;
         }
-        // User is authorized and on a protected route, check specific permissions
         if (!isSuperAdmin && pathname !== '/admin') {
            const hasAccess = permissions.some(p => pathname.startsWith(p));
             if (!hasAccess) {
@@ -305,13 +301,11 @@ const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
             }
         }
       } else {
-        // User is logged in but not authorized for any admin pages
         if (!isPublicAdminRoute) {
           router.replace('/admin/not-authorized');
         }
       }
     }
-  
   }, [user, isAuthorized, isLoading, router, pathname, permissions, isSuperAdmin, toast]);
 
   if (isLoading || (!isAuthorized && !['/admin/login', '/admin/not-authorized'].includes(pathname))) {
@@ -324,7 +318,8 @@ const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
   }
 
   return <>{children}</>;
-}
+});
+AdminPageManager.displayName = "AdminPageManager";
 
 
 const DesktopAdminLayout = memo(({ children }: { children: React.ReactNode }) => {
@@ -339,7 +334,7 @@ const DesktopAdminLayout = memo(({ children }: { children: React.ReactNode }) =>
             <ResizableHandle withHandle />
             <ResizablePanel defaultSize={80} className="flex flex-col">
                 <div className="flex-grow h-0 overflow-y-auto">
-                    <AdminPageManager>{children}</AdminPageManager>
+                    {children}
                 </div>
                 <footer className="border-t p-3 text-right text-xs text-muted-foreground">
                     Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
@@ -376,7 +371,7 @@ const MobileAdminLayout = memo(({ children, siteSettings }: { children: React.Re
             </header>
              <main className="md:hidden flex flex-col flex-grow">
                 <div className="flex-grow p-4 sm:p-6 lg:p-8">
-                    <AdminPageManager>{children}</AdminPageManager>
+                    {children}
                 </div>
                 <footer className="border-t p-3 text-right text-xs text-muted-foreground">
                     Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
@@ -388,15 +383,10 @@ const MobileAdminLayout = memo(({ children, siteSettings }: { children: React.Re
 MobileAdminLayout.displayName = "MobileAdminLayout";
 
 
-export default function ClientAdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const AdminLayoutContent = memo(({ children }: { children: React.ReactNode }) => {
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const isMobile = useIsMobile();
-  const pathname = usePathname();
-
+  
   useEffect(() => {
     async function fetchSettings() {
       const settings = await getSiteSettingsClient();
@@ -426,8 +416,7 @@ export default function ClientAdminLayout({
         '--input': hexToHsl('#e2e8f0'),
         '--ring': hexToHsl(theme.buttonColor || '#18181b'),
     };
-}, [siteSettings]);
-
+  }, [siteSettings]);
 
   const adminThemeCss = useMemo(() => `
     .admin-panel {
@@ -435,11 +424,6 @@ export default function ClientAdminLayout({
     }
   `, [adminThemeStyles]);
   
-  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
-  if (isPublicRoute) {
-    return <AdminPageManager>{children}</AdminPageManager>;
-  }
-
   return (
     <>
       <style>{adminThemeCss}</style>
@@ -450,5 +434,27 @@ export default function ClientAdminLayout({
          }
       </div>
     </>
+  );
+});
+AdminLayoutContent.displayName = "AdminLayoutContent";
+
+export default function ClientAdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
+  
+  return (
+      <AdminPageManager>
+          {isPublicRoute ? (
+              children
+          ) : (
+              <AdminLayoutContent>
+                  {children}
+              </AdminLayoutContent>
+          )}
+      </AdminPageManager>
   );
 }
