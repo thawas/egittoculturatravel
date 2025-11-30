@@ -26,6 +26,7 @@ import { SiteSettings } from '@/lib/definitions';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 const allAdminSections = [
@@ -430,4 +431,3 @@ export default function ClientAdminLayout({
     </>
   );
 }
-
