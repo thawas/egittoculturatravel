@@ -85,6 +85,43 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${s}% ${l}%`;
 }
 
+const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: typeof allAdminSections, onLinkClick?: () => void; }) => {
+    const pathname = usePathname();
+    const isInitiallyOpen = sections.some(section => pathname.startsWith(section.href));
+
+    const isLinkActive = (href: string, exact: boolean = false) => {
+        if (exact) {
+            return pathname === href;
+        }
+        return pathname.startsWith(href);
+    };
+
+    return (
+         <Collapsible defaultOpen={isInitiallyOpen}>
+            <CollapsibleTrigger asChild>
+                <Button variant='ghost' size="sm" className="w-full justify-between px-2">
+                    <span className="text-sm font-semibold text-muted-foreground">{title}</span>
+                    <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
+                </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="py-1 flex flex-col space-y-1">
+                {sections.map(section => (
+                     <Link
+                        key={section.href}
+                        href={section.href}
+                        className={cn(
+                            buttonVariants({ variant: isLinkActive(section.href, section.exact) ? 'secondary' : 'ghost', size: 'sm' }),
+                            'justify-start pl-6'
+                        )}
+                        onClick={onLinkClick}
+                    >
+                        <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                    </Link>
+                ))}
+            </CollapsibleContent>
+        </Collapsible>
+    )
+}
 
 const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
     const pathname = usePathname();
@@ -191,7 +228,6 @@ const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => v
                 {Object.entries(groupedSections).map(([groupName, sections]) => (
                     <NavGroup 
                         key={groupName}
-                        title={groupName}
                         sections={sections}
                         onLinkClick={onLinkClick}
                     />
@@ -213,45 +249,6 @@ const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => v
         </div>
     );
 });
-
-
-const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: typeof allAdminSections, onLinkClick?: () => void; }) => {
-    const pathname = usePathname();
-    const isInitiallyOpen = sections.some(section => pathname.startsWith(section.href));
-
-    const isLinkActive = (href: string, exact: boolean = false) => {
-        if (exact) {
-            return pathname === href;
-        }
-        return pathname.startsWith(href);
-    };
-
-    return (
-         <Collapsible defaultOpen={isInitiallyOpen}>
-            <CollapsibleTrigger asChild>
-                <Button variant='ghost' size="sm" className="w-full justify-between px-2">
-                    <span className="text-sm font-semibold text-muted-foreground">{title}</span>
-                    <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
-                </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="py-1 flex flex-col space-y-1">
-                {sections.map(section => (
-                     <Link
-                        key={section.href}
-                        href={section.href}
-                        className={cn(
-                            buttonVariants({ variant: isLinkActive(section.href, section.exact) ? 'secondary' : 'ghost', size: 'sm' }),
-                            'justify-start pl-6'
-                        )}
-                        onClick={onLinkClick}
-                    >
-                        <section.icon className="mr-2 h-4 w-4" /> {section.name}
-                    </Link>
-                ))}
-            </CollapsibleContent>
-        </Collapsible>
-    )
-}
 
 function AdminPageManager({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useFirebase();
@@ -308,7 +305,7 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 };
 
-function ClientAdminLayout({ children }: { children: React.ReactNode }) {
+export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -411,5 +408,3 @@ function ClientAdminLayout({ children }: { children: React.ReactNode }) {
     </>
   );
 }
-
-export default ClientAdminLayout;
