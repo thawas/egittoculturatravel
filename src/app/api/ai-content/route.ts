@@ -24,11 +24,11 @@ export async function POST(request: NextRequest) {
       }
 
       case 'generate-description': {
-        const { context } = body;
-        if (!context || !context.title) {
+        const { title, keywords, contentType } = body;
+        if (!title) {
           return NextResponse.json({ error: 'Missing title context for description generation' }, { status: 400 });
         }
-        const description = await generateDescription(context);
+        const description = await generateDescription({ title, keywords, contentType });
         return NextResponse.json({ description });
       }
 

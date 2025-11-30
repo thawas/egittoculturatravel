@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useRef, useMemo, useTransition } from 'react';
@@ -295,49 +294,33 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     }
   };
   
-  const callAI = async (action: string, payload: any, friendlyName: string) => {
-    const { id: toastId } = toast({
-      title: `Processing: ${friendlyName}...`,
-      description: <div className="flex items-center gap-2"><Loader2 className="animate-spin h-4 w-4" /> Please wait.</div>,
-      duration: 120000, // 2 minutes
-    });
+  const callAI = async (action: string, payload: any) => {
     try {
-      const response = await fetch('/api/ai-content', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, ...payload }),
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || `AI service failed with status ${response.status}.`);
-      }
-      
-      const result = await response.json();
-      if (result.error) {
-        throw new Error(result.error);
-      }
-      
-      toast({ id: toastId, title: 'Success!', description: `${friendlyName} completed successfully.` });
-      return result;
-
+        const response = await fetch('/api/ai-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...payload }),
+        });
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
+        }
+        
+        try {
+            return await response.json();
+        } catch(e) {
+            throw new Error(`AI service returned an invalid response. Please try again.`);
+        }
     } catch (e) {
-      const errorMessage = (e as Error).message || 'An unknown error occurred.';
-      toast({
-        id: toastId,
-        variant: 'destructive',
-        title: `Error: ${friendlyName}`,
-        description: errorMessage,
-      });
-      return null;
+        toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
+        return null;
     }
   };
-
+  
   const handleTranslate = async (fieldName: 'title' | 'description' | 'metaTitle' | 'metaDescription' | 'keywords' | `itinerary.${number}.${'title'|'description'}`, sourceLang: string, dayIndex?: number) => {
       startTransition(async () => {
           let text: string | undefined;
-          let friendlyName = `Translating ${fieldName.split('.').pop()}`;
-
+          
           if(fieldName.startsWith('itinerary')) {
               text = form.getValues(fieldName as any);
           } else {
@@ -350,7 +333,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
           }
 
           const targetLanguages = locales.filter(l => l !== sourceLang);
-          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages }, friendlyName);
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
 
           if (result && result.translations) {
               for (const [lang, translatedText] of Object.entries(result.translations)) {
@@ -370,6 +353,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     }
                 }
               }
+               toast({ title: 'Success', description: 'Fields translated successfully.' });
           }
       });
   }
@@ -386,9 +370,10 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         });
         return;
       }
-      const result = await callAI('generate-description', { context: { title, keywords } }, 'Generating description');
+      const result = await callAI('generate-description', { title, keywords, contentType: "Tour Description" });
       if (result && result.description) {
         form.setValue(`description.${lang}`, result.description);
+        toast({ title: 'Success', description: `Description for ${lang.toUpperCase()} generated.` });
       }
     });
   };
@@ -402,7 +387,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             return;
         }
         
-        const result = await callAI('generate-meta-tags', { content, title }, 'Generating SEO for English');
+        const result = await callAI('generate-meta-tags', { content, title });
+        
         if (!result || !result.metaTags) return;
         
         form.setValue(`metaTitle.en`, result.metaTags.metaTitle);
@@ -415,7 +401,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         for (const field of fieldsToTranslate) {
             const text = result.metaTags[field];
             if (text) {
-                const transResult = await callAI('translate', { text, sourceLanguage: 'en', targetLanguages }, `Translating ${field}`);
+                const transResult = await callAI('translate', { text, sourceLanguage: 'en', targetLanguages });
                 if (transResult && transResult.translations) {
                     for (const [lang, translatedText] of Object.entries(transResult.translations)) {
                         form.setValue(`${field}.${lang}`, translatedText as string);
@@ -423,6 +409,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 }
             }
         }
+        toast({ title: 'Success', description: `All SEO fields generated and translated.` });
     });
   }
 
@@ -436,7 +423,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
       }
       
       startTransition(async () => {
-          const result = await callAI('generate-itinerary', { tourTitle, tourDuration, lang: 'en' }, 'Generating itinerary');
+          const result = await callAI('generate-itinerary', { tourTitle, tourDuration, lang: 'en' });
           if (result && result.itinerary) {
               const newItinerary = result.itinerary.map((day: any) => ({
                   day: day.day,
@@ -444,6 +431,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                   description: { en: day.description },
               }));
               replaceItinerary(newItinerary);
+              toast({ title: 'Success', description: 'Itinerary generated for English.' });
           }
       });
   }
@@ -471,8 +459,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             const descToTranslate = day.description?.[sourceLang];
 
             const [titleTranslations, descTranslations] = await Promise.all([
-                titleToTranslate ? callAI('translate', { text: titleToTranslate, sourceLanguage: sourceLang, targetLanguages }, `Translating Day ${i+1} Title`) : Promise.resolve(null),
-                descToTranslate ? callAI('translate', { text: descToTranslate, sourceLanguage: sourceLang, targetLanguages }, `Translating Day ${i+1} Description`) : Promise.resolve(null)
+                titleToTranslate ? callAI('translate', { text: titleToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null),
+                descToTranslate ? callAI('translate', { text: descToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null)
             ]);
 
             if (titleTranslations?.translations) {
@@ -489,6 +477,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         }
         
         replaceItinerary(updatedItinerary as any);
+        toast({ title: 'Success', description: 'Itinerary translated to all languages.' });
     });
   }
 
