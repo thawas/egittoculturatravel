@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A suite of AI flows for content generation, translation, and optimization.
@@ -10,7 +11,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { googleAI } from '@genkit-ai/google-genai';
-import { getDocument } from '@/lib/client-data';
+import { getDocument } from '@/lib/data';
 import { AIPromptSettings } from '@/lib/definitions';
 
 
