@@ -99,8 +99,10 @@ const useIsMobile = () => {
   return isMobile;
 };
 
-const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: string, sections: typeof allAdminSections, isInitiallyOpen: boolean, onLinkClick?: () => void; }) => {
+const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: typeof allAdminSections, onLinkClick?: () => void; }) => {
     const pathname = usePathname();
+    const isInitiallyOpen = sections.some(section => pathname.startsWith(section.href));
+
     const isLinkActive = (href: string, exact: boolean = false) => {
         if (exact) {
             return pathname === href;
@@ -194,7 +196,7 @@ const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     const visibleSections = allAdminSections.filter(section => {
         if (isSuperAdmin) return true;
         if (section.superAdminOnly) return false;
-        if (section.href === '/admin') return true;
+        if (section.href === '/admin' || section.href === '/admin/settings') return true;
         
         const hasPermission = permissions.some(p => section.href.startsWith(p));
         return hasPermission;
@@ -243,7 +245,6 @@ const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
                         key={groupName}
                         title={groupName}
                         sections={sections}
-                        isInitiallyOpen={true}
                         onLinkClick={onLinkClick}
                     />
                 ))}
@@ -265,7 +266,8 @@ const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     );
 };
 
-const AdminPageManager = memo(function AdminPageManager({ children }: { children: React.ReactNode }) {
+// This component handles auth and permission checks
+const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
   const { user, loading: authLoading } = useFirebase();
   const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
   const router = useRouter();
@@ -289,7 +291,7 @@ const AdminPageManager = memo(function AdminPageManager({ children }: { children
           router.replace('/admin');
           return;
         }
-        if (!isSuperAdmin && pathname !== '/admin') {
+        if (!isSuperAdmin && pathname !== '/admin' && !pathname.startsWith('/admin/settings')) {
            const hasAccess = permissions.some(p => pathname.startsWith(p));
             if (!hasAccess) {
                 toast({
@@ -318,13 +320,14 @@ const AdminPageManager = memo(function AdminPageManager({ children }: { children
   }
 
   return <>{children}</>;
-});
+};
 
-const DesktopAdminLayout = memo(function DesktopAdminLayout({ children }: { children: React.ReactNode }) {
+// Stable Desktop Layout component
+const DesktopAdminLayout = memo(({ children }: { children: React.ReactNode }) => {
     return (
         <ResizablePanelGroup
             direction="horizontal"
-            className="min-h-screen w-full rounded-lg border"
+            className="min-h-screen w-full rounded-lg border hidden md:flex"
         >
             <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
                 <AdminNav />
@@ -332,7 +335,7 @@ const DesktopAdminLayout = memo(function DesktopAdminLayout({ children }: { chil
             <ResizableHandle withHandle />
             <ResizablePanel defaultSize={80} className="flex flex-col">
                 <div className="flex-grow h-0 overflow-y-auto">
-                    {children}
+                    <AdminPageManager>{children}</AdminPageManager>
                 </div>
                 <footer className="border-t p-3 text-right text-xs text-muted-foreground">
                     Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
@@ -341,14 +344,16 @@ const DesktopAdminLayout = memo(function DesktopAdminLayout({ children }: { chil
         </ResizablePanelGroup>
     );
 });
+DesktopAdminLayout.displayName = "DesktopAdminLayout";
 
-const MobileAdminLayout = memo(function MobileAdminLayout({ children, siteSettings }: { children: React.ReactNode, siteSettings: SiteSettings | null }) {
+// Stable Mobile Layout component
+const MobileAdminLayout = memo(({ children, siteSettings }: { children: React.ReactNode, siteSettings: SiteSettings | null }) => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
 
     return (
-        <div className="flex flex-col min-h-screen">
-            <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
+        <div className="flex flex-col min-h-screen md:hidden">
+            <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
                 <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                     <SheetTrigger asChild>
                         <Button variant="outline" size="icon">
@@ -366,9 +371,9 @@ const MobileAdminLayout = memo(function MobileAdminLayout({ children, siteSettin
                 <span className="font-bold text-lg">{mobileTitle}</span>
                 <div>{/* Placeholder for potential actions */}</div>
             </header>
-             <main className="md:hidden flex flex-col flex-grow">
+             <main className="flex flex-col flex-grow">
                 <div className="flex-grow p-4 sm:p-6 lg:p-8">
-                    {children}
+                    <AdminPageManager>{children}</AdminPageManager>
                 </div>
                 <footer className="border-t p-3 text-right text-xs text-muted-foreground">
                     Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
@@ -377,9 +382,13 @@ const MobileAdminLayout = memo(function MobileAdminLayout({ children, siteSettin
         </div>
     );
 });
+MobileAdminLayout.displayName = "MobileAdminLayout";
 
 
-const AdminLayoutContent = memo(function AdminLayoutContent({ children }: { children: React.ReactNode }) {
+// Main Layout component
+export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const isMobile = useIsMobile();
   
@@ -420,6 +429,10 @@ const AdminLayoutContent = memo(function AdminLayoutContent({ children }: { chil
     }
   `, [adminThemeStyles]);
   
+  if (isPublicRoute) {
+    return <AdminPageManager>{children}</AdminPageManager>;
+  }
+
   return (
     <>
       <style>{adminThemeCss}</style>
@@ -430,28 +443,6 @@ const AdminLayoutContent = memo(function AdminLayoutContent({ children }: { chil
          }
       </div>
     </>
-  );
-});
-
-
-export default function ClientAdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
-  
-  return (
-      <AdminPageManager>
-          {isPublicRoute ? (
-              children
-          ) : (
-              <AdminLayoutContent>
-                  {children}
-              </AdminLayoutContent>
-          )}
-      </AdminPageManager>
   );
 }
 
