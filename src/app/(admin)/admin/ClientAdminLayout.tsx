@@ -3,7 +3,7 @@
 
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
-import { useEffect, useState, memo, useMemo } from 'react';
+import React, { useEffect, useState, memo, useMemo } from 'react';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -27,7 +27,6 @@ import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
-
 
 const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -309,7 +308,7 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 };
 
-export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
+function ClientAdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -412,3 +411,5 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     </>
   );
 }
+
+export default ClientAdminLayout;
