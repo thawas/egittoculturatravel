@@ -3,7 +3,7 @@
 
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -25,8 +25,9 @@ import { cn } from '@/lib/utils';
 import { SiteSettings } from '@/lib/definitions';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, collapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
+
 
 // --- HELPER FUNCTIONS & COMPONENTS ---
 
@@ -83,8 +84,9 @@ const allAdminSections = [
     { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
 ];
 
-const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: typeof allAdminSections, onLinkClick?: () => void; }) => {
+const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdminSections}) => {
     const pathname = usePathname();
+    const router = useRouter();
     const isInitiallyOpen = sections.some(section => pathname.startsWith(section.href));
 
     const isLinkActive = (href: string, exact: boolean = false) => {
@@ -93,6 +95,11 @@ const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: t
         }
         return pathname.startsWith(href);
     };
+    
+    const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+        e.preventDefault();
+        router.push(href);
+    }
 
     return (
          <Collapsible defaultOpen={isInitiallyOpen}>
@@ -107,11 +114,11 @@ const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: t
                      <Link
                         key={section.href}
                         href={section.href}
+                        onClick={(e) => handleLinkClick(e, section.href)}
                         className={cn(
                             buttonVariants({ variant: isLinkActive(section.href, section.exact) ? 'secondary' : 'ghost', size: 'sm' }),
                             'justify-start pl-6'
                         )}
-                        onClick={onLinkClick}
                     >
                         <section.icon className="mr-2 h-4 w-4" /> {section.name}
                     </Link>
@@ -143,6 +150,14 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
             router.push('/admin/login');
         }
     };
+    
+    const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+        e.preventDefault();
+        router.push(href);
+        if (onLinkClick) {
+            onLinkClick();
+        }
+    }
 
     const isLinkActive = (href: string, exact: boolean = false) => {
         if (exact) {
@@ -154,11 +169,11 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
     const NavLink = ({ href, children, exact = false }: { href: string; children: React.ReactNode, exact?: boolean }) => (
         <Link
             href={href}
+            onClick={(e) => handleLinkClick(e, href)}
             className={cn(
                 buttonVariants({ variant: isLinkActive(href, exact) ? 'secondary' : 'ghost', size: 'sm' }),
                 'justify-start'
             )}
-            onClick={onLinkClick}
         >
             {children}
         </Link>
@@ -170,7 +185,6 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
             target="_blank"
             rel="noopener noreferrer"
             className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-start mb-4')}
-            onClick={onLinkClick}
         >
             {children}
         </Link>
@@ -226,8 +240,8 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
                 {Object.entries(groupedSections).map(([groupName, sections]) => (
                     <NavGroup 
                         key={groupName}
+                        title={groupName}
                         sections={sections}
-                        onLinkClick={onLinkClick}
                     />
                 ))}
 
@@ -247,9 +261,10 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
         </div>
     );
 });
+AdminNav.displayName = 'AdminNav';
 
 
-function AdminPageManager({ children }: { children: React.ReactNode }) {
+const AdminPageManager = React.memo(function AdminPageManager({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useFirebase();
   const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
   const router = useRouter();
@@ -302,7 +317,9 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
   }
 
   return <>{children}</>;
-};
+});
+AdminPageManager.displayName = 'AdminPageManager';
+
 
 // --- THE MAIN COMPONENT EXPORT ---
 
@@ -393,7 +410,7 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
         <div className="hidden md:block">
             <ResizablePanelGroup
             direction="horizontal"
-            className="min-h-screen w-full rounded-lg border"
+            className="min-h-screen w-full"
             >
             <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
                 <AdminNav />
@@ -413,3 +430,4 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     </>
   );
 }
+
