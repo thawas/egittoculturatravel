@@ -31,6 +31,9 @@ const adminThemeSchema = z.object({
   foregroundColor: z.string().optional(),
   buttonColor: z.string().optional(),
   buttonTextColor: z.string().optional(),
+  buttonHoverColor: z.string().optional(),
+  buttonHoverTextColor: z.string().optional(),
+  switchColor: z.string().optional(),
 });
 
 const formSchema = z.object({
@@ -204,6 +207,9 @@ export default function AdminThemePage() {
                     {renderColorField('adminTheme.foregroundColor', 'Admin Text')}
                     {renderColorField('adminTheme.buttonColor', 'Admin Button')}
                     {renderColorField('adminTheme.buttonTextColor', 'Admin Button Text')}
+                    {renderColorField('adminTheme.buttonHoverColor', 'Admin Button Hover')}
+                    {renderColorField('adminTheme.buttonHoverTextColor', 'Admin Button Hover Text')}
+                    {renderColorField('adminTheme.switchColor', 'Admin Switch Color')}
                  </div>
               </CardContent>
             </Card>
@@ -217,5 +223,3 @@ export default function AdminThemePage() {
     </div>
   );
 }
-
-    

@@ -94,6 +94,9 @@ export interface AdminThemeSettings {
     foregroundColor?: string;
     buttonColor?: string;
     buttonTextColor?: string;
+    buttonHoverColor?: string;
+    buttonHoverTextColor?: string;
+    switchColor?: string;
 }
 
 export interface SiteSettings {

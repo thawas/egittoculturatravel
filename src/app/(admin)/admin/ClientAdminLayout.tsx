@@ -4,6 +4,7 @@
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Loader, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot, History } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import Link from 'next/link';
@@ -14,7 +15,6 @@ import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
-
 
 const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -220,7 +220,7 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
 AdminNav.displayName = 'AdminNav';
 
 
-export default function ClientAdminLayout() {
+export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
 
   useEffect(() => {
@@ -230,29 +230,6 @@ export default function ClientAdminLayout() {
     }
     fetchSettings();
   }, []);
-
-  const adminThemeStyles = useMemo(() => {
-    const theme = siteSettings?.adminTheme || {};
-    return {
-      '--background': hexToHsl(theme.backgroundColor || '#ffffff'),
-      '--foreground': hexToHsl(theme.foregroundColor || '#020817'),
-      '--card': hexToHsl(theme.backgroundColor || '#ffffff'),
-      '--card-foreground': hexToHsl(theme.foregroundColor || '#020817'),
-      '--popover': hexToHsl(theme.backgroundColor || '#ffffff'),
-      '--popover-foreground': hexToHsl(theme.foregroundColor || '#020817'),
-      '--primary': hexToHsl(theme.buttonColor || '#18181b'),
-      '--primary-foreground': hexToHsl(theme.buttonTextColor || '#fafafa'),
-      '--secondary': hexToHsl(theme.accentColor || '#f4f4f5'),
-      '--secondary-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
-      '--muted': hexToHsl('#f1f5f9'),
-      '--muted-foreground': hexToHsl('#64748b'),
-      '--accent': hexToHsl(theme.accentColor || '#f4f4f5'),
-      '--accent-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
-      '--border': hexToHsl('#e2e8f0'),
-      '--input': hexToHsl('#e2e8f0'),
-      '--ring': hexToHsl(theme.buttonColor || '#18181b'),
-    };
-  }, [siteSettings]);
   
     function hexToHsl(hex: string): string | null {
       if (!hex || !hex.startsWith('#')) return null;
@@ -283,17 +260,64 @@ export default function ClientAdminLayout() {
       return `${h} ${s}% ${l}%`;
     }
 
+   const adminThemeStyles = useMemo(() => {
+    const theme = siteSettings?.adminTheme || {};
+    return {
+      '--background': hexToHsl(theme.backgroundColor || '#ffffff'),
+      '--foreground': hexToHsl(theme.foregroundColor || '#020817'),
+      '--card': hexToHsl(theme.backgroundColor || '#ffffff'),
+      '--card-foreground': hexToHsl(theme.foregroundColor || '#020817'),
+      '--popover': hexToHsl(theme.backgroundColor || '#ffffff'),
+      '--popover-foreground': hexToHsl(theme.foregroundColor || '#020817'),
+      '--primary': hexToHsl(theme.buttonColor || '#18181b'),
+      '--primary-foreground': hexToHsl(theme.buttonTextColor || '#fafafa'),
+      '--primary-hover': hexToHsl(theme.buttonHoverColor || theme.buttonColor || '#18181b'),
+      '--primary-hover-foreground': hexToHsl(theme.buttonHoverTextColor || theme.buttonTextColor || '#fafafa'),
+      '--switch-color': hexToHsl(theme.switchColor || theme.buttonColor || '#18181b'),
+      '--secondary': hexToHsl(theme.accentColor || '#f4f4f5'),
+      '--secondary-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
+      '--muted': hexToHsl('#f1f5f9'),
+      '--muted-foreground': hexToHsl('#64748b'),
+      '--accent': hexToHsl(theme.accentColor || '#f4f4f5'),
+      '--accent-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
+      '--border': hexToHsl('#e2e8f0'),
+      '--input': hexToHsl('#e2e8f0'),
+      '--ring': hexToHsl(theme.buttonColor || '#18181b'),
+    };
+  }, [siteSettings]);
+
   const adminThemeCss = useMemo(() => `
     .admin-panel {
       ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
+    }
+    .admin-panel .${buttonVariants({variant: 'default'})}:hover {
+        background-color: hsl(var(--primary-hover));
+        color: hsl(var(--primary-hover-foreground));
+    }
+    .admin-panel .${buttonVariants({variant: 'secondary'})}:hover {
+        background-color: hsl(var(--primary-hover));
+        color: hsl(var(--primary-hover-foreground));
+    }
+    .admin-panel [data-state=checked] {
+        background-color: hsl(var(--switch-color)) !important;
     }
   `, [adminThemeStyles]);
   
   return (
     <>
       <style>{adminThemeCss}</style>
-      <div className="admin-panel h-full">
-         <AdminNav />
+      <div className="admin-panel h-full bg-background text-foreground">
+        <ResizablePanelGroup direction="horizontal" className="min-h-screen w-full">
+            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+                 <AdminNav />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={80} className="flex flex-col">
+                <div className="flex-grow overflow-y-auto">
+                    {children}
+                </div>
+            </ResizablePanel>
+        </ResizablePanelGroup>
       </div>
     </>
   );
