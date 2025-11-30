@@ -28,29 +28,7 @@ import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const allAdminSections = [
-    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
-    { name: "Tours", href: "/admin/tours", icon: ShipWheel },
-    { name: "Categories", href: "/admin/categories", icon: Palette },
-    { name: "Gallery Albums", href: "/admin/gallery/albums", icon: FolderKanban, group: "Gallery" },
-    { name: "Gallery Images", href: "/admin/gallery/images", icon: Images, group: "Gallery" },
-    { name: "Gallery Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
-    { name: "Posts", href: "/admin/posts", icon: Newspaper },
-    { name: "About Us Page", href: "/admin/content/about", icon: Info, group: "CMS" },
-    { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS", exact: true },
-    { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
-    { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },
-    { name: "Subscribers", href: "/admin/subscribers", icon: Users, group: "Audience" },
-    { name: "Orders", href: "/admin/orders", icon: ShoppingCart, group: "Audience" },
-    { name: "Users", href: "/admin/users", icon: UserCog, group: "Administration" },
-    { name: "Roles", href: "/admin/roles", icon: Shield, group: "Administration" },
-    { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
-    { name: "AI Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
-    { name: "AI Action Logs", href: "/admin/tools/ai-log-viewer", icon: History, group: "Administration", superAdminOnly: true },
-    { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
-    { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
-    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
-];
+// --- HELPER FUNCTIONS & COMPONENTS (kept inside or at top level) ---
 
 function hexToHsl(hex: string): string | null {
   if (!hex || !hex.startsWith('#')) return null;
@@ -81,6 +59,29 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${s}% ${l}%`;
 }
 
+const allAdminSections = [
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
+    { name: "Tours", href: "/admin/tours", icon: ShipWheel },
+    { name: "Categories", href: "/admin/categories", icon: Palette },
+    { name: "Gallery Albums", href: "/admin/gallery/albums", icon: FolderKanban, group: "Gallery" },
+    { name: "Gallery Images", href: "/admin/gallery/images", icon: Images, group: "Gallery" },
+    { name: "Gallery Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
+    { name: "Posts", href: "/admin/posts", icon: Newspaper },
+    { name: "About Us Page", href: "/admin/content/about", icon: Info, group: "CMS" },
+    { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS", exact: true },
+    { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
+    { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },
+    { name: "Subscribers", href: "/admin/subscribers", icon: Users, group: "Audience" },
+    { name: "Orders", href: "/admin/orders", icon: ShoppingCart, group: "Audience" },
+    { name: "Users", href: "/admin/users", icon: UserCog, group: "Administration" },
+    { name: "Roles", href: "/admin/roles", icon: Shield, group: "Administration" },
+    { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
+    { name: "AI Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
+    { name: "AI Action Logs", href: "/admin/tools/ai-log-viewer", icon: History, group: "Administration", superAdminOnly: true },
+    { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
+    { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
+    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
+];
 
 const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: typeof allAdminSections, onLinkClick?: () => void; }) => {
     const pathname = usePathname();
@@ -247,6 +248,7 @@ const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => v
     );
 });
 
+
 function AdminPageManager({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useFirebase();
   const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
@@ -301,6 +303,8 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
 
   return <>{children}</>;
 };
+
+// --- THE MAIN COMPONENT EXPORT ---
 
 export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
