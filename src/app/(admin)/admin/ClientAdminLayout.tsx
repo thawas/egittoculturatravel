@@ -28,7 +28,7 @@ import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// --- HELPER FUNCTIONS & COMPONENTS (kept inside or at top level) ---
+// --- HELPER FUNCTIONS & COMPONENTS ---
 
 function hexToHsl(hex: string): string | null {
   if (!hex || !hex.startsWith('#')) return null;
