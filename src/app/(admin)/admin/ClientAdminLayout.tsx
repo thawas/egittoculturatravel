@@ -84,6 +84,18 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${s}% ${l}%`;
 }
 
+const useIsMobile = () => {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+  return isMobile;
+};
 
 const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: string, sections: typeof allAdminSections, isInitiallyOpen: boolean, onLinkClick?: () => void; }) => {
     const pathname = usePathname();
@@ -122,10 +134,21 @@ const NavGroup = ({ title, sections, isInitiallyOpen, onLinkClick }: { title: st
 }
 
 
-const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { role: string | null; permissions: string[]; isSuperAdmin: boolean, onLinkClick?: () => void; userName: string | null }) => {
+const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
+    const { role, permissions, isSuperAdmin, profile, loading } = useAuthorizedUser();
+    
+    if (loading) {
+        return (
+             <div className="flex h-full flex-col p-4 space-y-2">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+            </div>
+        )
+    }
 
     const handleSignOut = async () => {
         if (auth) {
@@ -183,6 +206,7 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
 
     const topLevelSections = groupedSections['Top-Level'] || [];
     delete groupedSections['Top-Level'];
+    const welcomeName = profile?.displayName || null;
 
 
     return (
@@ -223,10 +247,10 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
 
             </nav>
             <div className="mt-auto p-4 border-t space-y-2">
-                {userName && (
+                {welcomeName && (
                     <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-muted-foreground">
                         <UserCircle className="h-5 w-5" />
-                        <span className="text-sm font-medium truncate">Welcome, {userName}</span>
+                        <span className="text-sm font-medium truncate">Welcome, {welcomeName}</span>
                     </div>
                 )}
                 <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
@@ -241,7 +265,7 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
 // This component now contains the logic that needs to run on every navigation
 const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
   const { user, loading: authLoading } = useFirebase();
-  const { isAuthorized, loading: roleLoading, role, permissions, isSuperAdmin, profile } = useAuthorizedUser();
+  const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
@@ -278,7 +302,7 @@ const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
             }
         }
       } else {
-        // User is logged in but not authorized
+        // User is logged in but not authorized for any admin pages
         if (!isPublicAdminRoute) {
           router.replace('/admin/not-authorized');
         }
@@ -287,7 +311,7 @@ const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
   
   }, [user, isAuthorized, isLoading, router, pathname, permissions, isSuperAdmin, toast]);
 
-  if (isLoading) {
+  if (isLoading || (!isAuthorized && !['/admin/login', '/admin/not-authorized'].includes(pathname))) {
      return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader className="animate-spin" />
@@ -296,22 +320,68 @@ const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
-  if (isPublicRoute) {
-    return <>{children}</>;
-  }
-
-  if (!isAuthorized) {
-    return (
-       <div className="flex h-screen w-full items-center justify-center">
-         <Loader className="animate-spin" />
-         <p className="ml-4">Redirecting...</p>
-      </div>
-    );
-  }
-
   return <>{children}</>;
 }
+
+
+const DesktopAdminLayout = memo(({ children }: { children: React.ReactNode }) => {
+    return (
+        <ResizablePanelGroup
+            direction="horizontal"
+            className="min-h-screen w-full rounded-lg border"
+        >
+            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+                <AdminNav />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={80} className="flex flex-col">
+                <div className="flex-grow h-0 overflow-y-auto">
+                    <AdminPageManager>{children}</AdminPageManager>
+                </div>
+                <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                    Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+                </footer>
+            </ResizablePanel>
+        </ResizablePanelGroup>
+    );
+});
+DesktopAdminLayout.displayName = "DesktopAdminLayout";
+
+const MobileAdminLayout = ({ children, siteSettings }: { children: React.ReactNode, siteSettings: SiteSettings | null }) => {
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
+
+    return (
+        <>
+            <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
+                <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                    <SheetTrigger asChild>
+                        <Button variant="outline" size="icon">
+                            <Menu className="h-6 w-6" />
+                            <span className="sr-only">Toggle navigation menu</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="p-0 flex flex-col">
+                         <SheetHeader>
+                            <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+                        </SheetHeader>
+                        <AdminNav onLinkClick={() => setMobileMenuOpen(false)} />
+                    </SheetContent>
+                </Sheet>
+                <span className="font-bold text-lg">{mobileTitle}</span>
+                <div>{/* Placeholder for potential actions */}</div>
+            </header>
+             <main className="md:hidden flex flex-col flex-grow">
+                <div className="flex-grow p-4 sm:p-6 lg:p-8">
+                    <AdminPageManager>{children}</AdminPageManager>
+                </div>
+                <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                    Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+                </footer>
+            </main>
+        </>
+    );
+};
 
 
 export default function ClientAdminLayout({
@@ -319,11 +389,9 @@ export default function ClientAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
-  const { isAuthorized, loading: roleLoading, role, permissions, isSuperAdmin, profile } = useAuthorizedUser();
-  const { user, loading: authLoading } = useFirebase();
-  const isLoading = authLoading || roleLoading;
+  const isMobile = useIsMobile();
+  const pathname = usePathname();
 
   useEffect(() => {
     async function fetchSettings() {
@@ -348,61 +416,18 @@ export default function ClientAdminLayout({
     }
   `, [adminThemeStyles]);
   
-  const welcomeName = profile?.displayName || user?.displayName || null;
-  const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
+  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
+  if (isPublicRoute) {
+    return <AdminPageManager>{children}</AdminPageManager>;
+  }
 
   return (
     <>
       <style>{adminThemeCss}</style>
       <div className="admin-panel">
-        <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="icon">
-                <Menu className="h-6 w-6" />
-                <span className="sr-only">Toggle navigation menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="p-0 flex flex-col">
-              <SheetHeader>
-                  <SheetTitle className="sr-only">Admin Menu</SheetTitle>
-              </SheetHeader>
-              {!isLoading && isAuthorized && <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} onLinkClick={() => setMobileMenuOpen(false)} userName={welcomeName} />}
-            </SheetContent>
-          </Sheet>
-          <span className="font-bold text-lg">{mobileTitle}</span>
-          <div>{/* Placeholder for potential actions */}</div>
-        </header>
-
-        <div className="hidden md:block">
-            <ResizablePanelGroup
-              direction="horizontal"
-              className="min-h-screen w-full rounded-lg border"
-            >
-              <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-                  {!isLoading && isAuthorized && <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={welcomeName} />}
-              </ResizablePanel>
-              <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={80} className="flex flex-col">
-                  <div className="flex-grow h-0 overflow-y-auto">
-                    <AdminPageManager>{children}</AdminPageManager>
-                  </div>
-                  <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                      Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-                  </footer>
-              </ResizablePanel>
-            </ResizablePanelGroup>
-        </div>
-
-        <main className="md:hidden flex flex-col flex-grow">
-            <div className="flex-grow p-4 sm:p-6 lg:p-8">
-                <AdminPageManager>{children}</AdminPageManager>
-            </div>
-            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-            </footer>
-        </main>
+         {isMobile ? <MobileAdminLayout siteSettings={siteSettings}>{children}</MobileAdminLayout> : <DesktopAdminLayout>{children}</DesktopAdminLayout>}
       </div>
     </>
   );
 }
+
