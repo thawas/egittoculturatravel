@@ -3,7 +3,7 @@
 
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
-import React, { useEffect, useState, memo, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -121,7 +121,7 @@ const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: t
     )
 }
 
-const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
+const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -359,7 +359,8 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     <>
       <style>{adminThemeCss}</style>
       <div className="admin-panel">
-        <div className="md:hidden">
+        {/* Mobile Layout */}
+        <div className="md:hidden flex flex-col h-screen">
             <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -378,32 +379,36 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
             <span className="font-bold text-lg">{mobileTitle}</span>
             <div>{/* Placeholder for potential actions */}</div>
           </header>
-          <main className="flex flex-col flex-grow">
-            <div className="flex-grow p-4 sm:p-6 lg:p-8">
+          <main className="flex-grow overflow-y-auto">
+            <div className="p-4 sm:p-6 lg:p-8">
               <AdminPageManager>{children}</AdminPageManager>
             </div>
-            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-              Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-            </footer>
           </main>
+          <footer className="border-t p-3 text-center text-xs text-muted-foreground">
+            Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+          </footer>
         </div>
-        <ResizablePanelGroup
-          direction="horizontal"
-          className="min-h-screen w-full rounded-lg border hidden md:flex"
-        >
-          <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-            <AdminNav />
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={80} className="flex flex-col">
-            <div className="flex-grow h-0 overflow-y-auto">
-              <AdminPageManager>{children}</AdminPageManager>
-            </div>
-            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-              Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-            </footer>
-          </ResizablePanel>
-        </ResizablePanelGroup>
+
+        {/* Desktop Layout */}
+        <div className="hidden md:block">
+            <ResizablePanelGroup
+            direction="horizontal"
+            className="min-h-screen w-full rounded-lg border"
+            >
+            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+                <AdminNav />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={80} className="flex flex-col">
+                <main className="flex-grow h-0 overflow-y-auto">
+                    <AdminPageManager>{children}</AdminPageManager>
+                </main>
+                <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+                </footer>
+            </ResizablePanel>
+            </ResizablePanelGroup>
+        </div>
       </div>
     </>
   );
