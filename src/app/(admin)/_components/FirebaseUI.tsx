@@ -14,7 +14,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!auth || !uiContainer_Ref.current) {
+    if (!auth || !uiContainerRef.current) {
       return;
     }
 
