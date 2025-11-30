@@ -192,7 +192,7 @@ const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => v
         if (!acc[groupName]) acc[groupName] = [];
         acc[groupName].push(section);
         return acc;
-    }, {} as Record<string, typeof visibleSections>);
+    }, {} as Record<string, typeof allAdminSections>);
 
     const topLevelSections = groupedSections['Top-Level'] || [];
     delete groupedSections['Top-Level'];
