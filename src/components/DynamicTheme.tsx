@@ -91,10 +91,16 @@ export const DynamicTheme = () => {
             if (settings.siteName) {
                 document.title = settings.siteName;
             }
-            // Update favicon
-            const favicon = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
-            if (favicon && settings.faviconUrl) {
-                favicon.href = settings.faviconUrl;
+            
+            // Update favicon dynamically and robustly
+            if (settings.faviconUrl) {
+                // Remove any existing favicon links
+                document.querySelectorAll("link[rel~='icon']").forEach(el => el.remove());
+
+                const link = document.createElement('link');
+                link.rel = 'icon';
+                link.href = settings.faviconUrl;
+                document.getElementsByTagName('head')[0].appendChild(link);
             }
         }
     }, [settings]);

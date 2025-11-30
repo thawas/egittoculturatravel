@@ -13,9 +13,7 @@ import VisitTracker from '@/components/VisitTracker';
 export const metadata: Metadata = {
   title: 'Egitto Cultura Travel',
   description: 'Your expert travel agency for tours in Egypt.',
-  icons: {
-    icon: '/favicon.ico',
-  },
+  // The icon is now handled dynamically in DynamicTheme.tsx to prevent conflicts.
 };
 
 export async function generateStaticParams() {
