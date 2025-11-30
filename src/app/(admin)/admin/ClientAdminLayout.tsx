@@ -28,16 +28,16 @@ const allAdminSections = [
     { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS", exact: true },
     { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
     { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },
+    { name: "AI Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Travel Assistant" },
+    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Travel Assistant" },
+    { name: "AI Action Logs", href: "/admin/tools/ai-log-viewer", icon: History, group: "Travel Assistant", superAdminOnly: true },
     { name: "Subscribers", href: "/admin/subscribers", icon: Users, group: "Audience" },
     { name: "Orders", href: "/admin/orders", icon: ShoppingCart, group: "Audience" },
     { name: "Users", href: "/admin/users", icon: UserCog, group: "Administration" },
     { name: "Roles", href: "/admin/roles", icon: Shield, group: "Administration" },
     { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
-    { name: "AI Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
-    { name: "AI Action Logs", href: "/admin/tools/ai-log-viewer", icon: History, group: "Administration", superAdminOnly: true },
     { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
-    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
 ];
 
 const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdminSections}) => {
@@ -324,4 +324,5 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     </>
   );
 }
+
 

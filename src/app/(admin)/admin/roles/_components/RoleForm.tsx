@@ -34,11 +34,11 @@ export const allAdminSections = [
     { id: "/admin/testimonials", label: "Testimonials" },
     { id: "/admin/subscribers", label: "Subscribers" },
     { id: "/admin/orders", label: "Orders" },
+    { id: "/admin/ai-settings", label: "AI Agent Settings" },
+    { id: "/admin/tools", label: "Tools (All)" },
     { id: "/admin/users", label: "Users" },
     { id: "/admin/roles", label: "Roles" },
     { id: "/admin/localization", label: "Localization" },
-    { id: "/admin/ai-settings", label: "Agent Settings" },
-    { id: "/admin/tools", label: "Tools" },
     { id: "/admin/theme", label: "Theme" },
     { id: "/admin/settings", label: "Settings" },
 ];
