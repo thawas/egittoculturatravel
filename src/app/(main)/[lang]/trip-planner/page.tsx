@@ -158,8 +158,11 @@ function TripPlannerContent() {
     a.download = `${finalItinerary?.trip_title.replace(/\s/g, '_') || 'Egypt_Itinerary'}.txt`;
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // Use a timeout to ensure the download has initiated before revoking the URL
+    setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }, 100);
   }
   
   const shareOnWhatsApp = () => {
@@ -242,8 +245,8 @@ function TripPlannerContent() {
                             <ul className="list-disc pl-5">
                                 <li>Destination: {confirmedRequest.destination || 'Not specified'}</li>
                                 <li>Duration: {confirmedRequest.duration_days} days</li>
-                                <li>Travelers: {confirmedRequest.adults || 0} Adults, {confirmedRequest.children || 0} Children</li>
-                                <li>Interests: {confirmedRequest.interests.join(', ')}</li>
+                                <li>Travelers: {confirmedRequest.adults || 0} Adults, ${confirmedRequest.children || 0} Children</li>
+                                <li>Interests: ${confirmedRequest.interests.join(', ')}</li>
                                 {confirmedRequest.budget_level && <li>Budget: {confirmedRequest.budget_level}</li>}
                                 {confirmedRequest.pace && <li>Pace: {confirmedRequest.pace}</li>}
                             </ul>
