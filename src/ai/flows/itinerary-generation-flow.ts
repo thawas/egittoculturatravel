@@ -8,7 +8,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { googleAI } from '@genkit-ai/google-genai';
-import { Locale } from '@/i18n-config';
+import { Locale, i18n } from '@/i18n-config';
 
 const ItineraryGenerationInputSchema = z.object({
   tourTitle: z.string().describe('The title of the tour.'),
