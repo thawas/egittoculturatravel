@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -349,12 +350,12 @@ const DesktopAdminLayout = memo(({ children }: { children: React.ReactNode }) =>
 });
 DesktopAdminLayout.displayName = "DesktopAdminLayout";
 
-const MobileAdminLayout = ({ children, siteSettings }: { children: React.ReactNode, siteSettings: SiteSettings | null }) => {
+const MobileAdminLayout = memo(({ children, siteSettings }: { children: React.ReactNode, siteSettings: SiteSettings | null }) => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
 
     return (
-        <>
+        <div className="flex flex-col min-h-screen">
             <header className="md:hidden sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
                 <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                     <SheetTrigger asChild>
@@ -381,9 +382,10 @@ const MobileAdminLayout = ({ children, siteSettings }: { children: React.ReactNo
                     Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
                 </footer>
             </main>
-        </>
+        </div>
     );
-};
+});
+MobileAdminLayout.displayName = "MobileAdminLayout";
 
 
 export default function ClientAdminLayout({
@@ -422,7 +424,7 @@ export default function ClientAdminLayout({
         '--accent-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
         '--border': hexToHsl('#e2e8f0'),
         '--input': hexToHsl('#e2e8f0'),
-        '--ring': hexToHsl(theme.accentColor || '#f4f4f5'),
+        '--ring': hexToHsl(theme.buttonColor || '#18181b'),
     };
 }, [siteSettings]);
 
@@ -442,9 +444,11 @@ export default function ClientAdminLayout({
     <>
       <style>{adminThemeCss}</style>
       <div className="admin-panel">
-         {isMobile ? <MobileAdminLayout siteSettings={siteSettings}>{children}</MobileAdminLayout> : <DesktopAdminLayout>{children}</DesktopAdminLayout>}
+         {isMobile ? 
+            <MobileAdminLayout siteSettings={siteSettings}>{children}</MobileAdminLayout> : 
+            <DesktopAdminLayout>{children}</DesktopAdminLayout>
+         }
       </div>
     </>
   );
 }
-
