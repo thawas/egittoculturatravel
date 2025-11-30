@@ -32,28 +32,24 @@ const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { name: "Tours", href: "/admin/tours", icon: ShipWheel },
     { name: "Categories", href: "/admin/categories", icon: Palette },
-    // Gallery Group
-    { name: "Albums", href: "/admin/gallery/albums", icon: FolderKanban, group: "Gallery" },
-    { name: "Images", href: "/admin/gallery/images", icon: Images, group: "Gallery" },
-    { name: "Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
+    { name: "Gallery Albums", href: "/admin/gallery/albums", icon: FolderKanban, group: "Gallery" },
+    { name: "Gallery Images", href: "/admin/gallery/images", icon: Images, group: "Gallery" },
+    { name: "Gallery Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
     { name: "Posts", href: "/admin/posts", icon: Newspaper },
-    // CMS Group
     { name: "About Us Page", href: "/admin/content/about", icon: Info, group: "CMS" },
     { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS", exact: true },
     { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
     { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },
-    // Audience Group
     { name: "Subscribers", href: "/admin/subscribers", icon: Users, group: "Audience" },
     { name: "Orders", href: "/admin/orders", icon: ShoppingCart, group: "Audience" },
-    // Admin Group
     { name: "Users", href: "/admin/users", icon: UserCog, group: "Administration" },
     { name: "Roles", href: "/admin/roles", icon: Shield, group: "Administration" },
     { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
-    { name: "Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
-    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
+    { name: "AI Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
     { name: "AI Action Logs", href: "/admin/tools/ai-log-viewer", icon: History, group: "Administration", superAdminOnly: true },
     { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
+    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
 ];
 
 function hexToHsl(hex: string): string | null {
@@ -84,6 +80,7 @@ function hexToHsl(hex: string): string | null {
   h = Math.round(h * 360); s = Math.round(s * 100); l = Math.round(l * 100);
   return `${h} ${s}% ${l}%`;
 }
+
 
 const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: typeof allAdminSections, onLinkClick?: () => void; }) => {
     const pathname = usePathname();
@@ -358,26 +355,8 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     <>
       <style>{adminThemeCss}</style>
       <div className="admin-panel">
-        <ResizablePanelGroup
-          direction="horizontal"
-          className="min-h-screen w-full rounded-lg border hidden md:flex"
-        >
-          <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-            <AdminNav />
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={80} className="flex flex-col">
-            <div className="flex-grow h-0 overflow-y-auto">
-              <AdminPageManager>{children}</AdminPageManager>
-            </div>
-            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-              Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-            </footer>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-
-        <div className="flex flex-col min-h-screen md:hidden">
-          <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
+        <div className="md:hidden">
+            <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon">
@@ -404,6 +383,23 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
             </footer>
           </main>
         </div>
+        <ResizablePanelGroup
+          direction="horizontal"
+          className="min-h-screen w-full rounded-lg border hidden md:flex"
+        >
+          <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+            <AdminNav />
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize={80} className="flex flex-col">
+            <div className="flex-grow h-0 overflow-y-auto">
+              <AdminPageManager>{children}</AdminPageManager>
+            </div>
+            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+              Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+            </footer>
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </div>
     </>
   );
