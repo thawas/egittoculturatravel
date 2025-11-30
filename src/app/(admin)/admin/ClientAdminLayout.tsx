@@ -4,61 +4,17 @@
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot, History } from 'lucide-react';
+import { Loader, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot, History } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
-import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from "@/components/ui/sheet"
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SiteSettings } from '@/lib/definitions';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
-import { Collapsible, CollapsibleContent, collapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 
-
-// --- HELPER FUNCTIONS & COMPONENTS ---
-
-function hexToHsl(hex: string): string | null {
-  if (!hex || !hex.startsWith('#')) return null;
-  let r = 0, g = 0, b = 0;
-  if (hex.length === 4) {
-    r = parseInt(hex[1] + hex[1], 16);
-    g = parseInt(hex[2] + hex[2], 16);
-    b = parseInt(hex[3] + hex[3], 16);
-  } else if (hex.length === 7) {
-    r = parseInt(hex.substring(1, 3), 16);
-    g = parseInt(hex.substring(3, 5), 16);
-    b = parseInt(hex.substring(5, 7), 16);
-  } else { return null; }
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  let h = 0, s = 0, l = (max + min) / 2;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-      case g: h = (b - r) / d + 2; break;
-      case b: h = (r - g) / d + 4; break;
-    }
-    h /= 6;
-  }
-  h = Math.round(h * 360); s = Math.round(s * 100); l = Math.round(l * 100);
-  return `${h} ${s}% ${l}%`;
-}
 
 const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -264,69 +220,8 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
 AdminNav.displayName = 'AdminNav';
 
 
-const AdminPageManager = React.memo(function AdminPageManager({ children }: { children: React.ReactNode }) {
-  const { user, loading: authLoading } = useFirebase();
-  const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
-  const router = useRouter();
-  const pathname = usePathname();
-  const { toast } = useToast();
-  const isLoading = authLoading || roleLoading;
-
-  useEffect(() => {
-    if (isLoading) return;
-  
-    const isPublicAdminRoute = pathname === '/admin/login' || pathname === '/admin/not-authorized';
-  
-    if (!user && !isPublicAdminRoute) {
-      router.replace('/admin/login');
-      return;
-    }
-  
-    if (user) {
-      if (isAuthorized) {
-        if (isPublicAdminRoute) {
-          router.replace('/admin');
-          return;
-        }
-        if (!isSuperAdmin && pathname !== '/admin' && !pathname.startsWith('/admin/settings')) {
-           const hasAccess = permissions.some(p => pathname.startsWith(p));
-            if (!hasAccess) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Access Denied',
-                    description: 'You do not have permission to access this page.',
-                });
-                router.replace('/admin');
-            }
-        }
-      } else {
-        if (!isPublicAdminRoute) {
-          router.replace('/admin/not-authorized');
-        }
-      }
-    }
-  }, [user, isAuthorized, isLoading, router, pathname, permissions, isSuperAdmin, toast]);
-
-  if (isLoading || (!isAuthorized && !['/admin/login', '/admin/not-authorized'].includes(pathname))) {
-     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader className="animate-spin" />
-        <p className="ml-4">Verifying access...</p>
-      </div>
-    );
-  }
-
-  return <>{children}</>;
-});
-AdminPageManager.displayName = 'AdminPageManager';
-
-
-// --- THE MAIN COMPONENT EXPORT ---
-
-export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+export default function ClientAdminLayout() {
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     async function fetchSettings() {
@@ -359,75 +254,47 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     };
   }, [siteSettings]);
   
+    function hexToHsl(hex: string): string | null {
+      if (!hex || !hex.startsWith('#')) return null;
+      let r = 0, g = 0, b = 0;
+      if (hex.length === 4) {
+        r = parseInt(hex[1] + hex[1], 16);
+        g = parseInt(hex[2] + hex[2], 16);
+        b = parseInt(hex[3] + hex[3], 16);
+      } else if (hex.length === 7) {
+        r = parseInt(hex.substring(1, 3), 16);
+        g = parseInt(hex.substring(3, 5), 16);
+        b = parseInt(hex.substring(5, 7), 16);
+      } else { return null; }
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      h = Math.round(h * 360); s = Math.round(s * 100); l = Math.round(l * 100);
+      return `${h} ${s}% ${l}%`;
+    }
+
   const adminThemeCss = useMemo(() => `
     .admin-panel {
       ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
     }
   `, [adminThemeStyles]);
   
-  const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
-  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
-
-  if (isPublicRoute) {
-    return <AdminPageManager>{children}</AdminPageManager>;
-  }
-
   return (
     <>
       <style>{adminThemeCss}</style>
-      <div className="admin-panel">
-        {/* Mobile Layout */}
-        <div className="md:hidden flex flex-col h-screen">
-            <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
-            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Menu className="h-6 w-6" />
-                  <span className="sr-only">Toggle navigation menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="p-0 flex flex-col">
-                <SheetHeader>
-                  <SheetTitle className="sr-only">Admin Menu</SheetTitle>
-                </SheetHeader>
-                <AdminNav onLinkClick={() => setMobileMenuOpen(false)} />
-              </SheetContent>
-            </Sheet>
-            <span className="font-bold text-lg">{mobileTitle}</span>
-            <div>{/* Placeholder for potential actions */}</div>
-          </header>
-          <main className="flex-grow overflow-y-auto">
-            <div className="p-4 sm:p-6 lg:p-8">
-              <AdminPageManager>{children}</AdminPageManager>
-            </div>
-          </main>
-          <footer className="border-t p-3 text-center text-xs text-muted-foreground">
-            Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-          </footer>
-        </div>
-
-        {/* Desktop Layout */}
-        <div className="hidden md:block">
-            <ResizablePanelGroup
-            direction="horizontal"
-            className="min-h-screen w-full"
-            >
-            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-                <AdminNav />
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={80} className="flex flex-col">
-                <main className="flex-grow h-0 overflow-y-auto">
-                    <AdminPageManager>{children}</AdminPageManager>
-                </main>
-                <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-                </footer>
-            </ResizablePanel>
-            </ResizablePanelGroup>
-        </div>
+      <div className="admin-panel h-full">
+         <AdminNav />
       </div>
     </>
   );
 }
-
