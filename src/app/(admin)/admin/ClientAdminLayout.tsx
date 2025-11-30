@@ -29,7 +29,7 @@ const allAdminSections = [
     { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
     { name: "Testimonials", href: "/admin/testimonials", icon: Star, group: "CMS" },
     { name: "AI Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Travel Assistant" },
-    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Travel Assistant" },
+    { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Travel Assistant", exact: true },
     { name: "AI Action Logs", href: "/admin/tools/ai-log-viewer", icon: History, group: "Travel Assistant", superAdminOnly: true },
     { name: "Subscribers", href: "/admin/subscribers", icon: Users, group: "Audience" },
     { name: "Orders", href: "/admin/orders", icon: ShoppingCart, group: "Audience" },
@@ -149,7 +149,11 @@ function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
     const visibleSections = allAdminSections.filter(section => {
         if (isSuperAdmin) return true;
         if (section.superAdminOnly) return false;
-        if (section.href === '/admin' || section.href === '/admin/settings') return true;
+        
+        // The Dashboard and Settings should be accessible if the user has any permission at all.
+        if (section.href === '/admin' || section.href === '/admin/settings') {
+             return permissions.length > 0;
+        }
         
         const hasPermission = permissions.some(p => section.href.startsWith(p));
         return hasPermission;
@@ -193,7 +197,14 @@ function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
                 
                 <Separator className="my-2" />
                 
-                {Object.entries(groupedSections).map(([groupName, sections]) => (
+                {Object.entries(groupedSections).sort(([groupA], [groupB]) => {
+                    const order = ['CMS', 'Gallery', 'Travel Assistant', 'Audience', 'Administration'];
+                    const indexA = order.indexOf(groupA);
+                    const indexB = order.indexOf(groupB);
+                    if(indexA === -1) return 1;
+                    if(indexB === -1) return -1;
+                    return indexA - indexB;
+                }).map(([groupName, sections]) => (
                     <NavGroup 
                         key={groupName}
                         title={groupName}
@@ -324,5 +335,3 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     </>
   );
 }
-
-
