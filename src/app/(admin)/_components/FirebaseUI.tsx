@@ -14,7 +14,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!auth || !uiContainerRef.current) {
+    if (!auth || !uiContainer_Ref.current) {
       return;
     }
 
@@ -66,18 +66,6 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
     };
 
     initFirebaseUI();
-    
-    // Cleanup function to reset the widget when the component unmounts.
-    return () => {
-        try {
-            const ui = require('firebaseui').auth.AuthUI.getInstance();
-            if (ui) {
-                ui.reset();
-            }
-        } catch (e) {
-            console.error("Error resetting FirebaseUI", e);
-        }
-    };
 
   }, [auth]);
 
