@@ -88,7 +88,6 @@ function hexToHsl(hex: string): string | null {
 
 
 const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
-    console.log("AdminNav rendering/rerendering");
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -264,18 +263,11 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
   const isLoading = authLoading || roleLoading;
 
   useEffect(() => {
-    console.log("AdminPageManager mounted");
-    return () => console.log("AdminPageManager unmounted");
-  }, []);
-
-  useEffect(() => {
-    console.log("Auth state changed in PageManager. Loading:", isLoading, "User:", !!user, "Path:", pathname);
     if (isLoading) return;
   
     const isPublicAdminRoute = pathname === '/admin/login' || pathname === '/admin/not-authorized';
   
     if (!user && !isPublicAdminRoute) {
-      console.log("Redirecting to login");
       router.replace('/admin/login');
       return;
     }
@@ -283,14 +275,12 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
     if (user) {
       if (isAuthorized) {
         if (isPublicAdminRoute) {
-          console.log("User authorized, redirecting to dashboard");
           router.replace('/admin');
           return;
         }
         if (!isSuperAdmin && pathname !== '/admin' && !pathname.startsWith('/admin/settings')) {
            const hasAccess = permissions.some(p => pathname.startsWith(p));
             if (!hasAccess) {
-                console.log("User does not have permission, redirecting to dashboard");
                 toast({
                     variant: 'destructive',
                     title: 'Access Denied',
@@ -301,7 +291,6 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
         }
       } else {
         if (!isPublicAdminRoute) {
-          console.log("User not authorized, redirecting to not-authorized page");
           router.replace('/admin/not-authorized');
         }
       }
@@ -320,122 +309,106 @@ function AdminPageManager({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 };
 
-// This is the new stable layout component. It's memoized and will not re-render on navigation.
-const AdminLayoutContent = memo(function AdminLayoutContent({children}: {children: React.ReactNode}) {
-    const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-    useEffect(() => {
-        console.log("AdminLayoutContent mounted. Fetching settings.");
-        async function fetchSettings() {
-          const settings = await getSiteSettingsClient();
-          setSiteSettings(settings);
-        }
-        fetchSettings();
-      }, []);
-    
-    const adminThemeStyles = useMemo(() => {
-        const theme = siteSettings?.adminTheme || {};
-        return {
-            '--background': hexToHsl(theme.backgroundColor || '#ffffff'),
-            '--foreground': hexToHsl(theme.foregroundColor || '#020817'),
-            '--card': hexToHsl(theme.backgroundColor || '#ffffff'),
-            '--card-foreground': hexToHsl(theme.foregroundColor || '#020817'),
-            '--popover': hexToHsl(theme.backgroundColor || '#ffffff'),
-            '--popover-foreground': hexToHsl(theme.foregroundColor || '#020817'),
-            '--primary': hexToHsl(theme.buttonColor || '#18181b'),
-            '--primary-foreground': hexToHsl(theme.buttonTextColor || '#fafafa'),
-            '--secondary': hexToHsl(theme.accentColor || '#f4f4f5'),
-            '--secondary-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
-            '--muted': hexToHsl('#f1f5f9'),
-            '--muted-foreground': hexToHsl('#64748b'),
-            '--accent': hexToHsl(theme.accentColor || '#f4f4f5'),
-            '--accent-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
-            '--border': hexToHsl('#e2e8f0'),
-            '--input': hexToHsl('#e2e8f0'),
-            '--ring': hexToHsl(theme.buttonColor || '#18181b'),
-        };
-    }, [siteSettings]);
-    
-    const adminThemeCss = useMemo(() => `
-        .admin-panel {
-          ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
-        }
-      `, [adminThemeStyles]);
-    
-    const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
-    
-    return (
-        <>
-        <style>{adminThemeCss}</style>
-        <div className="admin-panel">
-            {/* Desktop Layout - always rendered, hidden on mobile by CSS */}
-            <ResizablePanelGroup
-                direction="horizontal"
-                className="min-h-screen w-full rounded-lg border hidden md:flex"
-            >
-                <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-                    <AdminNav />
-                </ResizablePanel>
-                <ResizableHandle withHandle />
-                <ResizablePanel defaultSize={80} className="flex flex-col">
-                    <div className="flex-grow h-0 overflow-y-auto">
-                        <AdminPageManager>{children}</AdminPageManager>
-                    </div>
-                    <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                        Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-                    </footer>
-                </ResizablePanel>
-            </ResizablePanelGroup>
-
-            {/* Mobile Layout - always rendered, shown only on mobile by CSS */}
-            <div className="flex flex-col min-h-screen md:hidden">
-                <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
-                    <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-                        <SheetTrigger asChild>
-                            <Button variant="outline" size="icon">
-                                <Menu className="h-6 w-6" />
-                                <span className="sr-only">Toggle navigation menu</span>
-                            </Button>
-                        </SheetTrigger>
-                        <SheetContent side="left" className="p-0 flex flex-col">
-                            <SheetHeader>
-                                <SheetTitle className="sr-only">Admin Menu</SheetTitle>
-                            </SheetHeader>
-                            <AdminNav onLinkClick={() => setMobileMenuOpen(false)} />
-                        </SheetContent>
-                    </Sheet>
-                    <span className="font-bold text-lg">{mobileTitle}</span>
-                    <div>{/* Placeholder for potential actions */}</div>
-                </header>
-                <main className="flex flex-col flex-grow">
-                    <div className="flex-grow p-4 sm:p-6 lg:p-8">
-                        <AdminPageManager>{children}</AdminPageManager>
-                    </div>
-                    <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                        Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-                    </footer>
-                </main>
-            </div>
-        </div>
-        </>
-    );
-});
-
-
 export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
-  
+  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   useEffect(() => {
-    console.log("ClientAdminLayout (Root) mounted.");
+    async function fetchSettings() {
+      const settings = await getSiteSettingsClient();
+      setSiteSettings(settings);
+    }
+    fetchSettings();
   }, []);
+
+  const adminThemeStyles = useMemo(() => {
+    const theme = siteSettings?.adminTheme || {};
+    return {
+      '--background': hexToHsl(theme.backgroundColor || '#ffffff'),
+      '--foreground': hexToHsl(theme.foregroundColor || '#020817'),
+      '--card': hexToHsl(theme.backgroundColor || '#ffffff'),
+      '--card-foreground': hexToHsl(theme.foregroundColor || '#020817'),
+      '--popover': hexToHsl(theme.backgroundColor || '#ffffff'),
+      '--popover-foreground': hexToHsl(theme.foregroundColor || '#020817'),
+      '--primary': hexToHsl(theme.buttonColor || '#18181b'),
+      '--primary-foreground': hexToHsl(theme.buttonTextColor || '#fafafa'),
+      '--secondary': hexToHsl(theme.accentColor || '#f4f4f5'),
+      '--secondary-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
+      '--muted': hexToHsl('#f1f5f9'),
+      '--muted-foreground': hexToHsl('#64748b'),
+      '--accent': hexToHsl(theme.accentColor || '#f4f4f5'),
+      '--accent-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
+      '--border': hexToHsl('#e2e8f0'),
+      '--input': hexToHsl('#e2e8f0'),
+      '--ring': hexToHsl(theme.buttonColor || '#18181b'),
+    };
+  }, [siteSettings]);
   
+  const adminThemeCss = useMemo(() => `
+    .admin-panel {
+      ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
+    }
+  `, [adminThemeStyles]);
+  
+  const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
+  const isPublicRoute = ['/admin/login', '/admin/not-authorized'].includes(pathname);
+
   if (isPublicRoute) {
     return <AdminPageManager>{children}</AdminPageManager>;
   }
 
   return (
-    <AdminLayoutContent>{children}</AdminLayoutContent>
+    <>
+      <style>{adminThemeCss}</style>
+      <div className="admin-panel">
+        <ResizablePanelGroup
+          direction="horizontal"
+          className="min-h-screen w-full rounded-lg border hidden md:flex"
+        >
+          <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+            <AdminNav />
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize={80} className="flex flex-col">
+            <div className="flex-grow h-0 overflow-y-auto">
+              <AdminPageManager>{children}</AdminPageManager>
+            </div>
+            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+              Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+            </footer>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+
+        <div className="flex flex-col min-h-screen md:hidden">
+          <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Toggle navigation menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0 flex flex-col">
+                <SheetHeader>
+                  <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+                </SheetHeader>
+                <AdminNav onLinkClick={() => setMobileMenuOpen(false)} />
+              </SheetContent>
+            </Sheet>
+            <span className="font-bold text-lg">{mobileTitle}</span>
+            <div>{/* Placeholder for potential actions */}</div>
+          </header>
+          <main className="flex flex-col flex-grow">
+            <div className="flex-grow p-4 sm:p-6 lg:p-8">
+              <AdminPageManager>{children}</AdminPageManager>
+            </div>
+            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+              Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+            </footer>
+          </main>
+        </div>
+      </div>
+    </>
   );
 }
