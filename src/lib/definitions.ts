@@ -97,6 +97,7 @@ export interface AdminThemeSettings {
     buttonHoverColor?: string;
     buttonHoverTextColor?: string;
     switchColor?: string;
+    switchUncheckedColor?: string;
 }
 
 export interface SiteSettings {
@@ -295,4 +296,16 @@ export interface AIPromptSettings {
     translatorModel?: string;
     contentGeneratorModel?: string;
     seoGeneratorModel?: string;
+}
+
+export interface AILog {
+    id: string;
+    timestamp: string;
+    userId: string;
+    userEmail: string;
+    action: string;
+    status: 'success' | 'failure';
+    requestPayload: any;
+    responsePayload?: any;
+    error?: string;
 }

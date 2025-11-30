@@ -3,7 +3,7 @@
 
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Loader, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot, History } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
@@ -84,22 +84,12 @@ const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdmi
     )
 }
 
-const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
+function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
     const { role, permissions, isSuperAdmin, profile, loading } = useAuthorizedUser();
     
-    if (loading) {
-        return (
-             <div className="flex h-full flex-col p-4 space-y-2">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-            </div>
-        )
-    }
-
     const handleSignOut = async () => {
         if (auth) {
             await auth.signOut();
@@ -146,6 +136,16 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
         </Link>
     );
     
+    if (loading) {
+        return (
+             <div className="flex h-full flex-col p-4 space-y-2">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+            </div>
+        )
+    }
+
     const visibleSections = allAdminSections.filter(section => {
         if (isSuperAdmin) return true;
         if (section.superAdminOnly) return false;
@@ -216,9 +216,7 @@ const AdminNav = React.memo(function AdminNav({ onLinkClick }: { onLinkClick?: (
             </div>
         </div>
     );
-});
-AdminNav.displayName = 'AdminNav';
-
+};
 
 export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
@@ -274,6 +272,7 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
       '--primary-hover': hexToHsl(theme.buttonHoverColor || theme.buttonColor || '#18181b'),
       '--primary-hover-foreground': hexToHsl(theme.buttonHoverTextColor || theme.buttonTextColor || '#fafafa'),
       '--switch-color': hexToHsl(theme.switchColor || theme.buttonColor || '#18181b'),
+      '--switch-unchecked-color': hexToHsl(theme.switchUncheckedColor || '#e2e8f0'),
       '--secondary': hexToHsl(theme.accentColor || '#f4f4f5'),
       '--secondary-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
       '--muted': hexToHsl('#f1f5f9'),
@@ -301,6 +300,9 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     .admin-panel [data-state=checked] {
         background-color: hsl(var(--switch-color)) !important;
     }
+    .admin-panel [data-state=unchecked] {
+        background-color: hsl(var(--switch-unchecked-color)) !important;
+    }
   `, [adminThemeStyles]);
   
   return (
@@ -308,11 +310,11 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
       <style>{adminThemeCss}</style>
       <div className="admin-panel h-full bg-background text-foreground">
         <ResizablePanelGroup direction="horizontal" className="min-h-screen w-full">
-            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+            <ResizablePanel defaultSize={22} minSize={15} maxSize={30} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
                  <AdminNav />
             </ResizablePanel>
             <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={80} className="flex flex-col">
+            <ResizablePanel defaultSize={78} className="flex flex-col">
                 <div className="flex-grow overflow-y-auto">
                     {children}
                 </div>
@@ -322,3 +324,4 @@ export default function ClientAdminLayout({ children }: { children: React.ReactN
     </>
   );
 }
+

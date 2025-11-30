@@ -63,6 +63,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     
+    // AI Logs - Only Super Admin can read. Writes are from server.
+    match /ai-logs/{logId} {
+        allow read: if isSuperAdmin();
+        allow write: if isAdmin(); // Server-side actions should be authenticated
+    }
+    
     // Roles collection - Read for any authenticated user, Write only for admins
     match /roles/{roleId} {
       allow read: if request.auth != null;
