@@ -3,7 +3,7 @@
 
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, memo } from 'react';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -239,6 +239,29 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
 };
 
 
+const DesktopAdminLayout = memo(function DesktopAdminLayout({ role, permissions, isSuperAdmin, userName, children }: { role: string | null; permissions: string[]; isSuperAdmin: boolean; userName: string | null; children: React.ReactNode; }) {
+    return (
+        <ResizablePanelGroup
+            direction="horizontal"
+            className="min-h-screen w-full rounded-lg border"
+        >
+            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+                <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={userName} />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={80} className="flex flex-col">
+                <div className="flex-grow h-0 overflow-y-auto">
+                    {children}
+                </div>
+                <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                    Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+                </footer>
+            </ResizablePanel>
+        </ResizablePanelGroup>
+    )
+});
+
+
 export default function ClientAdminLayout({
   children,
 }: {
@@ -369,23 +392,9 @@ export default function ClientAdminLayout({
         </header>
 
         <div className="hidden md:block">
-          <ResizablePanelGroup
-            direction="horizontal"
-            className="min-h-screen w-full rounded-lg border"
-          >
-            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={welcomeName} />
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={80} className="flex flex-col">
-              <div className="flex-grow h-0 overflow-y-auto">
+            <DesktopAdminLayout role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={welcomeName}>
                 {children}
-              </div>
-              <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                  Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-              </footer>
-            </ResizablePanel>
-          </ResizablePanelGroup>
+            </DesktopAdminLayout>
         </div>
 
           <main className="md:hidden flex flex-col flex-grow">
