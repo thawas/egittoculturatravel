@@ -3,7 +3,7 @@
 
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
-import { useEffect, useState, memo } from 'react';
+import { useEffect, useState, memo, useMemo } from 'react';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -238,62 +238,14 @@ const AdminNav = ({ role, permissions, isSuperAdmin, onLinkClick, userName }: { 
     );
 };
 
-
-const DesktopAdminLayout = memo(function DesktopAdminLayout({ role, permissions, isSuperAdmin, userName, children }: { role: string | null; permissions: string[]; isSuperAdmin: boolean; userName: string | null; children: React.ReactNode; }) {
-    return (
-        <ResizablePanelGroup
-            direction="horizontal"
-            className="min-h-screen w-full rounded-lg border"
-        >
-            <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-                <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={userName} />
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={80} className="flex flex-col">
-                <div className="flex-grow h-0 overflow-y-auto">
-                    {children}
-                </div>
-                <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                    Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-                </footer>
-            </ResizablePanel>
-        </ResizablePanelGroup>
-    )
-});
-
-
-export default function ClientAdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+// This component now contains the logic that needs to run on every navigation
+const AdminPageManager = ({ children }: { children: React.ReactNode }) => {
   const { user, loading: authLoading } = useFirebase();
   const { isAuthorized, loading: roleLoading, role, permissions, isSuperAdmin, profile } = useAuthorizedUser();
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
-
   const isLoading = authLoading || roleLoading;
-  const welcomeName = profile?.displayName || user?.displayName || null;
-
-  useEffect(() => {
-    async function fetchSettings() {
-      const settings = await getSiteSettingsClient();
-      setSiteSettings(settings);
-    }
-    fetchSettings();
-  }, []);
-
-  const adminThemeStyles = {
-    '--background': hexToHsl(siteSettings?.adminTheme?.backgroundColor || '#f4f4f5'), // zinc-100
-    '--foreground': hexToHsl(siteSettings?.adminTheme?.foregroundColor || '#18181b'), // zinc-900
-    '--primary': hexToHsl(siteSettings?.adminTheme?.buttonColor || '#18181b'), // zinc-900
-    '--primary-foreground': hexToHsl(siteSettings?.adminTheme?.buttonTextColor || '#fafafa'), // zinc-50
-    '--accent': hexToHsl(siteSettings?.adminTheme?.accentColor || '#c38846'),
-    '--accent-foreground': hexToHsl(siteSettings?.adminTheme?.accentForegroundColor || '#fafafa'),
-  };
 
   useEffect(() => {
     if (isLoading) {
@@ -349,9 +301,7 @@ export default function ClientAdminLayout({
     return <>{children}</>;
   }
 
-  // If we are still loading, or user is not authorized and not on a public route, show loading.
-  // This prevents brief flashes of the admin dashboard before redirection.
-  if (isLoading || !isAuthorized) {
+  if (!isAuthorized) {
     return (
        <div className="flex h-screen w-full items-center justify-center">
          <Loader className="animate-spin" />
@@ -359,14 +309,47 @@ export default function ClientAdminLayout({
       </div>
     );
   }
-  
-  const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
-  
-  const adminThemeCss = `
+
+  return <>{children}</>;
+}
+
+
+export default function ClientAdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
+  const { isAuthorized, loading: roleLoading, role, permissions, isSuperAdmin, profile } = useAuthorizedUser();
+  const { user, loading: authLoading } = useFirebase();
+  const isLoading = authLoading || roleLoading;
+
+  useEffect(() => {
+    async function fetchSettings() {
+      const settings = await getSiteSettingsClient();
+      setSiteSettings(settings);
+    }
+    fetchSettings();
+  }, []);
+
+  const adminThemeStyles = useMemo(() => ({
+    '--background': hexToHsl(siteSettings?.adminTheme?.backgroundColor || '#f4f4f5'), // zinc-100
+    '--foreground': hexToHsl(siteSettings?.adminTheme?.foregroundColor || '#18181b'), // zinc-900
+    '--primary': hexToHsl(siteSettings?.adminTheme?.buttonColor || '#18181b'), // zinc-900
+    '--primary-foreground': hexToHsl(siteSettings?.adminTheme?.buttonTextColor || '#fafafa'), // zinc-50
+    '--accent': hexToHsl(siteSettings?.adminTheme?.accentColor || '#c38846'),
+    '--accent-foreground': hexToHsl(siteSettings?.adminTheme?.accentForegroundColor || '#fafafa'),
+  }), [siteSettings]);
+
+  const adminThemeCss = useMemo(() => `
     .admin-panel {
       ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
     }
-  `;
+  `, [adminThemeStyles]);
+  
+  const welcomeName = profile?.displayName || user?.displayName || null;
+  const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
 
   return (
     <>
@@ -384,7 +367,7 @@ export default function ClientAdminLayout({
               <SheetHeader>
                   <SheetTitle className="sr-only">Admin Menu</SheetTitle>
               </SheetHeader>
-              <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} onLinkClick={() => setMobileMenuOpen(false)} userName={welcomeName} />
+              {!isLoading && isAuthorized && <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} onLinkClick={() => setMobileMenuOpen(false)} userName={welcomeName} />}
             </SheetContent>
           </Sheet>
           <span className="font-bold text-lg">{mobileTitle}</span>
@@ -392,20 +375,34 @@ export default function ClientAdminLayout({
         </header>
 
         <div className="hidden md:block">
-            <DesktopAdminLayout role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={welcomeName}>
-                {children}
-            </DesktopAdminLayout>
+            <ResizablePanelGroup
+              direction="horizontal"
+              className="min-h-screen w-full rounded-lg border"
+            >
+              <ResizablePanel defaultSize={20} minSize={15} maxSize={25} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
+                  {!isLoading && isAuthorized && <AdminNav role={role} permissions={permissions} isSuperAdmin={isSuperAdmin} userName={welcomeName} />}
+              </ResizablePanel>
+              <ResizableHandle withHandle />
+              <ResizablePanel defaultSize={80} className="flex flex-col">
+                  <div className="flex-grow h-0 overflow-y-auto">
+                    <AdminPageManager>{children}</AdminPageManager>
+                  </div>
+                  <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                      Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+                  </footer>
+              </ResizablePanel>
+            </ResizablePanelGroup>
         </div>
 
-          <main className="md:hidden flex flex-col flex-grow">
-              <div className="flex-grow p-4 sm:p-6 lg:p-8">
-                  {children}
-              </div>
-              <footer className="border-t p-3 text-right text-xs text-muted-foreground">
-                  Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
-              </footer>
-          </main>
-        </div>
+        <main className="md:hidden flex flex-col flex-grow">
+            <div className="flex-grow p-4 sm:p-6 lg:p-8">
+                <AdminPageManager>{children}</AdminPageManager>
+            </div>
+            <footer className="border-t p-3 text-right text-xs text-muted-foreground">
+                Powered & developed by <Link href="https://hawasdesign.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Hawas Design</Link>
+            </footer>
+        </main>
+      </div>
     </>
   );
 }
