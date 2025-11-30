@@ -1,70 +1,98 @@
+
 'use server';
 
 import { NextRequest, NextResponse } from 'next/server';
+import { User } from 'firebase/auth';
+import { getAuth } from 'firebase-admin/auth';
 import {
   translateContent,
   generateDescription,
   generateMetaTags,
 } from '@/ai/flows/content-generation-flow';
 import { generateItinerary } from '@/ai/flows/itinerary-generation-flow';
+import { saveDocument } from '@/lib/data';
+import { AILog } from '@/lib/definitions';
+
+
+// This function is illustrative. In a real app, you'd get the user from the session.
+// For this environment, we'll simulate getting a user.
+async function getCurrentUser(request: NextRequest): Promise<User | null> {
+    // In a real app, you would verify an auth token from the request headers
+    // For now, we will return a placeholder user object for logging.
+    // The actual user will be verified by Firestore security rules on write.
+    const userEmail = request.headers.get('X-User-Email') || 'unknown@example.com';
+    const uid = request.headers.get('X-User-ID') || 'unknown-uid';
+    return {
+        uid: uid,
+        email: userEmail,
+    } as User;
+}
 
 export async function POST(request: NextRequest) {
+  const user = await getCurrentUser(request);
+  const log: Partial<AILog> = {
+    timestamp: new Date().toISOString(),
+    userEmail: user?.email || 'unknown',
+    userId: user?.uid || 'unknown',
+  };
+
   try {
     const body = await request.json();
-    const { action } = body;
+    const { action, ...payload } = body;
+    log.action = action;
+    log.requestPayload = payload;
 
     switch (action) {
       case 'translate': {
-        const { text, sourceLanguage, targetLanguages } = body;
-        if (!text || !sourceLanguage || !targetLanguages) {
-          return NextResponse.json({ error: 'Missing parameters for translation' }, { status: 400 });
-        }
-        const translations = await translateContent({ text, sourceLanguage, targetLanguages });
-        return NextResponse.json({ translations });
+        const result = await translateContent(payload);
+        log.status = 'success';
+        log.responsePayload = result;
+        await saveDocument('ai-logs', log);
+        return NextResponse.json({ translations: result });
       }
 
       case 'generate-description': {
-        const { title, keywords, contentType } = body;
-        if (!title) {
-          return NextResponse.json({ error: 'Missing title context for description generation' }, { status: 400 });
-        }
-        const description = await generateDescription({ title, keywords, contentType });
-        return NextResponse.json({ description });
+        const result = await generateDescription(payload);
+        log.status = 'success';
+        log.responsePayload = { description: result };
+        await saveDocument('ai-logs', log);
+        return NextResponse.json({ description: result });
       }
 
       case 'generate-meta-tags': {
-        const { content, title } = body;
-        if (!content) {
-          return NextResponse.json({ error: 'Missing content for meta tag generation' }, { status: 400 });
-        }
-        const metaTags = await generateMetaTags({ content, title });
-        return NextResponse.json({ metaTags });
+        const result = await generateMetaTags(payload);
+        log.status = 'success';
+        log.responsePayload = { metaTags: result };
+        await saveDocument('ai-logs', log);
+        return NextResponse.json({ metaTags: result });
       }
 
       case 'generate-itinerary': {
-        const { tourTitle, tourDuration, lang } = body;
-        if (!tourTitle || !tourDuration || !lang) {
-          return NextResponse.json({ error: 'Missing parameters for itinerary generation' }, { status: 400 });
-        }
-        const itinerary = await generateItinerary({ tourTitle, tourDuration, lang });
-        return NextResponse.json({ itinerary });
+        const result = await generateItinerary(payload);
+        log.status = 'success';
+        log.responsePayload = { itinerary: result };
+        await saveDocument('ai-logs', log);
+        return NextResponse.json({ itinerary: result });
       }
 
       default:
-        return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+        throw new Error('Invalid action specified');
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('[API /ai-content] Error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    const errorMessage = error.message || 'An unknown error occurred';
+    log.status = 'failure';
+    log.error = errorMessage;
     
-    // Check for specific Genkit error messages if needed
-    if (errorMessage.includes('429')) {
-         return NextResponse.json({ error: 'AI service is currently busy (Rate Limit Exceeded). Please try again in a moment.' }, { status: 429 });
-    }
-     if (errorMessage.includes('invalid JSON')) {
-       return NextResponse.json({ error: 'The AI service returned an invalid response. Please try again.' }, { status: 502 });
-    }
+    // Don't await this, just fire and forget. We don't want logging to block the error response.
+    saveDocument('ai-logs', log);
+
+    // Determine status code based on error
+    let statusCode = 500;
+    if (errorMessage.includes('429')) statusCode = 429;
+    if (errorMessage.includes('invalid JSON')) statusCode = 502;
+    if (errorMessage.includes('Invalid action')) statusCode = 400;
     
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    return NextResponse.json({ error: errorMessage }, { status: statusCode });
   }
 }
