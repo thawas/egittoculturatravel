@@ -1,10 +1,8 @@
-
 'use client';
 
 import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
-import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Loader, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot, History } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import Link from 'next/link';
@@ -42,7 +40,6 @@ const allAdminSections = [
 
 const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdminSections}) => {
     const pathname = usePathname();
-    const router = useRouter();
     const isInitiallyOpen = sections.some(section => pathname.startsWith(section.href));
 
     const isLinkActive = (href: string, exact: boolean = false) => {
@@ -51,11 +48,6 @@ const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdmi
         }
         return pathname.startsWith(href);
     };
-    
-    const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-        e.preventDefault();
-        router.push(href);
-    }
 
     return (
          <Collapsible defaultOpen={isInitiallyOpen}>
@@ -70,7 +62,6 @@ const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdmi
                      <Link
                         key={section.href}
                         href={section.href}
-                        onClick={(e) => handleLinkClick(e, section.href)}
                         className={cn(
                             buttonVariants({ variant: isLinkActive(section.href, section.exact) ? 'secondary' : 'ghost', size: 'sm' }),
                             'justify-start pl-6'
@@ -84,7 +75,7 @@ const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdmi
     )
 }
 
-function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
+export default function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -97,14 +88,6 @@ function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
         }
     };
     
-    const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-        e.preventDefault();
-        router.push(href);
-        if (onLinkClick) {
-            onLinkClick();
-        }
-    }
-
     const isLinkActive = (href: string, exact: boolean = false) => {
         if (exact) {
             return pathname === href;
@@ -115,7 +98,6 @@ function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
     const NavLink = ({ href, children, exact = false }: { href: string; children: React.ReactNode, exact?: boolean }) => (
         <Link
             href={href}
-            onClick={(e) => handleLinkClick(e, href)}
             className={cn(
                 buttonVariants({ variant: isLinkActive(href, exact) ? 'secondary' : 'ghost', size: 'sm' }),
                 'justify-start'
@@ -150,7 +132,6 @@ function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
         if (isSuperAdmin) return true;
         if (section.superAdminOnly) return false;
         
-        // The Dashboard and Settings should be accessible if the user has any permission at all.
         if (section.href === '/admin' || section.href === '/admin/settings') {
              return permissions.length > 0;
         }
@@ -228,110 +209,3 @@ function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
         </div>
     );
 };
-
-export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
-  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
-
-  useEffect(() => {
-    async function fetchSettings() {
-      const settings = await getSiteSettingsClient();
-      setSiteSettings(settings);
-    }
-    fetchSettings();
-  }, []);
-  
-    function hexToHsl(hex: string): string | null {
-      if (!hex || !hex.startsWith('#')) return null;
-      let r = 0, g = 0, b = 0;
-      if (hex.length === 4) {
-        r = parseInt(hex[1] + hex[1], 16);
-        g = parseInt(hex[2] + hex[2], 16);
-        b = parseInt(hex[3] + hex[3], 16);
-      } else if (hex.length === 7) {
-        r = parseInt(hex.substring(1, 3), 16);
-        g = parseInt(hex.substring(3, 5), 16);
-        b = parseInt(hex.substring(5, 7), 16);
-      } else { return null; }
-      r /= 255; g /= 255; b /= 255;
-      const max = Math.max(r, g, b), min = Math.min(r, g, b);
-      let h = 0, s = 0, l = (max + min) / 2;
-      if (max !== min) {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-          case g: h = (b - r) / d + 2; break;
-          case b: h = (r - g) / d + 4; break;
-        }
-        h /= 6;
-      }
-      h = Math.round(h * 360); s = Math.round(s * 100); l = Math.round(l * 100);
-      return `${h} ${s}% ${l}%`;
-    }
-
-   const adminThemeStyles = useMemo(() => {
-    const theme = siteSettings?.adminTheme || {};
-    return {
-      '--background': hexToHsl(theme.backgroundColor || '#ffffff'),
-      '--foreground': hexToHsl(theme.foregroundColor || '#020817'),
-      '--card': hexToHsl(theme.backgroundColor || '#ffffff'),
-      '--card-foreground': hexToHsl(theme.foregroundColor || '#020817'),
-      '--popover': hexToHsl(theme.backgroundColor || '#ffffff'),
-      '--popover-foreground': hexToHsl(theme.foregroundColor || '#020817'),
-      '--primary': hexToHsl(theme.buttonColor || '#18181b'),
-      '--primary-foreground': hexToHsl(theme.buttonTextColor || '#fafafa'),
-      '--primary-hover': hexToHsl(theme.buttonHoverColor || theme.buttonColor || '#18181b'),
-      '--primary-hover-foreground': hexToHsl(theme.buttonHoverTextColor || theme.buttonTextColor || '#fafafa'),
-      '--switch-color': hexToHsl(theme.switchColor || theme.buttonColor || '#18181b'),
-      '--switch-unchecked-color': hexToHsl(theme.switchUncheckedColor || '#e2e8f0'),
-      '--secondary': hexToHsl(theme.accentColor || '#f4f4f5'),
-      '--secondary-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
-      '--muted': hexToHsl('#f1f5f9'),
-      '--muted-foreground': hexToHsl('#64748b'),
-      '--accent': hexToHsl(theme.accentColor || '#f4f4f5'),
-      '--accent-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
-      '--border': hexToHsl('#e2e8f0'),
-      '--input': hexToHsl('#e2e8f0'),
-      '--ring': hexToHsl(theme.buttonColor || '#18181b'),
-    };
-  }, [siteSettings]);
-
-  const adminThemeCss = useMemo(() => `
-    .admin-panel {
-      ${Object.entries(adminThemeStyles).filter(([,val]) => val).map(([key,val]) => `${key}: ${val};`).join('\n')}
-    }
-    .admin-panel .${buttonVariants({variant: 'default'})}:hover {
-        background-color: hsl(var(--primary-hover));
-        color: hsl(var(--primary-hover-foreground));
-    }
-    .admin-panel .${buttonVariants({variant: 'secondary'})}:hover {
-        background-color: hsl(var(--primary-hover));
-        color: hsl(var(--primary-hover-foreground));
-    }
-    .admin-panel [data-state=checked] {
-        background-color: hsl(var(--switch-color)) !important;
-    }
-    .admin-panel [data-state=unchecked] {
-        background-color: hsl(var(--switch-unchecked-color)) !important;
-    }
-  `, [adminThemeStyles]);
-  
-  return (
-    <>
-      <style>{adminThemeCss}</style>
-      <div className="admin-panel h-full bg-background text-foreground">
-        <ResizablePanelGroup direction="horizontal" className="min-h-screen w-full">
-            <ResizablePanel defaultSize={22} minSize={15} maxSize={30} className="!overflow-y-auto" style={{'--sidebar-width': '280px'} as React.CSSProperties}>
-                 <AdminNav />
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={78} className="flex flex-col">
-                <div className="flex-grow overflow-y-auto">
-                    {children}
-                </div>
-            </ResizablePanel>
-        </ResizablePanelGroup>
-      </div>
-    </>
-  );
-}
