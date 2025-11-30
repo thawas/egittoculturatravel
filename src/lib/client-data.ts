@@ -7,8 +7,8 @@ import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Or
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
-import { errorEmitter } from './error-emitter';
-import { FirestorePermissionError, type SecurityRuleContext } from './errors';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
 
 // Client-side helper to map and serialize document data
@@ -745,5 +745,3 @@ export async function getGalleryImagesClient(): Promise<GalleryImage[]> {
     return [];
   }
 }
-
-    

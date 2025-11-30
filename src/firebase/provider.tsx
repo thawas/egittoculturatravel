@@ -5,7 +5,7 @@ import React, { createContext, useContext, useEffect, useState, useMemo } from '
 import { Auth, onAuthStateChanged, User } from 'firebase/auth';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
-import { auth, firestore, app } from './client'; // Import initialized services
+import { initializeFirebase } from '.'; // Import the single initializer
 import FirebaseErrorListener from '@/components/FirebaseErrorListener';
 
 interface FirebaseContextValue {
@@ -33,8 +33,12 @@ interface FirebaseProviderProps {
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  
+  // Use useMemo to ensure Firebase services are initialized only once per provider instance
+  const firebaseServices = useMemo(() => initializeFirebase(), []);
 
   useEffect(() => {
+    const { auth } = firebaseServices;
     // onAuthStateChanged returns an unsubscribe function
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
@@ -43,16 +47,16 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children }) 
 
     // Clean up subscription on unmount
     return () => unsubscribe();
-  }, []);
+  }, [firebaseServices]);
 
-  // Use useMemo to prevent object recreation on every render
+  // Use useMemo to prevent the context value object from being recreated on every render
   const value = useMemo(() => ({
-    app,
-    auth,
-    firestore,
+    app: firebaseServices.app,
+    auth: firebaseServices.auth,
+    firestore: firebaseServices.firestore,
     user,
     loading,
-  }), [user, loading]);
+  }), [user, loading, firebaseServices]);
 
   return (
     <FirebaseContext.Provider value={value}>

@@ -2,26 +2,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { errorEmitter } from '@/lib/error-emitter';
-import { FirestorePermissionError } from '@/lib/errors';
-import { getAuth } from 'firebase/auth';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 import { auth } from '@/firebase/client';
-import { NextRequest } from 'next/server';
-
-function isRunningInNode() {
-  return typeof window === 'undefined';
-}
-
-function getRequestPath(request: NextRequest) {
-  return request.nextUrl.pathname;
-}
 
 export default function FirebaseErrorListener() {
   const [error, setError] = useState<FirestorePermissionError | null>(null);
 
   useEffect(() => {
-    const handleError = (e: FirestorePermissionError) => {
-      setError(e);
+    const handleError = (e: any) => {
+      // Ensure we are only handling our custom FirestorePermissionError
+      if (e instanceof FirestorePermissionError) {
+        setError(e);
+      } else {
+        // Here you could add logic to handle other types of emitted errors
+        console.warn("An unhandled error was emitted:", e);
+      }
     };
 
     errorEmitter.on('permission-error', handleError);

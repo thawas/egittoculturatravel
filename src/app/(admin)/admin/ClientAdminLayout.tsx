@@ -265,7 +265,7 @@ const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     );
 };
 
-const AdminPageManager = memo(({ children }: { children: React.ReactNode }) => {
+const AdminPageManager = memo(function AdminPageManager({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useFirebase();
   const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
   const router = useRouter();
@@ -319,10 +319,8 @@ const AdminPageManager = memo(({ children }: { children: React.ReactNode }) => {
 
   return <>{children}</>;
 });
-AdminPageManager.displayName = "AdminPageManager";
 
-
-const DesktopAdminLayout = memo(({ children }: { children: React.ReactNode }) => {
+const DesktopAdminLayout = memo(function DesktopAdminLayout({ children }: { children: React.ReactNode }) {
     return (
         <ResizablePanelGroup
             direction="horizontal"
@@ -343,9 +341,8 @@ const DesktopAdminLayout = memo(({ children }: { children: React.ReactNode }) =>
         </ResizablePanelGroup>
     );
 });
-DesktopAdminLayout.displayName = "DesktopAdminLayout";
 
-const MobileAdminLayout = memo(({ children, siteSettings }: { children: React.ReactNode, siteSettings: SiteSettings | null }) => {
+const MobileAdminLayout = memo(function MobileAdminLayout({ children, siteSettings }: { children: React.ReactNode, siteSettings: SiteSettings | null }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const mobileTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Panel";
 
@@ -380,10 +377,9 @@ const MobileAdminLayout = memo(({ children, siteSettings }: { children: React.Re
         </div>
     );
 });
-MobileAdminLayout.displayName = "MobileAdminLayout";
 
 
-const AdminLayoutContent = memo(({ children }: { children: React.ReactNode }) => {
+const AdminLayoutContent = memo(function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const isMobile = useIsMobile();
   
@@ -436,7 +432,7 @@ const AdminLayoutContent = memo(({ children }: { children: React.ReactNode }) =>
     </>
   );
 });
-AdminLayoutContent.displayName = "AdminLayoutContent";
+
 
 export default function ClientAdminLayout({
   children,
@@ -458,3 +454,4 @@ export default function ClientAdminLayout({
       </AdminPageManager>
   );
 }
+
