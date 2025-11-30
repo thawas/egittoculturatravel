@@ -87,7 +87,8 @@ function hexToHsl(hex: string): string | null {
 }
 
 
-const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
+const AdminNav = memo(function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
+    console.log("AdminNav rendering/rerendering");
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -213,7 +214,8 @@ const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
             </div>
         </div>
     );
-};
+});
+
 
 const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: typeof allAdminSections, onLinkClick?: () => void; }) => {
     const pathname = usePathname();
@@ -253,7 +255,7 @@ const NavGroup = ({ title, sections, onLinkClick }: { title: string, sections: t
     )
 }
 
-const AdminPageManager = memo(({ children }: { children: React.ReactNode }) => {
+function AdminPageManager({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useFirebase();
   const { isAuthorized, loading: roleLoading, permissions, isSuperAdmin } = useAuthorizedUser();
   const router = useRouter();
@@ -316,12 +318,10 @@ const AdminPageManager = memo(({ children }: { children: React.ReactNode }) => {
   }
 
   return <>{children}</>;
-});
-AdminPageManager.displayName = "AdminPageManager";
-
+};
 
 // This is the new stable layout component. It's memoized and will not re-render on navigation.
-const AdminLayoutContent = memo(({children}: {children: React.ReactNode}) => {
+const AdminLayoutContent = memo(function AdminLayoutContent({children}: {children: React.ReactNode}) {
     const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -421,7 +421,6 @@ const AdminLayoutContent = memo(({children}: {children: React.ReactNode}) => {
         </>
     );
 });
-AdminLayoutContent.displayName = "AdminLayoutContent";
 
 
 export default function ClientAdminLayout({ children }: { children: React.ReactNode }) {
