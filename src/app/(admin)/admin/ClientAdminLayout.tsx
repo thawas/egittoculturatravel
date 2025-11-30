@@ -402,14 +402,29 @@ export default function ClientAdminLayout({
     fetchSettings();
   }, []);
 
-  const adminThemeStyles = useMemo(() => ({
-    '--background': hexToHsl(siteSettings?.adminTheme?.backgroundColor || '#f4f4f5'), // zinc-100
-    '--foreground': hexToHsl(siteSettings?.adminTheme?.foregroundColor || '#18181b'), // zinc-900
-    '--primary': hexToHsl(siteSettings?.adminTheme?.buttonColor || '#18181b'), // zinc-900
-    '--primary-foreground': hexToHsl(siteSettings?.adminTheme?.buttonTextColor || '#fafafa'), // zinc-50
-    '--accent': hexToHsl(siteSettings?.adminTheme?.accentColor || '#c38846'),
-    '--accent-foreground': hexToHsl(siteSettings?.adminTheme?.accentForegroundColor || '#fafafa'),
-  }), [siteSettings]);
+  const adminThemeStyles = useMemo(() => {
+    const theme = siteSettings?.adminTheme || {};
+    return {
+        '--background': hexToHsl(theme.backgroundColor || '#ffffff'),
+        '--foreground': hexToHsl(theme.foregroundColor || '#020817'),
+        '--card': hexToHsl(theme.backgroundColor || '#ffffff'),
+        '--card-foreground': hexToHsl(theme.foregroundColor || '#020817'),
+        '--popover': hexToHsl(theme.backgroundColor || '#ffffff'),
+        '--popover-foreground': hexToHsl(theme.foregroundColor || '#020817'),
+        '--primary': hexToHsl(theme.buttonColor || '#18181b'),
+        '--primary-foreground': hexToHsl(theme.buttonTextColor || '#fafafa'),
+        '--secondary': hexToHsl(theme.accentColor || '#f4f4f5'),
+        '--secondary-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
+        '--muted': hexToHsl('#f1f5f9'),
+        '--muted-foreground': hexToHsl('#64748b'),
+        '--accent': hexToHsl(theme.accentColor || '#f4f4f5'),
+        '--accent-foreground': hexToHsl(theme.accentForegroundColor || '#18181b'),
+        '--border': hexToHsl('#e2e8f0'),
+        '--input': hexToHsl('#e2e8f0'),
+        '--ring': hexToHsl(theme.accentColor || '#f4f4f5'),
+    };
+}, [siteSettings]);
+
 
   const adminThemeCss = useMemo(() => `
     .admin-panel {
@@ -431,3 +446,4 @@ export default function ClientAdminLayout({
     </>
   );
 }
+
