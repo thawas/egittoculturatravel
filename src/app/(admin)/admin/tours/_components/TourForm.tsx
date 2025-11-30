@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useRef, useMemo, useTransition } from 'react';
@@ -22,7 +23,7 @@ import { toast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlusCircle, Trash2, Languages, Sparkles, Wand } from 'lucide-react';
+import { PlusCircle, Trash2, Languages, Sparkles, Wand, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import React from 'react';
 import { i18n, Locale } from '@/i18n-config';
@@ -294,26 +295,40 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     }
   };
   
-  const callAI = async (action: string, payload: any) => {
+  const callAI = async (action: string, payload: any, friendlyName: string) => {
+    const { id: toastId } = toast({
+      title: `Processing: ${friendlyName}...`,
+      description: <div className="flex items-center gap-2"><Loader2 className="animate-spin h-4 w-4" /> Please wait.</div>,
+      duration: 120000, // 2 minutes
+    });
     try {
       const response = await fetch('/api/ai-content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, ...payload }),
       });
+
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`AI service failed: ${errorText}`);
+        throw new Error(errorText || `AI service failed with status ${response.status}.`);
       }
-      try {
-        return await response.json();
-      } catch (e) {
-        throw new Error(
-          `AI service returned an invalid response. Please try again.`
-        );
+      
+      const result = await response.json();
+      if (result.error) {
+        throw new Error(result.error);
       }
+      
+      toast({ id: toastId, title: 'Success!', description: `${friendlyName} completed successfully.` });
+      return result;
+
     } catch (e) {
-      toast({ variant: 'destructive', title: 'AI Error', description: (e as Error).message });
+      const errorMessage = (e as Error).message || 'An unknown error occurred.';
+      toast({
+        id: toastId,
+        variant: 'destructive',
+        title: `Error: ${friendlyName}`,
+        description: errorMessage,
+      });
       return null;
     }
   };
@@ -321,6 +336,8 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   const handleTranslate = async (fieldName: 'title' | 'description' | 'metaTitle' | 'metaDescription' | 'keywords' | `itinerary.${number}.${'title'|'description'}`, sourceLang: string, dayIndex?: number) => {
       startTransition(async () => {
           let text: string | undefined;
+          let friendlyName = `Translating ${fieldName.split('.').pop()}`;
+
           if(fieldName.startsWith('itinerary')) {
               text = form.getValues(fieldName as any);
           } else {
@@ -333,7 +350,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
           }
 
           const targetLanguages = locales.filter(l => l !== sourceLang);
-          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages }, friendlyName);
 
           if (result && result.translations) {
               for (const [lang, translatedText] of Object.entries(result.translations)) {
@@ -353,7 +370,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     }
                 }
               }
-              toast({ title: 'Success', description: 'Fields translated successfully.' });
           }
       });
   }
@@ -370,12 +386,9 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         });
         return;
       }
-      const result = await callAI('generate-description', {
-        context: { title, keywords },
-      });
+      const result = await callAI('generate-description', { context: { title, keywords } }, 'Generating description');
       if (result && result.description) {
         form.setValue(`description.${lang}`, result.description);
-        toast({ title: 'Success', description: `Description for ${lang.toUpperCase()} generated.` });
       }
     });
   };
@@ -389,25 +402,20 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             return;
         }
         
-        toast({ title: 'Generating SEO...', description: 'This may take a moment.'});
+        const result = await callAI('generate-meta-tags', { content, title }, 'Generating SEO for English');
+        if (!result || !result.metaTags) return;
         
-        const enResult = await callAI('generate-meta-tags', { content, title });
-        if (!enResult || !enResult.metaTags) {
-            toast({ variant: 'destructive', title: 'AI Error', description: 'Failed to generate SEO for English.'});
-            return;
-        }
-        
-        form.setValue(`metaTitle.en`, enResult.metaTags.metaTitle);
-        form.setValue(`metaDescription.en`, enResult.metaTags.metaDescription);
-        form.setValue(`keywords.en`, enResult.metaTags.keywords);
+        form.setValue(`metaTitle.en`, result.metaTags.metaTitle);
+        form.setValue(`metaDescription.en`, result.metaTags.metaDescription);
+        form.setValue(`keywords.en`, result.metaTags.keywords);
 
         const targetLanguages = locales.filter(l => l !== 'en');
         const fieldsToTranslate: ('metaTitle'|'metaDescription'|'keywords')[] = ['metaTitle', 'metaDescription', 'keywords'];
 
         for (const field of fieldsToTranslate) {
-            const text = enResult.metaTags[field];
+            const text = result.metaTags[field];
             if (text) {
-                const transResult = await callAI('translate', { text, sourceLanguage: 'en', targetLanguages });
+                const transResult = await callAI('translate', { text, sourceLanguage: 'en', targetLanguages }, `Translating ${field}`);
                 if (transResult && transResult.translations) {
                     for (const [lang, translatedText] of Object.entries(transResult.translations)) {
                         form.setValue(`${field}.${lang}`, translatedText as string);
@@ -415,7 +423,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                 }
             }
         }
-        toast({ title: 'Success', description: `All SEO fields have been generated and translated.` });
     });
   }
 
@@ -429,8 +436,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
       }
       
       startTransition(async () => {
-          toast({ title: 'Generating Itinerary...', description: 'AI is crafting the day-by-day plan. Please wait.'});
-          const result = await callAI('generate-itinerary', { tourTitle, tourDuration, lang: 'en' });
+          const result = await callAI('generate-itinerary', { tourTitle, tourDuration, lang: 'en' }, 'Generating itinerary');
           if (result && result.itinerary) {
               const newItinerary = result.itinerary.map((day: any) => ({
                   day: day.day,
@@ -438,7 +444,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                   description: { en: day.description },
               }));
               replaceItinerary(newItinerary);
-              toast({ title: 'Success!', description: 'Itinerary has been generated for English.'});
           }
       });
   }
@@ -452,7 +457,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
     }
 
     startTransition(async () => {
-        toast({ title: 'Translating Itinerary...', description: 'This may take a moment.'});
         const itinerary = form.getValues('itinerary');
         if (!itinerary || itinerary.length === 0) {
             toast({ variant: 'destructive', title: 'Empty Itinerary', description: 'Please generate or add itinerary days first.'});
@@ -460,7 +464,6 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
         }
 
         const updatedItinerary = [...itinerary];
-        let hasFailures = false;
 
         for (let i = 0; i < updatedItinerary.length; i++) {
             const day = updatedItinerary[i];
@@ -468,30 +471,24 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
             const descToTranslate = day.description?.[sourceLang];
 
             const [titleTranslations, descTranslations] = await Promise.all([
-                titleToTranslate ? callAI('translate', { text: titleToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null),
-                descToTranslate ? callAI('translate', { text: descToTranslate, sourceLanguage: sourceLang, targetLanguages }) : Promise.resolve(null)
+                titleToTranslate ? callAI('translate', { text: titleToTranslate, sourceLanguage: sourceLang, targetLanguages }, `Translating Day ${i+1} Title`) : Promise.resolve(null),
+                descToTranslate ? callAI('translate', { text: descToTranslate, sourceLanguage: sourceLang, targetLanguages }, `Translating Day ${i+1} Description`) : Promise.resolve(null)
             ]);
 
             if (titleTranslations?.translations) {
                 for (const [lang, text] of Object.entries(titleTranslations.translations)) {
                     updatedItinerary[i].title[lang] = text as string;
                 }
-            } else if(titleToTranslate) { hasFailures = true; }
+            }
             
             if (descTranslations?.translations) {
                 for (const [lang, text] of Object.entries(descTranslations.translations)) {
                     updatedItinerary[i].description[lang] = text as string;
                 }
-            } else if(descToTranslate) { hasFailures = true; }
+            }
         }
         
         replaceItinerary(updatedItinerary as any);
-
-        if (hasFailures) {
-             toast({ variant: 'destructive', title: 'Partial Success', description: 'Some itinerary fields could not be translated. Please try again.'});
-        } else {
-             toast({ title: 'Success!', description: 'Itinerary has been translated to all languages.'});
-        }
     });
   }
 
@@ -557,7 +554,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                     <div className="flex items-center justify-between">
                                         <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
                                         <Tooltip>
-                                            <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('title', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                            <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('title', lang.code)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Languages className="h-4 w-4" />}</Button></TooltipTrigger>
                                             <TooltipContent><p>Translate this title to all other languages</p></TooltipContent>
                                         </Tooltip>
                                     </div>
@@ -600,11 +597,11 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                         <FormLabel>Description ({lang.name})</FormLabel>
                                         <div className="flex items-center gap-1">
                                             <Tooltip>
-                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleGenerateDescription(lang.code)} disabled={isPending}><Sparkles className="h-4 w-4" /></Button></TooltipTrigger>
+                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleGenerateDescription(lang.code)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Sparkles className="h-4 w-4" />}</Button></TooltipTrigger>
                                                 <TooltipContent><p>Generate a description from the title</p></TooltipContent>
                                             </Tooltip>
                                             <Tooltip>
-                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('description', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('description', lang.code)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Languages className="h-4 w-4" />}</Button></TooltipTrigger>
                                                 <TooltipContent><p>Translate this description to all other languages</p></TooltipContent>
                                             </Tooltip>
                                         </div>
@@ -767,10 +764,10 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                     <FormDescription className="flex-grow">Add day-by-day details for the tour. Markdown supported.</FormDescription>
                     <div className="flex gap-2">
                         <Button type="button" variant="outline" size="sm" onClick={handleGenerateItinerary} disabled={isPending}>
-                            <Sparkles className="h-4 w-4 mr-2" /> Generate Itinerary (EN)
+                             {isPending ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> :<Sparkles className="h-4 w-4 mr-2" />} Generate Itinerary (EN)
                         </Button>
                         <Button type="button" variant="outline" size="sm" onClick={handleTranslateItinerary} disabled={isPending}>
-                            <Languages className="h-4 w-4 mr-2" /> Translate Itinerary
+                            {isPending ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> :<Languages className="h-4 w-4 mr-2" />} Translate Itinerary
                         </Button>
                     </div>
                 </div>
@@ -813,7 +810,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                                 <div className="flex items-center justify-between">
                                                     <FormLabel>Title ({lang.name}) {requiredMarker}</FormLabel>
                                                     <Tooltip>
-                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`itinerary.${index}.title` as any, lang.code, index)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`itinerary.${index}.title` as any, lang.code, index)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Languages className="h-4 w-4" />}</Button></TooltipTrigger>
                                                         <TooltipContent><p>Translate this title</p></TooltipContent>
                                                     </Tooltip>
                                                 </div>
@@ -832,7 +829,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                                 <div className="flex items-center justify-between">
                                                     <FormLabel>Description ({lang.name})</FormLabel>
                                                     <Tooltip>
-                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`itinerary.${index}.description` as any, lang.code, index)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                        <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate(`itinerary.${index}.description` as any, lang.code, index)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Languages className="h-4 w-4" />}</Button></TooltipTrigger>
                                                         <TooltipContent><p>Translate this description</p></TooltipContent>
                                                     </Tooltip>
                                                 </div>
@@ -922,7 +919,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <FormDescription className="flex-grow">Fill in the SEO details for better search engine visibility.</FormDescription>
                     <Button type="button" variant="outline" size="sm" onClick={handleGenerateAllSEO} disabled={isPending}>
-                        <Wand className="h-4 w-4 mr-2" /> Generate All SEO Fields
+                        {isPending ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Wand className="h-4 w-4 mr-2" />} Generate All SEO Fields
                     </Button>
                 </div>
             </CardHeader>
@@ -944,7 +941,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                             <div className="flex items-center justify-between">
                                                 <FormLabel>SEO Title ({lang.name})</FormLabel>
                                                 <Tooltip>
-                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('metaTitle', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('metaTitle', lang.code)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Languages className="h-4 w-4" />}</Button></TooltipTrigger>
                                                     <TooltipContent><p>Translate this title</p></TooltipContent>
                                                 </Tooltip>
                                             </div>
@@ -963,7 +960,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                             <div className="flex items-center justify-between">
                                                 <FormLabel>Meta Description ({lang.name})</FormLabel>
                                                 <Tooltip>
-                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('metaDescription', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('metaDescription', lang.code)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Languages className="h-4 w-4" />}</Button></TooltipTrigger>
                                                     <TooltipContent><p>Translate this description</p></TooltipContent>
                                                 </Tooltip>
                                             </div>
@@ -982,7 +979,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
                                             <div className="flex items-center justify-between">
                                                 <FormLabel>Keywords ({lang.name})</FormLabel>
                                                 <Tooltip>
-                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('keywords', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                    <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('keywords', lang.code)} disabled={isPending}>{isPending ? <Loader2 className="animate-spin" /> :<Languages className="h-4 w-4" />}</Button></TooltipTrigger>
                                                     <TooltipContent><p>Translate these keywords</p></TooltipContent>
                                                 </Tooltip>
                                             </div>

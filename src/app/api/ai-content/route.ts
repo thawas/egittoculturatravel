@@ -7,7 +7,6 @@ import {
   generateMetaTags,
 } from '@/ai/flows/content-generation-flow';
 import { generateItinerary } from '@/ai/flows/itinerary-generation-flow';
-import { Locale } from '@/i18n-config';
 
 export async function POST(request: NextRequest) {
   try {
@@ -58,7 +57,11 @@ export async function POST(request: NextRequest) {
     console.error('[API /ai-content] Error:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
     
-    if (errorMessage.includes('invalid JSON')) {
+    // Check for specific Genkit error messages if needed
+    if (errorMessage.includes('429')) {
+         return NextResponse.json({ error: 'AI service is currently busy (Rate Limit Exceeded). Please try again in a moment.' }, { status: 429 });
+    }
+     if (errorMessage.includes('invalid JSON')) {
        return NextResponse.json({ error: 'The AI service returned an invalid response. Please try again.' }, { status: 502 });
     }
     
