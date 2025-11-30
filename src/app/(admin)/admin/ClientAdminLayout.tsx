@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -9,7 +8,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot } from 'lucide-react';
+import { Loader, Menu, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot, History } from 'lucide-react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -52,6 +51,7 @@ const allAdminSections = [
     { name: "Localization", href: "/admin/localization", icon: Languages, group: "Administration" },
     { name: "Agent Settings", href: "/admin/ai-settings", icon: BrainCircuit, group: "Administration" },
     { name: "Tools", href: "/admin/tools", icon: Wrench, group: "Administration" },
+    { name: "AI Action Logs", href: "/admin/tools/ai-log-viewer", icon: History, group: "Administration", superAdminOnly: true },
     { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
@@ -191,8 +191,9 @@ const AdminNav = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     );
     
     const visibleSections = allAdminSections.filter(section => {
-        if (isSuperAdmin) return true; // Super Admin sees everything
-        if (section.href === '/admin') return true; // Dashboard is always visible
+        if (isSuperAdmin) return true;
+        if (section.superAdminOnly) return false;
+        if (section.href === '/admin') return true;
         
         const hasPermission = permissions.some(p => section.href.startsWith(p));
         return hasPermission;
