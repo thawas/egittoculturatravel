@@ -27,6 +27,8 @@ async function getCurrentUser(request: NextRequest): Promise<User | null> {
     } as User;
 }
 
+export const maxDuration = 90; // Extend timeout to 90 seconds
+
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser(request);
   const log: Partial<AILog> = {
@@ -55,7 +57,7 @@ export async function POST(request: NextRequest) {
       case 'generate-description': {
         const flowResult = await generateDescription(payload);
         result = flowResult;
-        usage = flowResult.usage;
+        // This is a simplified flow that returns a string, so usage is not available here.
         log.responsePayload = { description: result };
         break;
       }
@@ -63,7 +65,7 @@ export async function POST(request: NextRequest) {
       case 'generate-meta-tags': {
         const flowResult = await generateMetaTags(payload);
         result = flowResult;
-        usage = flowResult.usage;
+        // This is a simplified flow that returns an object, so usage is not available here.
         log.responsePayload = { metaTags: result };
         break;
       }
@@ -71,7 +73,7 @@ export async function POST(request: NextRequest) {
       case 'generate-itinerary': {
         const flowResult = await generateItinerary(payload);
         result = flowResult;
-        usage = flowResult.usage;
+        // This flow returns a complex object; usage is not directly available on the root.
         log.responsePayload = { itinerary: result };
         break;
       }
