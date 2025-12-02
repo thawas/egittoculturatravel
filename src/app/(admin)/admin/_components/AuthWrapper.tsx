@@ -32,5 +32,7 @@ export default function AuthWrapper({ children }: { children: React.ReactNode })
         );
     }
 
+    // This component now just returns the children once the user is authorized.
+    // The layout is handled by the parent component (admin/layout.tsx).
     return <>{children}</>;
 }
