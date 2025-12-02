@@ -122,20 +122,15 @@ export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNa
         </Link>
     );
     
-    const visibleSections = useMemo(() => allAdminSections.filter(section => {
-        if (isSuperAdmin) return true;
-        if (section.superAdminOnly) return false;
-        
-        // Always show dashboard if user has any permissions at all
-        if (section.href === '/admin' && permissions.length > 0) {
-             return true;
-        }
-        
-        // Check if user has permission for the section's base href
-        const hasPermission = permissions.some(p => section.href.startsWith(p));
-        
-        return hasPermission;
-    }), [permissions, isSuperAdmin]);
+    const visibleSections = useMemo(() => {
+        return allAdminSections.filter(section => {
+            if (isSuperAdmin) return true;
+            if (section.superAdminOnly) return false;
+            
+            // For regular admins, check if they have permission for the section's base href
+            return permissions.some(p => section.href.startsWith(p));
+        });
+    }, [permissions, isSuperAdmin]);
 
 
     const groupedSections = useMemo(() => visibleSections.reduce((acc, section) => {

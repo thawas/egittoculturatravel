@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -203,6 +204,14 @@ function TopToursChart({ orders }: { orders: Order[] }) {
     }, [orders]);
 
     if (data.length === 0) return null;
+    
+    const renderLegendText = (value: string) => {
+        const maxLength = 20;
+        if (value.length > maxLength) {
+            return `${value.substring(0, maxLength)}...`;
+        }
+        return value;
+    };
 
     return (
         <Card>
@@ -212,13 +221,19 @@ function TopToursChart({ orders }: { orders: Order[] }) {
             <CardContent>
                 <ResponsiveContainer width="100%" height={150}>
                     <RechartsPieChart>
-                        <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={60} label>
+                        <Pie data={data} dataKey="value" nameKey="name" cx="30%" cy="50%" innerRadius={40} outerRadius={60} label>
                             {data.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
                         <Tooltip wrapperClassName="text-sm" />
-                        <Legend wrapperStyle={{fontSize: '12px'}} />
+                        <Legend 
+                            layout="vertical" 
+                            verticalAlign="middle" 
+                            align="right" 
+                            wrapperStyle={{fontSize: '12px', lineHeight: '1.5'}}
+                            formatter={renderLegendText}
+                        />
                     </RechartsPieChart>
                 </ResponsiveContainer>
             </CardContent>
