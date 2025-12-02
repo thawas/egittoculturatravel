@@ -29,7 +29,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { BrainCircuit, Info, Bot, Languages, FileText, BarChart } from 'lucide-react';
+import { BrainCircuit, Info, Bot, Languages, FileText, BarChart, Key, CheckCircle, AlertTriangle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import {
   Table,
@@ -39,6 +39,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
 
 const defaultParserPrompt = `You are a sophisticated Travel Query Classifier and Data Extraction Agent for "Egitto Cultura Travel". Your task is to analyze user input and respond in one of three ways, outputting a strict JSON format.
 
@@ -272,6 +274,21 @@ export default function AISettingsPage() {
 
              <Card>
                 <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><Key className="h-5 w-5" /> API Configuration</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Alert>
+                        <Info className="h-4 w-4" />
+                        <AlertTitle>API Key Location</AlertTitle>
+                        <AlertDescription>
+                            For security and technical reasons, the Gemini API key must be stored as an environment variable named `GEMINI_API_KEY` in the `.env` file at the root of your project. It cannot be set from this admin panel.
+                        </AlertDescription>
+                    </Alert>
+                </CardContent>
+            </Card>
+
+             <Card>
+                <CardHeader>
                     <CardTitle className="flex items-center gap-2"><BarChart className="h-5 w-5" /> Free Tier Rate Limits</CardTitle>
                     <CardDescription>
                         This table shows the standard free-tier rate limits for the available Gemini models. Usage is subject to Google's policies.
@@ -451,3 +468,5 @@ export default function AISettingsPage() {
     </div>
   );
 }
+
+    
