@@ -22,6 +22,8 @@ type AuthorizedUserResult = {
 
 const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
 
+// DEPRECATED: This hook's logic has been moved into AuthWrapper.tsx to fix a loading loop.
+// It is no longer used but is kept to prevent breaking any potential remaining imports.
 export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
   const [profile, setProfile] = useState<UserProfile | null>(null);

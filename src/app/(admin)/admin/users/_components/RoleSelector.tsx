@@ -12,7 +12,8 @@ import {
 import { updateUserRoleClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { UserProfile, Role } from '@/lib/definitions';
-import { useAuthorizedUser } from '@/hooks/useAdminUser';
+import { useFirebase } from '@/firebase';
+
 
 
 const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
@@ -26,7 +27,8 @@ interface RoleSelectorProps {
 export default function RoleSelector({ user, roles, onRoleChange }: RoleSelectorProps) {
   const [isPending, startTransition] = useTransition();
   const [currentRoleId, setCurrentRoleId] = useState(user.roleId || 'customer');
-  const { isSuperAdmin, user: currentUser } = useAuthorizedUser();
+  const { user: currentUser } = useFirebase();
+  const isSuperAdmin = currentUser?.email === SUPER_ADMIN_EMAIL;
   
   const isTargetingSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
 

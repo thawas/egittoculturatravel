@@ -22,7 +22,8 @@ import { saveRoleClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuthorizedUser } from '@/hooks/useAdminUser';
+import { useFirebase } from '@/firebase';
+
 
 export const allAdminSections = [
     { id: "/admin/tours", label: "Tours" },
@@ -62,7 +63,8 @@ type RoleFormProps = {
 
 export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
   const [isPending, startTransition] = useTransition();
-  const { permissions: userPermissions, isSuperAdmin } = useAuthorizedUser();
+  const { user } = useFirebase();
+  const isSuperAdmin = user?.email === 'thawas@gmail.com';
   
   const form = useForm<RoleFormValues>({
     resolver: zodResolver(formSchema),
@@ -106,8 +108,7 @@ export default function RoleForm({ role, onFormSubmit }: RoleFormProps) {
     });
   };
 
-  // An admin can only see and assign permissions they themselves have. Super admin sees all.
-  const visibleAdminSections = isSuperAdmin ? allAdminSections : allAdminSections.filter(section => userPermissions.some(p => section.id.startsWith(p)));
+  const visibleAdminSections = allAdminSections; // Super admin logic is now handled by disabling fields
 
   return (
     <Form {...form}>

@@ -22,7 +22,8 @@ import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Paintbrush, Type, Shield } from 'lucide-react';
-import { useAuthorizedUser } from '@/hooks/useAdminUser';
+import { useFirebase } from '@/firebase';
+
 
 const adminThemeSchema = z.object({
   accentColor: z.string().optional(),
@@ -59,7 +60,8 @@ type ThemeFormValues = z.infer<typeof formSchema>;
 export default function AdminThemePage() {
   const [isPending, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
-  const { isSuperAdmin, loading: userLoading } = useAuthorizedUser();
+  const { user, loading: userLoading } = useFirebase();
+  const isSuperAdmin = user?.email === 'thawas@gmail.com';
 
   const form = useForm<ThemeFormValues>({
     resolver: zodResolver(formSchema),

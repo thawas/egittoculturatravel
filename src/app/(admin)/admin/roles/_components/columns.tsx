@@ -28,7 +28,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { allAdminSections } from './RoleForm';
-import { useAuthorizedUser } from '@/hooks/useAdminUser';
+import { useFirebase } from '@/firebase';
+
 
 type ColumnsProps = {
   onEdit: (item: Role) => void;
@@ -38,7 +39,8 @@ type ColumnsProps = {
 export const columns = ({ onEdit, refetch }: ColumnsProps): ColumnDef<Role>[] => {
   
   const UserActionsWrapper = ({ row }: { row: any }) => {
-    const { isSuperAdmin } = useAuthorizedUser();
+    const { user } = useFirebase();
+    const isSuperAdmin = user?.email === 'thawas@gmail.com';
     const item = row.original as Role;
     const isProtectedRole = item.id === 'admin';
 
