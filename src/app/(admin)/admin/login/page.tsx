@@ -46,7 +46,9 @@ export default function LoginPage() {
     fetchSettings();
   }, []);
 
-  if (loading || user) {
+  // Only show the main loader during the initial auth check.
+  // If the user is null (logged out), we should proceed to show the form.
+  if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
         <Loader className="animate-spin" />
@@ -54,6 +56,17 @@ export default function LoginPage() {
       </div>
     );
   }
+
+  // If there is a user, the useEffect above will redirect, so we can render a loader in the meantime.
+  if (user) {
+     return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
+        <Loader className="animate-spin" />
+        <p className="mt-4 text-muted-foreground">Redirecting...</p>
+      </div>
+    );
+  }
+
 
   // Only render FirebaseUI if auth is available and user is not logged in
   return (
@@ -100,4 +113,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
