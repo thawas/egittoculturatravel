@@ -35,7 +35,8 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
 
     useEffect(() => {
         if (authLoading) {
-            return; // Wait until firebase auth state is resolved
+            setLoading(true);
+            return;
         }
 
         if (!user) {
@@ -44,7 +45,9 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
         }
 
         const checkPermissions = async () => {
-            setLoading(true);
+            // No need to set loading to true here again, as we want to avoid the flash.
+            // The initial loading state is handled by authLoading.
+            
             try {
                 const isUserSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
                 setIsSuperAdmin(isUserSuperAdmin);
@@ -104,14 +107,16 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
                 console.error("Permission check failed:", error);
                 router.replace('/admin/not-authorized');
             } finally {
+                // This is the final loading state to set.
                 setLoading(false);
             }
         };
 
+        // Only run checkPermissions if the user object has changed.
         checkPermissions();
     }, [user, authLoading, router]);
 
-    if (authLoading || loading || !isAuthorized) {
+    if (authLoading || loading) {
         return (
             <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
                 <Loader className="h-8 w-8 animate-spin" />
@@ -120,6 +125,17 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
         );
     }
 
+    if (!isAuthorized) {
+       // This can be a loading state or null, as the useEffect will redirect.
+       // Showing a loader here prevents a flash of unauthorized content.
+        return (
+            <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
+                <Loader className="h-8 w-8 animate-spin" />
+                <p className="text-lg text-muted-foreground">Verifying permissions...</p>
+            </div>
+        );
+    }
+
     // If we have a user and they are authorized, render children
-    return <>{children({ user, profile, permissions, isSuperAdmin })}</>;
+    return <>{children({ user: user!, profile, permissions, isSuperAdmin })}</>;
 }
