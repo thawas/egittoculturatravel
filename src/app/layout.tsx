@@ -41,9 +41,7 @@ export default async function RootLayout({
         <VisitTracker />
         <BodyFontManager />
         <FirebaseClientProvider>
-           <CurrencyProvider>
-             {children}
-          </CurrencyProvider>
+           {children}
           <Toaster />
         </FirebaseClientProvider>
       </body>
