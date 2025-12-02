@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import FirebaseUI from '../../_components/FirebaseUI';
+import FirebaseUI from '../../../(admin)/_components/FirebaseUI';
 import { Loader } from 'lucide-react';
 import { getSiteSettingsClient } from '@/lib/client-data';
 import Image from 'next/image';
