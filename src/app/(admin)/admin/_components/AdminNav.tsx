@@ -4,18 +4,15 @@ import { useFirebase } from '@/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import React, { useEffect, useState, useMemo } from 'react';
 import { Loader, LogOut, Globe, LayoutDashboard, ShipWheel, Newspaper, FileText, Palette, FileImage, Star, Users, ShoppingCart, UserCog, Languages, Settings, FolderKanban, Wrench, Info, BookType, CaseSensitive, Shield, Images, Video, ChevronDown, UserCircle, BrainCircuit, Paintbrush, Cog, Bot, History } from 'lucide-react';
-import { useAuthorizedUser } from '@/hooks/useAdminUser';
+import { UserProfile } from '@/lib/definitions'; // Import UserProfile
 import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { SiteSettings } from '@/lib/definitions';
-import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const allAdminSections = [
+export const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { name: "Tours", href: "/admin/tours", icon: ShipWheel },
     { name: "Categories", href: "/admin/categories", icon: Palette },
@@ -38,6 +35,13 @@ const allAdminSections = [
     { name: "Theme", href: "/admin/theme", icon: Paintbrush, group: "Administration", exact: true },
     { name: "Settings", href: "/admin/settings", icon: Settings, group: "Administration" },
 ];
+
+
+interface AdminNavProps {
+    permissions: string[];
+    isSuperAdmin: boolean;
+    profile: UserProfile | null;
+}
 
 const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdminSections}) => {
     const pathname = usePathname();
@@ -76,11 +80,10 @@ const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdmi
     )
 }
 
-export default function AdminNav() {
+export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNavProps) {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
-    const { role, permissions, isSuperAdmin, profile, loading } = useAuthorizedUser();
     
     const handleSignOut = async () => {
         if (auth) {
@@ -119,34 +122,27 @@ export default function AdminNav() {
         </Link>
     );
     
-    if (loading) {
-        return (
-             <div className="flex h-full flex-col p-4 space-y-2">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-            </div>
-        )
-    }
-
-    const visibleSections = allAdminSections.filter(section => {
+    const visibleSections = useMemo(() => allAdminSections.filter(section => {
         if (isSuperAdmin) return true;
         if (section.superAdminOnly) return false;
         
-        if (section.href === '/admin' || section.href === '/admin/settings') {
+        // Always show dashboard if user has any permissions at all
+        if (section.href === '/admin') {
              return permissions.length > 0;
         }
         
         const hasPermission = permissions.some(p => section.href.startsWith(p));
         return hasPermission;
-    });
+    }), [permissions, isSuperAdmin]);
 
-    const groupedSections = visibleSections.reduce((acc, section) => {
+
+    const groupedSections = useMemo(() => visibleSections.reduce((acc, section) => {
         const groupName = section.group || 'Top-Level';
         if (!acc[groupName]) acc[groupName] = [];
         acc[groupName].push(section);
         return acc;
-    }, {} as Record<string, typeof allAdminSections>);
+    }, {} as Record<string, typeof allAdminSections>), [visibleSections]);
+
 
     const topLevelSections = groupedSections['Top-Level'] || [];
     delete groupedSections['Top-Level'];

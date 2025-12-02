@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -79,16 +78,8 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         
         if (isUserSuperAdmin) {
             setRole('admin');
-            setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
-        } else if (roleId === 'admin') {
-            setRole('admin');
-            const adminRoleDoc = await getDoc(doc(firestore, 'roles', 'admin'));
-            if (adminRoleDoc.exists()) {
-                const roleData = adminRoleDoc.data() as Role;
-                setPermissions(roleData.permissions && roleData.permissions.length > 0 ? roleData.permissions : ['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
-            } else {
-                 setPermissions(['/admin/tours', '/admin/categories', '/admin/gallery', '/admin/posts', '/admin/content', '/admin/sliders', '/admin/testimonials', '/admin/subscribers', '/admin/orders', '/admin/users', '/admin/roles', '/admin/localization', '/admin/ai-settings', '/admin/tools', '/admin/theme', '/admin/settings']);
-            }
+            const allAdminSections = require('../admin/_components/AdminNav').allAdminSections;
+            setPermissions(allAdminSections.map((s:any) => s.href));
         } else if (roleId !== 'customer') {
             const roleDocRef = doc(firestore, 'roles', roleId);
             const roleDocSnap = await getDoc(roleDocRef);
