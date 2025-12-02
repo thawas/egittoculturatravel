@@ -45,8 +45,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
         }
 
         const checkPermissions = async () => {
-            // No need to set loading to true here again, as we want to avoid the flash.
-            // The initial loading state is handled by authLoading.
+            setLoading(true);
             
             try {
                 const isUserSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
@@ -107,13 +106,12 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
                 console.error("Permission check failed:", error);
                 router.replace('/admin/not-authorized');
             } finally {
-                // This is the final loading state to set.
                 setLoading(false);
             }
         };
 
-        // Only run checkPermissions if the user object has changed.
         checkPermissions();
+    // In a production app, you might want to re-run this less frequently or on specific triggers
     }, [user, authLoading, router]);
 
     if (authLoading || loading) {
@@ -126,8 +124,6 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
     }
 
     if (!isAuthorized) {
-       // This can be a loading state or null, as the useEffect will redirect.
-       // Showing a loader here prevents a flash of unauthorized content.
         return (
             <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
                 <Loader className="h-8 w-8 animate-spin" />
@@ -136,6 +132,5 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
         );
     }
 
-    // If we have a user and they are authorized, render children
     return <>{children({ user: user!, profile, permissions, isSuperAdmin })}</>;
 }
