@@ -1,4 +1,3 @@
-
 'use server';
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -42,46 +41,64 @@ export async function POST(request: NextRequest) {
     log.action = action;
     log.requestPayload = payload;
 
+    let result: any;
+    let usage: any;
+
     switch (action) {
       case 'translate': {
-        const { result, usage } = await translateContent(payload);
-        log.status = 'success';
-        log.responsePayload = result;
-        log.usage = usage;
-        await saveDocument('ai-logs', log);
-        return NextResponse.json({ translations: result });
+        const flowResult = await translateContent(payload);
+        result = flowResult;
+        // The translateContent flow does not directly expose usage, so we'll leave it undefined for now.
+        break;
       }
 
       case 'generate-description': {
-        const { result, usage } = await generateDescription(payload);
-        log.status = 'success';
+        const flowResult = await generateDescription(payload);
+        result = flowResult;
+        usage = flowResult.usage;
         log.responsePayload = { description: result };
-        log.usage = usage;
-        await saveDocument('ai-logs', log);
-        return NextResponse.json({ description: result });
+        break;
       }
 
       case 'generate-meta-tags': {
-        const { result, usage } = await generateMetaTags(payload);
-        log.status = 'success';
+        const flowResult = await generateMetaTags(payload);
+        result = flowResult;
+        usage = flowResult.usage;
         log.responsePayload = { metaTags: result };
-        log.usage = usage;
-        await saveDocument('ai-logs', log);
-        return NextResponse.json({ metaTags: result });
+        break;
       }
 
       case 'generate-itinerary': {
-        const { result, usage } = await generateItinerary(payload);
-        log.status = 'success';
+        const flowResult = await generateItinerary(payload);
+        result = flowResult;
+        usage = flowResult.usage;
         log.responsePayload = { itinerary: result };
-        log.usage = usage;
-        await saveDocument('ai-logs', log);
-        return NextResponse.json({ itinerary: result });
+        break;
       }
 
       default:
         throw new Error('Invalid action specified');
     }
+
+    log.status = 'success';
+    log.usage = usage;
+    
+    await saveDocument('ai-logs', log);
+
+    // Return structure varies slightly by action
+    if (action === 'translate') {
+      return NextResponse.json({ translations: result });
+    }
+    if (action === 'generate-description') {
+      return NextResponse.json({ description: result });
+    }
+    if (action === 'generate-meta-tags') {
+      return NextResponse.json({ metaTags: result });
+    }
+    if (action === 'generate-itinerary') {
+        return NextResponse.json({ itinerary: result });
+    }
+
   } catch (error: any) {
     console.error('[API /ai-content] Error:', error);
     const errorMessage = error.message || 'An unknown error occurred';

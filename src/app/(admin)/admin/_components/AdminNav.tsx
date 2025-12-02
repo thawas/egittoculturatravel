@@ -16,10 +16,10 @@ export const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { name: "Tours", href: "/admin/tours", icon: ShipWheel },
     { name: "Categories", href: "/admin/categories", icon: Palette },
+    { name: "Posts", href: "/admin/posts", icon: Newspaper },
     { name: "Gallery Albums", href: "/admin/gallery/albums", icon: FolderKanban, group: "Gallery" },
     { name: "Gallery Images", href: "/admin/gallery/images", icon: Images, group: "Gallery" },
     { name: "Gallery Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
-    { name: "Posts", href: "/admin/posts", icon: Newspaper },
     { name: "About Us Page", href: "/admin/content/about", icon: Info, group: "CMS" },
     { name: "Content Strings", href: "/admin/content", icon: BookType, group: "CMS", exact: true },
     { name: "Sliders", href: "/admin/sliders", icon: FileImage, group: "CMS" },
@@ -127,11 +127,13 @@ export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNa
         if (section.superAdminOnly) return false;
         
         // Always show dashboard if user has any permissions at all
-        if (section.href === '/admin') {
-             return permissions.length > 0;
+        if (section.href === '/admin' && permissions.length > 0) {
+             return true;
         }
         
+        // Check if user has permission for the section's base href
         const hasPermission = permissions.some(p => section.href.startsWith(p));
+        
         return hasPermission;
     }), [permissions, isSuperAdmin]);
 

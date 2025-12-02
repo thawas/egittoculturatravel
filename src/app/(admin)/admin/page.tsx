@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -264,6 +263,8 @@ export default function AdminPage() {
   }, [stats.orders]);
 
   const totalVisits = useMemo(() => stats.visits.reduce((acc, v) => acc + v.count, 0), [stats.visits]);
+  
+  const isSuperAdmin = user?.email === 'thawas@gmail.com';
 
   if (dataLoading) {
       return (
@@ -285,7 +286,7 @@ export default function AdminPage() {
       )
   }
 
-  const isSuperAdmin = user?.email === 'thawas@gmail.com';
+  
   const dashboardTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Dashboard";
 
   return (
@@ -368,5 +369,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    
