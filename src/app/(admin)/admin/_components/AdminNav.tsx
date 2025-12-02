@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -13,10 +14,10 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export const allAdminSections = [
-    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
-    { name: "Tours", href: "/admin/tours", icon: ShipWheel },
-    { name: "Categories", href: "/admin/categories", icon: Palette },
-    { name: "Posts", href: "/admin/posts", icon: Newspaper },
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true, group: "Core" },
+    { name: "Tours", href: "/admin/tours", icon: ShipWheel, group: "Core" },
+    { name: "Posts", href: "/admin/posts", icon: Newspaper, group: "Core" },
+    { name: "Categories", href: "/admin/categories", icon: Palette, group: "Core" },
     { name: "Gallery Albums", href: "/admin/gallery/albums", icon: FolderKanban, group: "Gallery" },
     { name: "Gallery Images", href: "/admin/gallery/images", icon: Images, group: "Gallery" },
     { name: "Gallery Videos", href: "/admin/gallery/videos", icon: Video, group: "Gallery" },
@@ -43,16 +44,34 @@ interface AdminNavProps {
     profile: UserProfile | null;
 }
 
-const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdminSections}) => {
+const NavGroup = ({ title, sections, isTopLevel = false }: { title: string, sections: typeof allAdminSections, isTopLevel?: boolean }) => {
     const pathname = usePathname();
-    const isInitiallyOpen = sections.some(section => pathname.startsWith(section.href));
-
+    
     const isLinkActive = (href: string, exact: boolean = false) => {
-        if (exact) {
-            return pathname === href;
-        }
+        if (exact) return pathname === href;
         return pathname.startsWith(href);
     };
+
+    if (isTopLevel) {
+        return (
+             <div className="flex flex-col space-y-1">
+                {sections.map(section => (
+                     <Link
+                        key={section.href}
+                        href={section.href}
+                        className={cn(
+                            buttonVariants({ variant: isLinkActive(section.href, section.exact) ? 'secondary' : 'ghost', size: 'sm' }),
+                            'justify-start'
+                        )}
+                    >
+                        <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                    </Link>
+                ))}
+            </div>
+        )
+    }
+
+    const isInitiallyOpen = sections.some(section => pathname.startsWith(section.href));
 
     return (
          <Collapsible defaultOpen={isInitiallyOpen}>
@@ -92,25 +111,6 @@ export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNa
         }
     };
     
-    const isLinkActive = (href: string, exact: boolean = false) => {
-        if (exact) {
-            return pathname === href;
-        }
-        return pathname.startsWith(href);
-    };
-
-    const NavLink = ({ href, children, exact = false }: { href: string; children: React.ReactNode, exact?: boolean }) => (
-        <Link
-            href={href}
-            className={cn(
-                buttonVariants({ variant: isLinkActive(href, exact) ? 'secondary' : 'ghost', size: 'sm' }),
-                'justify-start'
-            )}
-        >
-            {children}
-        </Link>
-    );
-
     const NavLinkBlank = ({ href, children }: { href: string; children: React.ReactNode }) => (
         <Link
             href={href}
@@ -139,15 +139,15 @@ export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNa
 
 
     const groupedSections = useMemo(() => visibleSections.reduce((acc, section) => {
-        const groupName = section.group || 'Top-Level';
+        const groupName = section.group || 'Orphaned';
         if (!acc[groupName]) acc[groupName] = [];
         acc[groupName].push(section);
         return acc;
     }, {} as Record<string, typeof allAdminSections>), [visibleSections]);
 
 
-    const topLevelSections = groupedSections['Top-Level'] || [];
-    delete groupedSections['Top-Level'];
+    const topLevelSections = groupedSections['Core'] || [];
+    delete groupedSections['Core'];
     const welcomeName = profile?.displayName || null;
 
 
@@ -170,11 +170,7 @@ export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNa
                       <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
                   </div>
                   
-                  {topLevelSections.map(section => (
-                      <NavLink key={section.href} href={section.href} exact={section.exact}>
-                          <section.icon className="mr-2 h-4 w-4" /> {section.name}
-                      </NavLink>
-                  ))}
+                  {topLevelSections.length > 0 && <NavGroup title="Core" sections={topLevelSections} isTopLevel />}
                   
                   <Separator className="my-2" />
                   
