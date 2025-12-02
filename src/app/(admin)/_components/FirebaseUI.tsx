@@ -1,6 +1,7 @@
 
 'use client';
 import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { Auth, GoogleAuthProvider, EmailAuthProvider, type UserCredential } from 'firebase/auth';
 import 'firebaseui/dist/firebaseui.css'; // Import the CSS
 import { saveUserClient } from '@/lib/client-data';
@@ -12,6 +13,7 @@ interface FirebaseUIProps {
 
 const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     if (!auth || !uiContainerRef.current) {
@@ -35,7 +37,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
               }
           ],
           callbacks: {
-            signInSuccessWithAuthResult: function(authResult: UserCredential, redirectUrl?: string) {
+            signInSuccessWithAuthResult: (authResult: UserCredential, redirectUrl?: string) => {
                 // If it's a new user, create their profile in Firestore
                 if (authResult.additionalUserInfo?.isNewUser) {
                     const user = authResult.user;
@@ -52,11 +54,17 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
                         .then(() => console.log(`Profile created for ${user.email}`))
                         .catch(err => console.error("Failed to create user profile on signup:", err));
                 }
-                // Return true to redirect to signInSuccessUrl
-                return true;
+                
+                // Manually redirect the user to the admin dashboard
+                router.push('/admin');
+
+                // Return false to prevent FirebaseUI from trying to redirect.
+                // This is the key to preventing the 'removeChild' error.
+                return false;
             },
           },
-          signInSuccessUrl: '/admin', // Redirect to admin dashboard on success
+          // signInSuccessUrl is now ignored because we are handling the redirect manually.
+          signInSuccessUrl: '/admin',
       };
       
       // Start the FirebaseUI widget.
@@ -67,7 +75,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
 
     initFirebaseUI();
 
-  }, [auth]);
+  }, [auth, router]);
 
   return <div ref={uiContainerRef} className="w-full" />;
 };
