@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -21,7 +22,7 @@ type AuthorizedUserResult = {
 
 const SUPER_ADMIN_EMAIL = 'thawas@gmail.com';
 
-// DEPRECATED: This hook's logic has been moved into AuthWrapper.tsx to fix a loading loop.
+// DEPRECATED: This hook's logic has been moved into AuthWrapper.tsx.
 // It is no longer used but is kept to prevent breaking any potential remaining imports.
 export function useAuthorizedUser(): AuthorizedUserResult {
   const { user, loading: authLoading } = useFirebase();
@@ -78,7 +79,7 @@ export function useAuthorizedUser(): AuthorizedUserResult {
         
         if (isUserSuperAdmin) {
             setRole('admin');
-            const allAdminSections = require('../admin/_components/AdminNav').allAdminSections;
+            const allAdminSections = require('@/app/(admin)/admin/_components/AdminNav').allAdminSections;
             setPermissions(allAdminSections.map((s:any) => s.href));
         } else if (roleId !== 'customer') {
             const roleDocRef = doc(firestore, 'roles', roleId);
@@ -112,3 +113,5 @@ export function useAuthorizedUser(): AuthorizedUserResult {
   
   return { isAuthorized, loading: authLoading || loading, role, permissions, isSuperAdmin, profile, user };
 }
+
+    

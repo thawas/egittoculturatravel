@@ -4,7 +4,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { ShipWheel, Newspaper, Palette, Image, Star, Languages, Settings, Users, ShoppingCart, UserCog, FileText, TrendingUp, Eye, Wrench, Info, AlertTriangle, CheckCircle, Clock } from "lucide-react";
-import { useAuthorizedUser } from "@/hooks/useAdminUser";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { getOrdersClient, getToursClient, getCategoriesClient, getSubscribersClient, getVisitsClient, getSiteSettingsClient } from "@/lib/client-data";
@@ -12,6 +11,7 @@ import { Order, Tour, Category, Subscriber, Visit, SiteSettings, OrderStatus } f
 import { Bar, BarChart as RechartsBarChart, Pie, PieChart as RechartsPieChart, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { format, subDays, startOfYear } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useFirebase } from "@/firebase";
 
 const allAdminSections = [
     { name: "Manage Tours", href: "/admin/tours", icon: ShipWheel, description: "Create, edit, and delete tour packages.", roles: ['admin', 'editor'] },
@@ -229,7 +229,7 @@ function TopToursChart({ orders }: { orders: Order[] }) {
 
 
 export default function AdminPage() {
-  const { role, loading: userLoading } = useAuthorizedUser();
+  const { user, loading: userLoading } = useFirebase();
   const [isPending, startTransition] = useTransition();
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const [stats, setStats] = useState({
@@ -285,7 +285,7 @@ export default function AdminPage() {
       )
   }
 
-  const adminSections = allAdminSections.filter(section => role && section.roles.includes(role));
+  const isSuperAdmin = user?.email === 'thawas@gmail.com';
   const dashboardTitle = siteSettings?.siteName ? `${siteSettings.siteName} Admin Panel` : "Admin Dashboard";
 
   return (
@@ -336,7 +336,7 @@ export default function AdminPage() {
             </Card>
         </div>
         
-        {role === 'admin' && (
+        {isSuperAdmin && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <RecentVisitsChart visits={stats.visits} />
                 {stats.orders.length > 0 && <TopToursChart orders={stats.orders} />}
@@ -349,7 +349,7 @@ export default function AdminPage() {
 
       <h2 className="text-xl md:text-2xl font-bold mb-4 mt-12">Management Sections</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {adminSections.map(section => (
+        {allAdminSections.map(section => (
             <Link href={section.href} key={section.href}>
                 <Card className="hover:shadow-lg transition-shadow duration-300 h-full">
                     <CardHeader className="flex flex-row items-center gap-4">
@@ -368,3 +368,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    
