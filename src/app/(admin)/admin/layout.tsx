@@ -1,3 +1,4 @@
+'use client';
 
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import AdminNav from './_components/AdminNav';
