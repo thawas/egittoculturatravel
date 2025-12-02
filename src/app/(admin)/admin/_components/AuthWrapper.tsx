@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { useAuthorizedUser } from '@/hooks/useAdminUser';
 import { Loader } from 'lucide-react';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import AdminNav from './_components/AdminNav';
+import AdminNav from './AdminNav';
 
 export default function AuthWrapper({ children }: { children: React.ReactNode }) {
     const { user, loading: authLoading } = useFirebase();
