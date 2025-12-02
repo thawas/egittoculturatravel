@@ -1,11 +1,11 @@
 
 'use client';
-import { SiteSettings, LocalizationConfig } from '@/lib/definitions';
+import { SiteSettings, LocalizationConfig, AdminThemeSettings } from '@/lib/definitions';
 import { useEffect, useState } from 'react';
 import { firestore } from '@/firebase/client';
 import { doc, getDoc } from 'firebase/firestore';
 import { Locale } from '@/i18n-config';
-import { useParams } from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 
 function hexToHsl(hex: string): string | null {
   if (!hex || !hex.startsWith('#')) return null;
@@ -60,6 +60,7 @@ function hexToHsl(hex: string): string | null {
 
 export const DynamicTheme = () => {
     const params = useParams();
+    const pathname = usePathname();
     const lang = params.lang as Locale;
     const [settings, setSettings] = useState<SiteSettings | null>(null);
     const [localizationConfig, setLocalizationConfig] = useState<LocalizationConfig | null>(null);
@@ -112,35 +113,71 @@ export const DynamicTheme = () => {
             document.documentElement.dir = direction;
         }
     }, [lang, localizationConfig]);
+    
+    const isAdminRoute = pathname.startsWith('/admin');
 
+    const styles: Record<string, string | null> = {
+        '--background': hexToHsl(settings?.backgroundColor || '#FFFFFF'),
+        '--foreground': hexToHsl(settings?.foregroundColor || '#1A2B48'),
+        '--primary': hexToHsl(settings?.primaryColor || '#1a2b48'),
+        '--secondary': hexToHsl(settings?.secondaryColor || '#f27028'),
+        '--accent': hexToHsl(settings?.accentColor || '#D1A14D'),
+    };
+    
+    // Some shadcn components rely on these. We can set them based on primary/background
+    styles['--card'] = styles['--background'];
+    styles['--card-foreground'] = styles['--foreground'];
+    styles['--popover'] = styles['--background'];
+    styles['--popover-foreground'] = styles['--foreground'];
+    styles['--primary-foreground'] = hexToHsl('#FFFFFF'); // Assuming white text on primary
+    styles['--secondary-foreground'] = hexToHsl('#FFFFFF'); // Assuming white text on secondary
+    styles['--accent-foreground'] = hexToHsl('#1A2B48'); // Assuming dark text on accent
 
-  const styles: Record<string, string | null> = {
-    '--background': hexToHsl(settings?.backgroundColor || '#FFFFFF'),
-    '--foreground': hexToHsl(settings?.foregroundColor || '#1A2B48'),
-    '--primary': hexToHsl(settings?.primaryColor || '#1a2b48'),
-    '--secondary': hexToHsl(settings?.secondaryColor || '#f27028'),
-    '--accent': hexToHsl(settings?.accentColor || '#D1A14D'),
-  };
-
-  // Some shadcn components rely on these. We can set them based on primary/background
-  styles['--card'] = styles['--background'];
-  styles['--card-foreground'] = styles['--foreground'];
-  styles['--popover'] = styles['--background'];
-  styles['--popover-foreground'] = styles['--foreground'];
-  styles['--primary-foreground'] = hexToHsl('#FFFFFF'); // Assuming white text on primary
-  styles['--secondary-foreground'] = hexToHsl('#FFFFFF'); // Assuming white text on secondary
-  styles['--accent-foreground'] = hexToHsl('#1A2B48'); // Assuming dark text on accent
-
-  const cssVariables = Object.entries(styles)
-    .filter(([, value]) => value !== null)
-    .map(([key, value]) => `${key}: ${value};`)
-    .join('\n');
+    const cssVariables = Object.entries(styles)
+        .filter(([, value]) => value !== null)
+        .map(([key, value]) => `${key}: ${value};`)
+        .join('\n');
+        
+    const adminTheme = settings?.adminTheme;
+    let adminCssVariables = '';
+    
+    if (isAdminRoute && adminTheme) {
+        const adminStyles: Record<string, string | null> = {
+            '--background': hexToHsl(adminTheme.backgroundColor || '#f4f4f5'), // zinc-100
+            '--foreground': hexToHsl(adminTheme.foregroundColor || '#18181b'), // zinc-900
+            '--card': hexToHsl(adminTheme.backgroundColor || '#f4f4f5'),
+            '--card-foreground': hexToHsl(adminTheme.foregroundColor || '#18181b'),
+            '--popover': hexToHsl(adminTheme.backgroundColor || '#f4f4f5'),
+            '--popover-foreground': hexToHsl(adminTheme.foregroundColor || '#18181b'),
+            '--primary': hexToHsl(adminTheme.buttonColor || '#18181b'), // zinc-900
+            '--primary-foreground': hexToHsl(adminTheme.buttonTextColor || '#fafafa'), // zinc-50
+            '--secondary': hexToHsl(adminTheme.accentColor || '#3b82f6'), // blue-500
+            '--secondary-foreground': hexToHsl(adminTheme.accentForegroundColor || '#ffffff'),
+            '--muted': hexToHsl('#e4e4e7'), // zinc-200
+            '--muted-foreground': hexToHsl('#71717a'), // zinc-500
+            '--accent': hexToHsl(adminTheme.accentColor || '#3b82f6'),
+            '--accent-foreground': hexToHsl(adminTheme.accentForegroundColor || '#ffffff'),
+            '--border': hexToHsl('#d4d4d8'), // zinc-300
+            '--input': hexToHsl('#d4d4d8'),
+            '--ring': hexToHsl(adminTheme.accentColor || '#3b82f6'),
+        };
+        
+        adminCssVariables = Object.entries(adminStyles)
+            .filter(([, value]) => value !== null)
+            .map(([key, value]) => `${key}: ${value};`)
+            .join('\n');
+    }
 
   return (
     <style>
       {`:root {
-                ${cssVariables}
-            }`}
+          ${cssVariables}
+      }
+      
+      .admin-panel {
+          ${adminCssVariables}
+      }
+      `}
     </style>
   );
 };
