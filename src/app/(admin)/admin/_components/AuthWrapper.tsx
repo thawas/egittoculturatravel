@@ -13,19 +13,26 @@ export default function AuthWrapper({ children }: { children: React.ReactNode })
     const { user, loading: authLoading } = useFirebase();
     const { isAuthorized, loading: userProfileLoading } = useAuthorizedUser();
     const router = useRouter();
-    const loading = authLoading || userProfileLoading;
+    
+    // Use the primary authLoading as the main source of truth for the initial load.
+    const isLoading = authLoading || userProfileLoading;
 
     useEffect(() => {
-        if (!loading) {
+        // This effect will run whenever the loading state or user presence changes.
+        if (!isLoading) {
             if (!user) {
+                // If not loading and no user, redirect to login.
                 router.replace('/admin/login');
             } else if (!isAuthorized) {
+                // If not loading, user exists, but is not authorized.
                 router.replace('/admin/not-authorized');
             }
         }
-    }, [user, loading, isAuthorized, router]);
+    }, [user, isLoading, isAuthorized, router]);
 
-    if (loading || !isAuthorized || !user) {
+    // Show a loader while the initial auth check or profile loading is in progress.
+    // Also show loader if user is not authorized yet, to prevent brief flashes of content.
+    if (isLoading || !user || !isAuthorized) {
         return (
             <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
                 <Loader className="h-8 w-8 animate-spin" />
@@ -34,8 +41,7 @@ export default function AuthWrapper({ children }: { children: React.ReactNode })
         );
     }
 
-    // The persistent layout with the ResizablePanelGroup is now rendered here,
-    // ensuring it doesn't get re-rendered on page navigation.
+    // If we reach this point, auth is loaded, user exists, and they are authorized.
     return (
       <div className="flex h-screen">
           <ResizablePanelGroup direction="horizontal">
