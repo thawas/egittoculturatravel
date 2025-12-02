@@ -13,6 +13,7 @@ import { getSiteSettingsClient } from '@/lib/client-data';
 import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const allAdminSections = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -75,7 +76,7 @@ const NavGroup = ({ title, sections }: { title: string, sections: typeof allAdmi
     )
 }
 
-export default function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) {
+export default function AdminNav() {
     const pathname = usePathname();
     const { auth } = useFirebase();
     const router = useRouter();
@@ -165,35 +166,36 @@ export default function AdminNav({ onLinkClick }: { onLinkClick?: () => void }) 
                     />
                 </Link>
             </div>
-            <nav className="flex-grow overflow-y-auto flex flex-col gap-1 p-2 text-sm font-medium">
-                <div className="p-2">
-                    <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
-                </div>
-                
-                {topLevelSections.map(section => (
-                    <NavLink key={section.href} href={section.href} exact={section.exact}>
-                        <section.icon className="mr-2 h-4 w-4" /> {section.name}
-                    </NavLink>
-                ))}
-                
-                <Separator className="my-2" />
-                
-                {Object.entries(groupedSections).sort(([groupA], [groupB]) => {
-                    const order = ['CMS', 'Gallery', 'Travel Assistant', 'Audience', 'Administration'];
-                    const indexA = order.indexOf(groupA);
-                    const indexB = order.indexOf(groupB);
-                    if(indexA === -1) return 1;
-                    if(indexB === -1) return -1;
-                    return indexA - indexB;
-                }).map(([groupName, sections]) => (
-                    <NavGroup 
-                        key={groupName}
-                        title={groupName}
-                        sections={sections}
-                    />
-                ))}
-
-            </nav>
+            <ScrollArea className="flex-grow">
+              <nav className="flex flex-col gap-1 p-2 text-sm font-medium">
+                  <div className="p-2">
+                      <NavLinkBlank href="/"><Globe className="mr-2 h-4 w-4" />View Website</NavLinkBlank>
+                  </div>
+                  
+                  {topLevelSections.map(section => (
+                      <NavLink key={section.href} href={section.href} exact={section.exact}>
+                          <section.icon className="mr-2 h-4 w-4" /> {section.name}
+                      </NavLink>
+                  ))}
+                  
+                  <Separator className="my-2" />
+                  
+                  {Object.entries(groupedSections).sort(([groupA], [groupB]) => {
+                      const order = ['CMS', 'Gallery', 'Travel Assistant', 'Audience', 'Administration'];
+                      const indexA = order.indexOf(groupA);
+                      const indexB = order.indexOf(groupB);
+                      if(indexA === -1) return 1;
+                      if(indexB === -1) return -1;
+                      return indexA - indexB;
+                  }).map(([groupName, sections]) => (
+                      <NavGroup 
+                          key={groupName}
+                          title={groupName}
+                          sections={sections}
+                      />
+                  ))}
+              </nav>
+            </ScrollArea>
             <div className="mt-auto p-4 border-t space-y-2">
                 {welcomeName && (
                     <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-muted-foreground">
