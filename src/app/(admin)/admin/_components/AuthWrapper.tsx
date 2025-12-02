@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirebase } from '@/firebase';
@@ -10,27 +11,20 @@ import { Loader } from 'lucide-react';
 export default function AuthWrapper({ children }: { children: React.ReactNode }) {
     const { user, loading: authLoading } = useFirebase();
     const router = useRouter();
-    const [isChecking, setIsChecking] = useState(true);
 
     useEffect(() => {
         if (authLoading) {
-            setIsChecking(true);
             return;
         }
 
         if (!user) {
             router.replace('/admin/login');
-            // We don't set isChecking to false here, to avoid a flash of content
-            return;
         }
-        
-        // If we have a user, we can stop checking and render the children
-        setIsChecking(false);
 
     }, [user, authLoading, router]);
     
 
-    if (isChecking) {
+    if (authLoading || !user) {
         return (
             <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
                 <Loader className="h-8 w-8 animate-spin" />
@@ -42,3 +36,4 @@ export default function AuthWrapper({ children }: { children: React.ReactNode })
     // If not checking and we have a user, render the protected content
     return <>{children}</>;
 }
+

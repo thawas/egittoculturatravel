@@ -1,3 +1,4 @@
+
 'use client';
 
 import AuthWrapper from './_components/AuthWrapper';
@@ -30,6 +31,9 @@ export default function AdminLayout({
         if (authLoading) return;
         if (!user) {
             setLoadingPermissions(false);
+            setPermissions([]);
+            setIsSuperAdmin(false);
+            setProfile(null);
             return;
         }
 
@@ -37,7 +41,8 @@ export default function AdminLayout({
             setLoadingPermissions(true);
             try {
                 const isUserSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
-                
+                setIsSuperAdmin(isUserSuperAdmin);
+
                 const userDocRef = doc(firestore, 'users', user.uid);
                 const userDocSnap = await getDoc(userDocRef);
                 
@@ -58,14 +63,13 @@ export default function AdminLayout({
                 }
                 
                 setProfile(userProfile);
-                setIsSuperAdmin(isUserSuperAdmin);
 
                 const roleId = userProfile.roleId || (isUserSuperAdmin ? 'admin' : 'customer');
                 let currentPermissions: string[] = [];
                 
                 if (isUserSuperAdmin) {
                     currentPermissions = allAdminSections.map(s => s.href);
-                } else if (roleId !== 'customer') {
+                } else if (roleId && roleId !== 'customer') {
                     const roleDocRef = doc(firestore, 'roles', roleId);
                     const roleDocSnap = await getDoc(roleDocRef);
                     if (roleDocSnap.exists()) {
@@ -102,3 +106,4 @@ export default function AdminLayout({
     </AuthWrapper>
   );
 }
+
