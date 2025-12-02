@@ -44,33 +44,37 @@ export async function POST(request: NextRequest) {
 
     switch (action) {
       case 'translate': {
-        const result = await translateContent(payload);
+        const { result, usage } = await translateContent(payload);
         log.status = 'success';
         log.responsePayload = result;
+        log.usage = usage;
         await saveDocument('ai-logs', log);
         return NextResponse.json({ translations: result });
       }
 
       case 'generate-description': {
-        const result = await generateDescription(payload);
+        const { result, usage } = await generateDescription(payload);
         log.status = 'success';
         log.responsePayload = { description: result };
+        log.usage = usage;
         await saveDocument('ai-logs', log);
         return NextResponse.json({ description: result });
       }
 
       case 'generate-meta-tags': {
-        const result = await generateMetaTags(payload);
+        const { result, usage } = await generateMetaTags(payload);
         log.status = 'success';
         log.responsePayload = { metaTags: result };
+        log.usage = usage;
         await saveDocument('ai-logs', log);
         return NextResponse.json({ metaTags: result });
       }
 
       case 'generate-itinerary': {
-        const result = await generateItinerary(payload);
+        const { result, usage } = await generateItinerary(payload);
         log.status = 'success';
         log.responsePayload = { itinerary: result };
+        log.usage = usage;
         await saveDocument('ai-logs', log);
         return NextResponse.json({ itinerary: result });
       }

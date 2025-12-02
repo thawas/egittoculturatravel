@@ -308,4 +308,9 @@ export interface AILog {
     requestPayload: any;
     responsePayload?: any;
     error?: string;
+    usage?: {
+        inputTokens?: number;
+        outputTokens?: number;
+        totalTokens?: number;
+    };
 }

@@ -29,8 +29,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { BrainCircuit, Info, Bot, Languages, FileText } from 'lucide-react';
+import { BrainCircuit, Info, Bot, Languages, FileText, BarChart } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
 const defaultParserPrompt = `You are a sophisticated Travel Query Classifier and Data Extraction Agent for "Egitto Cultura Travel". Your task is to analyze user input and respond in one of three ways, outputting a strict JSON format.
 
@@ -138,12 +146,21 @@ const formSchema = z.object({
 type AISettingsFormValues = z.infer<typeof formSchema>;
 
 const availableModels = [
-    { id: 'gemini-1.5-pro-preview', name: 'Gemini 1.5 Pro (Preview)' },
-    { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash' },
     { id: 'gemini-1.0-pro', name: 'Gemini 1.0 Pro' },
+    { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash' },
+    { id: 'gemini-1.5-pro-preview', name: 'Gemini 1.5 Pro (Preview)' },
     { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
     { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
 ];
+
+const modelRateLimits = {
+    'gemini-1.0-pro': { rpm: 60, tpm: 1_000_000 },
+    'gemini-1.5-flash-latest': { rpm: 60, tpm: 1_000_000 },
+    'gemini-1.5-pro-preview': { rpm: 2, tpm: 32_768 },
+    // These are assumed, update if official limits are different
+    'gemini-2.5-pro': { rpm: 60, tpm: 1_000_000 },
+    'gemini-2.5-flash': { rpm: 60, tpm: 1_000_000 },
+};
 
 export default function AISettingsPage() {
   const [isPending, startTransition] = useTransition();
@@ -250,6 +267,38 @@ export default function AISettingsPage() {
                         </FormItem>
                     )}
                     />
+                </CardContent>
+            </Card>
+
+             <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><BarChart className="h-5 w-5" /> Free Tier Rate Limits</CardTitle>
+                    <CardDescription>
+                        This table shows the standard free-tier rate limits for the available Gemini models. Usage is subject to Google's policies.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                            <TableHead>Model Name</TableHead>
+                            <TableHead className="text-right">Requests per Minute (RPM)</TableHead>
+                            <TableHead className="text-right">Tokens per Minute (TPM)</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {Object.entries(modelRateLimits).map(([modelId, limits]) => {
+                                const model = availableModels.find(m => m.id === modelId);
+                                return (
+                                <TableRow key={modelId}>
+                                    <TableCell className="font-medium">{model?.name || modelId}</TableCell>
+                                    <TableCell className="text-right">{limits.rpm.toLocaleString()}</TableCell>
+                                    <TableCell className="text-right">{limits.tpm.toLocaleString()}</TableCell>
+                                </TableRow>
+                                )
+                            })}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
 
@@ -402,7 +451,3 @@ export default function AISettingsPage() {
     </div>
   );
 }
-
-    
-
-    

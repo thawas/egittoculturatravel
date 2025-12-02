@@ -5,7 +5,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { AILog } from '@/lib/definitions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Bot } from 'lucide-react';
+import { ArrowUpDown, Bot, Hash } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -48,6 +48,15 @@ export const columns: ColumnDef<AILog>[] = [
     accessorKey: 'userEmail',
     header: 'User',
   },
+   {
+    accessorKey: 'usage.totalTokens',
+    header: 'Tokens',
+    cell: ({ row }) => {
+      const usage = row.original.usage;
+      if (!usage || !usage.totalTokens) return <span className="text-muted-foreground">-</span>;
+      return <span>{usage.totalTokens}</span>
+    }
+  },
   {
     id: 'details',
     cell: ({ row }) => {
@@ -67,6 +76,16 @@ export const columns: ColumnDef<AILog>[] = [
                   <span className="font-semibold text-muted-foreground">ID:</span>
                   <span>{log.id}</span>
                 </div>
+                 {log.usage && (
+                    <div className="grid grid-cols-[120px_1fr] items-start gap-2">
+                        <span className="font-semibold text-muted-foreground">Token Usage:</span>
+                        <div className="flex gap-4">
+                            <span>Input: {log.usage.inputTokens || 0}</span>
+                            <span>Output: {log.usage.outputTokens || 0}</span>
+                            <span className="font-bold">Total: {log.usage.totalTokens || 0}</span>
+                        </div>
+                    </div>
+                )}
                 <div className="grid grid-cols-[120px_1fr] items-start gap-2">
                     <span className="font-semibold text-muted-foreground">Request Payload:</span>
                      <pre className="p-2 bg-muted rounded-md whitespace-pre-wrap break-all">{JSON.stringify(log.requestPayload, null, 2)}</pre>
