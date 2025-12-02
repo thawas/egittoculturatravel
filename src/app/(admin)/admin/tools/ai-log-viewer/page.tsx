@@ -1,8 +1,7 @@
-
 'use client';
 import AILogViewer from '../_components/AILogViewer';
 import { useFirebase } from '@/firebase';
-import NotAuthorizedPage from '../../not-authorized/page';
+import NotAuthorizedPage from '@/app/(public-admin)/admin/not-authorized/page';
 
 export default function AILogViewerPage() {
     const { user, loading } = useFirebase();
