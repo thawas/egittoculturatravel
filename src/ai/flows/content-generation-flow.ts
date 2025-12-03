@@ -40,27 +40,11 @@ export type TranslationInput = z.infer<typeof TranslationInputSchema>;
 const TranslationOutputSchema = z.record(z.string());
 export type TranslationOutput = z.infer<typeof TranslationOutputSchema>;
 
-const translationPrompt = ai.definePrompt({
-  name: 'contentTranslator',
-  input: { schema: z.any() },
-  output: {
-    schema: z.object({
-      translatedText: z
-        .string()
-        .describe('The translated text. Do not add any extra commentary.'),
-    }),
-  },
-  prompt: `You are a professional translator. Your tone must be professional but with a human feeling, suitable for a high-end travel agency. Translate the following text from '{{sourceLanguage}}' to '{{targetLanguage}}'. 
-
-CRITICAL: Return ONLY the translated text. Do not add any extra comments, labels, or explanations like "Here is the translation:".
-
-Source Text:
-'''
-{{text}}
-'''
-`,
+const SingleTranslationOutputSchema = z.object({
+  translatedText: z
+    .string()
+    .describe('The translated text. Do not add any extra commentary.'),
 });
-
 
 // Wrapper function that will be called by the API
 export async function translateContent(
@@ -72,9 +56,18 @@ export async function translateContent(
   const model = ai.model(modelName);
 
   const translationPromises = targetLanguages.map(lang =>
-    translationPrompt({
-      input: { text, sourceLanguage, targetLanguage: lang },
-      model, // Pass the dynamically selected model here
+    ai.generate({
+        model,
+        prompt: `You are a professional translator. Your tone must be professional but with a human feeling, suitable for a high-end travel agency. Translate the following text from '${sourceLanguage}' to '${lang}'. 
+
+CRITICAL: Return ONLY the translated text. Do not add any extra comments, labels, or explanations like "Here is the translation:".
+
+Source Text:
+'''
+${text}
+'''
+`,
+        output: { schema: SingleTranslationOutputSchema },
     }).then(result => ({
       lang,
       text: result.output?.translatedText || ''
@@ -108,20 +101,6 @@ export type GenerateDescriptionOutput = z.infer<
   typeof GenerateDescriptionOutputSchema
 >;
 
-const descriptionGenerationPrompt = ai.definePrompt({
-    name: 'contentDescriptionGenerator',
-    prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "{{contentType || 'web page'}}".
-      - The tone should be professional, evocative, and have a human feeling.
-      - Use Markdown for formatting (e.g., headings, bullet points, bold text) to create a rich and readable text.
-      - Incorporate the keywords naturally if they are provided.
-      - The output should be the description text only, without any titles or labels.
-
-      Title: "{{title}}"
-      {{#if keywords}}Keywords: "{{keywords}}"{{/if}}
-      `,
-});
-
-
 // Wrapper function for description generation
 export async function generateDescription(
   input: GenerateDescriptionInput
@@ -130,9 +109,17 @@ export async function generateDescription(
     const modelName = aiSettings.contentGeneratorModel || 'gemini-1.5-pro-preview';
     const model = ai.model(modelName);
     
-    const { output } = await descriptionGenerationPrompt({
-        input,
+    const { output } = await ai.generate({
         model,
+        prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
+      - The tone should be professional, evocative, and have a human feeling.
+      - Use Markdown for formatting (e.g., headings, bullet points, bold text) to create a rich and readable text.
+      - Incorporate the keywords naturally if they are provided.
+      - The output should be the description text only, without any titles or labels.
+
+      Title: "${input.title}"
+      ${input.keywords ? `Keywords: "${input.keywords}"` : ''}
+      `,
     });
     return output?.text || '';
 }
@@ -154,21 +141,6 @@ const GenerateMetaOutputSchema = z.object({
 });
 export type GenerateMetaOutput = z.infer<typeof GenerateMetaOutputSchema>;
 
-const metaTagGenerationPrompt = ai.definePrompt({
-    name: 'contentMetaTagGenerator',
-    output: { schema: GenerateMetaOutputSchema },
-    prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
-    - The tone should be professional and entice clicks.
-    - Adhere to character limits for best results in search engines.
-
-    Title: "{{title || 'Untitled'}}"
-
-    Content:
-    '''
-    {{content}}...
-    '''
-    `,
-});
 
 // Wrapper function for meta tag generation
 export async function generateMetaTags(
@@ -178,12 +150,20 @@ export async function generateMetaTags(
   const modelName = aiSettings.seoGeneratorModel || 'gemini-1.5-flash-latest';
   const model = ai.model(modelName);
 
-  const { output } = await metaTagGenerationPrompt({
-    input: {
-        ...input,
-        content: input.content.substring(0, 4000), // Ensure content is not too long
-    },
+  const { output } = await ai.generate({
     model,
+    output: { schema: GenerateMetaOutputSchema },
+    prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
+    - The tone should be professional and entice clicks.
+    - Adhere to character limits for best results in search engines.
+
+    Title: "${input.title || 'Untitled'}"
+
+    Content:
+    '''
+    ${input.content.substring(0, 4000)}...
+    '''
+    `,
   });
 
   if (!output) {
@@ -192,3 +172,4 @@ export async function generateMetaTags(
 
   return output;
 }
+
