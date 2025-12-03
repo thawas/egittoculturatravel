@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { AIPromptSettings } from '@/lib/definitions';
+import { AIPromptSettings, SiteSettings } from '@/lib/definitions';
 import { getDocument, saveDocument } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -210,6 +210,7 @@ export default function AISettingsPage() {
         setLoading(true);
         try {
             const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
+            const siteSettings = await getDocument<SiteSettings>('settings', 'site');
             const localizationConfig = await getDocument<any>('localization', 'site');
             
             const availableLanguages = localizationConfig?.languages || [];
@@ -217,23 +218,31 @@ export default function AISettingsPage() {
             const currentLocales = availableLanguages.map((l:any) => l.code);
             const emptyLoc = currentLocales.reduce((acc:any, lang:any) => ({ ...acc, [lang]: '' }), {});
 
-            if (settings) {
-                form.reset({
-                    isEnabled: settings.isEnabled ?? true,
-                    isContentCreationEnabled: settings.isContentCreationEnabled ?? true,
-                    isTripPlannerEnabled: settings.isTripPlannerEnabled ?? true,
-                    aiTripTitle: settings.aiTripTitle || emptyLoc,
-                    aiTripDescription: settings.aiTripDescription || emptyLoc,
-                    aiTripImageUrl: settings.aiTripImageUrl || '',
-                    parserModel: settings.parserModel || 'gemini-2.5-flash',
-                    parserPrompt: settings.parserPrompt || defaultParserPrompt,
-                    architectModel: settings.architectModel || 'gemini-2.5-pro',
-                    architectPrompt: settings.architectPrompt || defaultArchitectPrompt,
-                    translatorModel: settings.translatorModel || 'gemini-2.5-pro',
-                    contentGeneratorModel: settings.contentGeneratorModel || 'gemini-2.5-pro',
-                    seoGeneratorModel: settings.seoGeneratorModel || 'gemini-2.5-flash',
-                });
-            }
+            // Start with defaults from the form
+            const defaultVals = { ...form.getValues() };
+
+            // Merge site settings (the old location for trip planner UI) as a fallback
+            const finalTripTitle = settings?.aiTripTitle || siteSettings?.aiTripTitle || emptyLoc;
+            const finalTripDescription = settings?.aiTripDescription || siteSettings?.aiTripDescription || emptyLoc;
+            const finalTripImageUrl = settings?.aiTripImageUrl || siteSettings?.aiTripImageUrl || '';
+            
+            // Merge all settings, with aiPrompts settings taking precedence
+            form.reset({
+                isEnabled: settings?.isEnabled ?? true,
+                isContentCreationEnabled: settings?.isContentCreationEnabled ?? true,
+                isTripPlannerEnabled: settings?.isTripPlannerEnabled ?? true,
+                aiTripTitle: finalTripTitle,
+                aiTripDescription: finalTripDescription,
+                aiTripImageUrl: finalTripImageUrl,
+                parserModel: settings?.parserModel || defaultVals.parserModel,
+                parserPrompt: settings?.parserPrompt || defaultVals.parserPrompt,
+                architectModel: settings?.architectModel || defaultVals.architectModel,
+                architectPrompt: settings?.architectPrompt || defaultVals.architectPrompt,
+                translatorModel: settings?.translatorModel || defaultVals.translatorModel,
+                contentGeneratorModel: settings?.contentGeneratorModel || defaultVals.contentGeneratorModel,
+                seoGeneratorModel: settings?.seoGeneratorModel || defaultVals.seoGeneratorModel,
+            });
+
         } catch (error) {
             toast({
                 variant: 'destructive',
