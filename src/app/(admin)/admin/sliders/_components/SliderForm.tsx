@@ -113,11 +113,11 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   }, []);
 
   const staticPages = [
-    { label: 'All Tours', value: `/${defaultLang}/tours` },
-    { label: 'Blog', value: `/${defaultLang}/blog` },
-    { label: 'About Us', value: `/${defaultLang}/about` },
-    { label: 'Contact Us', value: `/${defaultLang}/contact` },
-    { label: 'Trip Planner', value: `/${defaultLang}/trip-planner` },
+    { label: 'All Tours', value: `/tours` },
+    { label: 'Blog', value: `/blog` },
+    { label: 'About Us', value: `/about` },
+    { label: 'Contact Us', value: `/contact` },
+    { label: 'Trip Planner', value: `/trip-planner` },
   ];
 
   const handleLinkTypeChange = (type: string) => {
@@ -321,8 +321,8 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
                         </SelectTrigger>
                         <SelectContent>
                             {selectedLinkType === 'static' && staticPages.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
-                            {selectedLinkType === 'tours' && tours.map(t => <SelectItem key={t.id} value={`/${defaultLang}/tours/${t.slug[defaultLang] || t.slug['en']}`}>{t.title[defaultLang] || t.title['en']}</SelectItem>)}
-                            {selectedLinkType === 'posts' && posts.map(p => <SelectItem key={p.id} value={`/${defaultLang}/blog/${p.slug[defaultLang] || p.slug['en']}`}>{p.title[defaultLang] || p.title['en']}</SelectItem>)}
+                            {selectedLinkType === 'tours' && tours.map(t => <SelectItem key={t.id} value={`/tours/${t.slug[defaultLang] || t.slug['en']}`}>{t.title[defaultLang] || t.title['en']}</SelectItem>)}
+                            {selectedLinkType === 'posts' && posts.map(p => <SelectItem key={p.id} value={`/blog/${p.slug[defaultLang] || p.slug['en']}`}>{p.title[defaultLang] || p.title['en']}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>

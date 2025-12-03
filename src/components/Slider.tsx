@@ -91,6 +91,10 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
               const overlayColor = hexToRgba(slider.overlayColor || '#000000', overlayOpacity);
               const imageSrc = slider.imageUrl;
 
+              const buttonHref = slider.buttonUrl?.startsWith('/')
+                ? `/${lang}${slider.buttonUrl}`
+                : slider.buttonUrl;
+
               return (
                   <CarouselItem key={slider.id}>
                       <div className="h-[70vh] md:h-[80vh] relative">
@@ -111,9 +115,9 @@ export function Slider({ dictionary, lang, sliders, loading }: { dictionary: any
                               {trimText(description, 150)}
                             </p>
                             
-                            {slider.buttonUrl && buttonText && (
+                            {slider.buttonUrl && buttonText && buttonHref && (
                                 <Button asChild size="lg" className="mt-8" variant="secondary">
-                                    <Link href={slider.buttonUrl}>{buttonText}</Link>
+                                    <Link href={buttonHref}>{buttonText}</Link>
                                 </Button>
                             )}
                         </div>
