@@ -39,7 +39,7 @@ const getFormSchema = (locales: string[]) => z.object({
   description: createOptionalLocalizedStringSchema(locales),
   buttonText: createOptionalLocalizedStringSchema(locales),
   imageUrl: z.string().min(1, 'Image URL is required.').url('Must be a valid URL.'),
-  buttonUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  buttonUrl: z.string().optional().or(z.literal('')),
   order: z.preprocess(
     (val) => (val === '' || val === null || val === undefined) ? 0 : Number(val),
     z.number().min(0, 'Order must be a non-negative number').optional()
