@@ -43,6 +43,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import SingleImageSelector from '../tours/_components/SingleImageSelector';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
 
 
 const defaultParserPrompt = `You are a sophisticated Travel Query Classifier and Data Extraction Agent for "Egitto Cultura Travel". Your task is to analyze user input and respond in one of three ways, outputting a strict JSON format.
@@ -205,35 +206,45 @@ export default function AISettingsPage() {
   });
 
   useEffect(() => {
-    startTransition(async () => {
-      setLoading(true);
-      const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
-      const localizationConfig = await getDocument<any>('localization', 'site');
-      
-      const availableLanguages = localizationConfig?.languages || [];
-      setLanguages(availableLanguages);
-      const currentLocales = availableLanguages.map((l:any) => l.code);
-      const emptyLoc = currentLocales.reduce((acc:any, lang:any) => ({ ...acc, [lang]: '' }), {});
+    async function fetchAndSetData() {
+        setLoading(true);
+        try {
+            const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
+            const localizationConfig = await getDocument<any>('localization', 'site');
+            
+            const availableLanguages = localizationConfig?.languages || [];
+            setLanguages(availableLanguages);
+            const currentLocales = availableLanguages.map((l:any) => l.code);
+            const emptyLoc = currentLocales.reduce((acc:any, lang:any) => ({ ...acc, [lang]: '' }), {});
 
-      if (settings) {
-        form.reset({
-            isEnabled: settings.isEnabled ?? true,
-            isContentCreationEnabled: settings.isContentCreationEnabled ?? true,
-            isTripPlannerEnabled: settings.isTripPlannerEnabled ?? true,
-            aiTripTitle: settings.aiTripTitle || emptyLoc,
-            aiTripDescription: settings.aiTripDescription || emptyLoc,
-            aiTripImageUrl: settings.aiTripImageUrl || '',
-            parserModel: settings.parserModel || 'gemini-2.5-flash',
-            parserPrompt: settings.parserPrompt || defaultParserPrompt,
-            architectModel: settings.architectModel || 'gemini-2.5-pro',
-            architectPrompt: settings.architectPrompt || defaultArchitectPrompt,
-            translatorModel: settings.translatorModel || 'gemini-2.5-pro',
-            contentGeneratorModel: settings.contentGeneratorModel || 'gemini-2.5-pro',
-            seoGeneratorModel: settings.seoGeneratorModel || 'gemini-2.5-flash',
-        });
-      }
-      setLoading(false);
-    });
+            if (settings) {
+                form.reset({
+                    isEnabled: settings.isEnabled ?? true,
+                    isContentCreationEnabled: settings.isContentCreationEnabled ?? true,
+                    isTripPlannerEnabled: settings.isTripPlannerEnabled ?? true,
+                    aiTripTitle: settings.aiTripTitle || emptyLoc,
+                    aiTripDescription: settings.aiTripDescription || emptyLoc,
+                    aiTripImageUrl: settings.aiTripImageUrl || '',
+                    parserModel: settings.parserModel || 'gemini-2.5-flash',
+                    parserPrompt: settings.parserPrompt || defaultParserPrompt,
+                    architectModel: settings.architectModel || 'gemini-2.5-pro',
+                    architectPrompt: settings.architectPrompt || defaultArchitectPrompt,
+                    translatorModel: settings.translatorModel || 'gemini-2.5-pro',
+                    contentGeneratorModel: settings.contentGeneratorModel || 'gemini-2.5-pro',
+                    seoGeneratorModel: settings.seoGeneratorModel || 'gemini-2.5-flash',
+                });
+            }
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Failed to load AI settings.',
+            });
+        } finally {
+            setLoading(false);
+        }
+    }
+    fetchAndSetData();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

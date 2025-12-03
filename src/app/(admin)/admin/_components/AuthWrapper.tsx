@@ -96,7 +96,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             setLoading(false);
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [router]);
+    }, []);
 
     useEffect(() => {
         if (authLoading) {
@@ -109,17 +109,12 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             return;
         }
         
-        // Only run the detailed permission check if authorization hasn't been granted yet
-        // or if the user identity changes.
-        if (!isAuthorized) {
-            checkPermissions(user);
-        } else {
-            setLoading(false); // Already authorized, no need to load again
-        }
+        checkPermissions(user);
 
-    }, [user, authLoading, router, isAuthorized, checkPermissions]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user, authLoading]);
 
-    if (authLoading || loading) {
+    if (loading) {
         return (
             <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
                 <Loader className="h-8 w-8 animate-spin" />
