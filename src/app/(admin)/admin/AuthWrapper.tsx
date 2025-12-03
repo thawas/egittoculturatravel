@@ -96,12 +96,12 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
         } finally {
             setLoading(false);
         }
-    }, [router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (authLoading) {
-            setLoading(true);
-            return;
+            return; // Wait until firebase auth state is resolved
         }
 
         if (!user) {
@@ -109,16 +109,23 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             return;
         }
         
-        // Only run permission check if authorization hasn't been granted yet
+        // Only run the heavy permission check if authorization hasn't been granted yet.
+        // Once authorized, we don't need to check again on subsequent re-renders/navigations.
         if (!isAuthorized) {
           checkPermissions(user);
         } else {
-          setLoading(false);
+          // If we are already authorized, just make sure the loading spinner is off.
+          if(loading) {
+            setLoading(false);
+          }
         }
 
-    }, [user, authLoading, isAuthorized, checkPermissions, router]);
+    // This dependency array is crucial. It only re-runs if the user or auth-loading state changes.
+    // It will NOT re-run on simple navigation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user, authLoading]);
 
-    if (loading || authLoading) {
+    if (loading || authLoading || !isAuthorized) {
         return (
             <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
                 <Loader className="h-8 w-8 animate-spin" />
@@ -126,15 +133,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             </div>
         );
     }
-
-    if (!isAuthorized || !user) {
-        return (
-            <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
-                <Loader className="h-8 w-8 animate-spin" />
-                <p className="text-lg text-muted-foreground">Verifying permissions...</p>
-            </div>
-        );
-    }
-
-    return <>{children({ user: user, profile, permissions, isSuperAdmin })}</>;
+    
+    // We can be sure user is not null here because of the checks above
+    return <>{children({ user: user!, profile, permissions, isSuperAdmin })}</>;
 }
