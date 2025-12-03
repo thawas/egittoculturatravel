@@ -33,6 +33,7 @@ import ImageGalleryInput from './ImageGalleryInput';
 import MarkdownEditor from './MarkdownEditor';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useFirebase } from '@/firebase';
 
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
@@ -173,6 +174,7 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   );
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
+  const { user } = useFirebase();
 
   const locales = useMemo(() => languages.map(l => l.code), [languages]);
   const formSchema = getFormSchema(locales);
@@ -295,10 +297,18 @@ export default function TourForm({ tour, onFormSubmit, onCancel, allCategories, 
   };
   
   const callAI = async (action: string, payload: any) => {
+    if (!user) {
+        toast({ variant: 'destructive', title: "Authentication Error", description: "You must be logged in to perform this action." });
+        return null;
+    }
     try {
         const response = await fetch('/api/ai-content', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-User-ID': user.uid,
+                'X-User-Email': user.email || '',
+             },
             body: JSON.stringify({ action, ...payload }),
         });
         if (!response.ok) {

@@ -171,17 +171,12 @@ const availableModels = [
     { id: 'gemini-1.0-pro', name: 'Gemini 1.0 Pro' },
     { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash' },
     { id: 'gemini-1.5-pro-preview', name: 'Gemini 1.5 Pro (Preview)' },
-    { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
-    { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
 ];
 
 const modelRateLimits = {
     'gemini-1.0-pro': { rpm: 60, tpm: 1_000_000 },
     'gemini-1.5-flash-latest': { rpm: 60, tpm: 1_000_000 },
     'gemini-1.5-pro-preview': { rpm: 2, tpm: 32_768 },
-    // These are assumed, update if official limits are different
-    'gemini-2.5-pro': { rpm: 60, tpm: 1_000_000 },
-    'gemini-2.5-flash': { rpm: 60, tpm: 1_000_000 },
 };
 
 export default function AISettingsPage() {
@@ -203,9 +198,9 @@ export default function AISettingsPage() {
         aiTripTitle: emptyLocalized,
         aiTripDescription: emptyLocalized,
         aiTripImageUrl: '',
-        parserModel: 'gemini-2.5-flash',
+        parserModel: 'gemini-1.5-flash-latest',
         parserPrompt: defaultParserPrompt,
-        architectModel: 'gemini-2.5-pro',
+        architectModel: 'gemini-1.5-pro-preview',
         architectPrompt: defaultArchitectPrompt,
         translatorModel: 'gemini-1.5-flash-latest',
         contentGeneratorModel: 'gemini-1.5-pro-preview',
@@ -317,19 +312,18 @@ export default function AISettingsPage() {
 
   const handleGenerate = async (fieldName: 'aiTripTitle' | 'aiTripDescription', lang: string) => {
       startTransition(async () => {
-        let context = {};
+        let title: string = '';
         if (fieldName === 'aiTripDescription') {
-            const title = form.getValues(`aiTripTitle.${lang}`);
+            title = form.getValues(`aiTripTitle.${lang}`) || '';
             if (!title) {
                 toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating a description.`});
                 return;
             }
-            context = { title, contentType: 'Homepage Section' };
         } else {
-             context = { title: 'A catchy title for an AI-powered trip planner for Egypt', contentType: 'Homepage Section Title' };
+             title = 'A catchy title for an AI-powered trip planner for Egypt';
         }
 
-        const result = await callAI('generate-description', context);
+        const result = await callAI('generate-description', { title, contentType: 'Homepage Section' });
         if (result && result.description) {
             form.setValue(`${fieldName}.${lang}`, result.description);
             toast({ title: 'Success', description: `Content for ${lang.toUpperCase()} generated.` });

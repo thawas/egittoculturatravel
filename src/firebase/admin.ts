@@ -1,48 +1,41 @@
-
-'use server';
-
-// This file is being deprecated as server-side admin actions in this environment are unreliable.
-// The functions are being kept to prevent breaking imports, but they will not work as intended.
-
+// IMPORTANT: This file should only be used by server-side code, never in client components.
 import * as admin from 'firebase-admin';
-import { firebaseConfig } from './config';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import { firebaseConfig } from './config';
 
-let initError: Error | null = null;
-let adminApp: admin.App | null = null;
 
-function initializeAdminApp() {
-    if (getApps().length > 0) {
-        adminApp = getApp();
-        return;
-    }
-    try {
-        // This will only work if the GOOGLE_APPLICATION_CREDENTIALS env var is set
-        // in the server environment, which is not guaranteed.
-        adminApp = initializeApp({
-            credential: admin.credential.applicationDefault(),
-            storageBucket: firebaseConfig.storageBucket,
-        });
-    } catch (e) {
-        initError = new Error(`Firebase Admin SDK failed to initialize: ${(e as Error).message}`);
-        console.error(initError);
-    }
+function initializeAdminApp(): admin.App {
+  if (getApps().length > 0) {
+    return getApp();
+  }
+
+  // This relies on the GOOGLE_APPLICATION_CREDENTIALS environment variable being set.
+  const credential = admin.credential.applicationDefault();
+
+  return initializeApp({
+    credential,
+    storageBucket: firebaseConfig.storageBucket,
+  });
 }
 
-initializeAdminApp();
+const adminApp = initializeAdminApp();
 
-export const getAdminServices = async () => {
-    if (initError || !adminApp) {
-        console.error("getAdminServices called but initialization failed or app is null.", initError);
-        throw new Error('Firebase Admin SDK failed to initialize');
-    }
-    
+const adminAuth = getAuth(adminApp);
+const adminDb = getFirestore(adminApp);
+const adminStorage = getStorage(adminApp);
+
+export { adminApp, adminAuth, adminDb, adminStorage, getAdminServices };
+
+// A getter function to be used in server components/actions that might need lazy initialization
+const getAdminServices = () => {
+    // The app is already initialized, so we just return the services.
+    // This function signature is kept for compatibility with any previous usage.
     return {
-        adminDb: getFirestore(adminApp),
-        adminAuth: getAuth(adminApp),
-        adminStorage: getStorage(adminApp),
+        adminDb,
+        adminAuth,
+        adminStorage,
     };
 };

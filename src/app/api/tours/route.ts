@@ -1,15 +1,9 @@
-
-import { getTours } from '@/lib/data';
+// This file is deprecated and no longer used.
+// Client-side data fetching is now handled by functions in src/lib/client-data.ts
+// Keeping the file to prevent breaking changes if it's referenced somewhere,
+// but it should be considered for removal.
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request) {
-    try {
-        const tours = await getTours();
-        return NextResponse.json(tours);
-    } catch (error) {
-        console.error("API Error fetching tours:", error);
-        return NextResponse.json({ error: 'Failed to fetch tours' }, { status: 500 });
-    }
+    return NextResponse.json({ message: 'This API route is deprecated.' }, { status: 410 });
 }
-
-    

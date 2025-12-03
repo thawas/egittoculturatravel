@@ -1,19 +1,18 @@
+'use server';
 
 import { NextRequest, NextResponse } from 'next/server';
 import {
   translateContent,
   generateDescription,
   generateMetaTags,
+  generateItinerary,
 } from '@/ai/flows/content-generation-flow';
-import { generateItinerary } from '@/ai/flows/itinerary-generation-flow';
 import { AILog } from '@/lib/definitions';
 import { getAdminServices } from '@/firebase/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 
 
 async function getCurrentUser(request: NextRequest): Promise<{ uid: string; email: string; }> {
-    // In a real app with proper session management, you'd verify a token.
-    // For this environment, we'll rely on headers passed by the admin frontend.
     const userEmail = request.headers.get('X-User-Email') || 'unknown@example.com';
     const uid = request.headers.get('X-User-ID') || 'unknown-uid';
     return { uid, email: userEmail };
@@ -40,37 +39,32 @@ export async function POST(request: NextRequest) {
     log.requestPayload = payload;
 
     let result: any;
-    let usage: any;
 
     switch (action) {
       case 'translate': {
-        const flowResult = await translateContent(payload);
-        result = flowResult;
+        const { text, sourceLanguage, targetLanguages } = payload;
+        result = await translateContent({ text, sourceLanguage, targetLanguages });
         log.responsePayload = { translations: result };
         break;
       }
-
       case 'generate-description': {
-        const flowResult = await generateDescription(payload);
-        result = flowResult;
+        const { title, keywords, contentType } = payload;
+        result = await generateDescription({ title, keywords, contentType });
         log.responsePayload = { description: result };
         break;
       }
-
       case 'generate-meta-tags': {
-        const flowResult = await generateMetaTags(payload);
-        result = flowResult;
+        const { content, title } = payload;
+        result = await generateMetaTags({ content, title });
         log.responsePayload = { metaTags: result };
         break;
       }
-
-      case 'generate-itinerary': {
-        const flowResult = await generateItinerary(payload);
-        result = flowResult;
+       case 'generate-itinerary': {
+        const { tourTitle, tourDuration, lang } = payload;
+        result = await generateItinerary({ tourTitle, tourDuration, lang });
         log.responsePayload = { itinerary: result };
         break;
       }
-
       default:
         throw new Error('Invalid action specified');
     }
@@ -78,18 +72,14 @@ export async function POST(request: NextRequest) {
     log.status = 'success';
     await logRef.set({ ...log, timestamp: FieldValue.serverTimestamp() } as any);
 
-    if (action === 'translate') {
-      return NextResponse.json({ translations: result });
-    }
-    if (action === 'generate-description') {
-      return NextResponse.json({ description: result });
-    }
-    if (action === 'generate-meta-tags') {
-      return NextResponse.json({ metaTags: result });
-    }
-    if (action === 'generate-itinerary') {
-        return NextResponse.json({ itinerary: result });
-    }
+    // Return the specific result based on the action
+    if (action === 'translate') return NextResponse.json({ translations: result });
+    if (action === 'generate-description') return NextResponse.json({ description: result });
+    if (action === 'generate-meta-tags') return NextResponse.json({ metaTags: result });
+    if (action === 'generate-itinerary') return NextResponse.json({ itinerary: result });
+    
+    // Fallback for an unknown successful action
+    return NextResponse.json({ result });
 
   } catch (error: any) {
     console.error(`[API /ai-content] Error during action '${log.action}':`, error);
@@ -97,10 +87,11 @@ export async function POST(request: NextRequest) {
     log.status = 'failure';
     log.error = errorMessage;
     
-    // Save the failed log using the admin SDK
-    await logRef.set({ ...log, timestamp: FieldValue.serverTimestamp() } as any).catch(logErr => {
+    try {
+        await logRef.set({ ...log, timestamp: FieldValue.serverTimestamp() } as any);
+    } catch (logErr) {
         console.error("CRITICAL: Failed to write failure log to Firestore:", logErr);
-    });
+    }
 
     let statusCode = 500;
     if (errorMessage.includes('429')) statusCode = 429;
