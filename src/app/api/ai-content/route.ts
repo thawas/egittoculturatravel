@@ -6,35 +6,30 @@ import {
   generateMetaTags,
 } from '@/ai/flows/content-generation-flow';
 import { generateItinerary } from '@/ai/flows/itinerary-generation-flow';
-import { saveDocument } from '@/lib/data';
 import { AILog } from '@/lib/definitions';
-import { getAuth } from 'firebase-admin/auth';
 import { getAdminServices } from '@/firebase/admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 
-// This function is illustrative. In a real app, you'd get the user from the session.
-// For this environment, we'll simulate getting a user.
-async function getCurrentUser(request: NextRequest): Promise<{ uid: string; email: string | null; } | null> {
-    // In a real app, you would verify an auth token from the request headers
-    // For now, we will return a placeholder user object for logging.
-    // The actual user will be verified by Firestore security rules on write.
+async function getCurrentUser(request: NextRequest): Promise<{ uid: string; email: string; }> {
+    // In a real app with proper session management, you'd verify a token.
+    // For this environment, we'll rely on headers passed by the admin frontend.
     const userEmail = request.headers.get('X-User-Email') || 'unknown@example.com';
     const uid = request.headers.get('X-User-ID') || 'unknown-uid';
-    return {
-        uid: uid,
-        email: userEmail,
-    };
+    return { uid, email: userEmail };
 }
 
 export const maxDuration = 90; // Extend timeout to 90 seconds
 
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser(request);
-  
+  const { adminDb } = await getAdminServices();
+
+  const logRef = adminDb.collection('ai-logs').doc();
   const log: Partial<AILog> = {
     timestamp: new Date().toISOString(),
-    userEmail: user?.email || 'unknown',
-    userId: user?.uid || 'unknown',
+    userEmail: user.email,
+    userId: user.uid,
     status: 'failure', // Default to failure, update on success
   };
 
@@ -45,6 +40,7 @@ export async function POST(request: NextRequest) {
     log.requestPayload = payload;
 
     let result: any;
+    let usage: any;
 
     switch (action) {
       case 'translate': {
@@ -80,11 +76,8 @@ export async function POST(request: NextRequest) {
     }
 
     log.status = 'success';
-    
-    // Save the successful log
-    await saveDocument('ai-logs', log);
+    await logRef.set({ ...log, timestamp: FieldValue.serverTimestamp() } as any);
 
-    // Return the successful response
     if (action === 'translate') {
       return NextResponse.json({ translations: result });
     }
@@ -99,19 +92,21 @@ export async function POST(request: NextRequest) {
     }
 
   } catch (error: any) {
-    console.error('[API /ai-content] Error:', error);
+    console.error(`[API /ai-content] Error during action '${log.action}':`, error);
     const errorMessage = error.message || 'An unknown error occurred';
     log.status = 'failure';
     log.error = errorMessage;
     
-    // Save the failed log
-    await saveDocument('ai-logs', log);
+    // Save the failed log using the admin SDK
+    await logRef.set({ ...log, timestamp: FieldValue.serverTimestamp() } as any).catch(logErr => {
+        console.error("CRITICAL: Failed to write failure log to Firestore:", logErr);
+    });
 
     let statusCode = 500;
     if (errorMessage.includes('429')) statusCode = 429;
     if (errorMessage.includes('invalid JSON')) statusCode = 502;
     if (errorMessage.includes('Invalid action')) statusCode = 400;
-    if (errorMessage.includes('DEADLINE_EXCEEDED')) statusCode = 504; // Gateway Timeout
+    if (errorMessage.includes('DEADLINE_EXCEEDED')) statusCode = 504;
     
     return NextResponse.json({ error: errorMessage }, { status: statusCode });
   }
