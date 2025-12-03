@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useTransition, useMemo, useState, useEffect } from 'react';
@@ -61,14 +62,15 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   const [isPending, startTransition] = useTransition();
   const [tours, setTours] = useState<Tour[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
   const [isLoadingLinks, setIsLoadingLinks] = useState(true);
+  const [selectedLinkType, setSelectedLinkType] = useState<string>('');
   
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
   type SliderFormValues = z.infer<typeof formSchema>;
 
   const emptyLocalized = useMemo(() => locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {}), [locales]);
+  const defaultLang = languages.find(l => l.published)?.code || 'en';
 
   const form = useForm<SliderFormValues>({
     resolver: zodResolver(formSchema),
@@ -99,18 +101,33 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   useEffect(() => {
     async function fetchLinkData() {
         setIsLoadingLinks(true);
-        const [tourData, postData, categoryData] = await Promise.all([
+        const [tourData, postData] = await Promise.all([
             getToursClient(),
             getPostsClient(true),
-            getCategoriesClient()
         ]);
         setTours(tourData);
         setPosts(postData);
-        setCategories(categoryData);
         setIsLoadingLinks(false);
     }
     fetchLinkData();
   }, []);
+
+  const staticPages = [
+    { label: 'All Tours', value: `/${defaultLang}/tours` },
+    { label: 'Blog', value: `/${defaultLang}/blog` },
+    { label: 'About Us', value: `/${defaultLang}/about` },
+    { label: 'Contact Us', value: `/${defaultLang}/contact` },
+    { label: 'Trip Planner', value: `/${defaultLang}/trip-planner` },
+  ];
+
+  const handleLinkTypeChange = (type: string) => {
+    setSelectedLinkType(type);
+    // Don't clear the URL here, allow user to see what was previously selected
+  };
+  
+  const handleItemSelectChange = (url: string) => {
+    form.setValue('buttonUrl', url, { shouldValidate: true });
+  }
 
   const callAI = async (action: string, payload: any) => {
     try {
@@ -168,7 +185,6 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
     });
   };
 
-
   const processSubmit = (values: SliderFormValues) => {
     startTransition(async () => {
         try {
@@ -190,8 +206,6 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   }
 
   const formErrors = form.formState.errors;
-
-  const defaultLang = languages.find(l => l.published)?.code || 'en';
 
   return (
     <TooltipProvider>
@@ -290,45 +304,37 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
           render={({ field }) => (
             <FormItem>
                 <FormLabel>Button URL</FormLabel>
-                <div className="flex gap-2">
-                    <Select
-                        onValueChange={(value) => {
-                            if (value !== 'custom') {
-                                field.onChange(value);
-                            }
-                        }}
-                        disabled={isLoadingLinks}
-                    >
-                        <SelectTrigger className="w-[220px]">
-                            <SelectValue placeholder="Select an internal page..." />
+                <div className="flex flex-col sm:flex-row gap-2">
+                    <Select onValueChange={handleLinkTypeChange} disabled={isLoadingLinks}>
+                        <SelectTrigger className="w-full sm:w-[180px]">
+                            <SelectValue placeholder="Select content type" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectGroup>
-                                <SelectItem value={`/${defaultLang}/tours`}>All Tours Page</SelectItem>
-                                <SelectItem value={`/${defaultLang}/blog`}>Blog Page</SelectItem>
-                                <SelectItem value={`/${defaultLang}/about`}>About Us Page</SelectItem>
-                                <SelectItem value={`/${defaultLang}/contact`}>Contact Us Page</SelectItem>
-                                <SelectItem value={`/${defaultLang}/trip-planner`}>Trip Planner</SelectItem>
-                            </SelectGroup>
-                             {tours.length > 0 && (
-                                <SelectGroup>
-                                    <FormLabel className="px-2 text-xs font-semibold">Tours</FormLabel>
-                                    {tours.map(t => <SelectItem key={t.id} value={`/${defaultLang}/tours/${t.slug[defaultLang] || t.slug['en']}`}>{t.title[defaultLang] || t.title['en']}</SelectItem>)}
-                                </SelectGroup>
-                            )}
-                            {posts.length > 0 && (
-                                <SelectGroup>
-                                    <FormLabel className="px-2 text-xs font-semibold">Posts</FormLabel>
-                                    {posts.map(p => <SelectItem key={p.id} value={`/${defaultLang}/blog/${p.slug[defaultLang] || p.slug['en']}`}>{p.title[defaultLang] || p.title['en']}</SelectItem>)}
-                                </SelectGroup>
-                            )}
+                             <SelectItem value="static">Static Page</SelectItem>
+                             <SelectItem value="tours">Tour</SelectItem>
+                             <SelectItem value="posts">Post</SelectItem>
                         </SelectContent>
                     </Select>
-                    <FormControl>
-                        <Input type="url" placeholder='Or enter a custom URL' {...field} value={field.value || ''} />
-                    </FormControl>
+                     <Select onValueChange={handleItemSelectChange} disabled={!selectedLinkType || isLoadingLinks}>
+                        <SelectTrigger className="flex-grow">
+                            <SelectValue placeholder="Select a page or item..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {selectedLinkType === 'static' && staticPages.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                            {selectedLinkType === 'tours' && tours.map(t => <SelectItem key={t.id} value={`/${defaultLang}/tours/${t.slug[defaultLang] || t.slug['en']}`}>{t.title[defaultLang] || t.title['en']}</SelectItem>)}
+                            {selectedLinkType === 'posts' && posts.map(p => <SelectItem key={p.id} value={`/${defaultLang}/blog/${p.slug[defaultLang] || p.slug['en']}`}>{p.title[defaultLang] || p.title['en']}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
                 </div>
-                <FormDescription>Select a page from the dropdown, or manually enter a full URL.</FormDescription>
+                 <div className="relative flex items-center mt-2">
+                    <div className="flex-grow border-t border-gray-300"></div>
+                    <span className="flex-shrink mx-4 text-xs text-gray-500 uppercase">Or</span>
+                    <div className="flex-grow border-t border-gray-300"></div>
+                </div>
+                <FormControl>
+                    <Input type="url" placeholder='Manually enter a full URL' {...field} value={field.value || ''} className="mt-2" />
+                </FormControl>
+                <FormDescription>Select a page from the dropdowns, or manually enter a full URL.</FormDescription>
                 <FormMessage />
             </FormItem>
           )}
