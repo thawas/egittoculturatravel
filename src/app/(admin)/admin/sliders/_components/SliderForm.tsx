@@ -332,7 +332,7 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
                     <div className="flex-grow border-t border-gray-300"></div>
                 </div>
                 <FormControl>
-                    <Input type="url" placeholder='Manually enter a full URL' {...field} value={field.value || ''} className="mt-2" />
+                    <Input type="text" placeholder='Manually enter a full URL' {...field} value={field.value || ''} className="mt-2" />
                 </FormControl>
                 <FormDescription>Select a page from the dropdowns, or manually enter a full URL.</FormDescription>
                 <FormMessage />
