@@ -132,9 +132,6 @@ export interface SiteSettings {
     socialYoutube?: string;
     facebookPixelId?: string;
     googleAnalyticsId?: string;
-    aiTripTitle?: LocalizedString;
-    aiTripDescription?: LocalizedString;
-    aiTripImageUrl?: string;
     adminTheme?: AdminThemeSettings;
 }
 
@@ -289,6 +286,11 @@ export interface ItineraryResult {
 
 export interface AIPromptSettings {
     isEnabled?: boolean;
+    isContentCreationEnabled?: boolean;
+    isTripPlannerEnabled?: boolean;
+    aiTripTitle?: LocalizedString;
+    aiTripDescription?: LocalizedString;
+    aiTripImageUrl?: string;
     parserModel?: string;
     parserPrompt?: string;
     architectModel?: string;

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -31,14 +32,9 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import SingleImageSelector from '../tours/_components/SingleImageSelector';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
-const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
-  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
-);
-
-const getFormSchema = (locales: string[]) => z.object({
+const formSchema = z.object({
     siteName: z.string().optional(),
     metaDescription: z.string().optional(),
     displaySiteName: z.boolean().optional(),
@@ -68,9 +64,6 @@ const getFormSchema = (locales: string[]) => z.object({
     socialYoutube: z.string().url().or(z.literal('')).optional(),
     facebookPixelId: z.string().optional(),
     googleAnalyticsId: z.string().optional(),
-    aiTripTitle: createOptionalLocalizedStringSchema(locales).optional(),
-    aiTripDescription: createOptionalLocalizedStringSchema(locales).optional(),
-    aiTripImageUrl: z.string().url().or(z.literal('')).optional(),
 });
 
 
@@ -81,10 +74,7 @@ export default function AdminSettingsPage() {
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [isPending, startTransition] = useTransition();
 
-  const locales = languages.map(l => l.code);
-  const formSchema = getFormSchema(locales);
   type SettingsFormValues = z.infer<typeof formSchema>;
-  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
@@ -113,11 +103,7 @@ export default function AdminSettingsPage() {
       setCurrencies(availableCurrencies);
       
       if (fetchedSettings) {
-        form.reset({
-          ...fetchedSettings,
-           aiTripTitle: fetchedSettings.aiTripTitle || emptyLocalized,
-           aiTripDescription: fetchedSettings.aiTripDescription || emptyLocalized,
-        });
+        form.reset(fetchedSettings);
       }
       setLoading(false);
     });
@@ -263,7 +249,7 @@ export default function AdminSettingsPage() {
       )
   }
 
-  const fieldLabels: Record<keyof Omit<SettingsFormValues, 'aiTripTitle' | 'aiTripDescription' | 'aiTripImageUrl' | 'primaryColor' | 'secondaryColor' | 'accentColor' | 'backgroundColor' | 'foregroundColor' | 'headerBackgroundColor' | 'headerFontColor' | 'topbarBackgroundColor' | 'topbarFontColor' | 'footerBackgroundColor' | 'footerFontColor'>, string> = {
+  const fieldLabels: Record<keyof Omit<SettingsFormValues, 'primaryColor' | 'secondaryColor' | 'accentColor' | 'backgroundColor' | 'foregroundColor' | 'headerBackgroundColor' | 'headerFontColor' | 'topbarBackgroundColor' | 'topbarFontColor' | 'footerBackgroundColor' | 'footerFontColor'>, string> = {
     siteName: "Site Name",
     metaDescription: "Site Meta Description",
     displaySiteName: "Display Site Name in Header",
@@ -341,59 +327,7 @@ export default function AdminSettingsPage() {
                 {renderField('googleAnalyticsId', fieldLabels.googleAnalyticsId, 'text', 'Your Google Analytics tracking ID (e.g., G-XXXXXXXXXX).')}
             </CardContent>
           </Card>
-           <Card>
-              <CardHeader>
-                  <CardTitle>Trip Planner Agent</CardTitle>
-                  <CardDescription>Customize the trip planner section on the homepage.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                  <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
-                      <TabsList>
-                          {languages.map(lang => (
-                              <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
-                          ))}
-                      </TabsList>
-                      {languages.map(lang => (
-                          <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
-                              <FormField
-                                  control={form.control}
-                                  name={`aiTripTitle.${lang.code}`}
-                                  render={({ field }) => (
-                                      <FormItem>
-                                          <FormLabel>Planner Title ({lang.name})</FormLabel>
-                                          <FormControl><Input placeholder={`Title in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
-                                          <FormMessage />
-                                      </FormItem>
-                                  )}
-                              />
-                              <FormField
-                                  control={form.control}
-                                  name={`aiTripDescription.${lang.code}`}
-                                  render={({ field }) => (
-                                      <FormItem>
-                                          <FormLabel>Planner Description ({lang.name})</FormLabel>
-                                          <FormControl><Textarea placeholder={`Description in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
-                                          <FormMessage />
-                                      </FormItem>
-                                  )}
-                              />
-                          </TabsContent>
-                      ))}
-                  </Tabs>
-                   <FormField
-                      control={form.control}
-                      name="aiTripImageUrl"
-                      render={({ field }) => (
-                          <SingleImageSelector 
-                              label="Planner Background Image"
-                              value={field.value as string}
-                              onChange={(url) => form.setValue("aiTripImageUrl", url, { shouldValidate: true })}
-                          />
-                      )}
-                  />
-              </CardContent>
-          </Card>
-
+          
           <Button type="submit" disabled={isPending}>
             {isPending ? 'Saving...' : 'Save All Settings'}
           </Button>

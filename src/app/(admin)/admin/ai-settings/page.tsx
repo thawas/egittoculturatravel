@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -40,6 +41,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import SingleImageSelector from '../tours/_components/SingleImageSelector';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 
 const defaultParserPrompt = `You are a sophisticated Travel Query Classifier and Data Extraction Agent for "Egitto Cultura Travel". Your task is to analyze user input and respond in one of three ways, outputting a strict JSON format.
@@ -134,8 +137,17 @@ List of Available Tours for Reference:
   ]
 }`;
 
-const formSchema = z.object({
+const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
+  locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
+);
+
+const formSchema = (locales: string[]) => z.object({
     isEnabled: z.boolean().default(true),
+    isContentCreationEnabled: z.boolean().default(true),
+    isTripPlannerEnabled: z.boolean().default(true),
+    aiTripTitle: createOptionalLocalizedStringSchema(locales).optional(),
+    aiTripDescription: createOptionalLocalizedStringSchema(locales).optional(),
+    aiTripImageUrl: z.string().url().or(z.literal('')).optional(),
     parserModel: z.string().min(1, 'Parser model selection is required.'),
     parserPrompt: z.string().min(10, 'Parser prompt is required.'),
     architectModel: z.string().min(1, 'Architect model selection is required.'),
@@ -145,7 +157,7 @@ const formSchema = z.object({
     seoGeneratorModel: z.string().min(1, 'SEO generator model is required.'),
 });
 
-type AISettingsFormValues = z.infer<typeof formSchema>;
+type AISettingsFormValues = z.infer<ReturnType<typeof formSchema>>;
 
 const availableModels = [
     { id: 'gemini-1.0-pro', name: 'Gemini 1.0 Pro' },
@@ -167,11 +179,21 @@ const modelRateLimits = {
 export default function AISettingsPage() {
   const [isPending, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
+  const [languages, setLanguages] = useState<any[]>([]);
+
+  const locales = languages.map(l => l.code);
+  const currentFormSchema = formSchema(locales);
+  const emptyLocalized = locales.reduce((acc, lang) => ({ ...acc, [lang]: '' }), {});
 
   const form = useForm<AISettingsFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(currentFormSchema),
     defaultValues: {
         isEnabled: true,
+        isContentCreationEnabled: true,
+        isTripPlannerEnabled: true,
+        aiTripTitle: emptyLocalized,
+        aiTripDescription: emptyLocalized,
+        aiTripImageUrl: '',
         parserModel: 'gemini-2.5-flash',
         parserPrompt: defaultParserPrompt,
         architectModel: 'gemini-2.5-pro',
@@ -186,9 +208,21 @@ export default function AISettingsPage() {
     startTransition(async () => {
       setLoading(true);
       const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
+      const localizationConfig = await getDocument<any>('localization', 'site');
+      
+      const availableLanguages = localizationConfig?.languages || [];
+      setLanguages(availableLanguages);
+      const currentLocales = availableLanguages.map((l:any) => l.code);
+      const emptyLoc = currentLocales.reduce((acc:any, lang:any) => ({ ...acc, [lang]: '' }), {});
+
       if (settings) {
         form.reset({
             isEnabled: settings.isEnabled ?? true,
+            isContentCreationEnabled: settings.isContentCreationEnabled ?? true,
+            isTripPlannerEnabled: settings.isTripPlannerEnabled ?? true,
+            aiTripTitle: settings.aiTripTitle || emptyLoc,
+            aiTripDescription: settings.aiTripDescription || emptyLoc,
+            aiTripImageUrl: settings.aiTripImageUrl || '',
             parserModel: settings.parserModel || 'gemini-2.5-flash',
             parserPrompt: settings.parserPrompt || defaultParserPrompt,
             architectModel: settings.architectModel || 'gemini-2.5-pro',
@@ -246,28 +280,69 @@ export default function AISettingsPage() {
         <form onSubmit={form.handleSubmit(processSubmit)} className="space-y-8">
             <Card>
                 <CardHeader>
-                    <CardTitle>Master Switch</CardTitle>
+                    <CardTitle>Master Switches</CardTitle>
+                    <CardDescription>Enable or disable major AI functionalities across the site.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
                     <FormField
-                    control={form.control}
-                    name="isEnabled"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                        <div className="space-y-0.5">
-                            <FormLabel className="text-base">Enable AI Features</FormLabel>
-                            <FormDescription>
-                                Turn all AI-powered features (Trip Planner, Content Generation) on or off for all users.
-                            </FormDescription>
-                        </div>
-                        <FormControl>
-                            <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            />
-                        </FormControl>
-                        </FormItem>
-                    )}
+                      control={form.control}
+                      name="isEnabled"
+                      render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                              <FormLabel className="text-base">Enable All AI Features</FormLabel>
+                              <FormDescription>
+                                  This is the master switch. If this is off, no AI features will be available.
+                              </FormDescription>
+                          </div>
+                          <FormControl>
+                              <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              />
+                          </FormControl>
+                          </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="isContentCreationEnabled"
+                      render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                              <FormLabel className="text-base">Enable Content Creation Tools</FormLabel>
+                              <FormDescription>
+                                  Enables the AI translation and generation buttons inside admin forms.
+                              </FormDescription>
+                          </div>
+                          <FormControl>
+                              <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              />
+                          </FormControl>
+                          </FormItem>
+                      )}
+                    />
+                     <FormField
+                      control={form.control}
+                      name="isTripPlannerEnabled"
+                      render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                              <FormLabel className="text-base">Enable AI Trip Planner</FormLabel>
+                              <FormDescription>
+                                  Enables the AI trip planner section on the homepage for public users.
+                              </FormDescription>
+                          </div>
+                          <FormControl>
+                              <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              />
+                          </FormControl>
+                          </FormItem>
+                      )}
                     />
                 </CardContent>
             </Card>
@@ -381,10 +456,63 @@ export default function AISettingsPage() {
             
             <Card>
                 <CardHeader>
-                    <CardTitle>AI Trip Planner Agents</CardTitle>
-                    <CardDescription>Configure the models and system prompts for the two-step trip planning feature.</CardDescription>
+                    <CardTitle>AI Trip Planner</CardTitle>
+                    <CardDescription>Configure the homepage trip planner section and the AI agents that power it.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                    <Card>
+                         <CardHeader>
+                            <CardTitle>Homepage Section</CardTitle>
+                            <CardDescription>Customize the appearance of the trip planner section on the homepage.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <Tabs defaultValue={languages[0]?.code || 'en'} className="w-full">
+                                <TabsList>
+                                    {languages.map((lang:any) => (
+                                        <TabsTrigger key={lang.code} value={lang.code}>{lang.name}</TabsTrigger>
+                                    ))}
+                                </TabsList>
+                                {languages.map((lang:any) => (
+                                    <TabsContent key={lang.code} value={lang.code} className="space-y-4 pt-4">
+                                        <FormField
+                                            control={form.control}
+                                            name={`aiTripTitle.${lang.code}`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Planner Title ({lang.name})</FormLabel>
+                                                    <FormControl><Input placeholder={`Title in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name={`aiTripDescription.${lang.code}`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Planner Description ({lang.name})</FormLabel>
+                                                    <FormControl><Textarea placeholder={`Description in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </TabsContent>
+                                ))}
+                            </Tabs>
+                            <FormField
+                                control={form.control}
+                                name="aiTripImageUrl"
+                                render={({ field }) => (
+                                    <SingleImageSelector 
+                                        label="Planner Background Image"
+                                        value={field.value as string}
+                                        onChange={(url) => form.setValue("aiTripImageUrl", url, { shouldValidate: true })}
+                                    />
+                                )}
+                            />
+                        </CardContent>
+                    </Card>
+
                     <div className="grid md:grid-cols-2 gap-8">
                         <Card className="p-6">
                             <h3 className="font-semibold text-lg flex items-center gap-2"><Bot className="h-5 w-5" /> Agent 1: The "Parser"</h3>
