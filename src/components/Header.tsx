@@ -210,7 +210,6 @@ export const Header = ({ lang }: { lang: Locale }) => {
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" className="w-full flex-1" style={{color: settings?.headerFontColor || 'hsl(var(--foreground))'}}>
-                                    <DollarSign className="h-4 w-4 mr-1"/>
                                     <span className="font-semibold">{currentCurrencySymbol}</span>
                                     <span className="ml-1">{currency.toUpperCase()}</span>
                                 </Button>

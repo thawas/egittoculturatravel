@@ -47,7 +47,7 @@ export async function translateContent(
 ): Promise<TranslationOutput> {
   const { text, sourceLanguage, targetLanguages } = input;
   const aiSettings = await getAiSettings();
-  const modelName = aiSettings.translatorModel || 'gemini-1.5-flash-latest';
+  const modelName = aiSettings.translatorModel || 'gemini-2.5-flash';
 
   // IMPORTANT FIX: Define the prompt *inside* the flow to use the dynamic modelName
   const translationPrompt = ai.definePrompt({
@@ -114,7 +114,7 @@ export async function generateDescription(
   input: GenerateDescriptionInput
 ): Promise<GenerateDescriptionOutput> {
     const aiSettings = await getAiSettings();
-    const modelName = aiSettings.contentGeneratorModel || 'gemini-1.5-pro-preview';
+    const modelName = aiSettings.contentGeneratorModel || 'gemini-2.5-pro';
     
     const { output } = await ai.generate({
       prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
@@ -153,7 +153,7 @@ export async function generateMetaTags(
   input: GenerateMetaInput
 ): Promise<GenerateMetaOutput> {
   const aiSettings = await getAiSettings();
-  const modelName = aiSettings.seoGeneratorModel || 'gemini-1.5-flash-latest';
+  const modelName = aiSettings.seoGeneratorModel || 'gemini-2.5-flash';
 
   const { output } = await ai.generate({
     prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
