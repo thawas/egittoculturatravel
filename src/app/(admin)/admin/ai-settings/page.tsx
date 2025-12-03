@@ -30,7 +30,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { BrainCircuit, Info, Bot, Languages, FileText, BarChart, Key, CheckCircle, AlertTriangle } from 'lucide-react';
+import { BrainCircuit, Info, Bot, Languages, FileText, BarChart, Key, Sparkles, Wand } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import {
   Table,
@@ -44,6 +44,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import SingleImageSelector from '../tours/_components/SingleImageSelector';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 
 const defaultParserPrompt = `You are a sophisticated Travel Query Classifier and Data Extraction Agent for "Egitto Cultura Travel". Your task is to analyze user input and respond in one of three ways, outputting a strict JSON format.
@@ -209,9 +215,11 @@ export default function AISettingsPage() {
     async function fetchAndSetData() {
         setLoading(true);
         try {
-            const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
-            const siteSettings = await getDocument<SiteSettings>('settings', 'site');
-            const localizationConfig = await getDocument<any>('localization', 'site');
+            const [settings, siteSettings, localizationConfig] = await Promise.all([
+              getDocument<AIPromptSettings>('settings', 'aiPrompts'),
+              getDocument<SiteSettings>('settings', 'site'),
+              getDocument<any>('localization', 'site'),
+            ]);
             
             const availableLanguages = localizationConfig?.languages || [];
             setLanguages(availableLanguages);
@@ -221,7 +229,6 @@ export default function AISettingsPage() {
             // Start with defaults from the form
             const defaultVals = { ...form.getValues() };
 
-            // Merge site settings (the old location for trip planner UI) as a fallback
             const finalTripTitle = settings?.aiTripTitle || siteSettings?.aiTripTitle || emptyLoc;
             const finalTripDescription = settings?.aiTripDescription || siteSettings?.aiTripDescription || emptyLoc;
             const finalTripImageUrl = settings?.aiTripImageUrl || siteSettings?.aiTripImageUrl || '';
@@ -257,6 +264,69 @@ export default function AISettingsPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const callAI = async (action: string, payload: any) => {
+    try {
+        const response = await fetch('/api/ai-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...payload }),
+        });
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`AI service failed with status ${response.status}: ${errorText}`);
+        }
+        
+        try {
+            return await response.json();
+        } catch(e) {
+            throw new Error(`AI service returned an invalid response. Please try again.`);
+        }
+    } catch (e) {
+        toast({ variant: 'destructive', title: "AI Error", description: (e as Error).message });
+        return null;
+    }
+  };
+
+  const handleTranslate = async (fieldName: 'aiTripTitle' | 'aiTripDescription', sourceLang: string) => {
+      startTransition(async () => {
+          const text = form.getValues(`${fieldName}.${sourceLang}`);
+          if (!text) {
+              toast({ variant: 'destructive', title: "No text to translate", description: `Please enter text in the source field first.`});
+              return;
+          }
+          const targetLanguages = locales.filter(l => l !== sourceLang);
+          const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
+          if (result && result.translations) {
+              for (const [lang, translatedText] of Object.entries(result.translations)) {
+                  form.setValue(`${fieldName}.${lang}`, translatedText as string);
+              }
+              toast({ title: 'Success', description: 'Field translated successfully.' });
+          }
+      });
+  };
+
+  const handleGenerate = async (fieldName: 'aiTripTitle' | 'aiTripDescription', lang: string) => {
+      startTransition(async () => {
+        let context = {};
+        if (fieldName === 'aiTripDescription') {
+            const title = form.getValues(`aiTripTitle.${lang}`);
+            if (!title) {
+                toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating a description.`});
+                return;
+            }
+            context = { title, contentType: 'Homepage Section' };
+        } else {
+             context = { title: 'A catchy title for an AI-powered trip planner for Egypt', contentType: 'Homepage Section Title' };
+        }
+
+        const result = await callAI('generate-description', context);
+        if (result && result.description) {
+            form.setValue(`${fieldName}.${lang}`, result.description);
+            toast({ title: 'Success', description: `Content for ${lang.toUpperCase()} generated.` });
+        }
+      });
+  };
+
   const processSubmit = (values: AISettingsFormValues) => {
     startTransition(async () => {
       try {
@@ -286,6 +356,7 @@ export default function AISettingsPage() {
   }
 
   return (
+    <TooltipProvider>
     <div className="container mx-auto py-8 w-full">
       <div className="flex items-center gap-4 mb-8">
         <BrainCircuit className="h-10 w-10 text-primary" />
@@ -499,7 +570,19 @@ export default function AISettingsPage() {
                                             name={`aiTripTitle.${lang.code}`}
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>Planner Title ({lang.name})</FormLabel>
+                                                    <div className="flex items-center justify-between">
+                                                        <FormLabel>Planner Title ({lang.name})</FormLabel>
+                                                        <div className="flex items-center gap-1">
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleGenerate('aiTripTitle', lang.code)} disabled={isPending}><Sparkles className="h-4 w-4" /></Button></TooltipTrigger>
+                                                                <TooltipContent><p>Generate a title</p></TooltipContent>
+                                                            </Tooltip>
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('aiTripTitle', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                                <TooltipContent><p>Translate this title</p></TooltipContent>
+                                                            </Tooltip>
+                                                        </div>
+                                                    </div>
                                                     <FormControl><Input placeholder={`Title in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
                                                     <FormMessage />
                                                 </FormItem>
@@ -510,7 +593,19 @@ export default function AISettingsPage() {
                                             name={`aiTripDescription.${lang.code}`}
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>Planner Description ({lang.name})</FormLabel>
+                                                    <div className="flex items-center justify-between">
+                                                        <FormLabel>Planner Description ({lang.name})</FormLabel>
+                                                        <div className="flex items-center gap-1">
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleGenerate('aiTripDescription', lang.code)} disabled={isPending}><Sparkles className="h-4 w-4" /></Button></TooltipTrigger>
+                                                                <TooltipContent><p>Generate a description from title</p></TooltipContent>
+                                                            </Tooltip>
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleTranslate('aiTripDescription', lang.code)} disabled={isPending}><Languages className="h-4 w-4" /></Button></TooltipTrigger>
+                                                                <TooltipContent><p>Translate this description</p></TooltipContent>
+                                                            </Tooltip>
+                                                        </div>
+                                                    </div>
                                                     <FormControl><Textarea placeholder={`Description in ${lang.name}`} {...field} value={field.value || ''} /></FormControl>
                                                     <FormMessage />
                                                 </FormItem>
@@ -614,5 +709,6 @@ export default function AISettingsPage() {
         </form>
       </Form>
     </div>
+    </TooltipProvider>
   );
 }
