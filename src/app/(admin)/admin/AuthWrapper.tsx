@@ -101,7 +101,8 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
 
     useEffect(() => {
         if (authLoading) {
-            return; // Wait until firebase auth state is resolved
+            setLoading(true); // Ensure loading is true while auth state is resolving
+            return;
         }
 
         if (!user) {
@@ -109,19 +110,12 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             return;
         }
         
-        // Only run the heavy permission check if authorization hasn't been granted yet.
-        // Once authorized, we don't need to check again on subsequent re-renders/navigations.
-        if (!isAuthorized) {
+        // Only run permission check if user is loaded and authorization hasn't been confirmed yet.
+        if (user && !isAuthorized) {
           checkPermissions(user);
-        } else {
-          // If we are already authorized, just make sure the loading spinner is off.
-          if(loading) {
-            setLoading(false);
-          }
         }
-
-    // This dependency array is crucial. It only re-runs if the user or auth-loading state changes.
-    // It will NOT re-run on simple navigation.
+    // This effect should ONLY re-run if authLoading or the user object itself changes.
+    // It will not run on simple navigation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user, authLoading]);
 

@@ -41,29 +41,26 @@ export type TranslationInput = z.infer<typeof TranslationInputSchema>;
 const TranslationOutputSchema = z.record(z.string());
 export type TranslationOutput = z.infer<typeof TranslationOutputSchema>;
 
-const translateContentFlow = ai.defineFlow(
-  {
-    name: 'translateContentFlow',
-    inputSchema: TranslationInputSchema,
-    outputSchema: TranslationOutputSchema,
-  },
-  async (input) => {
-    const { text, sourceLanguage, targetLanguages } = input;
-    const aiSettings = await getAiSettings();
-    const modelName = aiSettings.translatorModel || 'gemini-1.5-flash-latest';
+// Wrapper function that will be called by the API
+export async function translateContent(
+  input: TranslationInput
+): Promise<TranslationOutput> {
+  const { text, sourceLanguage, targetLanguages } = input;
+  const aiSettings = await getAiSettings();
+  const modelName = aiSettings.translatorModel || 'gemini-1.5-flash-latest';
 
-    // IMPORTANT FIX: Define the prompt *inside* the flow to use the dynamic modelName
-    const translationPrompt = ai.definePrompt({
-      name: 'translationPrompt',
-      input: { schema: z.any() },
-      output: {
-        schema: z.object({
-          translatedText: z
-            .string()
-            .describe('The translated text. Do not add any extra commentary.'),
-        }),
-      },
-      prompt: `You are a professional translator. Your tone must be professional but with a human feeling, suitable for a high-end travel agency. Translate the following text from '${sourceLanguage}' to '{{targetLanguage}}'. 
+  // IMPORTANT FIX: Define the prompt *inside* the flow to use the dynamic modelName
+  const translationPrompt = ai.definePrompt({
+    name: `translationPrompt_${modelName}`, // Make name unique per model
+    input: { schema: z.any() },
+    output: {
+      schema: z.object({
+        translatedText: z
+          .string()
+          .describe('The translated text. Do not add any extra commentary.'),
+      }),
+    },
+    prompt: `You are a professional translator. Your tone must be professional but with a human feeling, suitable for a high-end travel agency. Translate the following text from '${sourceLanguage}' to '{{targetLanguage}}'. 
 
 CRITICAL: Return ONLY the translated text. Do not add any extra comments, labels, or explanations like "Here is the translation:".
 
@@ -72,35 +69,29 @@ Source Text:
 {{text}}
 '''
 `,
-      model: googleAI.model(modelName), // Use the fetched model name here
-    });
+    model: googleAI.model(modelName), // Use the fetched model name here
+  });
 
-    const translationPromises = targetLanguages.map(lang =>
-      translationPrompt({
-        text,
-        targetLanguage: lang,
-      }).then(result => ({
-        lang,
-        text: result.output?.translatedText || ''
-      }))
-    );
-    
-    const results = await Promise.all(translationPromises);
-    
-    const translations: TranslationOutput = {};
-    results.forEach(result => {
-      translations[result.lang] = result.text;
-    });
+  const translationPromises = targetLanguages.map(lang =>
+    translationPrompt({
+      text,
+      targetLanguage: lang,
+    }).then(result => ({
+      lang,
+      text: result.output?.translatedText || ''
+    }))
+  );
+  
+  const results = await Promise.all(translationPromises);
+  
+  const translations: TranslationOutput = {};
+  results.forEach(result => {
+    translations[result.lang] = result.text;
+  });
 
-    return translations;
-  }
-);
-// Wrapper function
-export async function translateContent(
-  input: TranslationInput
-): Promise<TranslationOutput> {
-  return await translateContentFlow(input);
+  return translations;
 }
+
 
 // == 2. DESCRIPTION GENERATION FLOW ==
 
@@ -118,16 +109,13 @@ export type GenerateDescriptionOutput = z.infer<
   typeof GenerateDescriptionOutputSchema
 >;
 
-const generateDescriptionFlow = ai.defineFlow(
-  {
-    name: 'generateDescriptionFlow',
-    inputSchema: GenerateDescriptionInputSchema,
-    outputSchema: GenerateDescriptionOutputSchema,
-  },
-  async (input) => {
+// Wrapper function for description generation
+export async function generateDescription(
+  input: GenerateDescriptionInput
+): Promise<GenerateDescriptionOutput> {
     const aiSettings = await getAiSettings();
     const modelName = aiSettings.contentGeneratorModel || 'gemini-1.5-pro-preview';
-
+    
     const { output } = await ai.generate({
       prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
       - The tone should be professional, evocative, and have a human feeling.
@@ -141,13 +129,6 @@ const generateDescriptionFlow = ai.defineFlow(
       model: googleAI.model(modelName),
     });
     return output?.text || '';
-  }
-);
-// Wrapper function
-export async function generateDescription(
-  input: GenerateDescriptionInput
-): Promise<GenerateDescriptionOutput> {
-  return await generateDescriptionFlow(input);
 }
 
 // == 3. META TAG GENERATION FLOW ==
@@ -167,36 +148,32 @@ const GenerateMetaOutputSchema = z.object({
 });
 export type GenerateMetaOutput = z.infer<typeof GenerateMetaOutputSchema>;
 
-const generateMetaTagsFlow = ai.defineFlow({
-    name: 'generateMetaTagsFlow',
-    inputSchema: GenerateMetaInputSchema,
-    outputSchema: GenerateMetaOutputSchema,
-  },
-  async (input) => {
-    const aiSettings = await getAiSettings();
-    const modelName = aiSettings.seoGeneratorModel || 'gemini-1.5-flash-latest';
-
-    const { output } = await ai.generate({
-      prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
-      - The tone should be professional and entice clicks.
-      - Adhere to character limits for best results in search engines.
-
-      Title: "${input.title || 'Untitled'}"
-
-      Content:
-      '''
-      ${input.content.substring(0, 2000)}...
-      '''
-      `,
-      model: googleAI.model(modelName),
-      output: { schema: GenerateMetaOutputSchema },
-    });
-    return output!;
-  }
-);
-// Wrapper function
+// Wrapper function for meta tag generation
 export async function generateMetaTags(
   input: GenerateMetaInput
 ): Promise<GenerateMetaOutput> {
-  return await generateMetaTagsFlow(input);
+  const aiSettings = await getAiSettings();
+  const modelName = aiSettings.seoGeneratorModel || 'gemini-1.5-flash-latest';
+
+  const { output } = await ai.generate({
+    prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
+    - The tone should be professional and entice clicks.
+    - Adhere to character limits for best results in search engines.
+
+    Title: "${input.title || 'Untitled'}"
+
+    Content:
+    '''
+    ${input.content.substring(0, 2000)}...
+    '''
+    `,
+    model: googleAI.model(modelName),
+    output: { schema: GenerateMetaOutputSchema },
+  });
+
+  if (!output) {
+    throw new Error('Failed to generate meta tags.');
+  }
+
+  return output;
 }
