@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A suite of AI flows for content generation, translation, and optimization.
@@ -49,11 +50,11 @@ const translateContentFlow = ai.defineFlow(
   async (input) => {
     const { text, sourceLanguage, targetLanguages } = input;
     const aiSettings = await getAiSettings();
-    const modelName = aiSettings.translatorModel || 'gemini-2.5-pro';
+    const modelName = aiSettings.translatorModel || 'gemini-1.5-flash-latest';
 
     const translationPrompt = ai.definePrompt({
       name: 'translationPrompt',
-      input: { schema: z.any() }, // Input is dynamic within the loop
+      input: { schema: z.any() },
       output: {
         schema: z.object({
           translatedText: z
@@ -73,15 +74,22 @@ Source Text:
       model: googleAI.model(modelName),
     });
 
-    const translations: TranslationOutput = {};
-
-    for (const lang of targetLanguages) {
-      const result = await translationPrompt({
+    const translationPromises = targetLanguages.map(lang =>
+      translationPrompt({
         text,
         targetLanguage: lang,
-      });
-      translations[lang] = result.output?.translatedText || '';
-    }
+      }).then(result => ({
+        lang,
+        text: result.output?.translatedText || ''
+      }))
+    );
+    
+    const results = await Promise.all(translationPromises);
+    
+    const translations: TranslationOutput = {};
+    results.forEach(result => {
+      translations[result.lang] = result.text;
+    });
 
     return translations;
   }
@@ -117,7 +125,7 @@ const generateDescriptionFlow = ai.defineFlow(
   },
   async (input) => {
     const aiSettings = await getAiSettings();
-    const modelName = aiSettings.contentGeneratorModel || 'gemini-2.5-pro';
+    const modelName = aiSettings.contentGeneratorModel || 'gemini-1.5-pro-preview';
 
     const { output } = await ai.generate({
       prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
@@ -165,7 +173,7 @@ const generateMetaTagsFlow = ai.defineFlow({
   },
   async (input) => {
     const aiSettings = await getAiSettings();
-    const modelName = aiSettings.seoGeneratorModel || 'gemini-2.5-flash';
+    const modelName = aiSettings.seoGeneratorModel || 'gemini-1.5-flash-latest';
 
     const { output } = await ai.generate({
       prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
@@ -191,3 +199,4 @@ export async function generateMetaTags(
 ): Promise<GenerateMetaOutput> {
   return await generateMetaTagsFlow(input);
 }
+
