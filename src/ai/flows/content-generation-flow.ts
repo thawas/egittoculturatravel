@@ -52,6 +52,7 @@ const translateContentFlow = ai.defineFlow(
     const aiSettings = await getAiSettings();
     const modelName = aiSettings.translatorModel || 'gemini-1.5-flash-latest';
 
+    // IMPORTANT FIX: Define the prompt *inside* the flow to use the dynamic modelName
     const translationPrompt = ai.definePrompt({
       name: 'translationPrompt',
       input: { schema: z.any() },
@@ -199,4 +200,5 @@ export async function generateMetaTags(
 ): Promise<GenerateMetaOutput> {
   return await generateMetaTagsFlow(input);
 }
+
 
