@@ -1,6 +1,5 @@
 
 import { NextRequest, NextResponse } from 'next/server';
-import { User } from 'firebase/auth';
 import {
   translateContent,
   generateDescription,
@@ -9,11 +8,13 @@ import {
 import { generateItinerary } from '@/ai/flows/itinerary-generation-flow';
 import { saveDocument } from '@/lib/data';
 import { AILog } from '@/lib/definitions';
+import { getAuth } from 'firebase-admin/auth';
+import { getAdminServices } from '@/firebase/admin';
 
 
 // This function is illustrative. In a real app, you'd get the user from the session.
 // For this environment, we'll simulate getting a user.
-async function getCurrentUser(request: NextRequest): Promise<User | null> {
+async function getCurrentUser(request: NextRequest): Promise<{ uid: string; email: string | null; } | null> {
     // In a real app, you would verify an auth token from the request headers
     // For now, we will return a placeholder user object for logging.
     // The actual user will be verified by Firestore security rules on write.
@@ -22,17 +23,19 @@ async function getCurrentUser(request: NextRequest): Promise<User | null> {
     return {
         uid: uid,
         email: userEmail,
-    } as User;
+    };
 }
 
 export const maxDuration = 90; // Extend timeout to 90 seconds
 
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser(request);
+  
   const log: Partial<AILog> = {
     timestamp: new Date().toISOString(),
     userEmail: user?.email || 'unknown',
     userId: user?.uid || 'unknown',
+    status: 'failure', // Default to failure, update on success
   };
 
   try {
@@ -42,20 +45,18 @@ export async function POST(request: NextRequest) {
     log.requestPayload = payload;
 
     let result: any;
-    let usage: any;
 
     switch (action) {
       case 'translate': {
         const flowResult = await translateContent(payload);
         result = flowResult;
-        // The translateContent flow does not directly expose usage, so we'll leave it undefined for now.
+        log.responsePayload = { translations: result };
         break;
       }
 
       case 'generate-description': {
         const flowResult = await generateDescription(payload);
         result = flowResult;
-        // This is a simplified flow that returns a string, so usage is not available here.
         log.responsePayload = { description: result };
         break;
       }
@@ -63,7 +64,6 @@ export async function POST(request: NextRequest) {
       case 'generate-meta-tags': {
         const flowResult = await generateMetaTags(payload);
         result = flowResult;
-        // This is a simplified flow that returns an object, so usage is not available here.
         log.responsePayload = { metaTags: result };
         break;
       }
@@ -71,7 +71,6 @@ export async function POST(request: NextRequest) {
       case 'generate-itinerary': {
         const flowResult = await generateItinerary(payload);
         result = flowResult;
-        // This flow returns a complex object; usage is not directly available on the root.
         log.responsePayload = { itinerary: result };
         break;
       }
@@ -81,11 +80,11 @@ export async function POST(request: NextRequest) {
     }
 
     log.status = 'success';
-    log.usage = usage;
     
+    // Save the successful log
     await saveDocument('ai-logs', log);
 
-    // Return structure varies slightly by action
+    // Return the successful response
     if (action === 'translate') {
       return NextResponse.json({ translations: result });
     }
@@ -105,14 +104,14 @@ export async function POST(request: NextRequest) {
     log.status = 'failure';
     log.error = errorMessage;
     
-    // Don't await this, just fire and forget. We don't want logging to block the error response.
-    saveDocument('ai-logs', log);
+    // Save the failed log
+    await saveDocument('ai-logs', log);
 
-    // Determine status code based on error
     let statusCode = 500;
     if (errorMessage.includes('429')) statusCode = 429;
     if (errorMessage.includes('invalid JSON')) statusCode = 502;
     if (errorMessage.includes('Invalid action')) statusCode = 400;
+    if (errorMessage.includes('DEADLINE_EXCEEDED')) statusCode = 504; // Gateway Timeout
     
     return NextResponse.json({ error: errorMessage }, { status: statusCode });
   }

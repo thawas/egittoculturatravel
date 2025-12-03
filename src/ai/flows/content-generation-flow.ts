@@ -72,7 +72,7 @@ Source Text:
 {{text}}
 '''
 `,
-      model: googleAI.model(modelName),
+      model: googleAI.model(modelName), // Use the fetched model name here
     });
 
     const translationPromises = targetLanguages.map(lang =>
@@ -200,5 +200,3 @@ export async function generateMetaTags(
 ): Promise<GenerateMetaOutput> {
   return await generateMetaTagsFlow(input);
 }
-
-
