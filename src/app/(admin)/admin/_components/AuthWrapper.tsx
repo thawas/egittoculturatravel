@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Loader } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { firestore } from '@/firebase/client';
@@ -33,6 +32,72 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
     const [isAuthorized, setIsAuthorized] = useState(false);
     const [loading, setLoading] = useState(true);
 
+    const checkPermissions = useCallback(async (firebaseUser: User) => {
+        setLoading(true);
+        try {
+            const isUserSuperAdmin = firebaseUser.email === SUPER_ADMIN_EMAIL;
+            setIsSuperAdmin(isUserSuperAdmin);
+
+            const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+            const userDocSnap = await getDoc(userDocRef);
+            
+            let userProfile: UserProfile;
+
+            if (userDocSnap.exists()) {
+              userProfile = mapAndSerialize<UserProfile>(userDocSnap as any);
+            } else {
+              console.log(`No user profile for ${firebaseUser.email}, creating one.`);
+              const newUserProfile: UserProfile = {
+                uid: firebaseUser.uid,
+                email: firebaseUser.email!,
+                displayName: firebaseUser.displayName || firebaseUser.email!,
+                photoURL: firebaseUser.photoURL || '',
+                roleId: isUserSuperAdmin ? 'admin' : 'customer',
+              };
+              await saveUserClient(newUserProfile);
+              userProfile = newUserProfile;
+            }
+            setProfile(userProfile);
+
+            let currentPermissions: string[] = [];
+            let userIsAuthorized = false;
+
+            if (isUserSuperAdmin) {
+                currentPermissions = allAdminSections.map(s => s.href);
+                userIsAuthorized = true;
+            } else {
+                const roleId = userProfile.roleId;
+                if (roleId && roleId !== 'customer') {
+                    const roleDocRef = doc(firestore, 'roles', roleId);
+                    const roleDocSnap = await getDoc(roleDocRef);
+                    if (roleDocSnap.exists()) {
+                        const roleData = roleDocSnap.data() as Role;
+                        if (roleData.isActive) {
+                            currentPermissions = roleData.permissions || [];
+                            if(currentPermissions.length > 0) {
+                                userIsAuthorized = true;
+                            }
+                        }
+                    }
+                }
+            }
+            setPermissions(currentPermissions);
+            
+            if (userIsAuthorized) {
+                setIsAuthorized(true);
+            } else {
+                router.replace('/admin/not-authorized');
+            }
+
+        } catch (error) {
+            console.error("Permission check failed:", error);
+            router.replace('/admin/not-authorized');
+        } finally {
+            setLoading(false);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [router]);
+
     useEffect(() => {
         if (authLoading) {
             setLoading(true);
@@ -43,76 +108,16 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             router.replace('/admin/login');
             return;
         }
+        
+        // Only run the detailed permission check if authorization hasn't been granted yet
+        // or if the user identity changes.
+        if (!isAuthorized) {
+            checkPermissions(user);
+        } else {
+            setLoading(false); // Already authorized, no need to load again
+        }
 
-        const checkPermissions = async () => {
-            setLoading(true);
-            
-            try {
-                const isUserSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
-                setIsSuperAdmin(isUserSuperAdmin);
-
-                const userDocRef = doc(firestore, 'users', user.uid);
-                const userDocSnap = await getDoc(userDocRef);
-                
-                let userProfile: UserProfile;
-
-                if (userDocSnap.exists()) {
-                  userProfile = mapAndSerialize<UserProfile>(userDocSnap as any);
-                } else {
-                  console.log(`No user profile for ${user.email}, creating one.`);
-                  const newUserProfile: UserProfile = {
-                    uid: user.uid,
-                    email: user.email!,
-                    displayName: user.displayName || user.email!,
-                    photoURL: user.photoURL || '',
-                    roleId: isUserSuperAdmin ? 'admin' : 'customer',
-                  };
-                  await saveUserClient(newUserProfile);
-                  userProfile = newUserProfile;
-                }
-                setProfile(userProfile);
-
-                let currentPermissions: string[] = [];
-                let userIsAuthorized = false;
-
-                if (isUserSuperAdmin) {
-                    currentPermissions = allAdminSections.map(s => s.href);
-                    userIsAuthorized = true;
-                } else {
-                    const roleId = userProfile.roleId;
-                    if (roleId && roleId !== 'customer') {
-                        const roleDocRef = doc(firestore, 'roles', roleId);
-                        const roleDocSnap = await getDoc(roleDocRef);
-                        if (roleDocSnap.exists()) {
-                            const roleData = roleDocSnap.data() as Role;
-                            if (roleData.isActive) {
-                                currentPermissions = roleData.permissions || [];
-                                if(currentPermissions.length > 0) {
-                                    userIsAuthorized = true;
-                                }
-                            }
-                        }
-                    }
-                }
-                setPermissions(currentPermissions);
-                
-                if (userIsAuthorized) {
-                    setIsAuthorized(true);
-                } else {
-                    router.replace('/admin/not-authorized');
-                }
-
-            } catch (error) {
-                console.error("Permission check failed:", error);
-                router.replace('/admin/not-authorized');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        checkPermissions();
-    // In a production app, you might want to re-run this less frequently or on specific triggers
-    }, [user, authLoading, router]);
+    }, [user, authLoading, router, isAuthorized, checkPermissions]);
 
     if (authLoading || loading) {
         return (

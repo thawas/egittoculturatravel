@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useMemo } from 'react';
+import { useTransition, useMemo, useState, useEffect } from 'react';
 import { useForm, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Slider, Language } from '@/lib/definitions';
+import { Slider, Language, Tour, Post, Category } from '@/lib/definitions';
 import { saveSliderClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -26,6 +26,8 @@ import React from 'react';
 import { Switch } from '@/components/ui/switch';
 import SingleImageSelector from '../../tours/_components/SingleImageSelector';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from '@/components/ui/select';
+import { getToursClient, getPostsClient, getCategoriesClient } from '@/lib/client-data';
 
 const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
   locales.reduce((acc, lang) => ({ ...acc, [lang]: z.string().optional() }), {})
@@ -57,6 +59,10 @@ type SliderFormProps = {
 
 export default function SliderForm({ slider, languages, onFormSubmit }: SliderFormProps) {
   const [isPending, startTransition] = useTransition();
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoadingLinks, setIsLoadingLinks] = useState(true);
   
   const locales = languages.map(l => l.code);
   const formSchema = getFormSchema(locales);
@@ -90,6 +96,22 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
     mode: 'onChange',
   });
   
+  useEffect(() => {
+    async function fetchLinkData() {
+        setIsLoadingLinks(true);
+        const [tourData, postData, categoryData] = await Promise.all([
+            getToursClient(),
+            getPostsClient(true),
+            getCategoriesClient()
+        ]);
+        setTours(tourData);
+        setPosts(postData);
+        setCategories(categoryData);
+        setIsLoadingLinks(false);
+    }
+    fetchLinkData();
+  }, []);
+
   const callAI = async (action: string, payload: any) => {
     try {
         const response = await fetch('/api/ai-content', {
@@ -168,6 +190,8 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
   }
 
   const formErrors = form.formState.errors;
+
+  const defaultLang = languages.find(l => l.published)?.code || 'en';
 
   return (
     <TooltipProvider>
@@ -265,12 +289,47 @@ export default function SliderForm({ slider, languages, onFormSubmit }: SliderFo
           name='buttonUrl'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Button URL</FormLabel>
-              <FormControl>
-                <Input type="url" placeholder='https://example.com/page' {...field} value={field.value || ''} />
-              </FormControl>
-              <FormDescription>The destination link for the button.</FormDescription>
-              <FormMessage />
+                <FormLabel>Button URL</FormLabel>
+                <div className="flex gap-2">
+                    <Select
+                        onValueChange={(value) => {
+                            if (value !== 'custom') {
+                                field.onChange(value);
+                            }
+                        }}
+                        disabled={isLoadingLinks}
+                    >
+                        <SelectTrigger className="w-[220px]">
+                            <SelectValue placeholder="Select an internal page..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectItem value={`/${defaultLang}/tours`}>All Tours Page</SelectItem>
+                                <SelectItem value={`/${defaultLang}/blog`}>Blog Page</SelectItem>
+                                <SelectItem value={`/${defaultLang}/about`}>About Us Page</SelectItem>
+                                <SelectItem value={`/${defaultLang}/contact`}>Contact Us Page</SelectItem>
+                                <SelectItem value={`/${defaultLang}/trip-planner`}>Trip Planner</SelectItem>
+                            </SelectGroup>
+                             {tours.length > 0 && (
+                                <SelectGroup>
+                                    <FormLabel className="px-2 text-xs font-semibold">Tours</FormLabel>
+                                    {tours.map(t => <SelectItem key={t.id} value={`/${defaultLang}/tours/${t.slug[defaultLang] || t.slug['en']}`}>{t.title[defaultLang] || t.title['en']}</SelectItem>)}
+                                </SelectGroup>
+                            )}
+                            {posts.length > 0 && (
+                                <SelectGroup>
+                                    <FormLabel className="px-2 text-xs font-semibold">Posts</FormLabel>
+                                    {posts.map(p => <SelectItem key={p.id} value={`/${defaultLang}/blog/${p.slug[defaultLang] || p.slug['en']}`}>{p.title[defaultLang] || p.title['en']}</SelectItem>)}
+                                </SelectGroup>
+                            )}
+                        </SelectContent>
+                    </Select>
+                    <FormControl>
+                        <Input type="url" placeholder='Or enter a custom URL' {...field} value={field.value || ''} />
+                    </FormControl>
+                </div>
+                <FormDescription>Select a page from the dropdown, or manually enter a full URL.</FormDescription>
+                <FormMessage />
             </FormItem>
           )}
         />
