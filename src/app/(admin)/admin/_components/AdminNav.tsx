@@ -133,16 +133,25 @@ export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNa
     }, [permissions, isSuperAdmin]);
 
 
-    const groupedSections = useMemo(() => visibleSections.reduce((acc, section) => {
-        const groupName = section.group || 'Orphaned';
-        if (!acc[groupName]) acc[groupName] = [];
-        acc[groupName].push(section);
-        return acc;
-    }, {} as Record<string, typeof allAdminSections>), [visibleSections]);
+    const { topLevelSections, groupedSections } = useMemo(() => {
+        const groups: Record<string, typeof allAdminSections> = {};
+        const topLevel: typeof allAdminSections = [];
 
+        visibleSections.forEach(section => {
+            if (section.group === 'Core') {
+                topLevel.push(section);
+            } else {
+                const groupName = section.group || 'Orphaned';
+                if (!groups[groupName]) {
+                    groups[groupName] = [];
+                }
+                groups[groupName].push(section);
+            }
+        });
 
-    const topLevelSections = groupedSections['Core'] || [];
-    delete groupedSections['Core'];
+        return { topLevelSections: topLevel, groupedSections: groups };
+    }, [visibleSections]);
+
     const welcomeName = profile?.displayName || null;
 
 
