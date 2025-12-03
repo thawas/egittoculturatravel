@@ -109,10 +109,14 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             return;
         }
         
-        checkPermissions(user);
+        if (!isAuthorized) {
+            checkPermissions(user);
+        } else {
+            setLoading(false);
+        }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user, authLoading]);
+    }, [user, authLoading, isAuthorized]);
 
     if (loading) {
         return (
