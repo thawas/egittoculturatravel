@@ -50,6 +50,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useFirebase } from '@/firebase';
 
 
 const defaultParserPrompt = `You are a sophisticated Travel Query Classifier and Data Extraction Agent for "Egitto Cultura Travel". Your task is to analyze user input and respond in one of three ways, outputting a strict JSON format.
@@ -187,6 +188,7 @@ export default function AISettingsPage() {
   const [isPending, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
   const [languages, setLanguages] = useState<any[]>([]);
+  const { user } = useFirebase();
 
   const locales = languages.map(l => l.code);
   const currentFormSchema = formSchema(locales);
@@ -205,9 +207,9 @@ export default function AISettingsPage() {
         parserPrompt: defaultParserPrompt,
         architectModel: 'gemini-2.5-pro',
         architectPrompt: defaultArchitectPrompt,
-        translatorModel: 'gemini-2.5-pro',
-        contentGeneratorModel: 'gemini-2.5-pro',
-        seoGeneratorModel: 'gemini-2.5-flash',
+        translatorModel: 'gemini-1.5-flash-latest',
+        contentGeneratorModel: 'gemini-1.5-pro-preview',
+        seoGeneratorModel: 'gemini-1.5-flash-latest',
     },
   });
 
@@ -265,10 +267,18 @@ export default function AISettingsPage() {
   }, []);
 
   const callAI = async (action: string, payload: any) => {
+    if (!user) {
+        toast({ variant: 'destructive', title: "Authentication Error", description: "You must be logged in to perform this action." });
+        return null;
+    }
     try {
         const response = await fetch('/api/ai-content', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-User-ID': user.uid,
+                'X-User-Email': user.email || '',
+             },
             body: JSON.stringify({ action, ...payload }),
         });
         if (!response.ok) {
