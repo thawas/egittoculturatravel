@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow for generating a tour itinerary.
@@ -7,7 +8,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { googleAI } from '@genkit-ai/google-genai';
 import { Locale, i18n } from '@/i18n-config';
 
 const ItineraryGenerationInputSchema = z.object({
@@ -35,7 +35,7 @@ export const generateItineraryFlow = ai.defineFlow(
     const { tourTitle, tourDuration, lang } = input;
     
     const { output } = await ai.generate({
-      model: googleAI.model('gemini-2.5-pro'),
+      model: ai.model('gemini-2.5-pro'),
       prompt: `You are an expert travel consultant for "Egitto Cultura Travel". Your task is to generate a compelling and logical day-by-day itinerary for a tour.
 
       **Tour Title:** "${tourTitle}"

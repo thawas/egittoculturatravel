@@ -8,7 +8,6 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { AIPromptSettings } from '@/lib/definitions';
 import { getDocument, getTours } from '@/lib/data'; // USE SERVER-SIDE
@@ -61,8 +60,8 @@ async function getAiSettings(): Promise<AIPromptSettings> {
     }
     return settings || { 
         isEnabled: true,
-        parserModel: 'gemini-2.5-flash',
-        architectModel: 'gemini-2.5-pro'
+        parserModel: 'gemini-1.5-flash-latest',
+        architectModel: 'gemini-1.5-pro-preview'
     };
 }
 
@@ -123,7 +122,7 @@ export const parseTripQueryFlow = ai.defineFlow(
     const finalPrompt = (aiSettings.parserPrompt || defaultParserPrompt).replace('{{current_date}}', currentDate);
 
     const llmResponse = await ai.generate({
-      model: googleAI.model(aiSettings.parserModel || 'gemini-2.5-flash'),
+      model: ai.model(aiSettings.parserModel || 'gemini-1.5-flash-latest'),
       prompt: `${finalPrompt}\n\nUser Input: "${query}"`,
       output: {
         schema: ParserOutputSchema,
@@ -216,7 +215,7 @@ List of Available Tours for Reference:
 
 
     const llmResponse = await ai.generate({
-      model: googleAI.model(aiSettings.architectModel || 'gemini-2.5-pro'),
+      model: ai.model(aiSettings.architectModel || 'gemini-1.5-pro-preview'),
       prompt: finalPrompt,
       output: {
         schema: ArchitectOutputSchema,
@@ -232,4 +231,3 @@ List of Available Tours for Reference:
 );
 
     
-

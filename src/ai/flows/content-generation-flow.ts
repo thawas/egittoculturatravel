@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { googleAI } from '@genkit-ai/google-genai';
 import { getDocument } from '@/lib/data';
 import { AIPromptSettings } from '@/lib/definitions';
 
@@ -47,11 +46,10 @@ export async function translateContent(
 ): Promise<TranslationOutput> {
   const { text, sourceLanguage, targetLanguages } = input;
   const aiSettings = await getAiSettings();
-  const modelName = aiSettings.translatorModel || 'gemini-2.5-flash';
+  const modelName = aiSettings.translatorModel || 'gemini-1.5-flash-latest';
 
-  // IMPORTANT FIX: Define the prompt *inside* the flow to use the dynamic modelName
   const translationPrompt = ai.definePrompt({
-    name: `translationPrompt_${modelName}`, // Make name unique per model
+    name: `translationPrompt_${modelName.replace(/[^a-zA-Z0-9]/g, '_')}`, 
     input: { schema: z.any() },
     output: {
       schema: z.object({
@@ -69,7 +67,7 @@ Source Text:
 {{text}}
 '''
 `,
-    model: googleAI.model(modelName), // Use the fetched model name here
+    model: ai.model(modelName), 
   });
 
   const translationPromises = targetLanguages.map(lang =>
@@ -114,7 +112,7 @@ export async function generateDescription(
   input: GenerateDescriptionInput
 ): Promise<GenerateDescriptionOutput> {
     const aiSettings = await getAiSettings();
-    const modelName = aiSettings.contentGeneratorModel || 'gemini-2.5-pro';
+    const modelName = aiSettings.contentGeneratorModel || 'gemini-1.5-pro-preview';
     
     const { output } = await ai.generate({
       prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
@@ -126,7 +124,7 @@ export async function generateDescription(
       Title: "${input.title}"
       ${input.keywords ? `Keywords: "${input.keywords}"` : ''}
       `,
-      model: googleAI.model(modelName),
+      model: ai.model(modelName),
     });
     return output?.text || '';
 }
@@ -153,7 +151,7 @@ export async function generateMetaTags(
   input: GenerateMetaInput
 ): Promise<GenerateMetaOutput> {
   const aiSettings = await getAiSettings();
-  const modelName = aiSettings.seoGeneratorModel || 'gemini-2.5-flash';
+  const modelName = aiSettings.seoGeneratorModel || 'gemini-1.5-flash-latest';
 
   const { output } = await ai.generate({
     prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
@@ -167,7 +165,7 @@ export async function generateMetaTags(
     ${input.content.substring(0, 2000)}...
     '''
     `,
-    model: googleAI.model(modelName),
+    model: ai.model(modelName),
     output: { schema: GenerateMetaOutputSchema },
   });
 

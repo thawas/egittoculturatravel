@@ -1,7 +1,6 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 import { ItineraryDay, Tour, AIPromptSettings } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
@@ -46,7 +45,7 @@ async function getAiSettings(): Promise<AIPromptSettings> {
     // Return fetched settings or a default object if they don't exist
     return settings || {
         isEnabled: true,
-        architectModel: 'gemini-2.5-pro',
+        architectModel: 'gemini-1.5-pro-preview',
         architectPrompt: defaultArchitectPrompt,
     };
 }
@@ -77,7 +76,7 @@ async function generateItinerary(
   const prompt = aiSettings.architectPrompt.replace('{{JSON_FROM_USER_FORM}}', finalJsonFromUserForm) || '';
 
   const llmResponse = await ai.generate({
-    model: googleAI.model(aiSettings.architectModel),
+    model: ai.model(aiSettings.architectModel),
     prompt: prompt,
     output: {
       schema: ItinerarySuggestionSchema,
