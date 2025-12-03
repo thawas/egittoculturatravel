@@ -86,7 +86,7 @@ const DiscoverEgypt = ({ posts, dictionary, lang }: { posts: Post[], dictionary:
     )
 }
 
-const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any, lang: Locale, settings: SiteSettings | null }) => {
+const AITripPlannerSection = ({ dictionary, lang, aiSettings }: { dictionary: any, lang: Locale, aiSettings: AIPromptSettings | null }) => {
     const router = useRouter();
     const [query, setQuery] = useState('');
     const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -98,9 +98,9 @@ const AITripPlannerSection = ({ dictionary, lang, settings }: { dictionary: any,
         }
     };
     
-    const title = settings?.aiTripTitle?.[lang] || settings?.aiTripTitle?.en || dictionary.home.ai_planner.title;
-    const description = settings?.aiTripDescription?.[lang] || settings?.aiTripDescription?.en || dictionary.home.ai_planner.description;
-    const imageUrl = settings?.aiTripImageUrl || "https://picsum.photos/seed/ai-planner-bg/1920/1080";
+    const title = aiSettings?.aiTripTitle?.[lang] || aiSettings?.aiTripTitle?.en || dictionary.home.ai_planner.title;
+    const description = aiSettings?.aiTripDescription?.[lang] || aiSettings?.aiTripDescription?.en || dictionary.home.ai_planner.description;
+    const imageUrl = aiSettings?.aiTripImageUrl || "https://picsum.photos/seed/ai-planner-bg/1920/1080";
 
     return (
         <div className="relative py-20 bg-muted">
@@ -183,7 +183,7 @@ export default function ClientHomePage({ lang }: { lang: Locale }) {
 
   const { sliders, tours, posts, settings } = data;
   const publishedSliders = sliders.filter(s => s.isPublished);
-  const isAiPlannerEnabled = aiSettings?.isEnabled ?? false;
+  const isAiPlannerEnabled = aiSettings?.isTripPlannerEnabled ?? false;
 
   return (
     <DictionaryProvider dictionary={dictionary}>
@@ -211,7 +211,7 @@ export default function ClientHomePage({ lang }: { lang: Locale }) {
         </div>
       </div>
       <AboutSection lang={lang} />
-      {isAiPlannerEnabled && <AITripPlannerSection dictionary={dictionary} lang={lang} settings={settings} />}
+      {isAiPlannerEnabled && <AITripPlannerSection dictionary={dictionary} lang={lang} aiSettings={aiSettings} />}
       <DiscoverEgypt
         posts={posts.slice(0, 3)}
         dictionary={dictionary}
