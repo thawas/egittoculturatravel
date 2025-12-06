@@ -1,7 +1,7 @@
-
+'use client';
 import AdminPostsClientPage from './_components/PostsClientPage';
 
-export default async function AdminPostsPage() {
+export default function AdminPostsPage() {
   return (
     <AdminPostsClientPage />
   );
