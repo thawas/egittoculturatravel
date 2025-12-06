@@ -171,14 +171,23 @@ const availableModels = [
     { id: 'gemini-1.0-pro', name: 'Gemini 1.0 Pro' },
     { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash' },
     { id: 'gemini-1.5-pro-latest', name: 'Gemini 1.5 Pro' },
-    { id: 'gemini-1.5-pro-preview', name: 'Gemini 1.5 Pro (Preview)' },
+    { id: 'gemini-pro-latest', name: 'Gemini Pro Latest' },
+    { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
+    { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
+    { id: 'gemini-flash-latest', name: 'Gemini Flash Latest' },
+    { id: 'gemini-2.5-flash-preview-tts', name: 'Gemini 2.5 Flash TTS (Preview)' },
+    { id: 'gemini-2.5-pro-preview-tts', name: 'Gemini 2.5 Pro TTS (Preview)' },
+    { id: 'gemini-2.5-flash-image-preview', name: 'Gemini 2.5 Flash Image (Preview)' },
+    { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro (Preview)' },
 ];
 
-const modelRateLimits = {
+const modelRateLimits: Record<string, { rpm?: number; tpm?: number }> = {
     'gemini-1.0-pro': { rpm: 60, tpm: 1_000_000 },
     'gemini-1.5-flash-latest': { rpm: 60, tpm: 1_000_000 },
     'gemini-1.5-pro-latest': { rpm: 2, tpm: 32_768 },
-    'gemini-1.5-pro-preview': { rpm: 2, tpm: 32_768 },
+    'gemini-pro-latest': { rpm: 60, tpm: 1_000_000 },
+    'gemini-2.5-flash': { rpm: 60, tpm: 1_000_000 },
+    'gemini-2.5-pro': { rpm: 2, tpm: 32_768 },
 };
 
 export default function AISettingsPage() {
@@ -202,10 +211,10 @@ export default function AISettingsPage() {
         aiTripImageUrl: '',
         parserModel: 'gemini-1.5-flash-latest',
         parserPrompt: defaultParserPrompt,
-        architectModel: 'gemini-1.5-pro-preview',
+        architectModel: 'gemini-1.5-pro-latest',
         architectPrompt: defaultArchitectPrompt,
         translatorModel: 'gemini-1.5-flash-latest',
-        contentGeneratorModel: 'gemini-1.5-pro-preview',
+        contentGeneratorModel: 'gemini-1.5-pro-latest',
         seoGeneratorModel: 'gemini-1.5-flash-latest',
     },
   });
@@ -481,8 +490,8 @@ export default function AISettingsPage() {
                                 return (
                                 <TableRow key={modelId}>
                                     <TableCell className="font-medium">{model?.name || modelId}</TableCell>
-                                    <TableCell className="text-right">{limits.rpm.toLocaleString()}</TableCell>
-                                    <TableCell className="text-right">{limits.tpm.toLocaleString()}</TableCell>
+                                    <TableCell className="text-right">{limits.rpm?.toLocaleString() || 'N/A'}</TableCell>
+                                    <TableCell className="text-right">{limits.tpm?.toLocaleString() || 'N/A'}</TableCell>
                                 </TableRow>
                                 )
                             })}
