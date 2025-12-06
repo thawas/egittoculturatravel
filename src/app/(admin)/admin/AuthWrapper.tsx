@@ -96,12 +96,11 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
         } finally {
             setLoading(false);
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [router]);
 
     useEffect(() => {
         if (authLoading) {
-            setLoading(true); // Ensure loading is true while auth state is resolving
+            setLoading(true);
             return;
         }
 
@@ -110,12 +109,8 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             return;
         }
         
-        // Only run permission check if user is loaded and authorization hasn't been confirmed yet.
-        if (user && !isAuthorized) {
-          checkPermissions(user);
-        }
-    // This effect should ONLY re-run if authLoading or the user object itself changes.
-    // It will not run on simple navigation.
+        checkPermissions(user);
+    
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user, authLoading]);
 
