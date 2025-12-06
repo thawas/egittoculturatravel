@@ -1,3 +1,4 @@
+
 import type { Metadata, ResolvingMetadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -41,7 +42,9 @@ export default async function RootLayout({
         <VisitTracker />
         <BodyFontManager />
         <FirebaseClientProvider>
-           {children}
+          <React.Suspense fallback={<div>Loading...</div>}>
+            {children}
+          </React.Suspense>
           <Toaster />
         </FirebaseClientProvider>
       </body>
