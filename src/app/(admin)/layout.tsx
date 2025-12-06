@@ -1,22 +1,13 @@
-
 'use client';
 
-import { Suspense } from 'react';
-import { Loader } from 'lucide-react';
-import AdminLayout from './admin/layout';
+import React from 'react';
 
-export default function ProtectedAdminLayout({
+// This component is now a simple pass-through.
+// The actual layout logic is handled by ./admin/layout.tsx
+export default function AdminRouteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-      <Suspense fallback={
-        <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
-          <Loader className="h-8 w-8 animate-spin" />
-        </div>
-      }>
-        <AdminLayout>{children}</AdminLayout>
-      </Suspense>
-  );
+  return <>{children}</>;
 }
