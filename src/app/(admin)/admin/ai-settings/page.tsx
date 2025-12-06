@@ -170,12 +170,14 @@ type AISettingsFormValues = z.infer<ReturnType<typeof formSchema>>;
 const availableModels = [
     { id: 'gemini-1.0-pro', name: 'Gemini 1.0 Pro' },
     { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash' },
+    { id: 'gemini-1.5-pro-latest', name: 'Gemini 1.5 Pro' },
     { id: 'gemini-1.5-pro-preview', name: 'Gemini 1.5 Pro (Preview)' },
 ];
 
 const modelRateLimits = {
     'gemini-1.0-pro': { rpm: 60, tpm: 1_000_000 },
     'gemini-1.5-flash-latest': { rpm: 60, tpm: 1_000_000 },
+    'gemini-1.5-pro-latest': { rpm: 2, tpm: 32_768 },
     'gemini-1.5-pro-preview': { rpm: 2, tpm: 32_768 },
 };
 
