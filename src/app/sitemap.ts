@@ -1,4 +1,5 @@
-import { getTours, getPosts, getCategories } from '@/lib/data';
+
+import { getTours, getPosts, getCategories } from '@/lib/client-data';
 import { i18n } from '@/i18n-config';
 import { MetadataRoute } from 'next';
 

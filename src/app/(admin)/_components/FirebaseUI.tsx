@@ -2,7 +2,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Auth, GoogleAuthProvider, EmailAuthProvider, type UserCredential } from 'firebase/auth';
+import { Auth, GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
 import 'firebaseui/dist/firebaseui.css'; // Import the CSS
 import { saveUserClient } from '@/lib/client-data';
 import { UserProfile } from '@/lib/definitions';
@@ -59,11 +59,9 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
                 router.push('/admin');
 
                 // Return false to prevent FirebaseUI from trying to redirect.
-                // This is the key to preventing the 'removeChild' error.
                 return false;
             },
           },
-          // signInSuccessUrl is now ignored because we are handling the redirect manually.
           signInSuccessUrl: '/admin',
       };
       

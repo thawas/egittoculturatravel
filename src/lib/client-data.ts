@@ -3,7 +3,7 @@
 import { firestore, storage, auth } from '@/firebase/client'; // Use the new central client export
 import { collection, getDocs, doc, getDoc, query, where, limit, orderBy, Timestamp, addDoc, setDoc, deleteDoc, serverTimestamp, increment, arrayUnion } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, GalleryAlbum, Role, OrderLogEntry, OrderStatus } from "./definitions";
+import { Tour, Testimonial, Slider, Category, Post, SiteSettings, Subscriber, Order, Language, Currency, LocalizationConfig, LocalizationString, UserProfile, Content, Visit, GalleryImage, GalleryAlbum, Role, OrderLogEntry, OrderStatus, ItineraryItem } from "./definitions";
 import { Locale, i18n } from '@/i18n-config';
 import { format, subDays } from 'date-fns';
 import { getAuth } from 'firebase/auth';
@@ -629,16 +629,6 @@ export async function getCategoriesPageDataClient() {
     }
 }
 
-export async function getPostsPageDataClient() {
-    try {
-        const allPosts = await getPostsClient(true);
-        return { allPosts };
-    } catch (error) {
-        console.error("Error fetching posts page data:", error);
-        return { allPosts: [] };
-    }
-}
-
 export async function getSlidersPageDataClient() {
     try {
         const [allSliders, localizationConfig] = await Promise.all([
@@ -687,15 +677,7 @@ export async function getSettingsPageDataClient() {
             getSiteSettingsClient(),
             getLocalizationConfigClient(),
         ]);
-        const languages: Language[] = (localizationConfig?.languages || []).map((lang: any) => {
-            if (typeof lang === 'string') {
-                const [code, name] = lang.split(',');
-                return { code, name, direction: 'ltr', published: true };
-            }
-            return { ...lang, direction: lang.direction || 'ltr', published: lang.published ?? true };
-        }).filter((lang: Language) => lang && lang.code && lang.name);
-
-        return { settings, localizationConfig: { ...localizationConfig, languages } as unknown as LocalizationConfig };
+        return { settings, localizationConfig };
     } catch (error) {
         console.error("Error fetching settings page data:", error);
         return { settings: null, localizationConfig: null };
@@ -717,20 +699,6 @@ export async function getLocalizationsClient(): Promise<LocalizationString[]> {
     } catch (e) {
         console.error("Error getting content localizations:", e);
         return [];
-    }
-}
-
-
-export async function getLocalizationPageDataClient() {
-    try {
-        const [localizations, localizationConfig] = await Promise.all([
-            getLocalizationsClient(),
-            getLocalizationConfigClient()
-        ]);
-        return { localizations, localizationConfig };
-    } catch (error) {
-        console.error("Error fetching localization page data:", error);
-        return { localizations: [], localizationConfig: null };
     }
 }
 
