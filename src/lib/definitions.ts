@@ -1,5 +1,4 @@
 
-
 export type Direction = 'ltr' | 'rtl';
 
 export type Currency = {
@@ -315,4 +314,36 @@ export interface AILog {
         outputTokens?: number;
         totalTokens?: number;
     };
+}
+
+export interface ParserOutput {
+  is_travel_request: boolean;
+  response_message: string | null;
+  destination: string | null;
+  duration_days: number | null;
+  travel_month: string | null;
+  adults: number | null;
+  children: number | null;
+  budget_level: "Budget" | "Standard" | "Luxury" | null;
+  interests: string[];
+  pace: "Relaxed" | "Moderate" | "Packed" | null;
+}
+
+export interface ArchitectOutput {
+  trip_title: string;
+  summary: string;
+  estimated_total_cost: string;
+  itinerary: {
+    day: number;
+    date: string;
+    theme: string;
+    activities: {
+      time_of_day: string;
+      activity_name: string;
+      description: string;
+      location_coordinates: string;
+      duration: string;
+      tip?: string;
+    }[];
+  }[];
 }

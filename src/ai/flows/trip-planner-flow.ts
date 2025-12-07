@@ -9,47 +9,10 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { AIPromptSettings } from '@/lib/definitions';
+import { AIPromptSettings, ArchitectOutput, ParserOutput } from '@/lib/definitions';
 import { getDocument, getTours } from '@/lib/data'; // USE SERVER-SIDE
-import { ItineraryDay, Tour } from '@/lib/definitions';
+import { Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
-
-// Schemas for AI parsing and generation
-
-const ParserOutputSchema = z.object({
-  is_travel_request: z.boolean().describe("Is the user's query a request to plan a trip or a general travel question?"),
-  response_message: z.string().nullable().describe("If the query is NOT a travel request, provide a polite response here. For general questions, answer them. For non-travel tasks, politely decline."),
-  destination: z.string().nullable(),
-  duration_days: z.number().nullable(),
-  travel_month: z.string().nullable(),
-  adults: z.number().nullable(),
-  children: z.number().nullable(),
-  budget_level: z.enum(["Budget", "Standard", "Luxury"]).nullable(),
-  interests: z.array(z.string()),
-  pace: z.enum(["Relaxed", "Moderate", "Packed"]).nullable(),
-});
-export type ParserOutput = z.infer<typeof ParserOutputSchema>;
-
-
-const ArchitectOutputSchema = z.object({
-  trip_title: z.string().describe("A catchy, descriptive title for the entire trip plan. Example: 'A 3-Day Historical Journey Through Cairo'"),
-  summary: z.string().describe("A brief, engaging summary of the trip plan."),
-  estimated_total_cost: z.string().describe("An estimated total cost for the trip, formatted as a string (e.g., '$5,000 - $7,000 USD')."),
-  itinerary: z.array(z.object({
-    day: z.number().describe("The day number of the itinerary (e.g., 1, 2, 3)."),
-    date: z.string().describe("The specific date for this day's plan in YYYY-MM-DD format."),
-    theme: z.string().describe("A concise theme for the day's activities. Example: 'Arrival & Downtown Exploration'."),
-    activities: z.array(z.object({
-        time_of_day: z.string().describe("e.g., Morning, Afternoon, Evening"),
-        activity_name: z.string().describe("Name of the activity or sight."),
-        description: z.string().describe("Detailed paragraph describing the activity. Use markdown for formatting."),
-        location_coordinates: z.string().describe("GPS coordinates as 'latitude,longitude'."),
-        duration: z.string().describe("Estimated duration, e.g., '2-3 hours'."),
-        tip: z.string().optional().describe("A practical tip for the activity, e.g., 'Buy tickets online to avoid queues.'")
-    }))
-  }))
-});
-export type ArchitectOutput = z.infer<typeof ArchitectOutputSchema>;
 
 
 // Helper to fetch AI settings from Firestore
@@ -70,7 +33,7 @@ export const parseTripQueryFlow = ai.defineFlow(
   {
     name: 'parseTripQueryFlow',
     inputSchema: z.string(),
-    outputSchema: ParserOutputSchema,
+    outputSchema: z.custom<ParserOutput>(),
   },
   async (query) => {
     const aiSettings = await getAiSettings();
@@ -122,14 +85,14 @@ export const parseTripQueryFlow = ai.defineFlow(
     const finalPrompt = (aiSettings.parserPrompt || defaultParserPrompt).replace('{{current_date}}', currentDate);
 
     const llmResponse = await ai.generate({
-      model: ai.model(aiSettings.parserModel || 'gemini-1.5-flash-latest'),
+      model: aiSettings.parserModel || 'gemini-1.5-flash-latest',
       prompt: `${finalPrompt}\n\nUser Input: "${query}"`,
       output: {
-        schema: ParserOutputSchema,
+        format: 'json',
       },
     });
     
-    const output = llmResponse.output;
+    const output = llmResponse.output();
     if (!output) {
       throw new Error("Agent failed to parse the user query into a valid format.");
     }
@@ -146,7 +109,7 @@ export const architectTripFlow = ai.defineFlow(
         formData: z.any(),
         tours: z.array(z.any())
     }),
-    outputSchema: ArchitectOutputSchema,
+    outputSchema: z.custom<ArchitectOutput>(),
   },
   async ({ formData, tours }) => {
     const aiSettings = await getAiSettings();
@@ -215,14 +178,14 @@ List of Available Tours for Reference:
 
 
     const llmResponse = await ai.generate({
-      model: ai.model(aiSettings.architectModel || 'gemini-1.5-pro-preview'),
+      model: aiSettings.architectModel || 'gemini-1.5-pro-preview',
       prompt: finalPrompt,
       output: {
-        schema: ArchitectOutputSchema,
+        format: 'json',
       },
     });
 
-    const output = llmResponse.output;
+    const output = llmResponse.output();
     if (!output) {
       throw new Error("Agent failed to generate a valid itinerary.");
     }
