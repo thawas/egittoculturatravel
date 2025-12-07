@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -171,12 +170,6 @@ const availableModels = [
     { id: "gemini-1.5-pro-latest", name: "Gemini 1.5 Pro" },
     { id: "gemini-1.0-pro", name: "Gemini 1.0 Pro" },
     { id: "gemini-pro-latest", name: "Gemini Pro" },
-    { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash (Preview)" },
-    { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Preview)" },
-    { id: "gemini-2.5-flash-image-preview", name: "Gemini 2.5 Flash Image (Preview)" },
-    { id: "gemini-2.5-flash-preview-tts", name: "Gemini 2.5 Flash TTS (Preview)" },
-    { id: "gemini-2.5-pro-preview-tts", name: "Gemini 2.5 Pro TTS (Preview)" },
-    { id: "gemini-3-pro-preview", name: "Gemini 3 Pro (Preview)" },
 ];
 
 
@@ -185,8 +178,6 @@ const modelRateLimits: Record<string, { rpm?: number; tpm?: number }> = {
     'gemini-1.5-flash-latest': { rpm: 60, tpm: 1_000_000 },
     'gemini-1.5-pro-latest': { rpm: 2, tpm: 32_768 },
     'gemini-pro-latest': { rpm: 60, tpm: 1_000_000 },
-    'gemini-2.5-flash': { rpm: 60, tpm: 1_000_000 },
-    'gemini-2.5-pro': { rpm: 2, tpm: 32_768 },
 };
 
 export default function AISettingsPage() {
@@ -295,7 +286,7 @@ export default function AISettingsPage() {
 
   const handleTranslate = async (fieldName: 'aiTripTitle' | 'aiTripDescription', sourceLang: string) => {
       startTransition(async () => {
-          const text = form.getValues(`${fieldName}.${sourceLang}`);
+          const text = form.getValues(`${fieldName}.${sourceLang}` as any);
           if (!text) {
               toast({ variant: 'destructive', title: "No text to translate", description: `Please enter text in the source field first.`});
               return;
@@ -304,7 +295,7 @@ export default function AISettingsPage() {
           const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
           if (result && result.translations) {
               for (const [lang, translatedText] of Object.entries(result.translations)) {
-                  form.setValue(`${fieldName}.${lang}`, translatedText as string);
+                  form.setValue(`${fieldName}.${lang}` as any, translatedText as string);
               }
               toast({ title: 'Success', description: 'Field translated successfully.' });
           }
@@ -315,7 +306,7 @@ export default function AISettingsPage() {
       startTransition(async () => {
         let title: string = '';
         if (fieldName === 'aiTripDescription') {
-            title = form.getValues(`aiTripTitle.${lang}`) || '';
+            title = form.getValues(`aiTripTitle.${lang}` as any) || '';
             if (!title) {
                 toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating a description.`});
                 return;
@@ -326,7 +317,7 @@ export default function AISettingsPage() {
 
         const result = await callAI('generate-description', { title, contentType: 'Homepage Section' });
         if (result && result.description) {
-            form.setValue(`${fieldName}.${lang}`, result.description);
+            form.setValue(`${fieldName}.${lang}` as any, result.description);
             toast({ title: 'Success', description: `Content for ${lang.toUpperCase()} generated.` });
         }
       });
@@ -724,3 +715,5 @@ export default function AISettingsPage() {
     </TooltipProvider>
   );
 }
+
+    
