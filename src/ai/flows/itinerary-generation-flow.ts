@@ -13,7 +13,7 @@ import { Locale, i18n } from '@/i18n-config';
 const ItineraryGenerationInputSchema = z.object({
   tourTitle: z.string().describe('The title of the tour.'),
   tourDuration: z.number().describe('The total number of days for the tour.'),
-  lang: z.nativeEnum(i18n.locales).describe('The language for the output.'),
+  lang: z.enum(i18n.locales).describe('The language for the output.'),
 });
 
 const ItineraryDaySchema = z.object({
