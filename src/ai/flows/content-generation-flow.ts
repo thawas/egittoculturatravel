@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A suite of AI flows for content generation, translation, and optimization.
@@ -39,7 +40,7 @@ export async function translateContent(input: z.infer<typeof TranslationInputSch
 
   const translationPromises = targetLanguages.map(lang =>
     ai.generate({
-      model: ai.model(modelName),
+      model: modelName,
       prompt: `You are a professional translator. Your tone must be professional but with a human feeling, suitable for a high-end travel agency. Translate the following text from '${sourceLanguage}' to '${lang}'. 
 
 CRITICAL: Return ONLY the translated text. Do not add any extra comments, labels, or explanations like "Here is the translation:".
@@ -78,7 +79,7 @@ export async function generateDescription(input: z.infer<typeof GenerateDescript
     const modelName = await getAiModel('contentGenerator');
     
     const { output } = await ai.generate({
-        model: ai.model(modelName),
+        model: modelName,
         prompt: `You are a creative copywriter for a luxury travel agency. Your task is to write a compelling, SEO-friendly description for a "${input.contentType || 'web page'}".
       - The tone should be professional, evocative, and have a human feeling.
       - Use Markdown for formatting (e.g., headings, bullet points, bold text) to create a rich and readable text.
@@ -109,7 +110,7 @@ export async function generateMetaTags(input: z.infer<typeof GenerateMetaInputSc
   const modelName = await getAiModel('seoGenerator');
 
   const { output } = await ai.generate({
-    model: ai.model(modelName),
+    model: modelName,
     output: { schema: GenerateMetaOutputSchema },
     prompt: `You are an SEO expert for a travel website. Based on the following content, generate an optimal meta title, meta description, and a list of keywords.
     - The tone should be professional and entice clicks.
@@ -146,7 +147,7 @@ export async function generateItinerary(input: {tourTitle: string, tourDuration:
   const modelName = await getAiModel('contentGenerator'); // Use the powerful model for this
     
   const { output } = await ai.generate({
-    model: ai.model(modelName),
+    model: modelName,
     prompt: `You are an expert travel consultant for "Egitto Cultura Travel". Your task is to generate a compelling and logical day-by-day itinerary for a tour.
 
     **Tour Title:** "${tourTitle}"
