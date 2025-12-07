@@ -132,6 +132,9 @@ export interface SiteSettings {
     facebookPixelId?: string;
     googleAnalyticsId?: string;
     adminTheme?: AdminThemeSettings;
+    aiTripTitle?: LocalizedString;
+    aiTripDescription?: LocalizedString;
+    aiTripImageUrl?: string;
 }
 
 export interface LocalizationString {
@@ -287,9 +290,6 @@ export interface AIPromptSettings {
     isEnabled?: boolean;
     isContentCreationEnabled?: boolean;
     isTripPlannerEnabled?: boolean;
-    aiTripTitle?: LocalizedString;
-    aiTripDescription?: LocalizedString;
-    aiTripImageUrl?: string;
     parserModel?: string;
     parserPrompt?: string;
     architectModel?: string;
