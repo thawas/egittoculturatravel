@@ -24,14 +24,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { AIPromptSettings, SiteSettings } from '@/lib/definitions';
-import { getDocument, saveDocument } from '@/lib/client-data';
+import { getDocument, saveDocument, getSiteSettingsClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { BrainCircuit, Info, Bot, Languages, FileText, BarChart, Key, Sparkles, Wand } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
 import {
   Table,
   TableBody,
@@ -168,18 +167,18 @@ const formSchema = (locales: string[]) => z.object({
 type AISettingsFormValues = z.infer<ReturnType<typeof formSchema>>;
 
 const availableModels = [
-    { id: 'gemini-1.0-pro', name: 'Gemini 1.0 Pro' },
-    { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash' },
-    { id: 'gemini-1.5-pro-latest', name: 'Gemini 1.5 Pro' },
-    { id: 'gemini-pro-latest', name: 'Gemini Pro Latest' },
-    { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
-    { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
-    { id: 'gemini-flash-latest', name: 'Gemini Flash Latest' },
-    { id: 'gemini-2.5-flash-preview-tts', name: 'Gemini 2.5 Flash TTS (Preview)' },
-    { id: 'gemini-2.5-pro-preview-tts', name: 'Gemini 2.5 Pro TTS (Preview)' },
-    { id: 'gemini-2.5-flash-image-preview', name: 'Gemini 2.5 Flash Image (Preview)' },
-    { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro (Preview)' },
+    { id: "gemini-1.5-flash-latest", name: "Gemini 1.5 Flash" },
+    { id: "gemini-1.5-pro-latest", name: "Gemini 1.5 Pro" },
+    { id: "gemini-1.0-pro", name: "Gemini 1.0 Pro" },
+    { id: "gemini-pro-latest", name: "Gemini Pro" },
+    { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash (Preview)" },
+    { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Preview)" },
+    { id: "gemini-2.5-flash-image-preview", name: "Gemini 2.5 Flash Image (Preview)" },
+    { id: "gemini-2.5-flash-preview-tts", name: "Gemini 2.5 Flash TTS (Preview)" },
+    { id: "gemini-2.5-pro-preview-tts", name: "Gemini 2.5 Pro TTS (Preview)" },
+    { id: "gemini-3-pro-preview", name: "Gemini 3 Pro (Preview)" },
 ];
+
 
 const modelRateLimits: Record<string, { rpm?: number; tpm?: number }> = {
     'gemini-1.0-pro': { rpm: 60, tpm: 1_000_000 },
@@ -223,39 +222,30 @@ export default function AISettingsPage() {
     async function fetchAndSetData() {
         setLoading(true);
         try {
-            const [settings, siteSettings, localizationConfig] = await Promise.all([
+            const [aiSettings, siteSettings, localizationConfig] = await Promise.all([
               getDocument<AIPromptSettings>('settings', 'aiPrompts'),
-              getDocument<SiteSettings>('settings', 'site'),
+              getSiteSettingsClient(),
               getDocument<any>('localization', 'site'),
             ]);
             
             const availableLanguages = localizationConfig?.languages || [];
             setLanguages(availableLanguages);
-            const currentLocales = availableLanguages.map((l:any) => l.code);
-            const emptyLoc = currentLocales.reduce((acc:any, lang:any) => ({ ...acc, [lang]: '' }), {});
 
-            // Start with defaults from the form
-            const defaultVals = { ...form.getValues() };
-
-            const finalTripTitle = settings?.aiTripTitle || siteSettings?.aiTripTitle || emptyLoc;
-            const finalTripDescription = settings?.aiTripDescription || siteSettings?.aiTripDescription || emptyLoc;
-            const finalTripImageUrl = settings?.aiTripImageUrl || siteSettings?.aiTripImageUrl || '';
-            
-            // Merge all settings, with aiPrompts settings taking precedence
+            // Merge all settings, with aiPrompts settings taking precedence for AI-specific fields
             form.reset({
-                isEnabled: settings?.isEnabled ?? true,
-                isContentCreationEnabled: settings?.isContentCreationEnabled ?? true,
-                isTripPlannerEnabled: settings?.isTripPlannerEnabled ?? true,
-                aiTripTitle: finalTripTitle,
-                aiTripDescription: finalTripDescription,
-                aiTripImageUrl: finalTripImageUrl,
-                parserModel: settings?.parserModel || defaultVals.parserModel,
-                parserPrompt: settings?.parserPrompt || defaultVals.parserPrompt,
-                architectModel: settings?.architectModel || defaultVals.architectModel,
-                architectPrompt: settings?.architectPrompt || defaultVals.architectPrompt,
-                translatorModel: settings?.translatorModel || defaultVals.translatorModel,
-                contentGeneratorModel: settings?.contentGeneratorModel || defaultVals.contentGeneratorModel,
-                seoGeneratorModel: settings?.seoGeneratorModel || defaultVals.seoGeneratorModel,
+                isEnabled: aiSettings?.isEnabled ?? true,
+                isContentCreationEnabled: aiSettings?.isContentCreationEnabled ?? true,
+                isTripPlannerEnabled: aiSettings?.isTripPlannerEnabled ?? true,
+                aiTripTitle: siteSettings?.aiTripTitle,
+                aiTripDescription: siteSettings?.aiTripDescription,
+                aiTripImageUrl: siteSettings?.aiTripImageUrl,
+                parserModel: aiSettings?.parserModel || 'gemini-1.5-flash-latest',
+                parserPrompt: aiSettings?.parserPrompt || defaultParserPrompt,
+                architectModel: aiSettings?.architectModel || 'gemini-1.5-pro-latest',
+                architectPrompt: aiSettings?.architectPrompt || defaultArchitectPrompt,
+                translatorModel: aiSettings?.translatorModel || 'gemini-1.5-flash-latest',
+                contentGeneratorModel: aiSettings?.contentGeneratorModel || 'gemini-1.5-pro-latest',
+                seoGeneratorModel: aiSettings?.seoGeneratorModel || 'gemini-1.5-flash-latest',
             });
 
         } catch (error) {
@@ -345,7 +335,14 @@ export default function AISettingsPage() {
   const processSubmit = (values: AISettingsFormValues) => {
     startTransition(async () => {
       try {
-        await saveDocument('settings', values, 'aiPrompts');
+        const { aiTripTitle, aiTripDescription, aiTripImageUrl, ...aiPromptSettings } = values;
+
+        // Save AI prompt settings to their own document
+        await saveDocument('settings', aiPromptSettings, 'aiPrompts');
+        
+        // Save the AI trip planner content fields to the main site settings
+        await saveDocument('settings', { aiTripTitle, aiTripDescription, aiTripImageUrl }, 'site');
+
         toast({
           title: 'Success',
           description: 'Agent settings have been updated.',

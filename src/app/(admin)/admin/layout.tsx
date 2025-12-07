@@ -4,7 +4,7 @@
 import { Suspense } from 'react';
 import AdminNav from './_components/AdminNav';
 import { Loader } from 'lucide-react';
-import AuthWrapper from './_components/AuthWrapper';
+import AuthWrapper from './AuthWrapper';
 
 export default function AdminLayout({
   children,

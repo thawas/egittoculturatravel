@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -53,7 +54,7 @@ export const columns: ColumnDef<AILog>[] = [
     header: 'Tokens',
     cell: ({ row }) => {
       const usage = row.original.usage;
-      if (!usage || !usage.totalTokens) return <span className="text-muted-foreground">-</span>;
+      if (!usage || typeof usage.totalTokens !== 'number') return <span className="text-muted-foreground">-</span>;
       return <span>{usage.totalTokens}</span>
     }
   },
