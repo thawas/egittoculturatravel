@@ -37,7 +37,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
               }
           ],
           callbacks: {
-            signInSuccessWithAuthResult: (authResult: UserCredential, redirectUrl?: string) => {
+            signInSuccessWithAuthResult: (authResult: any, redirectUrl?: string) => {
                 // If it's a new user, create their profile in Firestore
                 if (authResult.additionalUserInfo?.isNewUser) {
                     const user = authResult.user;
