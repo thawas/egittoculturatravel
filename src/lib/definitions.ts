@@ -132,9 +132,21 @@ export interface SiteSettings {
     facebookPixelId?: string;
     googleAnalyticsId?: string;
     adminTheme?: AdminThemeSettings;
+    
+    // AI Settings now live here
+    isAIAgentEnabled?: boolean;
+    isContentCreationEnabled?: boolean;
+    isTripPlannerEnabled?: boolean;
     aiTripTitle?: LocalizedString;
     aiTripDescription?: LocalizedString;
     aiTripImageUrl?: string;
+    parserModel?: string;
+    parserPrompt?: string;
+    architectModel?: string;
+    architectPrompt?: string;
+    translatorModel?: string;
+    contentGeneratorModel?: string;
+    seoGeneratorModel?: string;
 }
 
 export interface LocalizationString {
@@ -286,19 +298,6 @@ export interface ItineraryResult {
   error: string | null;
 }
 
-export interface AIPromptSettings {
-    isEnabled?: boolean;
-    isContentCreationEnabled?: boolean;
-    isTripPlannerEnabled?: boolean;
-    parserModel?: string;
-    parserPrompt?: string;
-    architectModel?: string;
-    architectPrompt?: string;
-    translatorModel?: string;
-    contentGeneratorModel?: string;
-    seoGeneratorModel?: string;
-}
-
 export interface AILog {
     id: string;
     timestamp: string;
@@ -347,3 +346,5 @@ export interface ArchitectOutput {
     }[];
   }[];
 }
+
+    

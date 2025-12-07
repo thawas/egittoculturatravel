@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { AIPromptSettings, SiteSettings } from '@/lib/definitions';
+import { SiteSettings } from '@/lib/definitions';
 import { getDocument, saveDocument, getSiteSettingsClient } from '@/lib/client-data';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -148,7 +148,7 @@ const createOptionalLocalizedStringSchema = (locales: string[]) => z.object(
 );
 
 const formSchema = (locales: string[]) => z.object({
-    isEnabled: z.boolean().default(true),
+    isAIAgentEnabled: z.boolean().default(true),
     isContentCreationEnabled: z.boolean().default(true),
     isTripPlannerEnabled: z.boolean().default(true),
     aiTripTitle: createOptionalLocalizedStringSchema(locales).optional(),
@@ -193,7 +193,7 @@ export default function AISettingsPage() {
   const form = useForm<AISettingsFormValues>({
     resolver: zodResolver(currentFormSchema),
     defaultValues: {
-        isEnabled: true,
+        isAIAgentEnabled: true,
         isContentCreationEnabled: true,
         isTripPlannerEnabled: true,
         aiTripTitle: emptyLocalized,
@@ -213,8 +213,7 @@ export default function AISettingsPage() {
     async function fetchAndSetData() {
         setLoading(true);
         try {
-            const [aiSettings, siteSettings, localizationConfig] = await Promise.all([
-              getDocument<AIPromptSettings>('settings', 'aiPrompts'),
+            const [siteSettings, localizationConfig] = await Promise.all([
               getSiteSettingsClient(),
               getDocument<any>('localization', 'site'),
             ]);
@@ -222,22 +221,23 @@ export default function AISettingsPage() {
             const availableLanguages = localizationConfig?.languages || [];
             setLanguages(availableLanguages);
 
-            // Merge all settings, with aiPrompts settings taking precedence for AI-specific fields
-            form.reset({
-                isEnabled: aiSettings?.isEnabled ?? true,
-                isContentCreationEnabled: aiSettings?.isContentCreationEnabled ?? true,
-                isTripPlannerEnabled: aiSettings?.isTripPlannerEnabled ?? true,
-                aiTripTitle: siteSettings?.aiTripTitle || emptyLocalized,
-                aiTripDescription: siteSettings?.aiTripDescription || emptyLocalized,
-                aiTripImageUrl: siteSettings?.aiTripImageUrl || '',
-                parserModel: aiSettings?.parserModel || 'gemini-1.5-flash-latest',
-                parserPrompt: aiSettings?.parserPrompt || defaultParserPrompt,
-                architectModel: aiSettings?.architectModel || 'gemini-1.5-pro-latest',
-                architectPrompt: aiSettings?.architectPrompt || defaultArchitectPrompt,
-                translatorModel: aiSettings?.translatorModel || 'gemini-1.5-flash-latest',
-                contentGeneratorModel: aiSettings?.contentGeneratorModel || 'gemini-1.5-pro-latest',
-                seoGeneratorModel: aiSettings?.seoGeneratorModel || 'gemini-1.5-flash-latest',
-            });
+            if (siteSettings) {
+                form.reset({
+                    isAIAgentEnabled: siteSettings.isAIAgentEnabled ?? true,
+                    isContentCreationEnabled: siteSettings.isContentCreationEnabled ?? true,
+                    isTripPlannerEnabled: siteSettings.isTripPlannerEnabled ?? true,
+                    aiTripTitle: siteSettings.aiTripTitle || emptyLocalized,
+                    aiTripDescription: siteSettings.aiTripDescription || emptyLocalized,
+                    aiTripImageUrl: siteSettings.aiTripImageUrl || '',
+                    parserModel: siteSettings.parserModel || 'gemini-1.5-flash-latest',
+                    parserPrompt: siteSettings.parserPrompt || defaultParserPrompt,
+                    architectModel: siteSettings.architectModel || 'gemini-1.5-pro-latest',
+                    architectPrompt: siteSettings.architectPrompt || defaultArchitectPrompt,
+                    translatorModel: siteSettings.translatorModel || 'gemini-1.5-flash-latest',
+                    contentGeneratorModel: siteSettings.contentGeneratorModel || 'gemini-1.5-pro-latest',
+                    seoGeneratorModel: siteSettings.seoGeneratorModel || 'gemini-1.5-flash-latest',
+                });
+            }
 
         } catch (error) {
             toast({
@@ -286,7 +286,7 @@ export default function AISettingsPage() {
 
   const handleTranslate = async (fieldName: 'aiTripTitle' | 'aiTripDescription', sourceLang: string) => {
       startTransition(async () => {
-          const text = form.getValues(`${fieldName}.${sourceLang}` as any);
+          const text = form.getValues((`${fieldName}.${sourceLang}`) as any);
           if (!text) {
               toast({ variant: 'destructive', title: "No text to translate", description: `Please enter text in the source field first.`});
               return;
@@ -295,7 +295,7 @@ export default function AISettingsPage() {
           const result = await callAI('translate', { text, sourceLanguage: sourceLang, targetLanguages });
           if (result && result.translations) {
               for (const [lang, translatedText] of Object.entries(result.translations)) {
-                  form.setValue(`${fieldName}.${lang}` as any, translatedText as string);
+                  form.setValue((`${fieldName}.${lang}`) as any, translatedText as string);
               }
               toast({ title: 'Success', description: 'Field translated successfully.' });
           }
@@ -306,7 +306,7 @@ export default function AISettingsPage() {
       startTransition(async () => {
         let title: string = '';
         if (fieldName === 'aiTripDescription') {
-            title = form.getValues(`aiTripTitle.${lang}` as any) || '';
+            title = form.getValues((`aiTripTitle.${lang}`) as any) || '';
             if (!title) {
                 toast({ variant: 'destructive', title: 'Title is Missing', description: `Please provide a title for ${lang.toUpperCase()} before generating a description.`});
                 return;
@@ -317,7 +317,7 @@ export default function AISettingsPage() {
 
         const result = await callAI('generate-description', { title, contentType: 'Homepage Section' });
         if (result && result.description) {
-            form.setValue(`${fieldName}.${lang}` as any, result.description);
+            form.setValue((`${fieldName}.${lang}`) as any, result.description);
             toast({ title: 'Success', description: `Content for ${lang.toUpperCase()} generated.` });
         }
       });
@@ -326,13 +326,7 @@ export default function AISettingsPage() {
   const processSubmit = (values: AISettingsFormValues) => {
     startTransition(async () => {
       try {
-        const { aiTripTitle, aiTripDescription, aiTripImageUrl, ...aiPromptSettings } = values;
-
-        // Save AI prompt settings to their own document
-        await saveDocument('settings', aiPromptSettings, 'aiPrompts');
-        
-        // Save the AI trip planner content fields to the main site settings
-        await saveDocument('settings', { aiTripTitle, aiTripDescription, aiTripImageUrl }, 'site');
+        await saveDocument('settings', values, 'site');
 
         toast({
           title: 'Success',
@@ -380,7 +374,7 @@ export default function AISettingsPage() {
                 <CardContent className="space-y-4">
                     <FormField
                       control={form.control}
-                      name="isEnabled"
+                      name="isAIAgentEnabled"
                       render={({ field }) => (
                           <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                           <div className="space-y-0.5">
@@ -716,4 +710,5 @@ export default function AISettingsPage() {
   );
 }
 
+    
     
