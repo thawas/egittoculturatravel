@@ -10,7 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { ArchitectOutput, ParserOutput, SiteSettings } from '@/lib/definitions';
-import { getDocument, getTours } from '@/lib/client-data';
+import { getDocument } from '@/lib/client-data';
 import { Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 
