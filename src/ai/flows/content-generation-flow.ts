@@ -7,16 +7,16 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { getDocument } from '@/lib/data';
-import { AIPromptSettings } from '@/lib/definitions';
+import { getDocument } from '@/lib/client-data';
+import { SiteSettings } from '@/lib/definitions';
 
 
 // Helper to fetch AI model configurations from Firestore.
 async function getAiModel(modelType: 'translator' | 'contentGenerator' | 'seoGenerator'): Promise<string> {
-    const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
+    const settings = await getDocument<SiteSettings>('settings', 'site');
     const modelMap = {
         translator: settings?.translatorModel || 'gemini-1.5-flash-latest',
-        contentGenerator: settings?.contentGeneratorModel || 'gemini-1.5-pro-preview',
+        contentGenerator: settings?.contentGeneratorModel || 'gemini-1.5-pro-latest',
         seoGenerator: settings?.seoGeneratorModel || 'gemini-1.5-flash-latest',
     };
     return modelMap[modelType];

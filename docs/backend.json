@@ -66,5 +66,3 @@
     "/ai-logs/{logId}": { "schema": { "$ref": "#/entities/AILog" }, "description": "Stores logs of AI agent actions." }
   }
 }
-
-    

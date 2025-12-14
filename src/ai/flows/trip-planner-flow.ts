@@ -9,22 +9,22 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { AIPromptSettings, ArchitectOutput, ParserOutput } from '@/lib/definitions';
-import { getDocument, getTours } from '@/lib/data'; // USE SERVER-SIDE
+import { ArchitectOutput, ParserOutput, SiteSettings } from '@/lib/definitions';
+import { getDocument } from '@/lib/client-data';
 import { Tour } from '@/lib/definitions';
 import { Locale } from '@/i18n-config';
 
 
 // Helper to fetch AI settings from Firestore
-async function getAiSettings(): Promise<AIPromptSettings> {
-    const settings = await getDocument<AIPromptSettings>('settings', 'aiPrompts');
-    if (settings && settings.isEnabled === false) {
+async function getAiSettings(): Promise<SiteSettings> {
+    const settings = await getDocument<SiteSettings>('settings', 'site');
+    if (settings && settings.isAIAgentEnabled === false) {
         throw new Error("AI Trip Planner Agent is not configured or is disabled in the admin settings.");
     }
     return settings || { 
-        isEnabled: true,
+        isAIAgentEnabled: true,
         parserModel: 'gemini-1.5-flash-latest',
-        architectModel: 'gemini-1.5-pro-preview'
+        architectModel: 'gemini-1.5-pro-latest'
     };
 }
 
@@ -178,7 +178,7 @@ List of Available Tours for Reference:
 
 
     const llmResponse = await ai.generate({
-      model: aiSettings.architectModel || 'gemini-1.5-pro-preview',
+      model: aiSettings.architectModel || 'gemini-1.5-pro-latest',
       prompt: finalPrompt,
       output: {
         format: 'json',
@@ -192,5 +192,3 @@ List of Available Tours for Reference:
     return output;
   }
 );
-
-    
