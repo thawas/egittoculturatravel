@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
@@ -156,13 +157,8 @@ function TripPlannerContent() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `${finalItinerary?.trip_title.replace(/\s/g, '_') || 'Egypt_Itinerary'}.txt`;
-    document.body.appendChild(a);
     a.click();
-    // Use a timeout to ensure the download has initiated before revoking the URL
-    setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }, 100);
+    URL.revokeObjectURL(url);
   }
   
   const shareOnWhatsApp = () => {
