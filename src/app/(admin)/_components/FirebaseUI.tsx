@@ -1,6 +1,6 @@
 
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Auth, GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
 import 'firebaseui/dist/firebaseui.css'; // Import the CSS
@@ -15,68 +15,64 @@ interface FirebaseUIProps {
 const FirebaseUI = ({ auth }: FirebaseUIProps) => {
   const uiContainerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const [ui, setUi] = useState<firebaseui.auth.AuthUI | null>(null);
 
+  // Initialize FirebaseUI
   useEffect(() => {
-    if (!auth || !uiContainerRef.current) {
-      return;
-    }
+    if (!auth) return;
 
-    let ui: firebaseui.auth.AuthUI;
-
-    const initFirebaseUI = async () => {
-      // Dynamically import firebaseui here
-      const firebaseuiModule = await import('firebaseui');
-      
+    // Dynamically import firebaseui to ensure it's client-side only
+    import('firebaseui').then(firebaseuiModule => {
       // Get or create a new FirebaseUI instance
-      ui = firebaseuiModule.auth.AuthUI.getInstance() || new firebaseuiModule.auth.AuthUI(auth);
+      const uiInstance = firebaseuiModule.auth.AuthUI.getInstance() || new firebaseuiModule.auth.AuthUI(auth);
+      setUi(uiInstance);
+    });
+  }, [auth]);
 
-      const uiConfig: firebaseui.auth.Config = {
-          signInFlow: 'popup',
-          signInOptions: [
-              GoogleAuthProvider.PROVIDER_ID,
-              {
-                provider: EmailAuthProvider.PROVIDER_ID,
-                requireDisplayName: true,
+  // Start the UI when the instance and container are ready
+  useEffect(() => {
+    if (!ui || !uiContainerRef.current) return;
+
+    const uiConfig: firebaseui.auth.Config = {
+        signInFlow: 'popup',
+        signInOptions: [
+            GoogleAuthProvider.PROVIDER_ID,
+            {
+              provider: EmailAuthProvider.PROVIDER_ID,
+              requireDisplayName: true,
+            }
+        ],
+        callbacks: {
+          signInSuccessWithAuthResult: (authResult: any, redirectUrl?: string) => {
+              if (authResult.additionalUserInfo?.isNewUser) {
+                  const user = authResult.user;
+                  console.log(`New user signed up: ${user.email}. Creating profile...`);
+                  const newUserProfile: UserProfile = {
+                      uid: user.uid,
+                      email: user.email!,
+                      displayName: user.displayName || user.email!,
+                      photoURL: user.photoURL || '',
+                      roleId: 'customer',
+                  };
+                  saveUserClient(newUserProfile)
+                      .then(() => console.log(`Profile created for ${user.email}`))
+                      .catch(err => console.error("Failed to create user profile on signup:", err));
               }
-          ],
-          callbacks: {
-            signInSuccessWithAuthResult: (authResult: any, redirectUrl?: string) => {
-                // If it's a new user, create their profile in Firestore
-                if (authResult.additionalUserInfo?.isNewUser) {
-                    const user = authResult.user;
-                    console.log(`New user signed up: ${user.email}. Creating profile...`);
-                    const newUserProfile: UserProfile = {
-                        uid: user.uid,
-                        email: user.email!,
-                        displayName: user.displayName || user.email!,
-                        photoURL: user.photoURL || '',
-                        roleId: 'customer', // Assign default role
-                    };
-                    // We save the user but don't wait for it to finish before redirecting
-                    saveUserClient(newUserProfile)
-                        .then(() => console.log(`Profile created for ${user.email}`))
-                        .catch(err => console.error("Failed to create user profile on signup:", err));
-                }
-                
-                // Manually redirect the user to the admin dashboard
-                router.push('/admin');
-
-                // Return false to prevent FirebaseUI from trying to redirect.
-                return false;
-            },
+              router.push('/admin');
+              return false; // Prevent FirebaseUI from redirecting.
           },
-          signInSuccessUrl: '/admin',
-      };
-      
-      // Start the FirebaseUI widget.
-      if (uiContainerRef.current) {
-        ui.start(uiContainerRef.current, uiConfig);
-      }
+        },
+        signInSuccessUrl: '/admin',
     };
 
-    initFirebaseUI();
+    // Ensure we render only if the container is available
+    if (uiContainerRef.current) {
+        ui.start(uiContainerRef.current, uiConfig);
+    }
+  }, [ui, router]);
 
-    // Cleanup function
+  // Cleanup function to delete the UI instance
+  useEffect(() => {
     return () => {
       if (ui) {
         try {
@@ -86,8 +82,7 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
         }
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth, router]);
+  }, [ui]);
 
   return <div ref={uiContainerRef} className="w-full" />;
 };
