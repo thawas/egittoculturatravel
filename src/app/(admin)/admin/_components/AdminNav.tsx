@@ -106,7 +106,7 @@ export default function AdminNav({ permissions, isSuperAdmin, profile }: AdminNa
     const handleSignOut = async () => {
         if (auth) {
             await auth.signOut();
-            router.push('/admin/login');
+            // The AuthWrapper will handle the redirect to the login page.
         }
     };
     
