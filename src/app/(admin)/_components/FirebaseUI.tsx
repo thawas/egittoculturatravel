@@ -6,6 +6,7 @@ import { Auth, GoogleAuthProvider, EmailAuthProvider } from 'firebase/auth';
 import 'firebaseui/dist/firebaseui.css'; // Import the CSS
 import { saveUserClient } from '@/lib/client-data';
 import { UserProfile } from '@/lib/definitions';
+import type firebaseui from 'firebaseui';
 
 interface FirebaseUIProps {
     auth: Auth;
@@ -20,12 +21,14 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
       return;
     }
 
+    let ui: firebaseui.auth.AuthUI;
+
     const initFirebaseUI = async () => {
       // Dynamically import firebaseui here
-      const firebaseui = await import('firebaseui');
+      const firebaseuiModule = await import('firebaseui');
       
       // Get or create a new FirebaseUI instance
-      const ui = firebaseui.auth.AuthUI.getInstance() || new firebaseui.auth.AuthUI(auth);
+      ui = firebaseuiModule.auth.AuthUI.getInstance() || new firebaseuiModule.auth.AuthUI(auth);
 
       const uiConfig: firebaseui.auth.Config = {
           signInFlow: 'popup',
@@ -73,6 +76,17 @@ const FirebaseUI = ({ auth }: FirebaseUIProps) => {
 
     initFirebaseUI();
 
+    // Cleanup function
+    return () => {
+      if (ui) {
+        try {
+          ui.delete();
+        } catch (error) {
+            console.error("Error deleting FirebaseUI instance:", error);
+        }
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth, router]);
 
   return <div ref={uiContainerRef} className="w-full" />;
